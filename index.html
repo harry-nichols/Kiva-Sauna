@@ -354,12 +354,12 @@ const groundRay=new THREE.Raycaster();
 setInterval(()=>{if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
  const h=groundRay.intersectObject(tiles.group,true)[0];if(h){mapRoot.position.y-=h.point.y-heightAt(0,11);fixes++}
  $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
-$('mapbtn').onclick=()=>{if(tiles&&!photoreal){setPhotoreal(true);return}let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
+$('mapbtn').onclick=()=>{if(tiles){setPhotoreal(!photoreal);return}if(savedToken()){startTiles(savedToken());return}let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
 $('mapx').onclick=()=>$('mapdlg').close();
 $('mapoff').onclick=()=>{setPhotoreal(false);$('mapdlg').close()};
 $('mapgo').onclick=()=>{const v=$('tok').value.trim();if(!v){$('mapmsg').textContent='Paste a token first.';return}try{localStorage.setItem(TOKEN,v)}catch(e){}startTiles(v).then(()=>{if(tiles)$('mapdlg').close()})};
-// A token saved in this browser wins; otherwise use the site's built-in token from config.js, if there is one
-{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}v=v||String(window.KIVA_ION_TOKEN||'');if(v)startTiles(v)}
+// The site opens on our own model. The 3D map is a reference view only, started from its button.
+const savedToken=()=>{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}return v||String(window.KIVA_ION_TOKEN||'')};
 
 // For checking the scene from the browser console
 window.kivaDebug={scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
