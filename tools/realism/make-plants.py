@@ -141,7 +141,7 @@ def blades():
     return [np.dstack([d[y:y + h, x:x + w], (lab[y:y + h, x:x + w] == i) * 255]).astype('uint8') for i, (x, y, w, h, ar) in enumerate(st) if i and h > 300 and ar < 60000]
 BLADE = blades()
 for l in BLADE:
-    g = l[..., :3].astype(float).mean(2, keepdims=True); l[..., :3] = np.clip(g + (l[..., :3] - g) * .7, 0, 255)
+    g = l[..., :3].astype(float).mean(2, keepdims=True); l[..., :3] = np.clip(g + (l[..., :3] - g) * .5, 0, 255)
 print('leaves', len(LEAF), 'blades', len(BLADE))
 N = 512 * 2
 
@@ -160,7 +160,7 @@ def bramble(n, green, height):
     for i in range(n):
         f = i / n; x = np.clip(rng.normal(.5, .24), .04, .96) * N; h = top(x) * N; y = N - rng.uniform(0, 1) ** .7 * h * (1 - .15 * f)
         lit = (.35 + .65 * f) * (.6 + .55 * (N - y) / (height * N)) * rng.uniform(.75, 1.2)
-        t = np.array([1.0, .95, .62]) if rng.random() < green else np.array([1.25, .78, .55])
+        t = np.array([.95, .88, .7]) if rng.random() < green else np.array([1.2, .84, .78])   # live leaves, or dead ones gone red-brown
         if rng.random() < .012: t = np.array([2.1, 1.7, .5])
         paste(rgb, al, LEAF[rng.integers(len(LEAF))], x, y, rng.uniform(26, 58), rng.uniform(0, 360), t * lit, rng.uniform(.5, 1))
     stems(9, 1.1)
@@ -191,8 +191,9 @@ def scrub(n, col):
     return finish(rgb, al, (512, 512))
 
 
-P = [bramble(1500, .93, .86), bramble(1300, .8, .7), grass(170, (.78, .84, .52), .5), grass(120, (.86, .84, .52), .36, .16),
-     grass(150, (1.12, 1.0, .82), .85, .1), scrub(30, (98, 74, 62)), scrub(22, (88, 72, 60)), bramble(420, .55, .42)]
+# December mix from the site photos: bramble about half dead leaf, dead straw with a little green left in it, bare brown stems
+P = [bramble(1300, .7, .86), bramble(900, .45, .7), grass(170, (.96, .84, .6), .5), grass(120, (1.02, .88, .68), .36, .16),
+     grass(150, (1.0, .84, .64), .85, .1), scrub(30, (100, 80, 68)), scrub(22, (94, 80, 68)), bramble(300, .2, .42)]
 sheet = np.concatenate([np.concatenate([c[..., [2, 1, 0, 3]] for c in P[r:r + 4]], 1) for r in (0, 4)])
 cv2.imwrite(OUT + '/plants.webp', sheet, [cv2.IMWRITE_WEBP_QUALITY, 82])
 
