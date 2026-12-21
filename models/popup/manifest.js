@@ -311,15 +311,37 @@ export const POPUP_MODELS = [
   "n": "Car (hatchback)",
   "s": "4.3 × 1.8 m",
   "size": [
-   4.32,
-   1.46,
-   2.04
+   4.34,
+   1.48,
+   2.12
   ],
-  "spec": "VW Golf Mk8: 4.284 L x 1.789 W x 1.456 H m, wheelbase 2.636 m",
+  "spec": "VW Golf Mk8: 4.284 L x 1.789 W x 1.456 H m, wheelbase 2.636 m, 205/55 R16",
   "facing": "Long side along X, bonnet +X. Origin: ground, centre.",
   "replaces": "car",
-  "tris": 1694,
-  "kb": 27.7
+  "variants": [
+   {
+    "n": "Silver",
+    "color": "#9a9fa4"
+   },
+   {
+    "n": "Dark grey",
+    "color": "#45494e"
+   },
+   {
+    "n": "Navy",
+    "color": "#1d2a47"
+   },
+   {
+    "n": "White",
+    "color": "#eeeeea"
+   },
+   {
+    "n": "Red",
+    "color": "#9a1a1a"
+   }
+  ],
+  "tris": 4224,
+  "kb": 42
  },
  {
   "key": "van",
@@ -327,14 +349,36 @@ export const POPUP_MODELS = [
   "n": "Van (Transit Custom size)",
   "s": "5.0 × 2.0 m",
   "size": [
-   5.03,
-   1.97,
-   2.32
+   5.06,
+   2,
+   2.38
   ],
   "spec": "Ford Transit Custom L1H1: about 4.97 L x 1.99 W (excl. mirrors) x 1.97 H m, wheelbase 2.93 m",
   "facing": "Long side along X, bonnet +X. Origin: ground, centre.",
   "replaces": "van",
-  "tris": 1668,
-  "kb": 26.8
+  "variants": [
+   {
+    "n": "White",
+    "color": "#eeeeea"
+   },
+   {
+    "n": "Silver",
+    "color": "#9a9fa4"
+   },
+   {
+    "n": "Dark grey",
+    "color": "#45494e"
+   },
+   {
+    "n": "Navy",
+    "color": "#1d2a47"
+   },
+   {
+    "n": "Red",
+    "color": "#9a1a1a"
+   }
+  ],
+  "tris": 4660,
+  "kb": 42.8
  }
 ];
