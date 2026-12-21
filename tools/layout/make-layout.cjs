@@ -85,7 +85,7 @@ function check(name,L){const out=[];const PLAT=new Set(['deck','boardwalk']),FLA
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
   if(!PLAT.has(s2.k))posts.forEach(p=>{if(sat(s2.P,p))out.push(`hits a canopy post: ${tag(s2)}`)});
   if(!PLAT.has(s2.k))doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
-  for(const [x,z,h] of pl.trees){const r=PLAT.has(s2.k)?.5:1.0;if(sat(s2.P,sq(x,z,r)))out.push(`within ${r} m of a tree at ${x},${z}: ${tag(s2)}`)}
+  for(const [x,z] of [...pl.trees,...(pl.belt||[])]){const r=PLAT.has(s2.k)?.5:1.0;if(sat(s2.P,sq(x,z,r)))out.push(`within ${r} m of a tree at ${x},${z}: ${tag(s2)}`)}
   for(const [m,x,z] of props){if(sat(s2.P,sq(x,z,m==='mural_wall'?3.7:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
   if(BOUND&&!s2.P.every(p=>inPoly(p,BOUND)))out.push(`outside the boundary: ${tag(s2)}`);
   if(hard&&['car','van'].includes(s2.k)&&!s2.P.every(p=>hard(p[0],p[1])>.62))out.push(`not fully on hard standing: ${tag(s2)}`)}
