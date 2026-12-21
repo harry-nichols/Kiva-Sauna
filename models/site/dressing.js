@@ -15,7 +15,7 @@ const TILE = 40;
 const SINK = new Set(['boulder_01', 'rock_07']);
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json?v=9', BASE)).then(r => r.json());
+  const layout = await fetch(new URL('layout.json?v=10', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = matchMedia('(pointer: coarse)').matches;
