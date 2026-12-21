@@ -117,15 +117,16 @@
 </dialog>
 <script src="ui.js?v=5"></script>
 <script src="config.js?v=2"></script>
+<!-- Browsers keep these files for 10 minutes: raise ?v= here, in library.js and in dressing.js when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js';
-import {registerScreens} from './noise/screens.js';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js';
+import {registerPopupModels} from './models/popup/library.js?v=8';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=8';
+import {registerScreens} from './noise/screens.js?v=1';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -177,11 +178,11 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  settleAll();
  buildSurfaces();buildFence();
  // Road noise heatmap and before/after panel
- import('./noise/noise.js').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=1').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=9').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -449,9 +450,9 @@ const fenceMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:
  vertexShader:'attribute float alpha; varying float vA; void main(){ vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
  fragmentShader:'uniform vec3 color; varying float vA; void main(){ gl_FragColor = vec4(color, vA); }'});
 const edgeMat=new THREE.LineBasicMaterial({color:0x9be15d,transparent:true,opacity:.95});
-function buildFence(){outline.clear();const BAND=4,pts=[];
+function buildFence(){outline.clear();const BAND=2,pts=[];
  BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;pts.push(new THREE.Vector3(x,heightAt(x,z),z))}});
- const pos=[],al=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length];pos.push(a.x,a.y-.5,a.z,b.x,b.y-.5,b.z,b.x,b.y+BAND,b.z,a.x,a.y-.5,a.z,b.x,b.y+BAND,b.z,a.x,a.y+BAND,a.z);al.push(.8,.8,.08,.8,.08,.08)});
+ const pos=[],al=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length];pos.push(a.x,a.y-.5,a.z,b.x,b.y-.5,b.z,b.x,b.y+BAND,b.z,a.x,a.y-.5,a.z,b.x,b.y+BAND,b.z,a.x,a.y+BAND,a.z);al.push(.3,.3,0,.3,0,0)});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('alpha',new THREE.Float32BufferAttribute(al,1));outline.add(new THREE.Mesh(g,fenceMat));
  outline.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(p=>p.clone().setY(p.y+.25))),edgeMat))}
 buildFence();setTimeout(buildFence,3000);
@@ -489,7 +490,9 @@ async function startTiles(token){
 // Line the map's ground up with the LiDAR ground at an open point in the yard
 const groundRay=new THREE.Raycaster();
 setInterval(()=>{clipOurs(true);if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
- const h=groundRay.intersectObject(tiles.group,true)[0];if(h){mapRoot.position.y-=h.point.y-heightAt(0,11);fixes++}
+ const h=groundRay.intersectObject(tiles.group,true)[0];if(h){const off=h.point.y-heightAt(0,11);
+  // Until the detailed tiles arrive the ray can hit a coarse globe tile kilometres out; correcting to that would throw the map out of sight
+  if(Math.abs(off)<80){mapRoot.position.y-=off;fixes++}}
  $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
 $('mapbtn').onclick=()=>{if(tiles){setPhotoreal(!photoreal);return}if(savedToken()){startTiles(savedToken());return}let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
 $('mapx').onclick=()=>$('mapdlg').close();

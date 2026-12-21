@@ -312,15 +312,16 @@ export function standingPlant(kind, h, w) {
   return g;
 }
 
-/* ---- Keeps movement smooth: drops the render resolution a step if a device can't hold about 35 frames a second ---- */
+/* ---- Keeps movement smooth: lowers the render resolution a step on a device that can't hold about 24 frames a second ----
+   Displays and embedded views capped at 30 frames a second are not slow, and loading stutters don't count. */
 export function keepSmooth(renderer) {
-  let last = 0, slow = 0, n = 0;
+  const start = performance.now(); let last = start, slow = 0, n = 0;
   return () => {
     const now = performance.now(), dt = now - last; last = now;
-    if (dt > 250) return;                                     // tab was hidden, or something was loading
-    n++; if (dt > 29) slow++;
+    if (now - start < 15000 || dt > 250) return;
+    n++; if (dt > 42) slow++;
     if (n < 90) return;
-    if (slow > 55 && renderer.getPixelRatio() > .8) renderer.setPixelRatio(Math.max(.75, renderer.getPixelRatio() - .25));
+    if (slow > 60 && renderer.getPixelRatio() > .8) renderer.setPixelRatio(Math.max(.75, renderer.getPixelRatio() - .25));
     n = slow = 0;
   };
 }

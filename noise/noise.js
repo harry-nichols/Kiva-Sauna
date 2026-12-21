@@ -1,6 +1,6 @@
 // Road noise layer: a heatmap over the ground, and a panel comparing today with the screens in the current layout.
 // The estimate itself is in model.js; the starting levels are Defra's 2022 road noise map (defra-laeq16h.json).
-import {EAR, roadSources, change, levelToday, screenLine} from './model.js';
+import {EAR, roadSources, change, levelToday, screenLine} from './model.js?v=1';
 
 const BASE = new URL('./', import.meta.url);
 // One warm hue, pale (quiet) to dark (loud), in 3 dB steps
@@ -16,7 +16,7 @@ const TRY = {
 
 export async function initNoise({THREE, scene, LIB, objects, heightAt, road, shed, shedAngle, lidarParts, add, persist}) {
   const $ = id => document.getElementById(id), btns = [$('noisebtn'), $('noisemenu')];
-  document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${new URL('noise.css', BASE).href}">`);
+  document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${new URL('noise.css?v=1', BASE).href}">`);
   let grid = null, sources = null, mesh = null, tex = null, on = false, view = 'after', trial = null, job = 0, last = '';
 
   const panel = document.createElement('section');
