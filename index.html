@@ -71,6 +71,7 @@
 <div id="menu" class="glass" popover>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
+ <button id="earlier" style="display:none" title="Swap back to the layout this browser had saved before the site's layouts were updated"><svg><use href="#i-load"/></svg>Restore my earlier layout</button>
  <hr>
  <button id="mapset"><svg><use href="#i-key"/></svg>Map settings</button>
 </div>
@@ -137,10 +138,10 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=10';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=10';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=10';
-import {registerScreens} from './noise/screens.js?v=2';
+import {registerPopupModels} from './models/popup/library.js?v=11';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=11';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=11';
+import {registerScreens} from './noise/screens.js?v=3';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -197,7 +198,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=10').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=11').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -412,7 +413,7 @@ function keyMove(){const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);
  if(turn){const a=-turn*1.4*dt,o=walking?camera.position:orbit.target,p=walking?orbit.target:camera.position;const v=p.clone().sub(o).applyAxisAngle(kup,walking?a:-a);p.copy(o).add(v)}}
 
 /* ---- Phases and save / load ---- */
-const KEY='sauna-site-layout-v5',OLD='sauna-site-layout-v1';
+const KEY='sauna-site-layout-v5',OLD='sauna-site-layout-v1',BEFORE=['sauna-site-layout-v4','sauna-site-layout-v3','sauna-site-layout-v2'],BACKUP='sauna-site-layout-backup';
 const DEFAULTS={
  current:[],
  // Phase 1 and Phase 2 follow Harry's concept render: decked canopy with seating, boardwalk to the plunge deck, horsebox saunas past the east end
@@ -422,7 +423,12 @@ const DEFAULTS={
 let phase='phase1';const layouts={};
 const snap=()=>objects.filter(o=>LIB[o.userData.kind]).map(o=>({id:o.userData.id,kind:o.userData.kind,x:+o.position.x.toFixed(2),z:+o.position.z.toFixed(2),r:+o.rotation.y.toFixed(3),s:o.scale.toArray().map(n=>+n.toFixed(3))}));
 const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()}});
-function persist(){clearPlants();layouts[phase]=snap();try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts}))}catch(e){}}
+// Only phases the viewer has changed are saved. An untouched phase always follows the site's current layout, so updating
+// the layouts here never overwrites someone's own arrangement and needs no change of storage key.
+const untouched=(k,list)=>{const d=DEFAULTS[k];return !!d&&Array.isArray(list)&&list.length===d.length&&list.every((o,i)=>{const [kind,x,z,r=0]=d[i];
+ return o.kind===kind&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02&&Math.abs((+o.r||0)-r)<.005&&(!Array.isArray(o.s)||o.s.every(n=>Math.abs(n-1)<.002))})};
+function persist(){clearPlants();layouts[phase]=snap();const mine={};for(const k in layouts)if(!untouched(k,layouts[k]))mine[k]=layouts[k];
+ try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts:mine}))}catch(e){}}
 function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
  (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants()}
 /* ---- Woodchip ground for the pop-up phases, and clearing: no grass or undergrowth pokes through woodchip or pop-up objects ---- */
@@ -475,6 +481,11 @@ $('glb').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.creat
 
 // Start where the viewer left off, or with the sample phases
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+// A layout saved before the last layout update is kept as a backup (never replaced by a later one) and can be swapped back from the menu
+try{if(!saved&&!localStorage.getItem(BACKUP)){const k=BEFORE.find(k=>localStorage.getItem(k));if(k)localStorage.setItem(BACKUP,localStorage.getItem(k))}
+ if(localStorage.getItem(BACKUP))$('earlier').style.display=''}catch(e){}
+$('earlier').onclick=()=>{try{const txt=localStorage.getItem(BACKUP);if(!txt)return;const now=dump();for(const k in layouts)delete layouts[k];restore(txt);localStorage.setItem(BACKUP,now);
+ $('earlier').lastChild.textContent='Swap back to the other layout';$('menu').hidePopover?.()}catch(e){console.warn('Could not restore the earlier layout',e)}};
 try{if(saved)restore(saved);else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
  if(old){layouts.phase1=JSON.parse(old).objects;}setPhase('phase1')}}catch(e){setPhase('phase1')}
 
@@ -505,6 +516,15 @@ THREE.ShaderChunk.clipping_planes_fragment=`
  }
 #endif
 `;
+// Colour match with the Google map: the ground and plants inside the boundary are winter olive and straw, the map is summer green.
+// Warm (yellow-brown) colours are pulled toward the map's green and slightly darkened; greys such as tarmac stay as they are.
+THREE.ShaderChunk.dithering_fragment+=`
+#ifdef KIVA_GRADE
+ {float kw=max(gl_FragColor.r-gl_FragColor.b,0.);gl_FragColor.rgb=(gl_FragColor.rgb+vec3(-.55,.32,.42)*kw)*.9;}
+#endif
+`;
+const gradeGreens=()=>{const tag=m=>{if(!m.defines)m.defines={};if(!('KIVA_GRADE' in m.defines)){m.defines.KIVA_GRADE='';m.needsUpdate=true}};
+ scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(o===ground||m.userData.keepWhole)tag(m)})})};
 // One plane that never cuts anything: it only switches clipping on for the shader test above
 const clipPlanes=[new THREE.Plane(new THREE.Vector3(0,1,0),1e6)];
 renderer.localClippingEnabled=true;
@@ -556,7 +576,7 @@ async function startTiles(token){
 }
 // Line the map's ground up with the LiDAR ground at an open point in the yard
 const groundRay=new THREE.Raycaster();
-setInterval(()=>{clipOurs(true);if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
+setInterval(()=>{clipOurs(true);gradeGreens();if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
  const h=groundRay.intersectObject(tiles.group,true)[0];if(h){const off=h.point.y-heightAt(0,11);
   // Until the detailed tiles arrive the ray can hit a coarse globe tile kilometres out; correcting to that would throw the map out of sight
   if(Math.abs(off)<80){mapRoot.position.y-=off;fixes++}}
