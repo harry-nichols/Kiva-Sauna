@@ -1,8 +1,8 @@
 """Winter plant sprites for the site model.
   python3 make-plants.py <folder with Poly Haven <asset>_d.jpg and <asset>_a.png at 1k>
 trees.webp: 6 bare winter trees grown in code (birch x2, sapling x2, ash, ivy-clad ash), 512 x 1024 cells.
-plants.webp: 8 undergrowth sprites, 512 px cells; leaves and grass blades are Poly Haven CC0 scans (nettle_plant,
-shrub_03, weed_plant_02, grass_medium_02), arranged here to look like the bramble, moss-edge grass and scrub in the photos."""
+plants.webp: 12 undergrowth sprites, 512 px cells: bramble tangles (leaves are the Poly Haven CC0 nettle_plant scan), dead grass, bare
+scrub and seed heads, drawn here to look like the ones in the site photos."""
 import os, sys
 import cv2
 import numpy as np
@@ -135,69 +135,102 @@ def parts(asset, lo, hi):
 LEAF = parts('nettle_plant', 1500, 30000)
 for l in LEAF:   # bramble leaves are duller and bluer than the nettle scan
     g = l[..., :3].astype(float).mean(2, keepdims=True); l[..., :3] = np.clip((g + (l[..., :3] - g) * .75) * [.95, 1.05, 1.15] * 1.1, 0, 255)
-def blades():
-    a = cv2.imread(f'{SRC}/grass_medium_02_a.png', 0); d = cv2.imread(f'{SRC}/grass_medium_02_d.jpg')[..., ::-1]
-    n, lab, st, _ = cv2.connectedComponentsWithStats((a > 128).astype('uint8'))
-    return [np.dstack([d[y:y + h, x:x + w], (lab[y:y + h, x:x + w] == i) * 255]).astype('uint8') for i, (x, y, w, h, ar) in enumerate(st) if i and h > 300 and ar < 60000]
-BLADE = blades()
-for l in BLADE:
-    g = l[..., :3].astype(float).mean(2, keepdims=True); l[..., :3] = np.clip(g + (l[..., :3] - g) * .5, 0, 255)
-print('leaves', len(LEAF), 'blades', len(BLADE))
 N = 512 * 2
 
 
-def bramble(n, green, height):
-    rgb, al = np.zeros((N, N, 3), 'uint8'), np.zeros((N, N), 'uint8')
-    top = lambda x: height * np.sqrt(np.clip(1 - ((x - N / 2) / (N * .5)) ** 2, 0, 1))
-    def stems(m, dark):
-        for _ in range(m):
-            x = rng.uniform(.08, .92) * N; y = N; dx = rng.normal(0, 5); dy = -rng.uniform(14, 24); c = np.array([96, 62, 56]) * rng.uniform(.6, 1.2) * dark
-            for _ in range(rng.integers(20, 44)):
-                q = (x + dx, y + dy); cv2.line(rgb, (int(x), int(y)), (int(q[0]), int(q[1])), c.tolist(), 3); cv2.line(al, (int(x), int(y)), (int(q[0]), int(q[1])), 255, 3)
-                x, y = q; dy += .75; dx *= 1.03
-                if y > N: break
-    stems(40, .6)
+def curve(rgb, al, pts, w0, w1, c):   # a tapering stem or blade through the points, a little lighter along the top
+    n = len(pts)
+    for i in range(n - 1):
+        w = max(1, int(round(w0 + (w1 - w0) * i / n))); p, q = [tuple(int(v * 16) for v in pts[j]) for j in (i, i + 1)]
+        cv2.line(rgb, p, q, np.clip(c * (.85 + .3 * i / n), 0, 255).tolist(), w, cv2.LINE_8, 4); cv2.line(al, p, q, 255, w, cv2.LINE_8, 4)
+
+
+def spray(rgb, al, x, y, size, tint):   # bramble leaves grow in threes, on a short stalk
+    a = rng.uniform(0, 360)
+    for k in (-1, 0, 1):
+        t = np.radians(a + k * 75); paste(rgb, al, LEAF[rng.integers(len(LEAF))], x + np.sin(t) * size * .55, y - np.cos(t) * size * .55 * .7,
+                                          size * (1.1 if k == 0 else .9), -(a + k * 75) + rng.normal(0, 14), tint * rng.uniform(.85, 1.15), rng.uniform(.5, .95))
+
+
+def blade(rgb, al, x, h, lean, droop, w, c):
+    t = np.linspace(0, 1, 9); dx = lean * h * t + np.sign(lean) * droop * h * t ** 2.6
+    dx *= min(1, .47 * N * rng.uniform(.8, 1) / max(1, abs(x + dx[-1] - N / 2))) if abs(x + dx[-1] - N / 2) > .47 * N else 1; px = x + dx; py = N - h * (t - .55 * droop * t ** 3)
+    curve(rgb, al, list(zip(px, py)), w, 1, c)
+
+
+STRAW, DEAD, OLIVE = np.array([164., 139, 98]), np.array([116., 90, 64]), np.array([112., 116, 62])
+def grass(n, h, spread, mix, w=6, sheet=None):   # mix: shares of straw, dead brown and green
+    rgb, al = sheet or (np.zeros((N, N, 3), 'uint8'), np.zeros((N, N), 'uint8'))
     for i in range(n):
-        f = i / n; x = np.clip(rng.normal(.5, .24), .04, .96) * N; h = top(x) * N; y = N - rng.uniform(0, 1) ** .7 * h * (1 - .15 * f)
-        lit = (.35 + .65 * f) * (.6 + .55 * (N - y) / (height * N)) * rng.uniform(.75, 1.2)
-        t = np.array([.95, .88, .7]) if rng.random() < green else np.array([1.2, .84, .78])   # live leaves, or dead ones gone red-brown
-        if rng.random() < .012: t = np.array([2.1, 1.7, .5])
-        paste(rgb, al, LEAF[rng.integers(len(LEAF))], x, y, rng.uniform(26, 58), rng.uniform(0, 360), t * lit, rng.uniform(.5, 1))
-    stems(9, 1.1)
-    return finish(rgb, al, (512, 512))
+        c = [STRAW, DEAD, OLIVE][rng.choice(3, p=mix)] * (.5 + .55 * i / n) * rng.uniform(.8, 1.2)
+        off = rng.normal(0, spread); lean = off * 1.5 + rng.normal(0, .22)
+        blade(rgb, al, N / 2 + off * N, h * N * rng.uniform(.35, 1), lean, rng.uniform(0, .75), w * rng.uniform(.6, 1.2), c)
+    return rgb, al
 
 
-def grass(n, tint, hmax, spread=.13):
+def bramble(canes, leaf, live, height, dry=40):
+    """A tangle of arching canes: each springs up, bends over and comes down again, with leaves in threes along it. leaf: chance
+    of a spray at each step. live: share of green sprays. The outline is only the canes themselves, so it is ragged, never round."""
     rgb, al = np.zeros((N, N, 3), 'uint8'), np.zeros((N, N), 'uint8')
+    hump = [rng.uniform(.5, 1) for _ in range(6)]
+    rgb, al = grass(dry, height * .45, .3, (.35, .55, .1), 4, (rgb, al))
+    for i in range(canes):
+        f = i / canes; lit = .5 + .55 * f; d = rng.choice([-1, 1]); L = rng.uniform(.25, .7) * N; x0 = rng.uniform(.03, .97) * N
+        if not .02 * N < x0 + d * L < .98 * N: d = -d
+        if not .02 * N < x0 + d * L < .98 * N: L *= .4
+        H = height * N * np.interp((x0 + d * L * .5) / N, np.linspace(0, 1, 6), hump) * rng.uniform(.45, 1) * (1.1 - .35 * f)
+        pk, end, low = rng.uniform(.3, .55), rng.uniform(.05, .75), rng.uniform(0, .6) * (f > .25); t = np.linspace(0, 1, 18)
+        y = np.where(t < pk, 1 - (1 - low) * (1 - t / pk) ** 2, 1 - (1 - end) * ((t - pk) / (1 - pk)) ** 2) * H
+        x = x0 + d * L * t ** 1.15 + np.cumsum(rng.normal(0, 2.5, 18)); pts = list(zip(x, N - y))
+        c = (np.array([112., 78, 66]) if rng.random() < .45 else np.array([126., 108, 84])) * lit * rng.uniform(.75, 1.15)
+        curve(rgb, al, pts, rng.uniform(2.6, 4.6), 1.6, c)
+        for k in range(3, 18):
+            if rng.random() > leaf: continue
+            px, py = pts[k]; px += rng.normal(0, 13); py += rng.normal(4, 11)
+            if rng.random() < live: t3 = np.array([.95, .9, .72])
+            elif rng.random() < .05: t3 = np.array([2., 1.6, .55])
+            else: t3 = np.array([1.3, .86, .72])
+            spray(rgb, al, px, py, rng.uniform(26, 50), t3 * lit * (.75 + .4 * (N - py) / (height * N)) * 1.15)
+    return rgb, al
+
+
+def scrub(n, col, height=.95):   # fine upright twigs that keep dividing
+    rgb, al = np.zeros((N, N, 3), 'uint8'), np.zeros((N, N), 'uint8')
+    def tw(x, y, a, L, w, lv, c):
+        m = 8; pts = [(x, y)]; kids = []
+        for k in range(m):
+            a += rng.normal(0, .09) - a * .03; x, y = x + np.sin(a) * L / m, y - np.cos(a) * L / m; pts.append((x, y))
+            if lv < 3 and k > 0 and rng.random() < (.62, .6, .5)[lv]: kids.append((x, y, a + rng.choice([-1, 1]) * rng.uniform(.3, .7), L * (1 - k / m * .55) * rng.uniform(.35, .55), k))
+        curve(rgb, al, pts, w, max(1.6, w * .5), c * (1 + .1 * lv))
+        for (kx, ky, ka, kl, k) in kids: tw(kx, ky, ka, kl, max(1.8, w * .6), lv + 1, c * rng.uniform(.85, 1.12))
+    for i in range(n): tw(N * (.5 + rng.normal(0, .07)), N, rng.normal(0, .38), N * height * rng.uniform(.5, .8), 5.5, 0, np.array(col, float) * (.6 + .5 * i / n) * rng.uniform(.85, 1.15))
+    return rgb, al
+
+
+def weeds(n, h):   # last summer's dock and willowherb: dead upright stems with dark seed heads, in dry grass
+    sheet = grass(130, h * .5, .16, (.5, .4, .1), 5)
+    rgb, al = sheet
     for i in range(n):
-        s = BLADE[rng.integers(len(BLADE))]; h = hmax * N * rng.uniform(.4, 1); lean = rng.normal(0, 24)
-        x = N / 2 + rng.normal(0, spread) * N; lit = .5 + .7 * i / n
-        ang = np.radians(lean); cx, cy = x - np.sin(ang) * h / 2, N - np.cos(ang) * h / 2
-        w = max(3, h * s.shape[1] / s.shape[0] * .45); t = cv2.resize(s, (max(4, int(w)), int(h)), interpolation=cv2.INTER_AREA)
-        paste(rgb, al, t, cx, cy, h, lean, np.array(tint) * lit * rng.uniform(.8, 1.2))
-    return finish(rgb, al, (512, 512))
+        x = N * (.5 + rng.normal(0, .16)); H = h * N * rng.uniform(.6, 1); a = rng.normal(0, .09); c = np.array([116., 78, 54]) * rng.uniform(.65, 1.1)
+        t = np.linspace(0, 1, 10); X, Y = x + a * H * t + rng.normal(0, 2, 10), N - H * t; curve(rgb, al, list(zip(X, Y)), 5, 2, c)
+        for _ in range(90):
+            f = rng.uniform(.55, 1); k = 15 * (1.15 - f) * 2; q = (int(np.interp(f, t, X) + rng.normal(0, k)), int(N - H * f + rng.normal(0, 5)))
+            cv2.circle(rgb, q, int(rng.integers(2, 5)), (c * rng.uniform(.6, 1.2)).tolist(), -1); cv2.circle(al, q, 3, 255, -1)
+    return sheet
 
 
-def scrub(n, col):
-    rgb, al = np.zeros((N, N, 3), 'uint8'), np.zeros((N, N), 'uint8')
-    def tw(x, y, a, L, w, lv):
-        c = np.array(col) * rng.uniform(.55, 1.15)
-        for _ in range(7):
-            a += rng.normal(0, .1); q = (x + np.sin(a) * L / 7, y - np.cos(a) * L / 7)
-            for im, cc in ((rgb, c.tolist()), (al, 255)): cv2.line(im, (int(x), int(y)), (int(q[0]), int(q[1])), cc, max(2, int(w)))
-            x, y = q
-            if lv < 2 and rng.random() < .75: tw(x, y, a + rng.choice([-1, 1]) * rng.uniform(.35, .75), L * .45, w * .6, lv + 1)
-    for _ in range(n): tw(N * (.5 + rng.normal(0, .06)), N, rng.normal(0, .42), N * rng.uniform(.5, .95), 6, 0)
-    return finish(rgb, al, (512, 512))
-
-
-# December mix from the site photos: bramble about half dead leaf, dead straw with a little green left in it, bare brown stems
-P = [bramble(1300, .7, .86), bramble(900, .45, .7), grass(170, (.96, .84, .6), .5), grass(120, (1.02, .88, .68), .36, .16),
-     grass(150, (1.0, .84, .64), .85, .1), scrub(30, (100, 80, 68)), scrub(22, (94, 80, 68)), bramble(300, .2, .42)]
-sheet = np.concatenate([np.concatenate([c[..., [2, 1, 0, 3]] for c in P[r:r + 4]], 1) for r in (0, 4)])
-cv2.imwrite(OUT + '/plants.webp', sheet, [cv2.IMWRITE_WEBP_QUALITY, 82])
+# December mix from the site photos. Cells 8 to 11 are second versions of 0, 1, 7 and 4 so the same bush doesn't repeat (realism.js picks).
+small = lambda p: finish(*p, (512, 512))
+P = [small(p) for p in (bramble(100, .5, .46, .85), bramble(85, .42, .32, .6), grass(300, .5, .1, (.42, .3, .28)), grass(260, .36, .14, (.55, .33, .12)),
+     grass(260, .85, .07, (.68, .27, .05)), scrub(15, (92, 76, 62)), scrub(11, (84, 70, 60)), bramble(70, .2, .15, .42),
+     bramble(90, .42, .36, .78), bramble(95, .5, .46, .55), bramble(80, .13, .1, .5, 90), weeds(9, .92))]
+sheet = np.concatenate([np.concatenate([c[..., [2, 1, 0, 3]] for c in P[r:r + 4]], 1) for r in (0, 4, 8)])
+cv2.imwrite(OUT + '/plants.webp', sheet, [cv2.IMWRITE_WEBP_QUALITY, 80])
+prev = np.full((*sheet.shape[:2], 3), (120, 130, 140), 'float32'); m = sheet[..., 3:] / 255.
+if len(sys.argv) > 2: cv2.imwrite(sys.argv[2], prev * (1 - m) + sheet[..., :3] * m)   # preview on grey
 
 # where the top of each sprite sits in its cell, so plants.js can scale them to surveyed heights
 top = lambda c: float(1 - np.argmax((c[..., 3] > 90).sum(1) > 1) / c.shape[0])
+topmost = lambda c: float(1 - np.argmax((c[..., 3] > 90).sum(1) > 14) / c.shape[0])   # ignores the odd stray cane
 import json
-json.dump({'trees': [round(top(c), 3) for c in cells], 'plants': [round(top(c), 3) for c in P]}, open(OUT + '/sprites.json', 'w'))
+json.dump({'trees': [round(top(c), 3) for c in cells], 'plants': [round(topmost(c), 3) for c in P]}, open(OUT + '/sprites.json', 'w'))
