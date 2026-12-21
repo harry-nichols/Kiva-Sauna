@@ -17,6 +17,8 @@ const canopyLights=[-4.65,-1.55,1.55,4.65].flatMap(x=>[W('festoon_bay',x,3.4),W(
 const seating=[W('rug',-4.6,5.0),W('lowtable',-4.6,5.0),W('chair',-5.85,5.0,H),W('chair',-3.35,5.0,-H),
  W('rug',1.6,5.0),W('lowtable',1.6,5.0),W('chair',0.35,5.0,H),W('chair',2.85,5.0,-H),
  W('bench',-5.4,3.15),W('bench',3.2,3.15),W('bench',4.7,5.6)];
+// cycle parking on the yard slab by the west gable, where people arrive from the car park
+const bikes=[W('bikerack',-9.2,0.3),W('bike',-9.2,-0.2),W('bike',-9.2,0.8,PI)];
 const signA=['sign',-22.5,-13.5,-2.36];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
 const p1=[...canopyDeck,...canopyLights,...seating,
@@ -25,7 +27,7 @@ const p1=[...canopyDeck,...canopyLights,...seating,
  W('boardwalk',11.7,8.9),
  // the two hired Wildwood saunas: doors and ramps face each other across the gap the boardwalk leads into
  W('sauna_blue',13.7,4.1,H),W('sauna_black',13.7,13.3,-H),W('woodstore',16.2,8.9,-H),
- signA,...bays([-45.5,-42.7,-39.9],-33.0,H),
+ signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),
  W('person',5.1,7.4),...interior];
 const C=[-3.8,15.2],RR=2.4;
 const fire=[W('firepit',...C),...[0,1,2,3,4,5].map(i=>{const a=i*PI/3+.5;return W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)}),W('festoon',C[0],C[1]-3.7),W('festoon',C[0],C[1]+3.7),W('woodstore',C[0]-4.3,C[1],H)];
@@ -41,7 +43,7 @@ const p2=[...canopyDeck,...[-4.9,-1.9,1.1,4.1].map(x=>W('deck',x,7.4)),...canopy
  W('sauna_blue',17.6,1.9,H),W('sauna_black',17.6,11.1,-H),W('trailer',17.6,17.6,-H),W('woodstore',14.3,-1.3),
  W('boardwalk',11,15.5,H),W('boardwalk',11,17.9,H),W('barrel',8.8,17.2,H),W('barrel',13.2,17.2,H),
  ...fire,W('table',-9.6,10.6),W('tree',3.6,21.6),W('tree',-6.5,22),
- signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),
+ signA,...bikes,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),
  ...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H,['car','car','car','car','van']),...bays([-44,-41.2,-38.4,-35.6],-24.6,-H),
  W('person',6.8,7.4),W('person',-0.6,12.2),W('person',11,12),...interior];
 // woodchip areas, shed-local
@@ -53,7 +55,7 @@ const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.4,.4,0,0]});
 SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
-SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
+SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
 const rect=([k,x,z,r=0])=>{const [w,d,ox,oz]=SZ[k];const cr=Math.cos(r),sr=Math.sin(r);const cx=x+ox*cr+oz*sr,cz=z-ox*sr+oz*cr;
  return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[cx+a*cr+b*sr,cz-a*sr+b*cr])};
 const sq=(x,z,h,r=0)=>{const cr=Math.cos(r),sr=Math.sin(r);return [[-h,-h],[h,-h],[h,h],[-h,h]].map(([a,b])=>[x+a*cr+b*sr,z-a*sr+b*cr])};
@@ -76,7 +78,7 @@ function check(name,L){const out=[];const PLAT=new Set(['deck','boardwalk']),FLA
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
  const tag=s=>`${s.k}@${toLocal(s.o[1],s.o[2]).map(v=>v.toFixed(1))}`;
  for(let a=0;a<plats.length;a++)for(let b=a+1;b<plats.length;b++)if(sat(plats[a].P,plats[b].P))out.push(`platforms overlap: ${tag(plats[a])} / ${tag(plats[b])}`);
- for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
+ for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k!==things[b].k&&[things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
  for(const t of things){const on=t.P.map(p=>plats.some(q=>inPoly(p,q.P)));const touching=plats.some(q=>sat(t.P,q.P));
   if(touching&&!on.every(Boolean)&&!['person','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
  for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside)continue;
