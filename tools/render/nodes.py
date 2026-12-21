@@ -84,7 +84,7 @@ def ground(masks, tex):
     yc = n.mix(n.math('MULTIPLY', spot, .62), yc, (.36, .36, .31))
     cc = n.mix(1., n.hsv(conc[0], s=.6, v=1.15), n.ramp(n.noise(M, 1.3, 6., .65), (.3, (.70, .64, .56)), (.52, (1.0, .95, .87)), (.72, (1.3, 1.24, 1.13))), 'MULTIPLY')
     gc = n.mix(n.ramp(mid, (.35, 0.), (.7, 1.)), n.hsv(soil[0], v=.7), n.mix(1., n.hsv(grass[0], s=.8, v=.55), (.72, .86, .5), 'MULTIPLY'))
-    lc = n.hsv(leaves[0], s=.75, v=.42); lc = n.mix(n.ramp(big, (.35, 0.), (.65, 1.)), lc, n.hsv(soil[0], v=.85))
+    lc = n.mix(n.ramp(mid, (.35, 0.), (.65, .8)), n.mix(1., n.hsv(mossy[0], s=.8, v=.42), (.75, .95, .8), 'MULTIPLY'), n.hsv(leaves[0], s=.6, v=.22))   # dark green ground cover over old leaves
     mc = n.hsv(mossy[0], s=.85, v=.62); ch = n.hsv(chips[0], s=.80, v=2.7)
     col = n.mix(litter, gc, lc); col = n.mix(trail, col, n.mix(.5, col, mc)); col = n.mix(hard, col, yc); col = n.mix(slab, col, cc)
     col = n.mix(n.math('MULTIPLY', crack, .85), col, (.018, .018, .014)); col = n.mix(moss, col, mc); col = n.mix(chip, col, ch)

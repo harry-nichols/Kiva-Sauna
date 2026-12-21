@@ -15,7 +15,7 @@ from mathutils import Matrix, Vector
 
 import nodes as MAT
 import plants as P
-from ground import Site, signed, smooth
+from ground import REPO, Site, signed, smooth
 
 ap = argparse.ArgumentParser()
 for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', '')):
@@ -219,16 +219,18 @@ def scatter(name, meshes, x, y, z, turn, scale, idx=None, tilt=0.):
 
 
 # ---- Trees and undergrowth at their surveyed places
-plan = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../models/realism/planting.json')))
+plan = json.load(open(os.path.join(REPO, 'models/realism/planting.json')))
 white = MAT.bark('birch bark', (.045, .038, .032), (.50, .47, .41), 1.5, True); twig = MAT.bark('birch twigs', (.050, .026, .020), (.115, .066, .050), 2.); grey = MAT.bark('grey bark', (.055, .048, .036), (.19, .17, .135), 2.5); limbs = MAT.bark('grey twigs', (.060, .046, .034), (.15, .118, .088), 2.)
 ivy = MAT.foliage('ivy', ((.0, (.010, .024, .007)), (.6, (.024, .055, .013)), (1., (.060, .095, .025))), .18, .35)
-brleaf = MAT.foliage('bramble leaves', ((.0, (.028, .052, .014)), (.30, (.060, .088, .024)), (.52, (.155, .118, .040)), (.80, (.165, .078, .036)), (1., (.38, .27, .06))), .35, .45)
-cane = MAT.foliage('bramble canes', ((.0, (.07, .028, .025)), (1., (.15, .10, .06))), 0.); blade = MAT.foliage('grass', ((.0, (.045, .090, .014)), (.5, (.115, .150, .028)), (.72, (.24, .20, .075)), (1., (.42, .32, .155))), .4, .5, .45)
-straw = MAT.foliage('dry grass', ((.0, (.10, .10, .03)), (.35, (.27, .20, .09)), (1., (.46, .35, .18))), .4, .55, .3)
-birches = [P.birch(f'birch{k}', np.random.default_rng(10 + k), [white, twig], stems=1 if k < 3 else 2) for k in range(5)]
-poles = [P.birch(f'pole{k}', np.random.default_rng(20 + k), [white if k % 2 else grey, twig], first=.42, full=.42) for k in range(6)]
-multi = [P.birch(f'multi{k}', np.random.default_rng(30 + k), [grey, limbs], first=.3, full=.45, stems=4) for k in range(3)]
-oaks = [P.broadleaf(f'oak{k}', np.random.default_rng(40 + k), [grey, limbs], h=10.) for k in range(4)]; ivied = [P.broadleaf(f'ivied{k}', np.random.default_rng(50 + k), [grey, limbs, ivy], h=10., ivy=15000) for k in range(3)]
+brleaf = MAT.foliage('bramble leaves', ((.0, (.022, .054, .013)), (.45, (.048, .098, .022)), (.88, (.090, .145, .034)), (.96, (.14, .13, .045)), (1., (.17, .085, .04))), .35, .45)
+cane = MAT.foliage('bramble canes', ((.0, (.07, .028, .025)), (1., (.15, .10, .06))), 0.); blade = MAT.foliage('grass', ((.0, (.040, .088, .014)), (.6, (.095, .145, .027)), (.88, (.17, .19, .055)), (1., (.36, .30, .14))), .4, .5, .45)
+straw = MAT.foliage('dry grass', ((.0, (.055, .095, .018)), (.55, (.12, .16, .038)), (.85, (.24, .23, .085)), (1., (.42, .34, .16))), .4, .55, .3)
+green = lambda name, lo, mid, hi: MAT.foliage(name, ((.0, lo), (.55, mid), (1., hi)), .42, .42)
+birchleaf = green('birch leaves', (.050, .090, .018), (.092, .145, .030), (.17, .22, .050)); youngleaf = green('sapling leaves', (.038, .078, .016), (.072, .125, .027), (.13, .185, .042)); ashleaf = green('ash and oak leaves', (.026, .060, .013), (.056, .105, .024), (.11, .165, .038)); scrubleaf = green('scrub leaves', (.030, .064, .014), (.062, .112, .026), (.12, .17, .045))
+birches = [P.birch(f'birch{k}', np.random.default_rng(10 + k), [white, twig, birchleaf], leaves=24000, stems=1 if k < 3 else 2) for k in range(5)]
+poles = [P.birch(f'pole{k}', np.random.default_rng(20 + k), [white if k % 2 else grey, twig, birchleaf], first=.42, full=.42, leaves=9000) for k in range(6)]
+multi = [P.birch(f'multi{k}', np.random.default_rng(30 + k), [grey, limbs, youngleaf], first=.12, full=.5, stems=4, leaves=26000) for k in range(3)]
+oaks = [P.broadleaf(f'oak{k}', np.random.default_rng(40 + k), [grey, limbs, ashleaf], h=10., leaves=34000) for k in range(4)]; ivied = [P.broadleaf(f'ivied{k}', np.random.default_rng(50 + k), [grey, limbs, ivy, ashleaf], h=10., ivy=12000, leaves=24000) for k in range(3)]
 trees = birches + poles + multi + oaks + ivied; group = {0: (0, 5), 1: (0, 5), 2: (11, 14), 3: (11, 14), 4: (14, 18), 5: (18, 21), 9: (5, 11)}
 rows = [(x, z, h, k) for x, z, h, k, *_ in plan['trees']]
 reserve = [(8, -14), (30, -9), (30, 29), (9, 29), (6, 10)] if args.phase == 'phase2' else None   # RESERVE_VIEW in index.html: the Vision thins the birch here to show the Old Sneed Park hillside
@@ -246,7 +248,7 @@ keep = ~bare(R[:, 0], R[:, 1], .9) & (np.hypot(R[:, 0] - cx, R[:, 1] - cz) > 5.)
 idx = np.array([rng.integers(*group[int(k)]) for k in R[:, 3]]); s = R[:, 2] / 10.
 scatter('trees', trees, R[:, 0], site.height(R[:, 0], R[:, 1]), R[:, 1], rng.uniform(0, 6.28, len(R)), np.stack([s ** .8, s ** .8, s], 1), idx, .03); say('trees', len(R))
 
-mounds = [P.bramble(f'bramble{k}', np.random.default_rng(60 + k), [cane, brleaf], canes=60, leaves=24) for k in range(5)]; bushes = [P.scrub(f'scrub{k}', np.random.default_rng(70 + k), [twig if k % 2 else limbs]) for k in range(4)]
+mounds = [P.bramble(f'bramble{k}', np.random.default_rng(60 + k), [cane, brleaf], canes=60, leaves=24) for k in range(5)]; bushes = [P.scrub(f'scrub{k}', np.random.default_rng(70 + k), [twig if k % 2 else limbs, scrubleaf], leaves=6500) for k in range(4)]
 tufts = [P.tuft(f'tuft{k}', np.random.default_rng(80 + k), [blade], h=.25, blades=150) for k in range(5)]; tall = [P.tuft(f'tall{k}', np.random.default_rng(90 + k), [straw], h=.9, blades=200, spread=.2, flop=.8, width=.004) for k in range(3)]
 U = np.array([(r[0], r[1], r[2], r[3]) for key in ('under', 'bank', 'bankDeep') for r in plan[key]], float); extra = U[(U[:, 1] > 8) | (U[:, 0] > 8)]; extra = np.concatenate([extra + np.c_[rng.normal(0, .9, (len(extra), 2)), np.zeros((len(extra), 2))] for _ in range(2)]); U = np.concatenate([U, extra])
 reach = np.where(np.isin(U[:, 3], (0, 1, 7, 8, 9, 10)), np.maximum(U[:, 2], .55) * .95, .5)   # how far each mound spreads
@@ -256,7 +258,7 @@ for name, lib, kinds, size in (('brambles', mounds, (0, 1, 7, 8, 9, 10), 1.), ('
 
 # The Vision's wild planting, the grass along the willow wall and the planted roofs
 sedge = [P.tuft(f'sedge{k}', np.random.default_rng(140 + k), [MAT.foliage('sedge', ((.0, (.018, .045, .010)), (1., (.075, .125, .030))), .35, .4)], h=.6, blades=170, spread=.12, flop=.95, width=.005) for k in range(2)]
-red = MAT.foliage('dogwood stems', ((.0, (.17, .022, .014)), (1., (.33, .065, .028))), 0., .5); dogwood = [P.scrub(f'dogwood{k}', np.random.default_rng(150 + k), [red], h=1.8, stems=16) for k in range(2)]
+red = MAT.foliage('dogwood stems', ((.0, (.17, .022, .014)), (1., (.33, .065, .028))), 0., .5); dogwood = [P.scrub(f'dogwood{k}', np.random.default_rng(150 + k), [red, scrubleaf], h=1.8, stems=16, leaves=3500) for k in range(2)]
 wild = {'wild_meadow': (tall, 7, 1.1, (.55, 1.05)), 'wild_sedge': (sedge, 8, .9, (.6, 1.1)), 'wild_dogwood': (dogwood, 3, .55, (.75, 1.1)), 'wild_hazel': (bushes, 4, .6, (1.3, 1.9))}
 for name, (lib, count, spread, (a, b)) in wild.items():
     at = np.array([(x, z) for kind, x, y, z, turn in layout if kind == name for _ in range(count)])
@@ -272,17 +274,17 @@ def points(n, reach):
 
 
 x, z, r = points(90000, 42); hard, litter, trail = site.at(0, 0, x, z), site.at(0, 2, x, z), site.at(2, 1, x, z); edge = (hard > .08) & (hard < .8)
-q = (rng.random(len(x)) < np.where(edge, .9, np.where(hard > .5, .006, np.where(litter > .5, .16, .55)))) & ~bare(x, z, .1); x, z, hd = x[q], z[q], hard[q]
+q = (rng.random(len(x)) < np.where(edge, .9, np.where(hard > .5, .006, np.where(litter > .5, .45, .6)))) & ~bare(x, z, .1); x, z, hd = x[q], z[q], hard[q]
 scatter('grass', tufts, x, site.height(x, z), z, rng.uniform(0, 6.28, len(x)), rng.uniform(.45, 1.25, len(x)) * np.where(hd > .5, .55, 1), None, .12); say('grass', len(x))
 dead = MAT.scattered('fallen leaves', ((.0, (.050, .026, .014)), (.35, (.135, .070, .032)), (.65, (.23, .135, .062)), (.85, (.30, .20, .10)), (1., (.36, .22, .045))), .6, .15); leaves = [P.fallen_leaf(f'leaf{k}', np.random.default_rng(100 + k), [dead], .075) for k in range(6)]
-x, z, r = points(120000, 24); litter, chip = site.at(0, 2, x, z), site.at(1, 0, x, z); q = (rng.random(len(x)) < np.where(litter > .4, .75, np.where(chip > .5, .012, .045))) & ~(signed(x, z, site.house) > -.05); x, z = x[q], z[q]
+x, z, r = points(120000, 24); litter, chip = site.at(0, 2, x, z), site.at(1, 0, x, z); q = (rng.random(len(x)) < np.where(litter > .4, .10, np.where(chip > .5, .006, .012))) & ~(signed(x, z, site.house) > -.05); x, z = x[q], z[q]
 scatter('fallen leaves', leaves, x, ground_y(x, z) + .004, z, rng.uniform(0, 6.28, len(x)), rng.uniform(.5, 1.25, len(x)), None, .22); say('leaves', len(x))
 cm = MAT.scattered('woodchip', ((.0, (.085, .050, .027)), (.3, (.20, .125, .068)), (.6, (.33, .225, .130)), (.85, (.46, .335, .205)), (1., (.60, .47, .31))), .85); chips = [P.chip(f'chip{k}', np.random.default_rng(120 + k), [cm]) for k in range(14)]
 x, z, r = points(900000 if site.chips else 0, 19) if site.chips else (np.empty(0),) * 3; q = rng.random(len(x)) < smooth(.25, .75, site.at(1, 0, x, z)) + .0; x, z = x[q], z[q]
 scatter('woodchip', chips, x, ground_y(x, z) + rng.uniform(.0, .014, len(x)), z, rng.uniform(0, 6.28, len(x)), rng.uniform(.8, 1.7, len(x)), None, .38); say('woodchip', len(x))
 
 # ---- Light: a real winter-afternoon sky (Poly Haven, CC0), a low sun in the south-west, the fire and the lamps
-w = bpy.data.worlds.new('sky'); scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); az, el = math.radians(214), math.radians(15); sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
+w = bpy.data.worlds.new('sky'); scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); az, el = math.radians(238), math.radians(27); sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
 co, mp, env, bg, wo = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexEnvironment', 'Background', 'OutputWorld')); env.image = bpy.data.images.load(TEX + '/wasteland_clouds_puresky.exr')
 mp.inputs['Rotation'].default_value[2] = -(.59875 - .5) * 2 * math.pi - math.atan2(sun_dir.y, sun_dir.x); bg.inputs['Strength'].default_value = .75
 for a, b in ((co.outputs[0], mp.inputs[0]), (mp.outputs[0], env.inputs[0]), (env.outputs[0], bg.inputs[0]), (bg.outputs[0], wo.inputs[0])): t.links.new(a, b)

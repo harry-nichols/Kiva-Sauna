@@ -7,7 +7,7 @@ import re
 import numpy as np
 from PIL import Image
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+REPO = os.environ.get('SITE_REPO') or os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))   # SITE_REPO: try another branch's planting
 RES = .05   # metres per mask pixel
 
 

@@ -63,7 +63,17 @@ def along(line, t):
     return line[i] + (line[i + 1] - line[i]) * (x - i), line[i + 1] - line[i]
 
 
-def birch(name, rng, mats, h=10., first=.22, full=1., stems=1):
+def in_leaf(name, rng, mats, T, leaves, size, twig=1):
+    """Turns the collected branches into a mesh, with leaves scattered along the twigs (the last material)."""
+    v, f, m, t = np.concatenate(T.v), [np.concatenate(T.f)], np.concatenate(T.m), np.concatenate(T.t)
+    if leaves:
+        ends = np.unique(f[0][m >= twig]); c = v[rng.choice(ends, leaves)] + rng.normal(0, size * .8, (leaves, 3)); c = c[c[:, 2] > .12 * v[:, 2].max()] if twig else c
+        lv, lf, lt = leaf_cards(rng, c, rng.normal(0, .5, c.shape) + [0, 0, .8], rng.uniform(.7, 1.3, len(c)) * size, .74)
+        m = np.concatenate([m, np.full(len(lf), len(mats) - 1)]); f.append(lf + len(v)); v = np.concatenate([v, lv]); t = np.concatenate([t, lt])
+    return make_mesh(name, v, f, mats, m, t)
+
+
+def birch(name, rng, mats, h=10., first=.22, full=1., stems=1, leaves=0, size=.075):
     """Silver birch in winter: rising limbs that end in fine, hanging twigs."""
     T = Tubes()
     for s in range(stems):
@@ -81,10 +91,10 @@ def birch(name, rng, mats, h=10., first=.22, full=1., stems=1):
                 T.add(sub, np.linspace(1, .4, 5) * max(.0028, rl * .32), 3, 1)
                 for w in range(int(3 + l2 * 7)):
                     p3, a3 = along(sub, rng.uniform(.15, 1)); T.add(wander(rng, p3, side_dir(rng, a3, rng.uniform(.3, .9)), rng.uniform(.22, .6), 4, .1, -.33), [.0024, .0021, .0018, .0015, .0011], 3, 1)
-    return make_mesh(name, np.concatenate(T.v), np.concatenate(T.f), mats, np.concatenate(T.m), np.concatenate(T.t))
+    return in_leaf(name, rng, mats, T, leaves, size)
 
 
-def broadleaf(name, rng, mats, h=9., ivy=0, depth=8, trunk=.20, spread=.55):
+def broadleaf(name, rng, mats, h=9., leaves=0, size=.11, ivy=0, depth=8, trunk=.20, spread=.55):
     """Bare oak, ash or sycamore shape: limbs that keep forking. ivy = number of leaves climbing the trunk."""
     T = Tubes(); thick = []
 
@@ -110,6 +120,9 @@ def broadleaf(name, rng, mats, h=9., ivy=0, depth=8, trunk=.20, spread=.55):
             l, r = thick[k]; p, a = along(l, rng.random()); o = side_dir(rng, a, math.pi / 2); c[i] = (p + o * (r + abs(rng.normal(0, .16)))) * s; nrm[i] = o + [0, 0, .4]
         lv, lf, lt = leaf_cards(rng, c, nrm, rng.uniform(.05, .09, ivy), .9); lv = lv
         f.append(lf + len(v[0])); v.append(lv); mi.append(np.full(len(lf), 2)); t.append(lt)
+    if leaves:
+        c = v[0][rng.choice(np.unique(f[0][mi[0] == 1]), leaves)] + rng.normal(0, size * .9, (leaves, 3)); lv, lf, lt = leaf_cards(rng, c, rng.normal(0, .5, c.shape) + [0, 0, .8], rng.uniform(.7, 1.3, leaves) * size, .8)
+        f.append(lf + sum(map(len, v))); v.append(lv); mi.append(np.full(len(lf), len(mats) - 1)); t.append(lt)
     return make_mesh(name, np.concatenate(v), f, mats, np.concatenate(mi), np.concatenate(t))
 
 
@@ -141,7 +154,7 @@ def bramble(name, rng, mats, w=1.5, h=1., canes=46, leaves=26, dead=.0):
     return make_mesh(name, np.concatenate([v0, lv]), [np.concatenate(T.f), lf + len(v0)], mats, np.concatenate([np.concatenate(T.m), np.ones(len(lf), int)]), np.concatenate([np.concatenate(T.t), lt]))
 
 
-def scrub(name, rng, mats, h=2., stems=9):
+def scrub(name, rng, mats, h=2., stems=9, leaves=0, size=.06):
     """Bare hazel, dogwood or blackthorn: many thin stems from one base."""
     T = Tubes()
     for _ in range(stems):
@@ -151,7 +164,7 @@ def scrub(name, rng, mats, h=2., stems=9):
             t = rng.uniform(.25, 1); p, ax = along(st, t); l = H * rng.uniform(.12, .32); tw = wander(rng, p, side_dir(rng, ax, rng.uniform(.4, .95)), l, 4, .13, .03); T.add(tw, np.linspace(1, .4, 5) * .0036, 3, 0)
             for _ in range(5):
                 q, b = along(tw, rng.uniform(.2, 1)); T.add(wander(rng, q, side_dir(rng, b, rng.uniform(.4, 1.)), l * rng.uniform(.2, .5), 3, .15), [.002, .0018, .0015, .0011], 3, 0)
-    return make_mesh(name, np.concatenate(T.v), np.concatenate(T.f), mats, None, np.concatenate(T.t))
+    return in_leaf(name, rng, mats, T, leaves, size, 0)
 
 
 def tuft(name, rng, mats, h=.25, blades=170, spread=.10, flop=.7, width=.0035):
