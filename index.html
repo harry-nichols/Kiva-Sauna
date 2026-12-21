@@ -149,10 +149,10 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {initLabels} from './labels.js?v=2';
-import {registerPopupModels} from './models/popup/library.js?v=17';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=16';
+import {registerPopupModels} from './models/popup/library.js?v=18';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=18';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=15';
-import {registerScreens} from './noise/screens.js?v=7';
+import {registerScreens} from './noise/screens.js?v=8';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -551,7 +551,7 @@ const skirtMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.Doubl
 const skirt=new THREE.Mesh(new THREE.BufferGeometry(),skirtMat);skirt.name='Map edge curtain';skirt.frustumCulled=false;scene.add(skirt);
 const skirtRay=new THREE.Raycaster();
 function buildSkirt(){if(!tiles)return;let A=0;BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];A+=a[0]*b[1]-b[0]*a[1]});
- const pos=[],col=[],lo=new THREE.Color(0x161b12),hi=new THREE.Color(0x2c3a24),ring=[];
+ const pos=[],col=[],lo=new THREE.Color(0x1a1611),hi=new THREE.Color(0x3b3228),ring=[];
  BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/1.5));
   let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(A<0){nx=-nx;nz=-nz}
   for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n+nx*.35,z=a[1]+(b[1]-a[1])*k/n+nz*.35,g=heightAt(x,z);
