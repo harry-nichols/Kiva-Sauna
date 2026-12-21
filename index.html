@@ -516,15 +516,6 @@ THREE.ShaderChunk.clipping_planes_fragment=`
  }
 #endif
 `;
-// Colour match with the Google map: the ground and plants inside the boundary are winter olive and straw, the map is summer green.
-// Warm (yellow-brown) colours are pulled toward the map's green and slightly darkened; greys such as tarmac stay as they are.
-THREE.ShaderChunk.dithering_fragment+=`
-#ifdef KIVA_GRADE
- {float kw=max(gl_FragColor.r-gl_FragColor.b,0.);gl_FragColor.rgb=(gl_FragColor.rgb+vec3(-.55,.32,.42)*kw)*.9;}
-#endif
-`;
-const gradeGreens=()=>{const tag=m=>{if(!m.defines)m.defines={};if(!('KIVA_GRADE' in m.defines)){m.defines.KIVA_GRADE='';m.needsUpdate=true}};
- scene.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(o===ground||m.userData.keepWhole)tag(m)})})};
 // One plane that never cuts anything: it only switches clipping on for the shader test above
 const clipPlanes=[new THREE.Plane(new THREE.Vector3(0,1,0),1e6)];
 renderer.localClippingEnabled=true;
@@ -576,7 +567,7 @@ async function startTiles(token){
 }
 // Line the map's ground up with the LiDAR ground at an open point in the yard
 const groundRay=new THREE.Raycaster();
-setInterval(()=>{clipOurs(true);gradeGreens();if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
+setInterval(()=>{clipOurs(true);if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
  const h=groundRay.intersectObject(tiles.group,true)[0];if(h){const off=h.point.y-heightAt(0,11);
   // Until the detailed tiles arrive the ray can hit a coarse globe tile kilometres out; correcting to that would throw the map out of sight
   if(Math.abs(off)<80){mapRoot.position.y-=off;fixes++}}
