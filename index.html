@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=13">
 <link rel="stylesheet" href="noise/noise.css?v=4">
-<link rel="stylesheet" href="finance/finance.css?v=2">
+<link rel="stylesheet" href="finance/finance.css?v=3">
 <link rel="stylesheet" href="photo/photo.css?v=2">
 </head>
 <body>
@@ -151,7 +151,7 @@
 </dialog>
 <script src="ui.js?v=24"></script>
 <script src="config.js?v=2"></script>
-<script type="module">import('./finance/finance.js?v=3').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./finance/finance.js?v=5').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
@@ -160,7 +160,7 @@ import {initLabels} from './labels.js?v=7';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=29';
+import {registerPopupModels} from './models/popup/library.js?v=30';
 import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant,wildClump} from './models/realism/realism.js?v=26';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
 import {openShed} from './models/site/shed-inside.js?v=2';

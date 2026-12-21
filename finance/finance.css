@@ -65,3 +65,5 @@
  /* A selected object's bar takes the panel's place until it is deselected */
  body:has(#sel[style*="block"]) #finance{display:none}
 }
+/* Volunteer hours, under the estimate line */
+#finance .fin-crew{padding:8px 12px;margin:10px 0 4px;border-radius:12px;background:var(--fill);color:var(--ink)}
