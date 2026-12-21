@@ -3,10 +3,14 @@
 // so people can walk round but sound has no straight way in.
 //   yard      round the west side of the food yard, ending beside the gate path
 //   garden    starts set back inside the yard's end, covering the gap there, then runs along the edge of the trees, round the fire,
-//             behind the west barrel sauna and round the far end of the Blue Sauna (the four saunas stand where its end used to curl in)
+//             and stops short of the paved path
+//   nook      carries on east of the path, round the back of the three barrel saunas
 const RUNS = {
   yard: [[-10.6, -12.2], [-13.6, -12.3], [-16.3, -10.6], [-17.7, -7.6], [-17.7, -4.2], [-17, -1.2], [-15.8, 1.4]],
-  garden: [[-11.3, -1.8], [-12.5, 0], [-12.9, 2.2], [-11.6, 4.5], [-8.9, 5.5], [-6.3, 6.9], [-3.7, 6.7], [-1.6, 7.9], [0.2, 10.2], [1.03, 12.65], [1.91, 14.48], [4.45, 15], [6.13, 16.92], [6.9, 19.6], [8.9, 20.5], [10.7, 19.5]]
+  garden: [[-11.3, -1.8], [-12.5, 0], [-12.9, 2.2], [-11.6, 4.5], [-8.9, 5.5], [-6.3, 6.9], [-3.7, 6.7], [-1.6, 7.9], [0.2, 10.2], [1.9, 13], [3.27, 14.51], [4.66, 15.36]],
+  // east of the paved path, behind the saunas. The 3.5 m gap between garden and nook is the paved path south to the field, which is also
+  // the only way a trailer can reach the slab, so nothing stands across it. It faces away from the Portway.
+  nook: [[8.57, 14.88], [10.39, 14.68], [12.3, 13.72], [13.73, 12.17], [14.14, 10.29]]
 };
 // The way in, between the two and round the garden wall's end, for the walking-room check. Joins the mapped gate path at both ends
 const WAY_IN = [[-20.5, 2.3], [-17.5, 2.9], [-15.4, 3.2], [-14.3, 1.6], [-14.1, -1], [-12.8, -2.9], [-11, -3.3], [-9.6, -2.1], [-9, 0.4], [-8.1, 2.4], [-7, 3.6]];
