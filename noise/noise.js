@@ -28,8 +28,8 @@ const STOPS = [
   {k: 'earthwall', n: 'Double willow wall, packed with soil', run: WRAP, cost: 'About £4,800 in hurdles, plus posts and 38 m³ of soil', plan: LOW, wild: 'Very good for insects and ferns. Heavy, so it needs strong posts tied across.'},
   {k: 'fence3', n: 'New timber fence, 3 m', run: WRAP, cost: 'Get a quote, well above the 2 m price', plan: 'Needs permission', wild: 'Neutral. The most out of place on a reserve.'}
 ];
-// The layout's saunas, parked nose to tail along a line west of the canopy. Lengths include drawbars and lowered ramps.
-const SAUNAS = {sauna_blue: 6.4, sauna_black: 5.6, trailer: 3.6}, SHIELD = {x: -8.9, z: -3.2, dx: -.243, dz: .97, max: 3};
+// The layout's saunas, parked nose to tail along a line west of the canopy. Lengths include drawbars, lowered ramps and barrel steps.
+const SAUNAS = {sauna_blue: 6.4, sauna_black: 5.6, trailer: 3.6, barrel_sauna: 5.6}, SHIELD = {x: -8.9, z: -3.2, dx: -.243, dz: .97, max: 3};
 // Solid walls and banks. The slider swaps them for one another, so a wall built into the layout is never counted beside the one being tried
 const SOIL = new Set(['earthwall', 'earthcurve']); // the double willow wall, straight or in curved lengths
 const SCREENS = new Set([...STOPS.filter(s => s.run && !['hurdle', 'hedgerow'].includes(s.k)).map(s => s.k), ...SOIL]);

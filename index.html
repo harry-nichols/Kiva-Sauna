@@ -164,7 +164,7 @@ import {registerPopupModels} from './models/popup/library.js?v=31';
 import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant,wildClump} from './models/realism/realism.js?v=27';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
 import {openShed} from './models/site/shed-inside.js?v=2';
-import {registerScreens} from './noise/screens.js?v=18';
+import {registerScreens} from './noise/screens.js?v=19';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -217,7 +217,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  buildSlab();settleAll();buildChip();
  buildSurfaces();buildFence();
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=9').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=10').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
