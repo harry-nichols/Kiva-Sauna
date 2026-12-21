@@ -80,7 +80,7 @@ textarea{width:100%;height:220px;font:13px ui-monospace,monospace;border-radius:
  <p id="mapmsg" style="font-size:13px;margin:6px 0 0"></p>
  <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap"><button id="mapoff">Use LiDAR model</button><button id="mapgo" class="on">Show 3D map</button><button id="mapx">Close</button></div>
 </dialog>
-<div id="note">Tap an object to select it. Drag the arrows to move it. In Walk, double-tap the ground to walk there.</div>
+<div id="note">Tap an object to select it and drag the arrows to move it. Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. In Walk, double-tap the ground to walk there.</div>
 <dialog id="dlg">
  <h2 style="font:600 18px Outfit,sans-serif;margin:0 0 8px" id="dlgT">Layout</h2>
  <p id="dlgP" style="margin:0 0 8px;font-size:14px"></p>
@@ -107,7 +107,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xbcd3e6);
-scene.fog=new THREE.Fog(0xbcd3e6,220,600);
+scene.fog=new THREE.Fog(0xbcd3e6,400,2600);
 const camera=new THREE.PerspectiveCamera(55,1,0.1,4000);
 camera.position.set(-45,40,55);
 scene.add(new THREE.HemisphereLight(0xdfeaf2,0x4a5a3a,1.4));
@@ -145,7 +145,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
   return (H(i,j)*(1-u)+H(i+1,j)*u)*(1-v)+(H(i,j+1)*(1-u)+H(i+1,j+1)*u)*v;
  };
  settleAll();
- buildSurfaces();
+ buildSurfaces();buildFence();
  // Existing trees, scrub and site props as they are today (models/site)
  import('./models/site/dressing.js').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
@@ -276,7 +276,9 @@ function add(kind,o={}){
 
 /* ---- Controls ---- */
 const orbit=new OrbitControls(camera,renderer.domElement);
-orbit.target.set(0,0,5);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.44;orbit.maxDistance=300;
+orbit.target.set(0,0,5);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.49;orbit.maxDistance=1500;orbit.minDistance=1;orbit.screenSpacePanning=false;
+// Mouse: left drag turns, right drag (or two fingers) pans, wheel zooms
+orbit.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
 const tc=new TransformControls(camera,renderer.domElement);
 tc.setSpace('local');tc.showY=false;tc.setTranslationSnap(.1);tc.setRotationSnap(THREE.MathUtils.degToRad(5));
 scene.add(tc.getHelper());
@@ -317,13 +319,27 @@ function walkTo(x,z){const d=new THREE.Vector3().subVectors(orbit.target,camera.
  camera.position.set(x,heightAt(x,z)+EYE,z);orbit.target.set(x+d.x*.5,camera.position.y,z+d.z*.5)}
 function setView(v){walking=v==='walk';['orbit','walk','top'].forEach(b=>$(b).classList.toggle('on',b===v));
  if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;camera.position.set(-6,EYE,18);orbit.target.set(-5.6,EYE,17.7);walkTo(-6,18)}
- else{orbit.minDistance=2;orbit.maxDistance=300;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.44;orbit.rotateSpeed=1;
+ else{orbit.minDistance=1;orbit.maxDistance=1500;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.49;orbit.rotateSpeed=1;
   if(v==='top'){camera.position.set(0,140,0.01);orbit.target.set(0,0,0)}else{camera.position.set(-45,40,55);orbit.target.set(0,0,5)}}
  orbit.update()}
 $('inside').onclick=()=>{const open=!$('inside').classList.contains('on');$('inside').classList.toggle('on',open);cutaway.forEach(m=>m.visible=!open)};
 $('orbit').onclick=()=>setView('orbit');$('walk').onclick=()=>setView('walk');$('top').onclick=()=>setView('top');
-addEventListener('keydown',e=>{if(!walking||e.target.tagName==='TEXTAREA')return;const k={w:1,arrowup:1,s:-1,arrowdown:-1}[e.key.toLowerCase()];if(!k)return;
- const d=new THREE.Vector3().subVectors(orbit.target,camera.position);d.y=0;d.normalize().multiplyScalar(k*.8);walkTo(camera.position.x+d.x,camera.position.z+d.z)});
+// Keyboard: W A S D or the arrow keys move, Q and E turn, R and F go up and down (in Orbit view). Hold Shift to go faster.
+const keys=new Set();
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();
+ if(['w','a','s','d','q','e','r','f','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);if(k.startsWith('arrow'))e.preventDefault()}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+const kv=new THREE.Vector3(),kr=new THREE.Vector3(),kup=new THREE.Vector3(0,1,0);let lastT=performance.now();
+function keyMove(){const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;if(!keys.size)return;
+ const f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0),r=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+ const turn=(keys.has('e')?1:0)-(keys.has('q')?1:0),lift=(keys.has('r')?1:0)-(keys.has('f')?1:0);
+ const dist=camera.position.distanceTo(orbit.target),fast=keys.has('shift')?3:1;
+ const sp=(walking?2.2:Math.max(4,dist*.6))*fast*dt;
+ kv.subVectors(orbit.target,camera.position);kv.y=0;kv.normalize();kr.crossVectors(kv,kup);
+ const mv=kv.multiplyScalar(f*sp).add(kr.multiplyScalar(r*sp));
+ if(walking){const x=camera.position.x+mv.x,z=camera.position.z+mv.z,y=heightAt(x,z)+EYE,dy=y-camera.position.y;camera.position.set(x,y,z);orbit.target.x+=mv.x;orbit.target.z+=mv.z;orbit.target.y+=dy}
+ else{camera.position.add(mv);orbit.target.add(mv);if(lift){const dy=lift*sp;camera.position.y+=dy;orbit.target.y=Math.max(0,orbit.target.y+dy)}}
+ if(turn){const a=-turn*1.4*dt,o=walking?camera.position:orbit.target,p=walking?orbit.target:camera.position;const v=p.clone().sub(o).applyAxisAngle(kup,walking?a:-a);p.copy(o).add(v)}}
 
 /* ---- Phases and save / load ---- */
 const KEY='sauna-site-layout-v4',OLD='sauna-site-layout-v1';
@@ -371,8 +387,21 @@ const clipPlanes=(()=>{const c=BOUNDARY.reduce((a,p)=>[a[0]+p[0]/BOUNDARY.length
  return BOUNDARY.map((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];let n=new THREE.Vector3(-(b[1]-a[1]),0,b[0]-a[0]).normalize();
   const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,new THREE.Vector3(a[0],0,a[1]));if(pl.distanceToPoint(new THREE.Vector3(c[0],0,c[1]))<0)pl.negate();return pl})})();
 renderer.localClippingEnabled=true;
-const outline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(BOUNDARY.map(([x,z])=>new THREE.Vector3(x,.3,z))),new THREE.LineBasicMaterial({color:0xff7a1a}));
-outline.visible=false;scene.add(outline);
+// The 3D map shows only outside the boundary, as context; our own model fills the inside
+const outsidePlanes=clipPlanes.map(p=>p.clone().negate());
+const clipOurs=on=>lidarParts.forEach(part=>part.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{const want=on?clipPlanes:null;if(m.clippingPlanes!==want){m.clippingPlanes=want;m.needsUpdate=true}})}));
+// Site boundary drawn the way the property search app draws its area: a low translucent teal band, fading upwards, with a lime edge on the ground
+const outline=new THREE.Group();outline.renderOrder=2;scene.add(outline);
+const fenceMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{color:{value:new THREE.Color(0x5ff7ef)}},
+ vertexShader:'attribute float alpha; varying float vA; void main(){ vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+ fragmentShader:'uniform vec3 color; varying float vA; void main(){ gl_FragColor = vec4(color, vA); }'});
+const edgeMat=new THREE.LineBasicMaterial({color:0x9be15d,transparent:true,opacity:.95});
+function buildFence(){outline.clear();const BAND=4,pts=[];
+ BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;pts.push(new THREE.Vector3(x,heightAt(x,z),z))}});
+ const pos=[],al=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length];pos.push(a.x,a.y-.5,a.z,b.x,b.y-.5,b.z,b.x,b.y+BAND,b.z,a.x,a.y-.5,a.z,b.x,b.y+BAND,b.z,a.x,a.y+BAND,a.z);al.push(.8,.8,.08,.8,.08,.08)});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('alpha',new THREE.Float32BufferAttribute(al,1));outline.add(new THREE.Mesh(g,fenceMat));
+ outline.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(p=>p.clone().setY(p.y+.25))),edgeMat))}
+buildFence();setTimeout(buildFence,3000);
 let tiles=null,fixes=0;const TOKEN='sauna.cesiumToken';
 // mapRoot only carries the small height correction; the map itself is placed by placeMap() below
 const mapRoot=new THREE.Group();scene.add(mapRoot);
@@ -382,7 +411,7 @@ function placeMap(t){
  const pageToEnu=new THREE.Matrix4().set(1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1);
  const m=enu.multiply(pageToEnu).invert();
  m.decompose(t.group.position,t.group.quaternion,t.group.scale);t.group.updateMatrixWorld(true)}
-function setPhotoreal(on){photoreal=on;lidarParts.forEach(o=>o.visible=!on);outline.visible=on;mapRoot.visible=on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
+function setPhotoreal(on){photoreal=on;clipOurs(on);mapRoot.visible=on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
 async function startTiles(token){
  if(tiles){tiles.dispose();mapRoot.remove(tiles.group);tiles=null}mapRoot.position.y=0;
  $('mapmsg').textContent='Loading the 3D map…';
@@ -394,14 +423,14 @@ async function startTiles(token){
   t.registerPlugin(new P.TileCompressionPlugin());t.registerPlugin(new P.UnloadTilesPlugin());t.registerPlugin(new P.TilesFadePlugin());
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
-  t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=clipPlanes;o.material.side=THREE.FrontSide}}));
+  t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.FrontSide}}));
   t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.'});
   mapRoot.add(t.group);tiles=t;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
  }catch(e){$('mapmsg').textContent='The 3D map could not start here. Open the website version of this page.';setPhotoreal(false)}
 }
 // Line the map's ground up with the LiDAR ground at an open point in the yard
 const groundRay=new THREE.Raycaster();
-setInterval(()=>{if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
+setInterval(()=>{clipOurs(photoreal);if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
  const h=groundRay.intersectObject(tiles.group,true)[0];if(h){mapRoot.position.y-=h.point.y-heightAt(0,11);fixes++}
  $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
 $('mapbtn').onclick=()=>{if(tiles){setPhotoreal(!photoreal);return}if(savedToken()){startTiles(savedToken());return}let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
@@ -410,13 +439,15 @@ $('mapoff').onclick=()=>{setPhotoreal(false);$('mapdlg').close()};
 $('mapgo').onclick=()=>{const v=$('tok').value.trim();if(!v){$('mapmsg').textContent='Paste a token first.';return}try{localStorage.setItem(TOKEN,v)}catch(e){}startTiles(v).then(()=>{if(tiles)$('mapdlg').close()})};
 // The site opens on our own model. The 3D map is a reference view only, started from its button.
 const savedToken=()=>{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}return v||String(window.KIVA_ION_TOKEN||'')};
+// Show the surrounding 3D map as context from the start when the site has a token
+if(savedToken())startTiles(savedToken());
 
 // For checking the scene from the browser console
 window.kivaDebug={scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-renderer.setAnimationLoop(()=>{orbit.update();if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
+renderer.setAnimationLoop(()=>{keyMove();orbit.update();if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
 }
 </script>
 </body>
