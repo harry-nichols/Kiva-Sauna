@@ -148,10 +148,10 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {initLabels} from './labels.js?v=1';
-import {registerPopupModels} from './models/popup/library.js?v=12';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=12';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=12';
-import {registerScreens} from './noise/screens.js?v=4';
+import {registerPopupModels} from './models/popup/library.js?v=13';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=13';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=13';
+import {registerScreens} from './noise/screens.js?v=5';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -208,7 +208,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=12').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=13').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
