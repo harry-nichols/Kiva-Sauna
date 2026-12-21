@@ -12,8 +12,8 @@ Sizes come from these typical supplier specs; swap in the exact kit when it is c
 | Model | Size used | Based on |
 |---|---|---|
 | Sauna horsebox trailer | 4.30 m overall x 2.13 m, roof about 2.55 m | Ifor Williams HB506 double horsebox, twin axle, 165R13C tyres |
-| Wildwood Blue Sauna (10 seats) | ESTIMATE: body 3.7 x 1.95 m, 2.55 m high; 4.95 m with drawbar, 6.3 m with the ramp down | Wildwood Sauna's photos (look only; no photos or logo copied) and typical round-topped double horsebox sizes. Edit `WILDWOOD` in `tools/popup-models/models.mjs` |
-| Wildwood Black Sauna (5 seats) | ESTIMATE: body 3.1 x 1.75 m, 2.5 m high; 4.25 m with drawbar, 5.45 m with the ramp down | as above |
+| Wildwood Blue Sauna (10 seats) | ESTIMATE: body 3.7 x 1.7 m, about 2.2 m over the mudguards, 2.5 m high; 4.95 m with drawbar, 6.3 m with the ramp down | Wildwood Sauna's photos (look only; no photos or logo copied) and typical round-topped double horsebox sizes. Edit `SIZE` in `tools/popup-models/sauna-blue.mjs` |
+| Wildwood Black Sauna (5 seats) | ESTIMATE: body 3.1 x 1.75 m, 2.5 m high; 4.25 m with drawbar, 5.45 m with the ramp down | as above. Edit `WILDWOOD` in `tools/popup-models/models.mjs` |
 | Plunge tub, oval | 1.83 x 0.61 x 0.61 m (640 L) | Tarter WT226 2 x 2 x 6 ft galvanised stock tank |
 | Plunge tub, round | 1.83 m across, 0.61 m deep (1,475 L) | CountyLine 6 x 2 ft round galvanised stock tank |
 | Decking platform | 3 x 3 m, 0.15 m high | 144 x 28 mm boards on 47 x 100 mm joists at 400 mm |
@@ -25,6 +25,10 @@ Sizes come from these typical supplier specs; swap in the exact kit when it is c
 | Jute rug | 2.3 x 1.6 m | standard 160 x 230 cm rug |
 | Bike rack | 3 Sheffield stands, 0.75 m high x 1.0 m, at 1.0 m centres (6 bikes) | UK standard Sheffield stand, 48 mm galvanised tube |
 | Bicycle | 1.75 m long, 1.0 m high | typical 700c hybrid |
+
+The photoreal models (Blue Sauna so far) share four small textures in `models/popup/tex/`, made by
+`tools/popup-models/make-tex.py` from two Poly Haven scans, both CC0:
+[Oak Wood Planks](https://polyhaven.com/a/oak_wood_planks) and [Green Metal Rust](https://polyhaven.com/a/green_metal_rust).
 
 ## Existing site (`models/site/`)
 

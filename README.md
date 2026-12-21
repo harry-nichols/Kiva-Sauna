@@ -20,7 +20,7 @@ real walls on the shed; and plants winter trees at their surveyed positions and 
 half-size ground textures, cheaper shading and half the undergrowth, and any device that runs slowly drops its render
 resolution a step. About 3.3 MB in all. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
 in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`,
-`make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `make-edge-belt.py`. The last one plants
+`make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `../site-dressing/make-gate-path.py`, `make-edge-belt.py`. The last one plants
 the belt of trees and scrub that hides the cut edge of the 3D map; run it again when the boundary or the layouts change.
 
 ## Time of day
@@ -67,11 +67,12 @@ screens in the layout. Everything is in `noise/`:
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
 - `noise.js`, `noise.css`: the heatmap and the panel. The slider's options are in `STOPS`, in order of what the model says
   they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
-  wildlife notes. Everything on the slider is a preview until it is kept. Trickling water only covers noise, so it has no
+  wildlife notes. Everything on the slider is a preview until it is kept. If the layout has its own
+  solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
 
 ## Labels
 
-Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Where labels would overlap, the less important ones shrink to a dot until there is room.
+Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Where labels would overlap, the less important ones shrink to a dot until there is room; tap a dot to read it.
 
 Visitors can add their own from the "…" menu, and tap any label to rename, move, raise, lower or delete it. Their changes are kept in the browser and included in Copy layout. The toilet door on the shed's east gable is set by `TOILET_DOOR` in `index.html`.

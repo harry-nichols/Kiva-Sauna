@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=9">
+<link rel="stylesheet" href="ui.css?v=10">
 <link rel="stylesheet" href="noise/noise.css?v=3">
 </head>
 <body>
@@ -30,6 +30,7 @@
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5s9.5 6.5 9.5 6.5S18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.5-5.6M4.5 4v4h4"/><circle cx="12" cy="12" r="1.5"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -127,6 +128,7 @@
  </div>
 </section>
 <div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
+<button id="resetview" class="glass" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
 <div id="attr"></div>
 <div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there.</div>
 
@@ -139,21 +141,21 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="ui.js?v=22"></script>
+<script src="ui.js?v=23"></script>
 <script src="config.js?v=2"></script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=2';
+import {initLabels} from './labels.js?v=3';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=20';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=20';
+import {registerPopupModels} from './models/popup/library.js?v=22';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=21';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
-import {openShed} from './models/site/shed-inside.js?v=1';
-import {registerScreens} from './noise/screens.js?v=10';
+import {openShed} from './models/site/shed-inside.js?v=2';
+import {registerScreens} from './noise/screens.js?v=11';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -206,7 +208,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  settleAll();buildChip();
  buildSurfaces();buildFence();
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=4').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=5').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
@@ -222,7 +224,9 @@ const timber=M(0x8b7a66),roof=M(0x8f9599,.6),post=M(0x6b4f35),tarmac=M(0x4b4f52,
 // From Environment Agency LiDAR: main shed about 13 x 5.5 m, roof about 3.4 m, canopy about 2.5 m on the south side, turned about 20 degrees from east-west.
 const SHED={L:13,W:5.5,eave:2.9};
 // The open doorway on the canopy side: middle (metres east of the shed's centre), clear width and height. Move or resize it here.
-const DOORWAY={x:-1.4,w:5.2,h:2.05};
+const DOORWAY={x:-3.15,w:6.3,h:2.05};
+// The toilet room at the east end, entered from outside: depth along the shed, and where it starts across the shed (it runs from there to the canopy side). Both are guesses.
+const TOILET={depth:1.6,from:.3};
 site.rotation.y=THREE.MathUtils.degToRad(20);
 // Shed detail from Harry's site photos: weathered vertical timber boards, dark plinth, low-pitch corrugated roof with rooflights,
 // pale sliding door panels under the canopy
@@ -267,7 +271,7 @@ for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)canopy.push(box(.2,2.4,.2,post,x,0,cz+
 // Real wall photos, corrugated roof and timber canopy over the plain shapes above
 cutaway.push(...dressShed({SHED,shed,southWall,walls,gables,doors,roofG,plinth,canopy}));
 // Doors folded back and the inside, from the interior photos
-const inShed=openShed({SHED,DOORWAY,P,shed,southWall,doors,roofG,rise});cutaway.push(...inShed.cutaway);
+const inShed=openShed({SHED,DOORWAY,TOILET,P,shed,southWall,doors,roofG,rise});cutaway.push(...inShed.cutaway);
 // yard hardstanding around the shed
 const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;yard.visible=false;site.add(yard);// shape only: the ground material now shows the real slab
 // The parking strip, yard slab and path are part of the ground material (outlines in tools/realism/make-ground-masks.py)
@@ -450,7 +454,7 @@ function stayNear(){const now=performance.now(),k=1-Math.exp(-6*Math.min(.1,(now
 const KEY='sauna-site-layout-v5',OLD='sauna-site-layout-v1',BEFORE=['sauna-site-layout-v4','sauna-site-layout-v3','sauna-site-layout-v2'],BACKUP='sauna-site-layout-backup';
 const DEFAULTS={
  current:[],
- // Phase 1 and Phase 2 follow Harry's concept render: decked canopy with seating, boardwalk to the plunge deck, horsebox saunas past the east end
+ // Phase 1 and Phase 2 follow Harry's concept render: canopy with seating and plunge tubs, horsebox saunas in front of it, a fire circle; Phase 2 adds a west pair and the willow wall
  phase1:[["deck",-3.1,5.81,0.349],["deck",-0.28,4.78,0.349],["deck",2.54,3.76,0.349],["deck",5.36,2.73,0.349],["festoon_bay",-3.21,4.79,0.349],["festoon_bay",-2.52,6.66,0.349],["festoon_bay",-0.29,3.73,0.349],["festoon_bay",0.39,5.6,0.349],["festoon_bay",2.62,2.66,0.349],["festoon_bay",3.3,4.54,0.349],["festoon_bay",5.53,1.6,0.349],["festoon_bay",6.22,3.48,0.349],["rug",-1.64,6.02,0.349],["lowtable",-1.64,6.02,0.349],["chair",-2.81,6.45,1.92],["chair",-0.46,5.6,-1.222],["plunge",4.05,3.53,0.349],["plunge",5.93,2.84,0.349],["signpost",7.27,2.57,1.92],["boardwalk",-5.1,6.75,1.92],["sauna_black",7.32,8.4,-1.222],["sauna_blue",10.96,7.61,-1.222],["shower",8.8,1.96,0.349],["shower",9.19,3.04,0.349],["boardwalk",7.62,1.06,0.349],["boardwalk",7.79,-0.97,1.92],["firepit",1.25,11.04,0.349],["chair",2.98,12.56,3.991],["chair",3.43,10.3,5.038],["chair",1.7,8.78,6.085],["chair",-0.48,9.52,0.849],["chair",-0.93,11.77,1.896],["chair",0.8,13.29,2.943],["woodstore",-2.6,12.44,1.92],["sign",-22.5,-13.5,-2.36],["bikerack",-8.54,3.43,0.349],["bike",-8.71,2.96,0.349],["bike",-8.37,3.9,3.491],["car",-45.5,-33,1.5707963267948966],["car",-42.7,-33,1.5707963267948966],["car",-39.9,-33,1.5707963267948966],["person",-19.68,0.89,1.92],["person",-20.55,1.73,1.92],["person",-3.42,-1.2,0.349],["person",-2.72,0.14,3.491],["person",1.62,-0.8,3.491],["person",4.61,2.15,0.349],["person",7.81,4.5,3.491],["person",-1.83,4.92,0.349],["person",2.84,9.24,5.561],["person",-1.1,10.57,1.373],["person",-9.82,4,1.92],["person",2.58,-0.51,1.92],["person",4.46,5.83,3.491],["person",7.82,2.48,1.92],["person",2.02,13.31,3.467],["changing_area",-4.58,3.06,1.92],["changing_area",-5.48,0.6,1.92],["rug",0.38,-1.58,0.349],["lowtable",0.44,-1.44,0.349],["beanbag",-1.08,-0.78,0.349],["beanbag",-0.39,-2.09,0.349],["beanbag",0.64,-2.47,0.349],["beanbag",1.97,-1.89,0.349],["festoon_bay",-2.73,0.99,0.349],["festoon_bay",0.09,-0.03,0.349],["festoon_bay",2.91,-1.06,0.349]],
  phase2:[["deck",-3.1,5.81,0.349],["deck",-0.28,4.78,0.349],["deck",2.54,3.76,0.349],["deck",5.36,2.73,0.349],["festoon_bay",-3.21,4.79,0.349],["festoon_bay",-2.52,6.66,0.349],["festoon_bay",-0.29,3.73,0.349],["festoon_bay",0.39,5.6,0.349],["festoon_bay",2.62,2.66,0.349],["festoon_bay",3.3,4.54,0.349],["festoon_bay",5.53,1.6,0.349],["festoon_bay",6.22,3.48,0.349],["rug",-1.64,6.02,0.349],["lowtable",-1.64,6.02,0.349],["chair",-2.81,6.45,1.92],["chair",-0.46,5.6,-1.222],["plunge",4.05,3.53,0.349],["plunge",5.93,2.84,0.349],["signpost",7.27,2.57,1.92],["boardwalk",-5.1,6.75,1.92],["sauna_black",7.32,8.4,-1.222],["sauna_blue",10.96,7.61,-1.222],["shower",8.8,1.96,0.349],["shower",9.19,3.04,0.349],["boardwalk",7.62,1.06,0.349],["boardwalk",7.79,-0.97,1.92],["firepit",1.25,11.04,0.349],["chair",2.98,12.56,3.991],["chair",3.43,10.3,5.038],["chair",1.7,8.78,6.085],["chair",-0.48,9.52,0.849],["chair",-0.93,11.77,1.896],["chair",0.8,13.29,2.943],["woodstore",-2.6,12.44,1.92],["festoon",0.05,7.75,0.349],["festoon",2.45,14.33,0.349],["planter",3.14,5.99,0.349],["sauna_blue",-13.82,1.2,1.92],["sauna_black",-9.93,0.21,1.92],["plunge",-11.02,3.05,0.349],["shower",-7.5,1.03,0.349],["woodstore",-12.97,-2.3,0.349],["bikerack",-18.3,-5.26,0.349],["bike",-18.47,-5.73,0.349],["bike",-18.13,-4.79,3.491],["earthwall",-16.07,0,1.92],["earthwall",-14.88,-2.57,0.349],["earthwall",-11.12,-3.94,0.349],["earthwall",-17.09,3.03,-1.222],["earthwall",-15.73,6.79,-1.222],["earthwall",-13.37,9.76,-0.578],["earthwall",-10.02,11.95,-0.578],["earthwall",-6.72,14.21,-0.623],["earthwall",-3.48,16.54,-0.623],["earthwall",0.06,17.11,0.299],["earthwall",3.88,15.93,0.299],["tree",10.77,19.07,0.349],["tree",1.42,22.9,0.349],["sign",-22.5,-13.5,-2.36],["sign",-62,-100,3.141592653589793],["boardwalk",-22.9,-21.4,-1.07],["boardwalk",-21.8,-19.3,-1.07],["boardwalk",-20.6,-17.2,-1.07],["boardwalk",-19.5,-15.1,-1.07],["boardwalk",-18.4,-13,-1.07],["car",-45.5,-33,1.5707963267948966],["car",-42.7,-33,1.5707963267948966],["car",-39.9,-33,1.5707963267948966],["car",-37.1,-33,1.5707963267948966],["van",-34.3,-33,1.5707963267948966],["car",-44,-24.6,-1.5707963267948966],["car",-41.2,-24.6,-1.5707963267948966],["car",-38.4,-24.6,-1.5707963267948966],["car",-35.6,-24.6,-1.5707963267948966],["person",-19.68,0.89,1.92],["person",-20.55,1.73,1.92],["person",-3.42,-1.2,0.349],["person",-2.72,0.14,3.491],["person",1.62,-0.8,3.491],["person",4.61,2.15,0.349],["person",7.81,4.5,3.491],["person",-1.83,4.92,0.349],["person",2.84,9.24,5.561],["person",-1.1,10.57,1.373],["person",-16.78,-5.17,-1.222],["person",-10.4,4.74,3.491],["person",-7,2.98,-1.222],["person",-12.17,1.66,3.491],["person",-3.95,9.31,1.92],["changing_area",-4.58,3.06,1.92],["changing_area",-5.48,0.6,1.92],["rug",0.38,-1.58,0.349],["lowtable",0.44,-1.44,0.349],["beanbag",-1.08,-0.78,0.349],["beanbag",-0.39,-2.09,0.349],["beanbag",0.64,-2.47,0.349],["beanbag",1.97,-1.89,0.349],["festoon_bay",-2.73,0.99,0.349],["festoon_bay",0.09,-0.03,0.349],["festoon_bay",2.91,-1.06,0.349]]
 };
@@ -466,7 +470,7 @@ function persist(){clearPlants();layouts[phase]=snap();const mine={};for(const k
 function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
  (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants()}
 /* ---- Woodchip ground for the pop-up phases, and clearing: no grass or undergrowth pokes through woodchip or pop-up objects ---- */
-// Woodchip outlines per phase, in site metres (x east, z south): the apron south of the canopy, round the plunge deck and under the saunas
+// Woodchip outlines per phase, in site metres (x east, z south): the strip between the canopy and the saunas, and the fire circle
 const CHIP={"phase1":[[-2.62,7.13],[-2.67,9.91],[-1.26,14.08],[0.91,14.78],[3.92,13.69],[5.11,11.12],[4.3,6.84],[11.18,4.12],[10.81,3.09],[9.93,3.3],[9.18,1.24],[7.67,1.78],[8.09,3.23]],"phase2":[[-2.62,7.13],[-2.67,9.91],[-1.26,14.08],[0.91,14.78],[3.92,13.69],[5.11,11.12],[4.3,6.84],[11.18,4.12],[10.81,3.09],[9.93,3.3],[9.18,1.24],[7.67,1.78],[8.09,3.23]]};
 const chipTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#8a6a45';g.fillRect(0,0,512,512);
  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,cols=['#a07a4c','#b89263','#7a5a38','#c9a877','#93703f','#6b4d2e','#ad8a5a','#d2b488'];
@@ -656,18 +660,28 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   // Built-in labels, most important first: where there isn't room for all of them, the ones lower down shrink to a dot.
   // To label something new, add a line. With `kinds` (names from the Add library) the label follows that object and shows
   // only in phases that have one; otherwise give a spot, and `phases` if it shouldn't be in every view. up = dot height in metres.
+  {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
   {key:'sauna_blue',text:'Blue sauna · seats 10',kinds:['sauna_blue'],up:2.6},
   {key:'sauna_black',text:'Black sauna · seats 5',kinds:['sauna_black'],up:2.6},
   {key:'plunge',text:'Plunge tubs',kinds:['plunge','plunge_round'],up:.6},
-  {key:'checkin',text:'Check-in',...at(-3.2,2.2,SHED.W/2+.05),phases:['phase1','phase2'],h:2.4},
-  {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
+  {key:'checkin',text:'Check-in',...at(DOORWAY.x,P+DOORWAY.h,SHED.W/2+.05),phases:['phase1','phase2'],h:2.4},
   {key:'gate',text:'Portway gate',x:GATE[0],z:GATE[1],up:1.6},
+  {key:'path',text:'Path to the gate',x:-36,z:10.2,up:.1,h:2.4},// the middle of the strip in tools/site-dressing/make-gate-path.py
   {key:'parking',text:'Parking',x:-40,z:-28.8,up:.1,h:3},
   {key:'bikes',text:'Bike rack',kinds:['bikerack'],up:.8},
   {key:'shed',text:'Shed',...at(-3.5,SHED.eave+.6,0),h:1.8},
   {key:'canopy',text:'Canopy',...at(2.5,2.55,SHED.W/2+3.4),h:1.4},
   {key:'shower',text:'Showers',kinds:['shower'],up:2.2},
-  {key:'firepit',text:'Fire pit',kinds:['firepit'],up:.4}
+  {key:'firepit',text:'Fire pit',kinds:['firepit'],up:.4},
+  {key:'changing',text:'Changing areas',kinds:['changing_area','changing','changing3'],up:2},
+  {key:'tea',text:'Tea area',x:0.97,z:-1.42,up:.8,phases:['phase1','phase2'],h:2.6},
+  {key:'seating',text:'Seating',x:-1.64,z:6.02,up:.6,phases:['phase1','phase2']},
+  {key:'stepfree',text:'Step-free path',x:7.62,z:1.06,up:.2,phases:['phase1','phase2']},
+  {key:'doors',text:'Metal doors',...at(DOORWAY.x+DOORWAY.w*5/8,P+1.8,SHED.W/2+.2),h:2},
+  {key:'board',text:'Interpretation board',x:-6.17,z:8.2,up:1.2},
+  {key:'mural',text:'Mural wall',x:-49.6,z:-58,up:1.5},
+  {key:'portway',text:'The Portway (A4)',x:-79,z:-5,up:.1,h:3},
+  {key:'railway',text:'Railway',x:28,z:-10,up:.2,h:3}
  ]})}
 
 // For checking the scene from the browser console
