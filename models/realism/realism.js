@@ -1,0 +1,309 @@
+// Photoreal look for the site: overcast sky light, ground built from the LiDAR surveys, the shed's real walls and
+// winter vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
+import * as THREE from 'three';
+
+const url = f => new URL(f, import.meta.url).href;
+// Phones get half-size ground textures, fewer texture reads and less undergrowth
+export const LIGHT = matchMedia('(pointer: coarse)').matches;
+const HAZE = 0xcfd0d0;
+const loader = new THREE.TextureLoader();
+const tex = (f, srgb = true) => {
+  const t = loader.load(url(f));
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 8;
+  return t;
+};
+const image = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url(f); });
+
+/* ---- Sky, light and haze ---- */
+export function setupLook({renderer, scene, sun, hemi}) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+  scene.background = new THREE.Color(HAZE);
+  scene.fog = new THREE.Fog(HAZE, 45, 750);
+  // An overcast sky lights from everywhere; the sun is only a soft brightening from the south, enough to ground things
+  hemi.intensity = .35;
+  sun.color.set(0xfff4e6); sun.intensity = 1.1;
+  sun.position.set(-26, 80, 34);
+  sun.shadow.radius = 7; sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
+  sun.shadow.intensity = .85;
+  if (LIGHT) sun.shadow.mapSize.set(1024, 1024);
+  loader.load(url('sky.webp'), t => {
+    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+    const p = new THREE.PMREMGenerator(renderer);
+    scene.environment = p.fromEquirectangular(t).texture; p.dispose();
+    scene.environmentIntensity = 1.55;
+    scene.background = t;
+  });
+}
+
+/* ---- Ground ---- */
+const NOISE = `
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+
+#ifdef RICH
+float fbm(vec2 p){return vn(p)*.5+vn(p*2.13+7.1)*.27+vn(p*4.31+3.7)*.15+vn(p*9.1+1.3)*.08;}
+#else
+float fbm(vec2 p){return vn(p)*.62+vn(p*2.9+7.1)*.38;}
+#endif`;
+
+// Layers in the atlases: 0 tarmac, 1 slab, 2 grass, 3 moss, 4 leaf litter, 5 ballast
+async function layers(file, srgb, size) {
+  const im = await image(file), n = Math.round(im.height / im.width), c = document.createElement('canvas');
+  c.width = size; c.height = size * n;
+  const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0, size, size * n);
+  const t = new THREE.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, size, size * n).data.buffer), size, size, n);
+  t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true; t.anisotropy = LIGHT ? 2 : 8; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
+  return t;
+}
+
+export async function groundMaterial(t) {
+  const [col, nrm] = await Promise.all([layers('ground-col.webp', true, LIGHT ? 512 : 1024), layers('ground-nrm.webp', false, LIGHT ? 256 : 512)]);
+  const a = tex('ground-a.png', false), b = tex('ground-b.png', false); a.anisotropy = b.anisotropy = 4;
+  const m = new THREE.MeshStandardMaterial({roughness: 1, metalness: 0});
+  if (!LIGHT) m.defines = {...m.defines, RICH: 1};
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, {uCol: {value: col}, uNrm: {value: nrm}, uA: {value: a}, uB: {value: b}, uRect: {value: new THREE.Vector4(t.ox - t.w / 2, t.oz - t.d / 2, t.w, t.d)}});
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vW; uniform mediump sampler2DArray uCol,uNrm; uniform sampler2D uA,uB; uniform vec4 uRect;
+${NOISE}
+float gRough; vec2 gN; float gAO;
+// One layer, read at two scales on desktop so the repeat never shows
+void lay(float l,float scale,float w,float mixn,inout vec4 acc,inout vec4 nacc){
+ if(w<.004)return;
+ vec2 p=vW.xz/scale; vec3 c=texture(uCol,vec3(p,l)).rgb; vec3 n=texture(uNrm,vec3(p,l)).rgb;
+#ifdef RICH
+ vec2 q=mat2(.8,-.6,.6,.8)*vW.xz/(scale*1.73)+.37; c=mix(c,texture(uCol,vec3(q,l)).rgb,mixn);
+#endif
+ float ww=w*(.35+n.b); acc+=vec4(c,1.)*ww; nacc+=vec4(n.rg*2.-1.,0.,1.)*ww;
+}`)
+      .replace('#include <color_fragment>', `
+ vec2 gu=(vW.xz-uRect.xy)/uRect.zw; vec4 A=texture2D(uA,vec2(gu.x,1.-gu.y)),B=texture2D(uB,vec2(gu.x,1.-gu.y));
+ float n1=fbm(vW.xz*.35),n2=fbm(vW.xz*1.7+9.),n3=fbm(vW.xz*6.+3.),big=fbm(vW.xz*.06+20.);
+ float hard=smoothstep(.36,.62,A.r+(n2-.5)*.5+(n3-.5)*.22);
+ // moss creeps in from the edges, and in patches across the old slab
+ float moss=smoothstep(.93,.5,A.r)*smoothstep(.1,.35,A.r); moss=max(moss,B.r*smoothstep(.55,.72,n1+.12*n3)*.95);
+ moss*=smoothstep(.3,.62,n2+.12); 
+ float onhard=hard*(1.-moss*smoothstep(.35,.6,n3+.15));
+ float slab=smoothstep(.4,.6,B.r),ball=smoothstep(.35,.65,B.b+(n2-.5)*.4);
+ float litter=smoothstep(.3,.75,A.g+(n1-.5)*.7+(n2-.5)*.4),soft=(1.-hard)*(1.-ball);
+ float mossy=clamp(hard*(1.-onhard/max(hard,.001))+soft*smoothstep(.5,.75,n1+.1*n2)*.55,0.,1.);
+ vec4 ac=vec4(0.),nc=vec4(0.);
+ lay(0.,3.1,onhard*(1.-slab),.5*step(.5,n1),ac,nc); lay(1.,3.4,onhard*slab,.0,ac,nc);
+ lay(3.,2.2,mossy,.4,ac,nc); lay(5.,1.6,ball,.4,ac,nc);
+ lay(2.,2.6,soft*(1.-litter*.85),.45,ac,nc); lay(4.,1.5,soft*litter,.35,ac,nc);
+ vec3 gc=ac.rgb/max(ac.a,.001); gN=nc.xy/max(nc.w,.001);
+ // broad tone changes: dry straw and lush patches in the grass, stains on the tarmac
+ gc*=mix(vec3(1.),mix(vec3(.78,.86,.72),vec3(1.24,1.12,.92),big),soft); gc*=mix(1.,.72+.5*n1,hard);
+ // pale lichen spots on the slab
+ vec2 lc=vW.xz*3.2,li=floor(lc); float lr=h21(li+3.); vec2 lo=vec2(h21(li),h21(li+17.))*.6+.2;
+ float ls=.05+.15*h21(li+41.); float spot=step(.8,lr)*step(.42,n1)*smoothstep(ls,ls*.55,length(fract(lc)-lo)+.09*(n3-.5))*onhard*slab; gc=mix(gc,vec3(.36,.36,.31),spot*(.35+.4*h21(li+9.)));
+ // rain: everything damp, hard surfaces darker and shinier, standing water in the hollows
+ float damp=onhard*smoothstep(.35,.7,n1*.65+A.b*.8+.12+slab*.12); float pud=onhard*smoothstep(.62,.7,A.b*.62+fbm(vW.xz*.55+4.)*.72+slab*.1);
+ gc*=mix(1.,.55,damp*.85); gc=mix(gc,gc*vec3(.55,.53,.5),pud);
+ gRough=mix(.97,mix(.72,.4,damp),onhard); gRough=mix(gRough,.05,pud); gN*=mix(1.,.0,pud)*mix(1.,.6,onhard);
+ float fade=1.-smoothstep(25.,90.,length(vViewPosition)); gN*=fade; gAO=B.g;
+ diffuseColor.rgb=gc*mix(1.,B.g,.55);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')
+      .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(gN.x,0.,-gN.y,0.)).xyz*.9);')
+      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=gAO; reflectedLight.indirectSpecular*=mix(gAO,1.,.4);`);
+  };
+  return m;
+}
+
+/* ---- Shed: Harry's photos of the real walls, a corrugated roof and the open timber canopy ---- */
+export function dressShed({SHED, shed, southWall, walls, gables, doors, roofG, plinth, canopy}) {
+  const {L, W, eave} = SHED, rise = .5, std = o => new THREE.MeshStandardMaterial({roughness: .9, ...o});
+  const north = tex('shed-north.webp'), west = tex('shed-west.webp');
+  // a graffiti-free stretch of the north wall dresses the two walls we have no square-on photo of
+  const boards = (len, mirror) => { const t = north.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set((mirror ? -1 : 1) * .15, 1); t.offset.set(mirror ? .505 : .355, 0); return std({map: t}); };
+  const strip = (len, h, mat, n) => { // several short panels, alternately mirrored, so the boards run on without a seam
+    const g = new THREE.PlaneGeometry(len, h, n, 1).toNonIndexed(), uv = g.attributes.uv;
+    for (let q = 0; q < n; q++) for (let k = 0; k < 6; k++) { const i = q * 6 + k; let u = uv.getX(i) * n - q; uv.setX(i, q % 2 ? 1 - u : u); }
+    return new THREE.Mesh(g, mat);
+  };
+  const put = (m, x, y, z, r) => { m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; shed.add(m); return m; };
+  walls.forEach(w => w.removeFromParent());
+  put(new THREE.Mesh(new THREE.PlaneGeometry(L, eave), std({map: north})), 0, eave / 2, -W / 2, Math.PI);
+  // west gable, one piece up to the ridge, trimmed to the roof line
+  const shape = new THREE.Shape([[-W / 2, 0], [W / 2, 0], [W / 2, eave], [0, eave + rise], [-W / 2, eave]].map(p => new THREE.Vector2(...p)));
+  const wg = new THREE.ShapeGeometry(shape), wu = wg.attributes.uv, wp = wg.attributes.position;
+  for (let i = 0; i < wu.count; i++) wu.setXY(i, wp.getX(i) / W + .5, Math.min(.94, wp.getY(i) / eave * .81));
+  put(new THREE.Mesh(wg, std({map: west})), -L / 2, 0, 0, -Math.PI / 2);
+  put(strip(W, eave, boards(), 3), L / 2, eave / 2, 0, Math.PI / 2);
+  southWall.geometry.dispose(); southWall.geometry = strip(L, eave, null, 7).geometry; southWall.material = boards(); southWall.position.y = eave / 2;
+  gables.forEach((g, i) => { const m = boards(); m.map.repeat.set(.05, .1); m.map.offset.set(.38, .55); g.material = m; g.visible = i === 1; if (i === 0) g.scale.setScalar(0); });
+  plinth.material = std({color: 0x3a342d});
+  // galvanised steel sliding doors
+  const steel = steelTexture();
+  doors.forEach(d => d.material = std({map: steel, roughness: .55, metalness: .35, color: 0xb9c1c6}));
+  // fibre-cement sheets, 146 mm corrugations, mossy towards the gutter
+  const sheet = new THREE.MeshStandardMaterial({map: roofTexture(), roughness: .85, side: THREE.DoubleSide});
+  roofG.children.forEach(s => {
+    const old = s.children[0], {width, height} = old.geometry.parameters, waves = Math.round(width / .146), g = new THREE.PlaneGeometry(width, height, waves * (LIGHT ? 4 : 8), 1);
+    const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) / width + .5) * waves * Math.PI * 2) * .027);
+    g.computeVertexNormals(); old.geometry.dispose(); old.geometry = g; old.material = sheet;
+    s.children.slice(1).forEach(l => { l.position.y = .035; l.material.color.set(0xc9d2cf); l.material.opacity = .8; });
+  });
+  const dark = std({color: 0x33383a, roughness: .5}), part = (w, h, d, m, x, y, z, parent = shed) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; parent.add(b); return b; };
+  part(L + .4, .1, .12, dark, 0, eave - .02, -W / 2 - .13);      // gutter
+  const barge = Math.hypot(rise, W / 2) + .3;
+  [-1, 1].forEach(e => [-1, 1].forEach(sd => { const b = part(.05, .2, barge, dark, e * (L / 2 + .17), eave + rise / 2, sd * W / 4, roofG); b.rotation.x = sd * Math.atan2(rise, W / 2); }));
+  // canopy: paired posts, a top and bottom rail with short struts between, joists, ply underside and a felt roof
+  canopy.forEach(o => o.removeFromParent());
+  const G = new THREE.Group(), D = 3.5, z0 = W / 2, out = z0 + D - .15, wood = std({map: timberTexture(), color: 0xc9b8a4});
+  const beam = (w, h, d, x, y, z) => part(w, h, d, wood, x, y, z, G);
+  const xs = []; for (let x = -L / 2 + .3; x <= L / 2; x += 3.1) xs.push(x);
+  xs.forEach(x => { beam(.075, 2.5, .15, x - .06, 1.25, out); beam(.075, 2.5, .15, x + .06, 1.25, out); });
+  beam(L, .15, .07, 0, 2.12, out + .1); beam(L, .17, .07, 0, 2.46, out + .1); beam(L, .17, .07, 0, 2.46, z0 + .06);
+  for (let x = -L / 2 + 1.05; x < L / 2; x += 1.033) beam(.07, .26, .07, x, 2.29, out + .1);
+  for (let x = -L / 2 + .1; x < L / 2; x += .45) beam(.05, .15, D, x, 2.5, z0 + D / 2);
+  part(L + .1, .018, D + .15, std({color: 0xa27a50}), 0, 2.585, z0 + D / 2, G);
+  part(L + .2, .07, D + .3, std({color: 0x2c2e2f}), 0, 2.63, z0 + D / 2 + .05, G);
+  shed.parent.add(G);
+}
+function canvas(w, h, draw, rx = 1, ry = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(rx, ry); return t; }
+let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const blotch = (g, w, h, n, c, r, a) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h, q = r * (.3 + R()), k = g.createRadialGradient(x, y, 0, x, y, q); k.addColorStop(0, `rgba(${c},${a * R()})`); k.addColorStop(1, `rgba(${c},0)`); g.fillStyle = k; g.fillRect(x - q, y - q, 2 * q, 2 * q); } };
+const steelTexture = () => canvas(512, 512, (g, w, h) => { g.fillStyle = '#9aa2a6'; g.fillRect(0, 0, w, h); blotch(g, w, h, 160, '210,218,222', 60, .25); blotch(g, w, h, 120, '70,78,82', 70, .22); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(60,64,66,${R() * .1})`; g.fillRect(R() * w, 0, 1 + R() * 3, h * R()); } g.fillStyle = '#4b5154'; g.fillRect(w / 2 - 2, 0, 4, h); g.fillRect(0, 0, 5, h); g.fillRect(w - 5, 0, 5, h); g.fillRect(0, h * .62, w, 3); });
+const roofTexture = () => canvas(1024, 512, (g, w, h) => { g.fillStyle = '#74777a'; g.fillRect(0, 0, w, h); blotch(g, w, h, 300, '150,152,150', 50, .3); blotch(g, w, h, 260, '50,52,54', 60, .3); blotch(g, w, h, 170, '112,116,58', 34, .55); g.fillStyle = 'rgba(20,20,22,.6)'; g.fillRect(0, h * .5, w, 3); });
+const timberTexture = () => canvas(256, 256, (g, w, h) => { g.fillStyle = '#7d6b58'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${R() < .6 ? '44,34,26' : '178,160,138'},${R() * .16})`; g.fillRect(R() * w, 0, 1 + R() * 4, h); } blotch(g, w, h, 20, '60,72,40', 40, .25); });
+
+/* ---- Tarmac for the Portway bands ---- */
+export function roadMaterial(m, tint) {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;' + NOISE)
+      .replace('#include <color_fragment>', 'float a1=fbm(vW.xz*.4),a2=fbm(vW.xz*2.),a3=h21(floor(vW.xz*45.)); diffuseColor.rgb*=(.72+.4*a1+.2*a2)*(1.+(a3-.5)*.22*(1.-smoothstep(8.,40.,length(vViewPosition))));')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.38,.8,smoothstep(.3,.65,a1));');
+  };
+  m.color.set(tint);
+  return m;
+}
+
+/* ---- Damp, slightly uneven surfaces for the flat-coloured models, so new kit doesn't look like plastic ---- */
+export function weather(m) {
+  if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.userData.weathered || m.emissiveIntensity * (m.emissive.r + m.emissive.g) > .1) return;
+  m.userData.weathered = true;
+  const wood = m.metalness < .3 && m.color.r > m.color.b * 1.35;
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vON=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON;' + NOISE)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+ vec3 an=abs(vON); vec2 wp=an.y>.6?vO.xz:(an.x>.6?vO.zy:vO.xy); float w1=vn(wp*3.1+vO.y),near=1.-smoothstep(6.,22.,length(vViewPosition));
+ ${wood ? 'float gr=an.y>.6?vn(wp*vec2(4.,90.)):vn(wp*vec2(90.,4.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.34)))*vec3(1.08,.98,.86),.38)*(.5+.3*w1)*(1.+(gr-.5)*.55*near);'
+        : 'diffuseColor.rgb*=.76+.3*w1+(vn(wp*24.)-.5)*.12*near;'}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.7+.5*w1),.08,1.);');
+  };
+  m.customProgramCacheKey = () => 'weather' + (wood ? 1 : 0);
+  m.needsUpdate = true;
+}
+
+/* ---- Vegetation: sprites that turn to face the viewer, at LiDAR positions and heights ---- */
+function spriteMaterial(map, cols, rows, tilt) {
+  const m = new THREE.MeshBasicMaterial({map, alphaTest: .35, side: THREE.DoubleSide});
+  m.userData.keepWhole = true;   // plants are kept or dropped by where they are rooted, never sliced at the boundary
+  if (!LIGHT) { m.alphaToCoverage = true; m.alphaTest = 0; }
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aSpr; varying float vShade; varying float vUp;')
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+ { float c=mod(aSpr.x,${cols}.),r=floor(aSpr.x/${cols}.); float u=aSpr.y>0.?uv.x:1.-uv.x; vMapUv=vec2((c+mix(.004,.996,u))/${cols}.,1.-(r+1.-mix(.003,.997,uv.y))/${rows}.); vShade=aSpr.z; vUp=uv.y; }`)
+      .replace('#include <project_vertex>', `
+ vec3 ip=instanceMatrix[3].xyz; vec3 to=cameraPosition-ip; vec3 rt=normalize(vec3(to.z,0.,-to.x)+vec3(1e-5,0.,0.)); vec3 vd=normalize(to);
+ vec3 up=normalize(mix(vec3(0.,1.,0.),cross(vd,rt),${tilt.toFixed(2)})); if(up.y<0.)up=-up;
+ vec4 mvPosition=viewMatrix*vec4(ip+rt*position.x*instanceMatrix[0].x+up*position.y*instanceMatrix[1].y,1.); gl_Position=projectionMatrix*mvPosition;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShade; varying float vUp;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+ { vec2 d=fwidth(vMapUv*vec2(textureSize(map,0))); float l=max(0.,log2(max(d.x,d.y))); diffuseColor.a=clamp(diffuseColor.a*(1.+l*.2),0.,1.); ${LIGHT ? '' : 'if(diffuseColor.a<.12)discard; diffuseColor.a=smoothstep(.12,.75,diffuseColor.a);'} }
+ diffuseColor.rgb*=vShade*mix(.62,1.08,smoothstep(0.,.55,vUp));`);
+  };
+  m.customProgramCacheKey = () => `sprite${cols}x${rows}`;
+  return m;
+}
+
+const within = boundary => (x, z) => { let c = false; for (let i = 0, j = boundary.length - 1; i < boundary.length; j = i++) { const [a, b] = boundary[i], [d, e] = boundary[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+const json = f => fetch(url(f)).then(r => r.json());
+// Rows of [x, z, height, sprite, y?] become instanced sprites, split into tiles so off-screen ones are skipped
+function planter(group, heightAt, TILE = 40) {
+  const quad = new THREE.PlaneGeometry(1, 1), M = new THREE.Matrix4(); quad.translate(0, .5, 0);
+  return (rows, mat, aspect, top) => {
+    const tiles = new Map();
+    rows.forEach(r => { const k = Math.floor(r[0] / TILE) + ',' + Math.floor(r[1] / TILE); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(r); });
+    for (const list of tiles.values()) {
+      const g = quad.clone(), a = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(g, mat, list.length);
+      list.forEach(([x, z, h, k, y], i) => {
+        const s = h / top[k], v = R();
+        M.makeScale(s * aspect * (.85 + v * .3), s, 1); M.setPosition(x, (y ?? heightAt(x, z)) - .04 * h - .02, z); im.setMatrixAt(i, M);
+        a.set([k, R() - .5, .78 + R() * .42], i * 3);
+      });
+      g.setAttribute('aSpr', new THREE.InstancedBufferAttribute(a, 3));
+      im.computeBoundingSphere(); im.boundingSphere.radius += 6; im.raycast = () => {};
+      group.add(im);
+    }
+  };
+}
+
+export async function plantSite({scene, heightAt, boundary, parts, visible}) {
+  const [plan, tops] = await Promise.all([json('planting.json'), json('sprites.json')]);
+  const group = new THREE.Group(); group.name = 'Winter vegetation'; group.visible = visible(); scene.add(group); parts.push(group);
+  const batch = planter(group, heightAt), inside = within(boundary), rooted = l => l.filter(p => inside(p[0], p[1]));
+  const trees = tex('trees.webp'), plants = tex('plants.webp');
+  const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 2, .5); tm.color.setScalar(.95); pm.color.setScalar(1);
+  batch(rooted(plan.trees), tm, .5, tops.trees);
+  batch(rooted(plan.under).filter((_, i) => !LIGHT || i % 2), pm, 1, tops.plants);
+  batch(rooted(await tufts(heightAt)), pm, 1, tops.plants);
+  return group;
+}
+
+// Grass and small brambles along the edges of the hard surfaces and round the shed, where people walk and look closely
+async function tufts(heightAt) {
+  const im = await image('ground-a.png'), c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+  const t = await fetch(new URL('../../terrain.json', import.meta.url)).then(r => r.json()), x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2;
+  const at = (x, z, k) => { const i = Math.floor((x - x0) * 2), j = Math.floor((z - z0) * 2); return i < 0 || j < 0 || i >= c.width || j >= c.height ? 0 : d[(j * c.width + i) * 4 + k] / 255; };
+  const out = [], want = LIGHT ? 4500 : 15000, cs = Math.cos(Math.PI / 9), sn = Math.sin(Math.PI / 9);
+  for (let n = 0; n < want * 9 && out.length < want; n++) {
+    const near = R() < .7, a = R() * 6.283, r = Math.sqrt(R()) * 36, x = near ? Math.cos(a) * r - 2 : -72 + R() * 62, z = near ? Math.sin(a) * r : -108 + R() * 135;
+    const sx = x * cs - z * sn, sz = x * sn + z * cs; if (Math.abs(sx) < 6.8 && sz > -3 && sz < 6.5) continue;
+    const hard = at(x, z, 0), lit = at(x, z, 1), edge = hard > .12 && hard < .62;
+    if (hard > .62 || R() > (edge ? 1 : lit > .5 ? .25 : .5)) continue;
+    const u = R(); out.push([x, z, edge ? .1 + R() * .16 : .14 + R() * .3, lit > .5 ? (u < .5 ? 7 : u < .8 ? 3 : 4) : u < .5 ? 3 : u < .93 ? 2 : 4]);
+  }
+  return out;
+}
+
+// Outside the boundary, when the 3D map is off: wooded slopes fading into the haze. Only suggested, not surveyed.
+export async function surroundings({group, heightAt, boundary, planes}) {
+  const tops = await json('sprites.json'), mat = spriteMaterial(tex('trees.webp'), 6, 1, .22);
+  mat.color.setScalar(.95); const inside = within(boundary);
+  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const H = (x, z) => { const k = smooth(110, 260, Math.hypot(x, z)), hill = x > 0 ? 40 * smooth(110, 480, x) : 38 * smooth(230, 520, -x); return (heightAt(x, z) - .5) * (1 - k) + (hill - 3 + 3 * Math.sin(x * .013) * Math.cos(z * .011)) * k; };
+  const g = new THREE.RingGeometry(1, 900, 96, 70); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), k = (r / 900) ** .8; p.setXYZ(i, x * k, H(x * k, z * k), z * k); }
+  g.computeVertexNormals();
+  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x403d2b, roughness: 1, clippingPlanes: planes, clipIntersection: true})));
+  const rows = [], n = LIGHT ? 1100 : 3600;
+  for (let i = 0; i < n; i++) {
+    const a = R() * 6.283, r = 45 + R() ** 1.3 * 420, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (inside(x, z) || (x < -118 && x > -215)) continue;   // leaves the river open to the west
+    rows.push([x, z, 4.5 + R() * 8, Math.floor(R() * 6), H(x, z)]);
+  }
+  planter(group, heightAt, 120)(rows, mat, .56, tops.trees);
+}
+
+/* ---- Keeps movement smooth: drops the render resolution a step if a device can't hold about 35 frames a second ---- */
+export function keepSmooth(renderer) {
+  let last = 0, slow = 0, n = 0;
+  return () => {
+    const now = performance.now(), dt = now - last; last = now;
+    if (dt > 250) return;                                     // tab was hidden, or something was loading
+    n++; if (dt > 29) slow++;
+    if (n < 90) return;
+    if (slow > 55 && renderer.getPixelRatio() > .8) renderer.setPixelRatio(Math.max(.75, renderer.getPixelRatio() - .25));
+    n = slow = 0;
+  };
+}

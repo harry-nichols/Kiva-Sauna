@@ -50,3 +50,16 @@ Where things are placed (`models/site/layout.json`, made by `tools/site-dressing
   to within a few metres. Edit the numbers in `make-layout.py` and rerun it to move them.
 
 No Google imagery was used for any position.
+
+## Photoreal look (`models/realism/`)
+
+| File | Source | Licence |
+|---|---|---|
+| `ground-a.png`, `ground-b.png`, `planting.json` | Environment Agency LiDAR point clouds, tile ST57ne, 2021 and 2024. Contains Environment Agency information © Environment Agency and database right | Open Government Licence v3.0 |
+| `ground-col.webp`, `ground-nrm.webp` | Poly Haven: asphalt_04, asphalt_02, leafy_grass, concrete_moss, forest_leaves_03, gravel_floor (regraded to the site photos) | CC0 |
+| `sky.webp` | Poly Haven: overcast_soil_puresky | CC0 |
+| `plants.webp` | Leaves and blades from Poly Haven nettle_plant and grass_medium_02, arranged for this project | CC0 |
+| `trees.webp` | Grown in code by `tools/realism/make-plants.py` | Original work |
+| `shed-north.webp`, `shed-west.webp` | Harry's own site photos, December 2026, flattened by `tools/realism/make-shed-walls.py` | Harry's own |
+
+The woodland outside the boundary, shown when the 3D map is off, is only suggested and is not surveyed.
