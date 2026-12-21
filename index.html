@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=8">
+<link rel="stylesheet" href="ui.css?v=9">
 <link rel="stylesheet" href="noise/noise.css?v=3">
 </head>
 <body>
@@ -79,6 +79,7 @@
  <hr>
  <button id="labadd"><svg><use href="#i-tag"/></svg>Add a label</button>
  <button id="labtoggle"><svg><use href="#i-eye"/></svg>Hide labels</button>
+ <button id="labback" style="display:none" title="Bring back the site labels you deleted"><svg><use href="#i-tag"/></svg>Bring back site labels</button>
 </div>
 
 <div id="time" class="glass" popover>
@@ -147,12 +148,12 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {initLabels} from './labels.js?v=1';
-import {registerPopupModels} from './models/popup/library.js?v=19';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=19';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=15';
+import {initLabels} from './labels.js?v=2';
+import {registerPopupModels} from './models/popup/library.js?v=20';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=20';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
 import {openShed} from './models/site/shed-inside.js?v=1';
-import {registerScreens} from './noise/screens.js?v=9';
+import {registerScreens} from './noise/screens.js?v=10';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -646,8 +647,26 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
  const k=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),M(0xb9c0c6,.3));k.position.set(.34,1,.05);toiletDoor.add(k);
  const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,P,.5),M(0x7d7a73,.95));st.position.set(0,-P/2,.25);st.receiveShadow=true;toiletDoor.add(st);
  toiletDoor.position.set(TOILET_DOOR.end*(SHED.L/2+.04),P,TOILET_DOOR.along);toiletDoor.rotation.y=TOILET_DOOR.end*Math.PI/2;shed.add(toiletDoor)}
-{scene.updateMatrixWorld(true);const p=toiletDoor.localToWorld(new THREE.Vector3(0,2.1,.05));
- window.kivaLabels=initLabels({THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),defaults:[{text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6}]})}
+{scene.updateMatrixWorld(true);const at=(x,y,z)=>{const q=shed.localToWorld(new THREE.Vector3(x,y,z));return{x:q.x,y:q.y,z:q.z}};// a spot on the shed, in its own metres
+ const GATE=[-67.03,7.34];// gate_portway in models/site/layout.json
+ const p=toiletDoor.localToWorld(new THREE.Vector3(0,2.1,.05));
+ window.kivaLabels=initLabels({THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),objects,getPhase:()=>phase,features:[
+  // Built-in labels, most important first: where there isn't room for all of them, the ones lower down shrink to a dot.
+  // To label something new, add a line. With `kinds` (names from the Add library) the label follows that object and shows
+  // only in phases that have one; otherwise give a spot, and `phases` if it shouldn't be in every view. up = dot height in metres.
+  {key:'sauna_blue',text:'Blue sauna · seats 10',kinds:['sauna_blue'],up:2.6},
+  {key:'sauna_black',text:'Black sauna · seats 5',kinds:['sauna_black'],up:2.6},
+  {key:'plunge',text:'Plunge tubs',kinds:['plunge','plunge_round'],up:.6},
+  {key:'checkin',text:'Check-in',...at(-3.2,2.2,SHED.W/2+.05),phases:['phase1','phase2'],h:2.4},
+  {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
+  {key:'gate',text:'Portway gate',x:GATE[0],z:GATE[1],up:1.6},
+  {key:'parking',text:'Parking',x:-40,z:-28.8,up:.1,h:3},
+  {key:'bikes',text:'Bike rack',kinds:['bikerack'],up:.8},
+  {key:'shed',text:'Shed',...at(-3.5,SHED.eave+.6,0),h:1.8},
+  {key:'canopy',text:'Canopy',...at(2.5,2.55,SHED.W/2+3.4),h:1.4},
+  {key:'shower',text:'Showers',kinds:['shower'],up:2.2},
+  {key:'firepit',text:'Fire pit',kinds:['firepit'],up:.4}
+ ]})}
 
 // For checking the scene from the browser console
 window.kivaDebug={day,objects,orbit,scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};

@@ -3,7 +3,7 @@
 // Sizes are read off the photos, not measured. Everything follows SHED and DOORWAY in index.html, so change those after the tape survey.
 // Shed-local metres: x along the shed (east positive), z towards the canopy, y up from the yard.
 import * as THREE from 'three';
-import {unlit, lamp} from '../realism/daylight.js?v=17';
+import {unlit, lamp} from '../realism/daylight.js?v=20';
 
 let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 function canvas(w, h, draw) {
@@ -50,10 +50,10 @@ export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}
   shed.children.filter(o => o.name === 'inner wall').forEach(o => {
     if (o.position.z > W / 4) { o.geometry.dispose(); o.geometry = panels(around(P, eave), metric, true); o.position.set(0, 0, W / 2 - .03); o.rotation.set(0, 0, 0); lifts.push(o); }
     else { const w = Math.abs(o.position.x) > 1 ? W : L; o.geometry.dispose(); o.geometry = new THREE.PlaneGeometry(w, H); const uv = o.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2.4, uv.getY(i) * H / 2.4); }
-    o.material = wall; o.receiveShadow = true;
+    o.material = wall; o.castShadow = o.receiveShadow = true;
   });
   // gable triangles, seen from inside
-  [-1, 1].forEach(e => { const g = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(0, rise)])), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.4, uv.getY(i) / 2.4); const m = new THREE.Mesh(g, wall); m.position.set(e * (L / 2 - .03), eave, 0); m.rotation.y = -e * Math.PI / 2; shed.add(m); lifts.push(m); });
+  [-1, 1].forEach(e => { const g = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(0, rise)])), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.4, uv.getY(i) / 2.4); const m = new THREE.Mesh(g, wall); m.position.set(e * (L / 2 - .03), eave, 0); m.rotation.y = -e * Math.PI / 2; m.castShadow = m.receiveShadow = true; shed.add(m); lifts.push(m); });
   // door jambs and head, covering the wall's cut edges
   [x0, x1].forEach(x => part(.09, DOORWAY.h, .16, galv, x, P + DOORWAY.h / 2, W / 2 - .02, true));
   part(DOORWAY.w + .09, .1, .16, galv, DOORWAY.x, top + .05, W / 2 - .02, true);
@@ -70,7 +70,7 @@ export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}
 
   /* Floor, and a short concrete fall from the doorway to the yard */
   const floorMap = concreteTexture(); floorMap.repeat.set(L / 3, W / 3);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(L - .06, W - .06), std({map: floorMap, roughness: .96})); floor.rotation.x = -Math.PI / 2; floor.position.y = P + .012; floor.receiveShadow = true; floor.name = 'Shed floor'; shed.add(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(L - .06, W - .06), std({map: floorMap, color: 0xf6ead6, roughness: .96})); floor.rotation.x = -Math.PI / 2; floor.position.y = P + .012; floor.receiveShadow = true; floor.name = 'Shed floor'; shed.add(floor);
   const fall = new THREE.Shape([new THREE.Vector2(0, -.3), new THREE.Vector2(.75, -.3), new THREE.Vector2(.75, 0), new THREE.Vector2(0, P)]);
   const ramp = new THREE.Mesh(new THREE.ExtrudeGeometry(fall, {depth: DOORWAY.w, bevelEnabled: false}), std({color: 0x8d8a82, roughness: .96})); ramp.rotation.y = -Math.PI / 2; ramp.position.set(x1, 0, W / 2 - .03); ramp.receiveShadow = true; ramp.name = 'Doorway ramp'; shed.add(ramp);
 
@@ -81,12 +81,12 @@ export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}
     const r = part(.1, .2, raf - .06, beamM, x, at(W / 4) - .24, s * W / 4, true); r.rotation.x = s * slope;
     const clear = s < 0 || x < x0 || x > x1;
     if (clear) part(.12, H - .1, .15, beamM, x, P + (H - .1) / 2, s * (W / 2 - .105), s > 0);
-    if (clear) { const g = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([[0, 0], [0, -.75], [.75, .02]].map(p => new THREE.Vector2(...p))), {depth: .13, bevelEnabled: false}), red); g.position.set(x + s * .065, eave - .12, s * (W / 2 - .04)); g.rotation.y = s * Math.PI / 2; g.castShadow = true; shed.add(g); lifts.push(g); }
+    if (clear) { const g = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([[0, 0], [0, -.75], [.75, .02]].map(p => new THREE.Vector2(...p))), {depth: .13, bevelEnabled: false}), red); g.position.set(x + s * .065, eave - .12, s * (W / 2 - .04)); g.rotation.y = s * Math.PI / 2; g.castShadow = g.receiveShadow = true; shed.add(g); lifts.push(g); }
   }));
   frames.forEach(x => { part(.06, .13, 2.2, beamM, x, eave + .06, 0, true); part(.14, .22, .26, red, x, eave + rise - .3, 0, true); });
   [-1, 1].forEach(s => [.32, .7].forEach(f => { const z = s * W / 2 * f, b = part(L - .08, .13, .07, beamM, 0, at(z) - .1, z, true); b.rotation.x = s * slope; }));
-  part(L - .1, .05, .22, beamM, 0, P + .95, -W / 2 + .14); part(L - .1, .09, .05, beamM, 0, P + 1.65, -W / 2 + .06);
-  [-1, 1].forEach(e => { if (e < 0) part(.05, .09, W - .1, beamM, e * (L / 2 - .06), P + 1.65, 0); });
+  part(L - .5, .05, .22, beamM, -.2, P + .95, -W / 2 + .14); part(L - .1, .09, .05, beamM, 0, P + 1.65, -W / 2 + .06);
+  part(.05, .09, W - .1, beamM, -L / 2 + .06, P + 1.65, 0);
   part(L - .1, .16, .06, std({color: 0x8d8a82}), 0, P + .08, -W / 2 + .06);
 
   /* Rooflights: the photos show them on the north slope only. From below they are the brightest thing in the room. */
