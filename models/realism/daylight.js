@@ -122,6 +122,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     festoon: {bulbs: bays(20, 10, 2.95, .5), at: [[-2.6, 2.3, 0], [2.6, 2.3, 0]], power: 5},
     lights: {bulbs: [0, 1, 2, 3, 4].map(i => [.25 + i * .5, 2.85 - Math.sin(i / 4 * Math.PI) * .25, 0, .4]), at: [[1.2, 2.4, 0]], power: 4},
     trailer: {bulbs: [], at: [[0, 1.6, 1.9]], power: 3.5},
+    shed: {bulbs: [], at: [[-3.9, 2.6, -.4], [0, 2.6, -.4], [3.9, 2.6, -.4]], power: 6},   // batten lights inside (models/site/shed-inside.js)
     firepit: {bulbs: [[0, .5, 0, 1.5]], at: [[0, .8, 0]], power: 7, color: 0xff8a3c},
   };
   const WARM = new THREE.Color(0xffb469);
