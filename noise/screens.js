@@ -1,6 +1,6 @@
 // Noise screens for the Add library: timber, logs, willow, earth, straw and rubble, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
-import {standingPlant} from '../models/realism/realism.js?v=25';
+import {standingPlant} from '../models/realism/realism.js?v=26';
 
 // Pop-up elements that also stand in the way of the road. Trailers and booths have gaps under them, so they block less.
 const ALREADY = {
@@ -38,6 +38,23 @@ export function registerScreens(LIB, THREE) {
       g.beginPath(); g.moveTo(x * r - r / 2, y * 13 + 6); g.quadraticCurveTo(x * r, y * 13 + (up ? 1 : 11), x * r + r / 2, y * 13 + 6); g.stroke();
     }
   }, 3, 1));
+  // Hand-woven hazel: thin rods of uneven colour and thickness going in and out of three posts
+  const rods = () => once('rods', () => texture(512, 640, (g, w, h) => {
+    g.fillStyle = '#1f1710'; g.fillRect(0, 0, w, h);
+    for (let y = 0, i = 0; y < h; i++) {
+      const t = 5 + rnd() * 5, tone = rnd(), v = 64 + rnd() * 66, side = i % 2 ? 1 : -1, end = rnd() * w;
+      for (let x = 0; x < w; x += 4) {
+        const f = side * Math.cos(x / w * Math.PI * 6), l = v * (.74 + .3 * f) * (Math.abs(x - end) < 4 ? .3 : 1), yy = y + 1.6 * Math.sin(x * .02 + i * 1.7);
+        g.fillStyle = `rgb(${l * (1.12 + tone * .14) | 0},${l * .93 | 0},${l * (.68 + (1 - tone) * .14) | 0})`; g.fillRect(x, yy, 4.5, t);
+        g.fillStyle = 'rgba(255,240,215,.1)'; g.fillRect(x, yy + 1, 4.5, 1.4); g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(x, yy + t - 1.6, 4.5, 2);
+      }
+      y += t * .95;
+    }
+  }));
+  const turf = () => once('turfT', () => texture(256, 128, (g, w, h) => {
+    g.fillStyle = '#3a3122'; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 2200; k++) { const r = rnd(), v = rnd() * 40 | 0; g.strokeStyle = r < .45 ? `rgb(${70 + v},${72 + v},${32 + v * .4 | 0})` : r < .8 ? `rgb(${112 + v},${94 + v},${56 + v * .6 | 0})` : `rgb(${44 + v},${34 + v * .7 | 0},${22 + v * .4 | 0})`; const x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 10 - 5, y + rnd() * 9 - 2); g.stroke(); }
+  }));
   const straw = () => once('straw', () => texture(256, 256, (g, w, h) => {
     g.fillStyle = '#b3944f'; g.fillRect(0, 0, w, h);
     for (let k = 0; k < 2600; k++) { const v = rnd() * 80 | 0; g.strokeStyle = `rgba(${150 + v},${120 + v},${55 + v * .7},.7)`; const x = rnd() * w, y = rnd() * h, a = rnd() * .7 - .35; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 26 * Math.cos(a), y + 26 * Math.sin(a)); g.stroke(); }
@@ -158,6 +175,26 @@ export function registerScreens(LIB, THREE) {
       const g = skins(earth());
       g.add(sheet(1.7, 1.75, ivy(), -.95, .02, .29), sheet(1.7, 1.6, ivy(), 1.05, .02, -.29, Math.PI), sheet(1.2, 1.3, ivy(), 1.3, .02, .29));
       ferns(g, [[-1.5, 1.88, .08, .6], [-.7, 1.88, -.1, .7], [.2, 1.88, .1, .6], [1.6, 1.88, 0, .65]]); addPlants(g, [[.95, 1.75, 0, .7]]); return g; }},
+    // The same wall in 2 m lengths, for laying out in curves: a rounded planted top, hazel posts of uneven height, few straight edges.
+    // Each length is drawn a little long so the joints close on the outside of a bend. Few draw calls, as a wall uses dozens
+    earthcurve: {n: 'Willow wall, curved length', s: '2 × 2 m, 0.5 m deep', spec: 'As the soil wall, in short lengths that follow a curve. Planted along the top', screen: {L: 2, h: 2, tl: 30}, make() {
+      const g = new THREE.Group(), W = 2.16, k = rnd(), w = once('rodsM', () => mat({map: rods()}));
+      // Earth heaped along the top, lumpy and sagging between the posts
+      const top = new THREE.PlaneGeometry(W, .56, 10, 4); top.rotateX(-Math.PI / 2);
+      for (let a = top.attributes.position, i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i); a.setY(i, 1.86 + .2 * Math.cos(z * 5.2) + (Math.abs(x) > 1 ? 0 : .07 * Math.sin(x * 7 + k * 9) * Math.cos(z * 4))); }
+      top.computeVertexNormals(); const heap = new THREE.Mesh(top, once('turf', () => mat({map: turf(), side: THREE.DoubleSide}))); heap.castShadow = heap.receiveShadow = true; g.add(heap);
+      for (const side of [-1, 1]) {
+        const p = new THREE.BoxGeometry(W, 2.5, .05, 10, 1), a = p.attributes.position, uv = p.attributes.uv;
+        for (let i = 0; i < a.count; i++) { const x = a.getX(i); a.setZ(i, a.getZ(i) + side * .025 * Math.cos(x * Math.PI / .72)); if (a.getY(i) > 0 && Math.abs(x) < 1) a.setY(i, a.getY(i) + .05 * Math.sin(x * 5 + k * 7)); uv.setX(i, uv.getX(i) + k); }
+        const m = new THREE.Mesh(p, w); m.position.set(0, .64, side * .23); m.castShadow = m.receiveShadow = true; g.add(m);
+      }
+      const posts = []; for (const x of [-.72, 0, .72]) for (const z of [-.28, .28]) { const h = 2.55 + rnd() * .28; posts.push([x + rnd() * .1 - .05, h / 2 - .6, z, 1, h, 1, .7 + rnd() * .4]); }
+      g.add(many(once('hazelGeo', () => new THREE.CylinderGeometry(.026, .038, 1, 7)), once('hazel', () => mat({color: 0x5d4a36})), posts));
+      // Ivy on some lengths, scrub growing out of the top. The planting round the foot belongs to the layout
+      if (k < .55) g.add(sheet(1.5, 1.2 + rnd() * .6, ivy(), rnd() * .4 - .2, .02, .31));
+      if (k > .45) g.add(sheet(1.4, 1.1 + rnd() * .7, ivy(), rnd() * .4 - .2, .02, -.31, Math.PI));
+      addPlants(g, [[rnd() * 1.2 - .6, 1.9, 0, .4 + rnd() * .4]]);
+      return g; }},
     // Woodchip has air paths right through it. tl is from a porous-layer sum for 40 cm of chips, coarse (5 dB) to small (9 dB)
     willowchip: {n: 'Double willow wall, woodchip', s: '4 × 2 m, 0.5 m deep', spec: 'As the soil version but packed with coarse woodchip, which lets more sound through', screen: {L: 4, h: 2, tl: 6}, make: () => skins(once('chip', () => mat({map: chips()})))},
     gabion: {n: 'Rubble gabion wall', s: '3 × 2 m, 1 m deep', spec: 'Cages of reclaimed brick and stone round a solid core, planted on top', screen: {L: 3, h: 2, tl: 25}, make() {

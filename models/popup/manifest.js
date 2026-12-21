@@ -562,6 +562,150 @@ export const POPUP_MODELS = [
   "kb": 107.5
  },
  {
+  "key": "barrel_sauna",
+  "file": "barrel_sauna.glb",
+  "n": "Barrel sauna (8)",
+  "s": "4.0 × 2.3 m",
+  "size": [
+   4.57,
+   3.55,
+   2.35
+  ],
+  "spec": "Typical 4 m barrel sauna in untreated larch or thermowood, 2.3 m across, 2.5 m to the top: a 3.2 m hot room with two benches for 7 to 8, a wood stove, a half-moon window and a small porch. Stands on timber cradles and ground screws, no concrete.",
+  "facing": "Long side along X. Door, porch and step at -X; half-moon window at +X. Origin: ground, centre of the barrel.",
+  "replaces": null,
+  "tris": 7784,
+  "kb": 134.4
+ },
+ {
+  "key": "hottub_wood",
+  "file": "hottub_wood.glb",
+  "n": "Wood-fired hot tub (5)",
+  "s": "1.9 m tub, 3.3 × 1.9 m in all",
+  "size": [
+   3.21,
+   2.7,
+   2
+  ],
+  "spec": "Typical round timber hot tub for 5 to 6, 1.9 m across and 1.0 m deep (about 1,600 L), heated by an outside wood stove with a flue, a guard rail and a 2-tread step. Insulated lid not shown. Water can be kept for weeks with a filter and low chlorine, then let down onto the ground well away from the river.",
+  "facing": "Tub toward -X with its step at -X; stove and flue at +X. Origin: ground, 0.2 m from the tub's centre toward the stove.",
+  "replaces": null,
+  "tris": 3388,
+  "kb": 68.8
+ },
+ {
+  "key": "eco_stall_coffee",
+  "file": "eco_stall_coffee.glb",
+  "n": "Eco stall, coffee",
+  "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
+  "size": [
+   4.94,
+   3.54,
+   4.09
+  ],
+  "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the coffee truck: no engine or generator.",
+  "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
+  "replaces": null,
+  "tris": 13176,
+  "kb": 299.1
+ },
+ {
+  "key": "eco_stall_taco",
+  "file": "eco_stall_taco.glb",
+  "n": "Eco stall, tacos",
+  "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
+  "size": [
+   4.94,
+   3.54,
+   4.09
+  ],
+  "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the taco trailer: cooking on induction or bottled gas, not a generator.",
+  "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
+  "replaces": null,
+  "tris": 13176,
+  "kb": 296.3
+ },
+ {
+  "key": "snug",
+  "file": "snug.glb",
+  "n": "The Snug, warm cabin",
+  "s": "6 × 3.6 m, roof 6.7 × 5.1 m",
+  "size": [
+   6.94,
+   3.97,
+   5.44
+  ],
+  "spec": "Small timber-frame cabin, 6 x 3.6 m inside the walls (about 20 m2, 12 to 14 seats), clad in reclaimed boards with reused windows, sheep's wool or wood-fibre insulation, a sedum roof, a small wood stove and a rainwater butt. On ground screws, no concrete, so it can be taken away again.",
+  "facing": "Long side along X. Glazed door, windows and covered deck face +Z; side window at +X. Origin: ground, centre of the walls.",
+  "replaces": null,
+  "tris": 22460,
+  "kb": 431.1
+ },
+ {
+  "key": "compost_loo",
+  "file": "compost_loo.glb",
+  "n": "Composting toilets, twin",
+  "s": "3.2 × 1.9 m",
+  "size": [
+   3.94,
+   3.54,
+   3.22
+  ],
+  "spec": "Two waterless composting toilet cubicles (one wide, with a level threshold from a raised path) over sealed chambers, with vent stacks and a sedum roof. No mains water or sewer needed; needs emptying and somewhere agreed for the compost.",
+  "facing": "Doors and landing face +Z; the ramp runs along the +X side from behind. Origin: ground, centre of the walls.",
+  "replaces": null,
+  "tris": 8874,
+  "kb": 177.2
+ },
+ {
+  "key": "log_seat",
+  "file": "log_seat.glb",
+  "n": "Log seats, three",
+  "s": "1.2 m across",
+  "size": [
+   1.22,
+   0.46,
+   1.01
+  ],
+  "spec": "Three sawn log rounds, 0.4 to 0.45 m high, from timber felled on site",
+  "facing": "Round group. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 180,
+  "kb": 7.2
+ },
+ {
+  "key": "log_bench",
+  "file": "log_bench.glb",
+  "n": "Log bench",
+  "s": "2.0 m",
+  "size": [
+   2,
+   0.67,
+   0.61
+  ],
+  "spec": "Half a log, flat side up, on two short logs: seat 0.43 m high",
+  "facing": "Long side along X. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 252,
+  "kb": 9.9
+ },
+ {
+  "key": "habitat_pile",
+  "file": "habitat_pile.glb",
+  "n": "Habitat log pile",
+  "s": "2.3 × 1.5 m",
+  "size": [
+   3.09,
+   0.69,
+   2.91
+  ],
+  "spec": "Stacked logs and brash left to rot: cover for slow-worms, toads, beetles and fungi",
+  "facing": "Logs lie along X. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 1376,
+  "kb": 30
+ },
+ {
   "key": "bikerack",
   "file": "bikerack.glb",
   "n": "Bike rack, 3 Sheffield stands",

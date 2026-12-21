@@ -9,14 +9,14 @@
   // Library: a panel on wide screens, a bottom sheet on phones
   // Categories: the scene script adds one flat run of buttons; group them into collapsible sections
   const CATS = [
-    ['Sauna & bathing', ['trailer', 'barrel', 'plunge', 'plunge_round', 'hottub', 'shower', 'steps', 'firepit'], /sauna|plunge|tub|shower|bath|fire/i],
+    ['Sauna & bathing', ['trailer', 'barrel', 'barrel_sauna', 'plunge', 'plunge_round', 'hottub', 'hottub_wood', 'shower', 'steps', 'firepit'], /sauna|plunge|tub|shower|bath|fire/i],
     ['Decking & paths', ['deck', 'boardwalk', 'rug'], /deck|boardwalk|path|rug|mat/i],
-    ['Seating', ['bench', 'chair', 'table', 'lowtable', 'beanbag'], /bench|chair|table|seat|bean|stool|lounger/i],
+    ['Seating', ['bench', 'log_bench', 'log_seat', 'chair', 'table', 'lowtable', 'beanbag'], /bench|chair|table|seat|bean|stool|lounger/i],
     ['Lighting & signs', ['lights', 'festoon', 'festoon_bay', 'sign', 'signpost', 'infoboard'], /light|festoon|lamp|sign|board/i],
-    ['Structures', ['changing', 'changing3', 'woodstore'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
-    ['Noise screens', ['fence2', 'fence3', 'reclaimed', 'logwall', 'earthwall', 'willowchip', 'willowwall', 'gabion', 'strawwall', 'bund', 'hurdle', 'hedgerow', 'trickle'], /noise|gabion/i],
+    ['Structures', ['changing', 'changing3', 'woodstore', 'snug', 'eco_stall_coffee', 'eco_stall_taco', 'compost_loo'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
+    ['Noise screens', ['fence2', 'fence3', 'reclaimed', 'logwall', 'earthwall', 'earthcurve', 'willowchip', 'willowwall', 'gabion', 'strawwall', 'bund', 'hurdle', 'hedgerow', 'trickle'], /noise|gabion/i],
     ['Vehicles', ['car', 'van'], /car|van|bike|bus|truck/i],
-    ['Nature', ['planter', 'tree'], /tree|plant|shrub|hedge|grass|log/i],
+    ['Nature', ['planter', 'tree', 'wild_meadow', 'wild_sedge', 'wild_dogwood', 'wild_hazel', 'habitat_pile'], /tree|plant|shrub|hedge|grass|log/i],
     ['Scale & zones', ['person', 'marker'], /person|marker|zone/i]
   ];
   const sections = new Map();
