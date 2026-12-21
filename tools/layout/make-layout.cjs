@@ -1,6 +1,6 @@
 // Source of the Phase 1 and Phase 2 default layouts and woodchip outlines in index.html, with a clash check.
 // Positions are written in shed-local metres (x along the shed toward its east end, z out from the shed centre toward the canopy)
-// and turned 20 degrees into site metres. Run: node tools/layout/make-layout.cjs  (npm i pngjs first to also check cars are on hard standing).
+// and turned by the shed's angle (SHED in index.html) into site metres. Run: node tools/layout/make-layout.cjs  (npm i pngjs first to also check cars are on hard standing).
 // It prints any clash (objects overlapping each other, the shed, canopy posts, doors, trees, props, or lying outside the boundary)
 // and writes defaults.txt and chip.txt beside this file, to paste into DEFAULTS and CHIP in index.html.
 const fs=require('fs'),path=require('path');const PI=Math.PI,H=PI/2;
@@ -20,6 +20,7 @@ const toLocal=(x,z)=>[(x-SX)*c-(z-SZ0)*s,(x-SX)*s+(z-SZ0)*c];
 const interior=[W('checkin_desk',-2.6,-1.5),W('changing_area',-5.85,1.31,H),W('changing_area',-5.85,-1.31,H),
  W('rug',0.9,-1.35),W('lowtable',0.9,-1.2),W('beanbag',-0.75,-1.1),W('beanbag',0.35,-2.1),W('beanbag',1.45,-2.1),W('beanbag',2.5,-1.1),
  ...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
+// The canopy floor is bare concrete today (Harry, 21 Dec 2026) and stays that way in the pop-up; only the Vision lays decking over it.
 const canopyDeck=[-7.7,-4.7,-1.7,1.3,4.3].map(x=>W('deck',x,4.4));
 const canopyLights=[-7.54,-4.32,-1.1,2.12,5.34].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.3)]);
 // How it is meant to work. Guests arrive over the yard slab at the west end, check in at the open doorway, change on the left inside, then walk along the
@@ -31,6 +32,7 @@ const tubs=[W('plunge',2.6,4.7),W('plunge',4.6,4.7),W('signpost',6.1,4.9,H)];
 const saunas=[W('sauna_black',3.9,9.95,-H),W('sauna_blue',7.55,10.45,-H)];
 // Hot and cold showers at the canopy's east corner, beside the toilet's plumbing and the sauna doors; boardwalk on to the toilet door.
 const showers=[W('shower',8.25,4.75),W('shower',8.25,5.8)];
+// Vision only: in the pop-up the toilet end is woodchip
 const toiletWalk=[W('boardwalk',7.05,3.6),W('boardwalk',8.0,1.75,H)];
 // cycle parking on the yard slab by the west gable (Phase 1), or inside the yard wall (Phase 2)
 const bikes=[W('bikerack',-9.4,-2.4),W('bike',-9.4,-2.9),W('bike',-9.4,-1.9,PI)];
@@ -47,25 +49,33 @@ const signA=['sign',-22.5,-13.5,-2.36];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
 const C=[-1.65,9.2],RR=1.8;
 const fire=[W('firepit',...C),...[1.55,2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)),W('woodstore',0.9,7.0)];
-const core=[...canopyDeck,...canopyLights,...seating,...tubs,...saunas,...showers,...toiletWalk,...fire];
+const core=(deck,walk)=>[...deck,...canopyLights,...seating,...tubs,...saunas,...showers,...walk,...fire];
 // 15 people in each phase: arriving, at the check-in desk, having tea, by the tubs and saunas, round the fire and under the canopy
 const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byFire=a=>sit(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
 const everyone=[P(-14.6,2.35,H-.4),W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),P(1.8,0.1,PI),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
 const people1=[...everyone,P(-20.8,-1.4,H),P(2.8,0.3,H),P(-10.9,-1.6,H),P(6.6,3.6,H),sit(-2.35,5.1,-H),byFire(5.95)];
 const people2=[...everyone,P(-10.5,-8.0,PI),P(-9.6,-7.6,PI),P(-4.7,-8.0,PI),sit(-10.4,-6.18),sit(-3.6,-4.82,PI),P(-11.9,-3.2,H)];
-const p1=[...core,signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior];
+const p1=[...core([],[]),signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior];
 const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
-const p2=[...core,W('planter',-2.6,6.6),...food,...bikesYard,...wall,W('tree',3.6,21.6),W('tree',-6.5,22),
+const p2=[...core(canopyDeck,toiletWalk),W('planter',-2.6,6.6),...food,...bikesYard,...wall,W('tree',3.6,21.6),W('tree',-6.5,22),
  signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),
  ...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H,['car','car','car','car','van']),...bays([-46.8,-44,-41.2,-38.4,-35.6,-32.8],-24.6,-H),
  ...people2,...interior];
-// woodchip areas, shed-local
-// Kept close: the strip between canopy and saunas, and the fire circle. The saunas stand on the slab itself.
+// Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
+// Vision: kept close, the strip between canopy and saunas and the fire circle.
 const front=[[-4.6,5.8],[-4.5,8.2],[-4,11.4],[-2.6,12],[-1.6,10.6],[0.4,10.4],[1.6,9.4],[2,7.7],[8.7,7.4],[8.6,6.2],[7.7,6.3],[7.6,4.3],[6.7,4.3],[6.6,5.8]];
-const chip={phase1:front,phase2:front};
+// Pop-up: everywhere guests walk or sit outdoors (Harry, 21 Dec 2026), but not on the concrete under the canopy, in the trees or in the bramble.
+// All the open ground in front of the canopy, round the saunas and fire, and up past the showers to the toilet door
+const wide=[[-8.4,6.45],[7.4,6.45],[7.4,.7],[8.5,.7],[8.5,6.4],[8.65,9],[9,14.4],[4,14.7],[0,13.6],[-2.6,12.8],[-4.2,11.4],[-5.1,9.2],[-6.9,7.3]];
+// the arrival corner by the west gable, with the bikes
+const arrival=[[-9.75,6.1],[-9.75,2.6],[-7.4,2.4],[-7.4,-4],[-11.2,-4],[-12.6,-1],[-15.2,.9],[-14.6,2.9],[-12.6,3.9]];
 // Edge of the trees south-west of the canopy, and the 1.5 m wide gate path (site metres, from the LiDAR): keep both clear.
 const WOOD=[[-20,4.1],[-18,3.1],[-16,4.8],[-14,5.4],[-12,5.2],[-10,5.6],[-8,6],[-6,7.2],[-4,7.2],[-2,8.4],[0,10.6],[2,15.4],[2,30],[-20,30]];
 const GATE=[[-6.4,5.4],[-10,4.5],[-14,4],[-17.5,2.6],[-20.5,2.3],[-24.3,3.7],[-29.5,5.6],[-33,8.2],[-39,12.2],[-46,13.3],[-50.2,11.8]];
+// and the gate path, 1.8 m wide, from the veranda to the tarmac at the Portway gate
+const pathChip=(half=>{const side=k=>GATE.map(([x,z],i)=>{const a=GATE[Math.max(0,i-1)],b=GATE[Math.min(GATE.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1]);return toLocal(x-k*half*(b[1]-a[1])/d,z+k*half*(b[0]-a[0])/d)});return[...side(1),...side(-1).reverse()]})(.9);
+const chip={phase1:[wide,arrival,pathChip],phase2:front};
+const rings=p=>typeof p[0][0]==='number'?[p]:p;
 const toPath=(x,z)=>Math.min(...GATE.slice(1).map(([c,e],i)=>{const [a,b]=GATE[i],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));return Math.hypot(x-a-t*(c-a),z-b-t*(e-b))}));
 // Harry, 21 Dec: nothing east of the old plunge tubs, it is bramble. Outside the toilet door only a 1.8 m strip is clear.
 const LIMIT=(x,z)=>z<-2.75?7.2:z<6?8.8:8.83+.0735*(z-7.08);
@@ -122,9 +132,9 @@ function check(name,L){const out=[];const PLAT=new Set(['deck','boardwalk']),FLA
   if(BOUND&&!s2.P.every(p=>inPoly(p,BOUND)))out.push(`outside the boundary: ${tag(s2)}`);
   if(hard&&['car','van'].includes(s2.k)&&!s2.P.every(p=>hard(p[0],p[1])>.62))out.push(`not fully on hard standing: ${tag(s2)}`)}
  console.log(name,L.length,'objects;',out.length?out.join('\n  '):'no clashes');return out.length}
-for(const [k,p] of Object.entries(chip))if(p.some(([x,z])=>x>LIMIT(x,z)))console.log(k,'woodchip past the eastern limit');
+for(const [k,p] of Object.entries(chip))if(rings(p).flat().some(([x,z])=>x>LIMIT(x,z)))console.log(k,'woodchip past the eastern limit');
 const bad=check('phase1',p1)+check('phase2',p2);
-const cw=p=>p.map(([x,z])=>W('',x,z).slice(1,3));
+const cw=p=>typeof p[0][0]==='number'?p.map(([x,z])=>W('',x,z).slice(1,3)):p.map(cw);
 fs.writeFileSync(path.join(__dirname,'defaults.txt'),' phase1:'+JSON.stringify(p1)+',\n phase2:'+JSON.stringify(p2));
 fs.writeFileSync(path.join(__dirname,'chip.txt'),JSON.stringify({phase1:cw(chip.phase1),phase2:cw(chip.phase2)}));
 process.exitCode=bad?1:0;
