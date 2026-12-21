@@ -13,6 +13,8 @@ export class RealModel extends Model {
   constructor(name, seed = 7) { super(name); this.rand = seeded(seed); this.real = true; }
   // Every part gets: uv (metres, already offset) and a flat tint. opts: tint (0..1.3 or [r,g,b]), grain 'x'|'y'|'z', noAO
   add(mat, geo, pos = [0, 0, 0], rot = [0, 0, 0], scl = [1, 1, 1], opts = {}) {
+    if (this.alias?.[mat]) { const [k, t] = this.alias[mat]; mat = k; opts = {...opts, tint: (opts.tint ?? 1) * t}; }
+    if (this.mats.get(mat)?.map) opts = {...opts, keepUV: true};
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (!g.attributes.normal) g.computeVertexNormals();
     if (!opts.keepUV) projectUV(g, opts.grain, [this.rand() * 1.9, this.rand() * 1.9]);
@@ -29,6 +31,15 @@ export class RealModel extends Model {
   // A sawn board: chamfered edges, split along its length so the baked shading has somewhere to live
   board(mat, size, pos, rot = [0, 0, 0], opts = {}) {
     return this.add(mat, chamferBox(size, opts.ch ?? .004, opts.seg ?? .4), pos, rot, [1, 1, 1], {tint: .82 + this.rand() * .32, ...opts});
+  }
+  // The kit's plain boxes and beams become boards, so older models pick up soft edges and shading unchanged
+  box(mat, size, pos, rot, scl) { return scl ? super.box(mat, size, pos, rot, scl) : this.board(mat, size, pos, rot, {ch: .003, seg: .6}); }
+  boxB(mat, [w, h, d], [x, y, z], rot) { return this.box(mat, [w, h, d], [x, y + h / 2, z], rot); }
+  beam(mat, w, h, a, b) {
+    const A = new V3(...a), B = new V3(...b), dir = B.clone().sub(A), len = dir.length(), g = chamferBox([w, h, len], .003, .6);
+    const m = new THREE.Matrix4().lookAt(new V3(), dir, Math.abs(dir.y / len) > .99 ? new V3(1, 0, 0) : new V3(0, 1, 0)).setPosition(A.add(B).multiplyScalar(.5));
+    projectUV(g, 'z', [this.rand() * 1.9, this.rand() * 1.9]); g.applyMatrix4(m);
+    return this.add(mat, g, undefined, undefined, undefined, {keepUV: true, tint: .82 + this.rand() * .32});
   }
   // Quads given as [a,b,c,d] corners with a normal each (or one flat normal) and uv in metres
   quads(mat, list, opts = {}) {

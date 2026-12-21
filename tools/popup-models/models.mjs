@@ -1,6 +1,8 @@
 // Pop-up element models for the Kiva sauna site planner. Units: metres, Y up, origin on the ground at the
 // centre of the footprint. Long axis along X; the "front" faces +X (vehicles, trailer) or +Z (seats, signs).
 import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
+import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';
+import {RealModel} from './real.mjs';
 import {Model, THREE, rand, roundedRect} from './kit.mjs';
 import fs from 'node:fs';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -31,6 +33,20 @@ function palette(m) {
   m.mat('endgrain', {color: 0xc9a77a, roughness: .9});
   return m;
 }
+// Photoreal version of a model: timber and metal use the shared scanned textures, boxes become boards with softened
+// edges, and save() bakes the shading in.
+function real(name) {
+  const m = palette(new RealModel(name));
+  m.mat('skin_timber', {color: 0x9fadad, roughness: .88});
+  m.mat('skin_furn', {color: 0xc2b58c, roughness: .7});
+  m.mat('skin_stain', {color: 0x4d4a45, roughness: .8});
+  m.mat('skin_galv', {color: 0xc4cacf, roughness: .42, metalness: .55});
+  m.mat('skin_bark', {color: 0x56524c, roughness: 1}); m.mat('skin_endgrain', {color: 0xd5d7ae, roughness: .9});
+  m.mat('skin_linen', {color: 0xf4ecdc, roughness: 1, doubleSide: true}); m.mat('skin_canvas', {color: 0xd8ccb4, roughness: 1}); m.mat('skin_jute', {color: 0xe0bf88, roughness: 1}); m.mat('skin_jute2', {color: 0xb08a58, roughness: 1});
+  m.alias = {bark: ['skin_bark', 1], endgrain: ['skin_endgrain', 1], linen: ['skin_linen', 1], fabric: ['skin_canvas', 1], jute: ['skin_jute', 1], jute2: ['skin_jute2', 1], timber: ['skin_timber', 1], timber2: ['skin_timber', .84], timber3: ['skin_timber', 1.14], oak: ['skin_furn', 1], oak2: ['skin_furn', .86],
+    stain: ['skin_stain', 1], stain2: ['skin_stain', 1.1], galv: ['skin_galv', 1]};
+  return m;
+}
 const shade = (base, i) => [base, base + '2', base === 'timber' ? 'timber3' : base][i % 3];
 
 const FACING = {
@@ -55,6 +71,12 @@ const FACING = {
  "changing_area": "Curtain faces +Z; bench and hooks on the back wall at -Z; solid boarded ends at +X and -X. Origin: ground, centre of the footprint.",
  "changing3": "Row along X; curtains face +Z. Origin: ground, centre of the row.",
  "woodstore": "Open log face looks +Z; roof falls toward +Z. Origin: ground, centre.",
+ "barrel": "Long side along X. Door and porch at +X. Origin: ground, centre.",
+ "hottub": "Square. Step on the +Z side. Origin: ground, centre of the tub.",
+ "shower": "Screens at -X and -Z; walk in from +X or +Z. Origin: ground, centre.",
+ "firepit": "Round. Origin: ground, centre.",
+ "table": "Long side along X, benches at +Z and -Z. Origin: ground, centre.",
+ "planter": "Long side along X. Origin: ground, centre.",
  "steps": "Climb from +Z towards -Z (taller tread at -Z). Origin: ground, centre.",
  "beanbag": "Round. Origin: ground, centre.",
  "rug": "2.3 m along X, 1.6 m along Z. Origin: ground, centre.",
@@ -63,6 +85,7 @@ const FACING = {
 };
 const R = [];
 async function save(m, meta) {
+  if (m.real) m.bake({skip: ['pane', 'sky', 'glow', 'water', 'face']});
   const b = m.bounds(), s = b.getSize(new THREE.Vector3());
   const bytes = await m.write(`${OUT}/${m.name}.glb`);
   R.push({key: m.name, file: `${m.name}.glb`, n: meta.n, s: meta.s, size: [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)], spec: meta.spec, facing: FACING[m.name], replaces: meta.replaces || null, variants: meta.variants ? meta.variants.map(([n, c]) => ({n, color: '#' + c.toString(16).padStart(6, '0')})) : undefined, tris: m.stats(), kb: +(bytes / 1024).toFixed(1)});
@@ -163,99 +186,14 @@ function wheel(m, x, y, z, r, w, rimMat = 'steel') {
 }
 
 /* ---------- 1b. The two hired Wildwood saunas ---------- */
-// Converted horseboxes from Wildwood Sauna (Frome). The supplier publishes no external sizes, so these are
-// ESTIMATES from their photos and typical sizes of the trailers they are built from. Change the numbers in
-// WILDWOOD below and rebuild. Both need level ground of at least 6.5 x 2.5 m (supplier), which the drawbar,
-// the body and the lowered rear ramp fill.
-//   Blue Sauna (seats 10): see sauna-blue.mjs, the first of the photoreal rebuilds. Round-topped double horsebox (Rice style), dark blue ribbed sides, timber upper rear
-//     with a glass door between two round windows, parallel benches, skylight, wood stove.
-//   Black Sauna (seats 5): smaller round-topped horsebox, smooth dark sides, timber rear with a dark-glass
-//     sliding door, L-shaped benches, skylight, wood stove.
-const WILDWOOD = {
-  sauna_black: {L: 3.1, W: 1.75, H: 1.95, r: .38, overall: 4.25, ramp: 1.2, shell: 0x1e1e20, ribs: false, round: false, sliding: true, wheel: .29},
-};
-function wildwood(key, P) {
-  const m = palette(new Model(key));
-  m.mat('shell', {color: P.shell, roughness: .55, metalness: .25});
-  m.mat('rib', {color: P.shell, roughness: .5, metalness: .3});
-  m.mat('oiled', {color: 0x8a5a34, roughness: .6});           // oiled timber on the rear face
-  m.mat('oiled2', {color: 0x74492a, roughness: .6});
-  m.mat('dglass', {color: 0x151c22, roughness: .05, metalness: .6});
-  m.mat('skyl', {color: 0x9fb4c2, roughness: .05, metalness: .5});
-  m.mat('reflector', {color: 0xc01010, emissive: 0x400000, emissiveStrength: .3, roughness: .3});
-  // Layout along X: rear (door, ramp) at -X, drawbar at +X. The body + drawbar is centred on the origin.
-  const {L, W, H, r} = P, y0 = .55, xr = -P.overall / 2, xf = xr + L, x0 = (xr + xf) / 2;
-  // body shell: rounded-top cross-section extruded along X
-  const s = new THREE.Shape(); s.moveTo(-W / 2, 0); s.lineTo(W / 2, 0); s.lineTo(W / 2, H - r);
-  s.absarc(W / 2 - r, H - r, r, 0, Math.PI / 2, false); s.lineTo(-W / 2 + r, H); s.absarc(-W / 2 + r, H - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-W / 2, 0);
-  m.extrude('shell', s, L, [x0, y0, 0], [0, 90, 0]);
-  // vertical ribs on the sides and over the roof (blue), or a plain rubbing strip (black)
-  if (P.ribs) for (let x = xr + .15; x < xf - .1; x += .45) {
-    const rib = new THREE.Shape(); rib.moveTo(-W / 2 - .02, 0); rib.lineTo(-W / 2 - .02, H - r);
-    rib.absarc(-W / 2 + r, H - r, r + .02, Math.PI, Math.PI / 2, true); rib.lineTo(W / 2 - r, H + .02); rib.absarc(W / 2 - r, H - r, r + .02, Math.PI / 2, 0, true);
-    rib.lineTo(W / 2 + .02, 0); rib.lineTo(W / 2, 0); rib.lineTo(W / 2, H - r); rib.absarc(W / 2 - r, H - r, r, 0, Math.PI / 2, false);
-    rib.lineTo(-W / 2 + r, H); rib.absarc(-W / 2 + r, H - r, r, Math.PI / 2, Math.PI, false); rib.lineTo(-W / 2, 0);
-    m.extrude('rib', rib, .05, [x, y0, 0], [0, 90, 0]);
-  }
-  [-1, 1].forEach(k => m.box('black', [L, .06, .03], [x0, y0 + .05, k * (W / 2 + .015)]));
-  // rear face: oiled timber boards on the upper part, lowered ramp below
-  const doorW = P.sliding ? .7 : .62, doorH = H - .3, doorZ = P.sliding ? .25 : 0;
-  for (let y = 0; y < H - .05; y += .15) {
-    const half = Math.min(W / 2 - .03, y > H - r ? (W / 2 - r) + Math.sqrt(Math.max(0, r * r - (y + .075 - (H - r)) ** 2)) - .03 : W / 2 - .03);
-    // boards either side of the door opening
-    const l = -half, rr = half, d0 = doorZ - doorW / 2 - .04, d1 = doorZ + doorW / 2 + .04;
-    const segs = y < doorH + .02 ? [[l, d0], [d1, rr]] : [[l, rr]];
-    for (const [a, b] of segs) if (b - a > .04) m.box(shade('oiled', Math.round(y / .15)), [.03, .14, b - a], [xr - .015, y0 + y + .07, (a + b) / 2]);
-  }
-  // door: glass door (blue) or dark-glass sliding door on a top rail (black)
-  m.box('oiled2', [.04, doorH + .06, doorW + .08], [xr - .02, y0 + doorH / 2 + .02, doorZ]);
-  m.box('dglass', [.02, doorH - .06, doorW - .06], [xr - .045, y0 + doorH / 2 + .02, doorZ]);
-  if (P.sliding) { m.box('black', [.05, .05, doorW * 2 + .1], [xr - .06, y0 + doorH + .09, doorZ - doorW / 2]); }
-  else m.cyl('steel', .015, .015, .2, [xr - .07, y0 + doorH / 2, doorW / 2 - .1], [0, 0, 0], 6);
-  // round windows either side of the door (blue)
-  if (P.round) [-1, 1].forEach(k => {
-    const z = k * (doorW / 2 + .36), y = y0 + 1.35;
-    m.cyl('steel', .23, .23, .05, [xr - .02, y, z], [0, 0, 90], 24);
-    m.cyl('dglass', .19, .19, .06, [xr - .025, y, z], [0, 0, 90], 24);
-  });
-  // lower rear: open ramp lying as a deck down to the ground, with side gates folded back
-  const rampLen = P.ramp, drop = y0, ang = Math.atan2(drop, rampLen);
-  m.beam('oiled', W - .1, .05, [xr, drop - .02, 0], [xr - rampLen, .03, 0]);
-  for (let i = 1; i < 6; i++) { const t = i / 6; m.box('black', [.03, .025, W - .12], [xr - rampLen * t, drop * (1 - t) + .045 - .02 * t, 0], [0, 0, ang * 180 / Math.PI]); }
-    // front: plain, with a small window
-  m.box('dglass', [.02, .3, .7], [xf + .012, y0 + 1.45, 0]);
-  // roof skylight and wood-stove flue (front end)
-  m.box('black', [.95, .06, .75], [x0 - .2, y0 + H + .03, 0]);
-  m.box('skyl', [.85, .02, .65], [x0 - .2, y0 + H + .065, 0]);
-  m.cyl('steel', .075, .075, .9, [xf - .55, y0 + H + .4, W / 2 - .5], [0, 0, 0], 12);
-  m.cyl('black', .13, .13, .04, [xf - .55, y0 + H + .87, W / 2 - .5], [0, 0, 0], 12);
-  // chassis, twin axle wheels and mudguards
-  [-.6, .6].forEach(z => m.box('galv', [L, .12, .08], [x0, .45, z]));
-  const wr = P.wheel, wz = W / 2 - .12;
-  const ax = x0 + .15;
-  [-.33, .33].forEach(dx => [-1, 1].forEach(k => wheel(m, ax + dx, wr, k * wz, wr, .17)));
-  [-1, 1].forEach(k => m.box('black', [1.45, .03, .24], [ax, .7, k * wz]));
-  // lights and reflectors on the rear corners
-  [-1, 1].forEach(k => { m.box('lightR', [.04, .12, .18], [xr - .02, y0 + .3, k * (W / 2 - .12)]); m.add('reflector', new THREE.CircleGeometry(.07, 3), [xr - .045, y0 + .1, k * (W / 2 - .2)], [0, -90, 90]); });
-  // A-frame drawbar, hitch, jockey wheel, corner steadies
-  const hx = xr + P.overall;
-  m.rod('galv', .04, [xf, .45, .55], [hx - .25, .45, .04]); m.rod('galv', .04, [xf, .45, -.55], [hx - .25, .45, -.04]);
-  m.box('galv', [.3, .1, .12], [hx - .15, .45, 0]); m.cyl('black', .06, .06, .06, [hx - .03, .48, 0], [90, 0, 0], 12);
-  m.cyl('galv', .03, .03, .55, [hx - .7, .3, .15]); wheel(m, hx - .7, .1, .15, .1, .06, 'galv');
-  [[xr + .15, .6], [xr + .15, -.6], [xf - .15, .6], [xf - .15, -.6]].forEach(([x, z]) => m.box('galv', [.04, .4, .04], [x, .2, z]));
-  return m;
-}
-{
-  const P = BLUE, m = saunaBlue(P);
-  m.bake({skip: ['pane', 'sky', 'glow']});
-  await save(m, {n: 'Wildwood Blue Sauna (10)', s: `${P.overall + P.ramp} × ${P.W + .5} m est.`,
-    spec: `ESTIMATE from supplier photos: round-topped double horsebox, body ${P.L} x ${P.W} x ${(P.H + P.floor).toFixed(2)} m high, about ${P.W + .5} m over the mudguards, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.`});
-}
-{
-  const P = WILDWOOD.sauna_black, m = wildwood('sauna_black', P);
-  await save(m, {n: 'Wildwood Black Sauna (5)', s: `${P.overall + P.ramp} × ${P.W} m est.`,
-    spec: `ESTIMATE from supplier photos: smaller round-topped horsebox, body ${P.L} x ${P.W} x ${P.H + .55} m high, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 5. Needs 6.5 x 2.5 m level ground.`});
-}
+// Converted horseboxes from Wildwood Sauna (Frome). The supplier publishes no external sizes, so these are ESTIMATES
+// from their photos: change SIZE in sauna-blue.mjs or sauna-black.mjs and rebuild. Both need level ground of at least
+// 6.5 x 2.5 m (supplier), which the drawbar, the body and the lowered rear ramp fill.
+for (const [m, P, n, seats, look] of [
+  [saunaBlue(), BLUE, 'Blue', 10, 'round-topped double horsebox'],
+  [saunaBlack(), BLACK, 'Black', 5, 'smaller horsebox with a rounded nose'],
+]) await save(m, {n: `Wildwood ${n} Sauna (${seats})`, s: `${+(P.overall + P.ramp).toFixed(2)} × ${+(P.W + .5).toFixed(2)} m est.`,
+  spec: `ESTIMATE from supplier photos: ${look}, body ${P.L} x ${P.W} x ${(P.H + P.floor).toFixed(2)} m high, about ${+(P.W + .5).toFixed(2)} m over the mudguards, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats ${seats}. Needs 6.5 x 2.5 m level ground.`});
 
 /* ---------- 2. Galvanised stock-tank plunge tubs ---------- */
 // Corrugated tub made by sweeping a profile around a stadium (oval) outline. L == W gives a round tub.
@@ -275,9 +213,9 @@ function stadium(L, W, off, N = 48) {
 }
 function tub(m, L, W, H, pos = [0, 0, 0]) {
   // profile: [outward offset, y] from the bottom outside, up over the rolled rim, down the inside
-  const prof = [[0, 0], [0, .05]];
-  for (let y = .08; y < H - .1; y += .11) prof.push([0, y], [.012, y + .025], [.012, y + .055], [0, y + .08]);
-  prof.push([0, H - .04], [.018, H - .02], [.022, H], [.012, H + .015], [-.005, H + .01], [-.008, H - .01], [-.008, .03]);
+  const prof = [[0, 0], [0, .04]], y1 = .07, y2 = H - .07, ribs = 3;
+  for (let i = 0; i <= ribs * 6; i++) prof.push([.013 * Math.sin(i / 6 * Math.PI) ** 2, y1 + (y2 - y1) * i / (ribs * 6)]);
+  prof.push([0, H - .03], [.014, H - .024], [.022, H - .01], [.021, H + .004], [.011, H + .013], [-.001, H + .009], [-.006, H - .004], [-.008, H - .03], [-.008, .32], [-.008, .03]);
   const N = L === W ? 56 : 64;
   const rings = prof.map(([o, y]) => stadium(L, W, o, N).map(([x, z]) => [x + pos[0], y + pos[1], z + pos[2]]));
   const pos3 = [];
@@ -285,9 +223,8 @@ function tub(m, L, W, H, pos = [0, 0, 0]) {
     const a = rings[j][i], b = rings[j][(i + 1) % N], c = rings[j + 1][(i + 1) % N], d = rings[j + 1][i];
     pos3.push(...a, ...c, ...b, ...a, ...d, ...c);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos3, 3));
-  // smooth normals around the tub, crisp between profile bands
-  g.computeVertexNormals();
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos3, 3));
+  g = mergeVertices(g, 1e-4); g.computeVertexNormals();
   m.add('galv', g);
   // base and water
   const base = new THREE.Shape(stadium(L, W, 0, N).map(([x, z]) => new THREE.Vector2(x, z)));
@@ -309,13 +246,13 @@ function stepBox(m, w, x, z, ry = 0) {
   [-1, 1].forEach(k => { m.box('oak', [.03, .44, .26], P(k * (w / 2 - .015), .22, -.12), [0, ry, 0]); m.box('oak', [.03, .22, .26], P(k * (w / 2 - .015), .11, .16), [0, ry, 0]); });
 }
 {
-  const m = palette(new Model('plunge'));
+  const m = real('plunge');
   tub(m, 1.83, .61, .61);
   stepBox(m, .6, 0, .61 / 2 + .31);
   await save(m, {n: 'Plunge tub, oval + steps', s: '1.8 × 0.6 m tub', spec: 'Tarter WT226 galvanised oval stock tank, 2 x 2 x 6 ft (1.83 x 0.61 x 0.61 m, 170 US gal / 640 L), with a 2-tread timber step', replaces: 'plunge'});
 }
 {
-  const m = palette(new Model('plunge_round'));
+  const m = real('plunge_round');
   tub(m, 1.83, 1.83, .61);
   stepBox(m, .6, 0, 1.83 / 2 + .3);
   await save(m, {n: 'Plunge tub, round + steps', s: '1.8 m across', spec: 'CountyLine round galvanised stock tank, 6 ft x 2 ft (1.83 m across, 0.61 m deep, 390 US gal / 1,475 L), with a 2-tread timber step'});
@@ -324,7 +261,7 @@ function stepBox(m, w, x, z, ry = 0) {
 /* ---------- 3. Decking and boardwalk ---------- */
 // UK softwood decking boards 144 x 28 mm on 47 x 100 mm joists at 400 mm centres; 6 mm gaps.
 {
-  const m = palette(new Model('deck'));
+  const m = real('deck');
   const S = 3, pitch = .15, top = .15;
   for (let i = 0; i < 20; i++) m.box(shade('timber', Math.floor(rand() * 3)), [S - .004, .028, .144], [0, top - .014, -S / 2 + .075 + i * pitch]);
   for (let x = -S / 2 + .05; x <= S / 2; x += .4) m.box('timber2', [.047, .1, S - .02], [Math.min(x, S / 2 - .03), top - .028 - .05, 0]);
@@ -333,7 +270,7 @@ function stepBox(m, w, x, z, ry = 0) {
   await save(m, {n: 'Decking platform', s: '3 × 3 m', spec: '144 x 28 mm grooved softwood boards, 47 x 100 mm joists at 400 mm centres, 150 mm high on pads', replaces: 'deck'});
 }
 {
-  const m = palette(new Model('boardwalk'));
+  const m = real('boardwalk');
   const Lx = 2.4, Wz = 1.2, pitch = .15, top = .12;
   for (let i = 0; i < 16; i++) m.box(shade('timber', Math.floor(rand() * 3)), [.144, .028, Wz], [-Lx / 2 + .075 + i * pitch, top - .014, 0]);
   [-.5, 0, .5].forEach(z => m.box('timber2', [Lx, .09, .047], [0, top - .028 - .045, z]));
@@ -343,7 +280,7 @@ function stepBox(m, w, x, z, ry = 0) {
 /* ---------- 4. Seating ---------- */
 // Chunky rustic bench like the concept render: 1.8 m long, 0.38 m deep, 0.45 m seat height.
 {
-  const m = palette(new Model('bench'));
+  const m = real('bench');
   m.box('oak', [1.8, .06, .19], [0, .42, -.097]); m.box('oak2', [1.8, .06, .19], [0, .42, .097]);
   [-.72, .72].forEach(x => {
     [-.13, .13].forEach(z => m.box('oak2', [.09, .39, .09], [x, .195, z]));
@@ -354,7 +291,7 @@ function stepBox(m, w, x, z, ry = 0) {
 }
 // Classic Adirondack chair: 0.76 m wide, 0.94 m deep, 0.95 m high, seat 0.36 m at the front. Faces +Z.
 {
-  const m = palette(new Model('chair'));
+  const m = real('chair');
   const zF = .42; // front edge
   // seat stringers sloping down to the back
   [-.28, .28].forEach(x => m.beam('oak2', .03, .1, [x, .36, zF], [x, .24, zF - .62]));
@@ -381,7 +318,7 @@ function stepBox(m, w, x, z, ry = 0) {
 }
 // Low coffee table like the render: 1.0 x 0.55 m, 0.42 m high, with a slatted lower shelf.
 {
-  const m = palette(new Model('lowtable'));
+  const m = real('lowtable');
   for (let i = 0; i < 4; i++) m.box(shade('oak', i), [1.0, .04, .13], [0, .4, -.205 + i * .137]);
   [-.43, .43].forEach(x => [-.2, .2].forEach(z => m.box('oak2', [.07, .38, .07], [x, .19, z])));
   [-.2, .2].forEach(z => m.box('oak2', [.8, .06, .04], [0, .33, z]));
@@ -393,7 +330,7 @@ function stepBox(m, w, x, z, ry = 0) {
 /* ---------- 5. Festoon lights ---------- */
 // 10 m festoon run with 20 G45 globe bulbs at 0.5 m spacing, slung between two 3 m timber posts, 0.5 m sag.
 {
-  const m = palette(new Model('festoon'));
+  const m = real('festoon');
   const span = 10, h = 3, sag = .5;
   [-span / 2, span / 2].forEach(x => { m.boxB('oak2', [.09, h + .1, .09], [x, 0, 0]); m.box('black', [.2, .04, .2], [x, .02, 0]); m.cyl('steel', .01, .01, .12, [x + Math.sign(-x) * .06, h - .05, 0], [0, 0, 90], 6); });
   const yAt = x => h - .05 - sag * (1 - (2 * x / span) ** 2);
@@ -409,7 +346,7 @@ function stepBox(m, w, x, z, ry = 0) {
 
 // Short festoon drop for one canopy bay: 3 m span hung from hooks 2.4 m up, 6 G45 bulbs, 0.25 m sag. No posts.
 {
-  const m = palette(new Model('festoon_bay'));
+  const m = real('festoon_bay');
   const span = 3, h = 2.4, sag = .25;
   const yAt = x => h - sag * (1 - (2 * x / span) ** 2);
   const pts = []; for (let i = 0; i <= 20; i++) { const x = -span / 2 + span * i / 20; pts.push(new THREE.Vector3(x, yAt(x), 0)); }
@@ -425,7 +362,7 @@ function stepBox(m, w, x, z, ry = 0) {
 
 /* ---------- 6. Signs ---------- */
 {
-  const m = palette(new Model('sign'));
+  const m = real('sign');
   m.mat('face', {color: 0xffffff, roughness: .8, map: 'tex/sign_entrance.jpg'});
   [-.55, .55].forEach(x => { m.boxB('oak2', [.09, 1.85, .09], [x, 0, 0]); m.box('oak2', [.12, .03, .12], [x, 1.865, 0]); });
   m.box('stain2', [1.24, .84, .04], [0, 1.35, .05]);
@@ -434,7 +371,7 @@ function stepBox(m, w, x, z, ry = 0) {
   await save(m, {n: 'Entrance sign', s: '1.2 × 0.8 m board', spec: '1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high. Wording is a placeholder.', replaces: 'sign'});
 }
 {
-  const m = palette(new Model('signpost'));
+  const m = real('signpost');
   m.mat('face', {color: 0xffffff, roughness: .8, map: 'tex/sign_plunge.jpg'});
   m.boxB('oak2', [.075, 1.3, .075], [0, 0, 0]);
   m.box('stain2', [.52, .22, .03], [0, 1.12, .053]);
@@ -442,7 +379,7 @@ function stepBox(m, w, x, z, ry = 0) {
   await save(m, {n: 'Post sign, Cold plunge', s: '0.5 m board', spec: '0.5 x 0.2 m board on a 75 mm post, 1.3 m high'});
 }
 {
-  const m = palette(new Model('infoboard'));
+  const m = real('infoboard');
   m.mat('face', {color: 0xffffff, roughness: .6, map: 'tex/infoboard.jpg'});
   [-.38, .38].forEach(x => m.boxB('oak2', [.09, .95, .09], [x, 0, 0]));
   const ang = -35;
@@ -481,11 +418,11 @@ function booths(m, n) {
   for (let i = 0; i < n; i++) for (let k = 0; k < 6; k++) m.box('timber2', [w - .1, .025, .1], [x0 + w / 2 + i * w, .04, -d / 2 + .12 + k * .13]);
 }
 {
-  const m = palette(new Model('changing')); booths(m, 1);
+  const m = real('changing'); booths(m, 1);
   await save(m, {n: 'Changing booth', s: '1.0 × 0.9 m', spec: 'Open-topped timber booth, 1.0 x 0.9 x 2.0 m, bench, hooks and linen curtain', replaces: 'changing'});
 }
 {
-  const m = palette(new Model('changing3')); booths(m, 3);
+  const m = real('changing3'); booths(m, 3);
   await save(m, {n: 'Changing booths, row of 3', s: '3.0 × 0.9 m', spec: 'Three booths in a row, 3.0 x 0.9 x 2.0 m'});
 }
 
@@ -493,7 +430,7 @@ function booths(m, n) {
 // One shared open-topped space, 2.55 m wide and 1.8 m deep, with a full-width curtain drawn part open so you can see in.
 // Sits in a clear depth of 1.85 m, and two fit side by side in 5.3 m.
 {
-  const m = palette(new Model('changing_area')), W = 2.55, D = 1.8, H = 2.0, zb = -D / 2, zc = D / 2 - .06, xi = W / 2 - .07;
+  const m = real('changing_area'), W = 2.55, D = 1.8, H = 2.0, zb = -D / 2, zc = D / 2 - .06, xi = W / 2 - .07;
   for (const x of [-W / 2 + .035, W / 2 - .035]) for (const z of [zb + .035, zc - .06]) m.boxB('oak2', [.07, H, .07], [x, 0, z]);
   for (const z of [zb + .035, zc - .06]) m.box('oak', [W, .07, .07], [0, H - .035, z]);
   for (const x of [-W / 2 + .035, W / 2 - .035]) m.box('oak', [.07, .07, D - .2], [x, H - .035, -.05]);
@@ -535,7 +472,7 @@ function booths(m, n) {
 /* ---------- 8. Wood store ---------- */
 // Log store 1.5 m wide, 0.6 m deep, 1.6 m to the back of a pent roof; two bays of 33 cm sauna logs.
 {
-  const m = palette(new Model('woodstore'));
+  const m = real('woodstore');
   const w = 1.5, d = .6, hF = 1.45, hB = 1.6;
   [[-w / 2, d / 2, hF], [w / 2, d / 2, hF], [-w / 2, -d / 2, hB], [w / 2, -d / 2, hB]].forEach(([x, z, h]) => m.boxB('oak2', [.07, h, .07], [x, 0, z]));
   m.box('oak2', [.05, 1.5, .05], [0, .75, d / 2 - .03]);
@@ -563,12 +500,12 @@ function booths(m, n) {
 
 /* ---------- 8b. Soft furnishings and steps ---------- */
 {
-  const m = palette(new Model('steps'));
+  const m = real('steps');
   stepBox(m, .6, 0, 0);
   await save(m, {n: 'Step stool, 2 tread', s: '0.6 × 0.5 m', spec: 'Two-tread timber step, 0.6 W x 0.5 D m, treads at 0.22 and 0.44 m'});
 }
 {
-  const m = palette(new Model('beanbag'));
+  const m = real('beanbag');
   m.mat('fabric', {color: 0xb7ab95, roughness: 1});
   const g = new THREE.SphereGeometry(.45, 28, 18), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -583,13 +520,79 @@ function booths(m, n) {
   await save(m, {n: 'Bean bag', s: '0.9 m', spec: 'Large outdoor bean bag, about 0.9 m across and 0.55 m high'});
 }
 {
-  const m = palette(new Model('rug'));
+  const m = real('rug');
   m.mat('jute', {color: 0xb09468, roughness: 1});
   m.mat('jute2', {color: 0x9c8058, roughness: 1});
   m.box('jute', [2.3, .012, 1.6], [0, .006, 0]);
   m.box('jute2', [2.3, .013, .05], [0, .0065, .75]); m.box('jute2', [2.3, .013, .05], [0, .0065, -.75]);
   m.box('jute2', [.05, .013, 1.6], [1.125, .0065, 0]); m.box('jute2', [.05, .013, 1.6], [-1.125, .0065, 0]);
   await save(m, {n: 'Jute rug', s: '2.3 × 1.6 m', spec: 'Standard 160 x 230 cm jute rug'});
+}
+
+/* ---------- 8d. Phase 2 kit: barrel sauna, hot tub, shower, fire pit, picnic table, planter ---------- */
+// Generic products at typical sizes; none is chosen yet.
+{
+  const m = real('barrel'), L = 3, r = 1.0, cy = r + .16, xf = L / 2;
+  m.mat('pane', {color: 0x141a1c, roughness: .05, metalness: .3, opacity: .85});
+  const n = 44; for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2; m.board('oak', [L, .038, 2 * Math.PI * r / n + .002], [0, cy + r * Math.sin(a), r * Math.cos(a)], [90 - a * 57.2958, 0, 0], {ch: .004, seg: .75}); }
+  for (const x of [-1.2, 0, 1.2]) { m.add('steel', new THREE.CylinderGeometry(r + .024, r + .024, .035, 56, 1, true), [x, cy, 0], [0, 0, 90]); m.box('steel', [.05, .05, .09], [x, cy + r + .03, 0]); }
+  // end walls of upright boards, cut to the curve; the front one is set back to leave a small porch
+  const end = (x, hole) => { const w = .1; for (let z = -r + w / 2; z < r; z += w) { const h = Math.sqrt(Math.max(0, (r - .02) ** 2 - Math.max(Math.abs(z - w / 2), Math.abs(z + w / 2)) ** 2)); if (h < .05) continue; const lo = cy - h, hi = cy + h; if (hole && Math.abs(z) < .32) { m.box('oak2', [.036, hi - cy - .72, w - .003], [x, (hi + cy + .72) / 2, z]); continue; } m.box('oak2', [.036, hi - lo, w - .003], [x, cy, z]); } };
+  end(-xf + .12, false); end(xf - .55, true);
+  const xd = xf - .54; [-1, 1].forEach(s => m.box('stain', [.06, 1.5, .05], [xd, cy - .03, s * .32])); m.box('stain', [.06, .05, .69], [xd, cy + .72, 0]); m.box('stain', [.06, .05, .69], [xd, cy - .77, 0]);
+  m.add('pane', new THREE.BoxGeometry(.01, 1.44, .6), [xd, cy - .02, 0]); m.box('oak', [.04, .3, .035], [xd + .04, cy, .24]);
+  m.box('oak', [.48, .035, 1.5], [xf - .27, cy - .62, 0]); [-1, 1].forEach(s => m.box('oak', [.46, .035, .3], [xf - .27, cy - .22, s * .72]));
+  for (const x of [-1, 1]) { const s = new THREE.Shape(); s.moveTo(-.85, 0); s.lineTo(.85, 0); s.lineTo(.85, .42); for (let i = 0; i <= 10; i++) { const z = .85 - 1.7 * i / 10; s.lineTo(z, cy - Math.sqrt((r + .02) ** 2 - z * z)); } s.closePath(); m.extrude('stain', s, .09, [x, 0, 0], [0, 90, 0]); }
+  m.cyl('steel', .06, .06, .75, [-.95, cy + r + .3, .35], [0, 0, 0], 16); m.cyl('black', .02, .13, .06, [-.95, cy + r + .73, .35], [0, 0, 0], 18); m.cyl('black', .1, .13, .06, [-.95, cy + r - .02, .35], [0, 0, 0], 18);
+  await save(m, {n: 'Barrel sauna', s: '3 × 2.1 m', spec: 'Typical 3 m barrel sauna, 2.05 m across and 2.2 m to the top, with a glass door and small porch', replaces: 'barrel'});
+}
+{
+  const m = real('hottub'), S = 2.2, H = .9;
+  for (const [ax, s] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]]) for (let i = 0; i < 6; i++) m.box(shade('oak', i), ax === 'x' ? [.028, .125, S - .1] : [S - .1, .125, .028], ax === 'x' ? [s * (S / 2 - .03), .1 + i * .131, 0] : [0, .1 + i * .131, s * (S / 2 - .03)]);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) m.boxB('oak2', [.09, H - .06, .09], [x * (S / 2 - .045), 0, z * (S / 2 - .045)]);
+  m.mat('shell', {color: 0xd9dcdc, roughness: .22});
+  // moulded rim and sloping inside
+  const ring = (a, ya, b, yb) => { for (let k = 0; k < 4; k++) { const g = new THREE.BufferGeometry(), q = [[-a, ya, a], [a, ya, a], [b, yb, b], [-b, yb, b]]; g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap(i => q[i]), 3)); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.setAttribute('normal', new THREE.Float32BufferAttribute(g.attributes.normal.array.map(v => -v), 3)); } m.add('shell', g, [0, 0, 0], [0, k * 90, 0]); } };
+  ring(1.1, H - .05, 1.09, H - .005); ring(1.09, H - .005, .9, H); ring(.9, H, .84, H - .06); ring(.84, H - .06, .78, .3);
+  m.add('water', new THREE.PlaneGeometry(1.67, 1.67), [0, H - .12, 0], [-90, 0, 0]);
+  for (const [x, z] of [[.55, .8], [-.55, .8], [.55, -.8], [-.55, -.8]]) m.cyl('steel', .03, .03, .01, [x, H - .09, z], [90, 0, 0], 12);
+  stepBox(m, .7, 0, S / 2 + .3);
+  await save(m, {n: 'Hot tub, square + steps', s: '2.2 × 2.2 m', spec: 'Typical timber-clad square hot tub, 2.2 x 2.2 x 0.9 m, about 6 seats, with a 2-tread step', replaces: 'hottub'});
+}
+{
+  const m = real('shower');
+  for (let i = 0; i < 7; i++) m.box(shade('timber', i), [1, .028, .13], [0, .086, -.43 + i * .143]); [-.42, 0, .42].forEach(x => m.box('timber2', [.047, .07, .98], [x, .036, 0]));
+  for (const [x, z] of [[-.47, -.47], [.47, -.47], [-.47, .47]]) m.boxB('oak2', [.075, 2.15, .075], [x, 0, z]);
+  for (let i = 0; i < 14; i++) { m.box(shade('oak', i), [.87, .125, .022], [0, .22 + i * .138, -.47]); m.box(shade('oak', i + 1), [.022, .125, .87], [-.47, .22 + i * .138, 0]); }
+  m.rod('steel', .012, [.0, .95, -.43], [0, 2.12, -.43], 10); m.rod('steel', .012, [0, 2.12, -.43], [0, 2.12, -.08], 10); m.rod('steel', .01, [0, 2.12, -.08], [0, 2.07, -.08], 8);
+  m.cyl('steel', .11, .11, .012, [0, 2.065, -.08], [0, 0, 0], 28); m.cyl('steel', .035, .035, .05, [0, 1.05, -.435], [90, 0, 0], 16); m.rod('steel', .007, [0, 1.05, -.405], [.07, 1.05, -.4], 6);
+  [.2, .33].forEach(z => m.rod('black', .007, [-.455, 1.65, z], [-.39, 1.67, z], 6));
+  await save(m, {n: 'Outdoor shower', s: '1 × 1 m', spec: 'Timber screened outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks', replaces: 'shower'});
+}
+{
+  const m = real('firepit');
+  m.mat('rust', {color: 0x3b2a22, roughness: .85, metalness: .35}); m.mat('ash', {color: 0x4c4845, roughness: 1}); m.mat('ember', {color: 0x3a1408, emissive: 0xff4a08, emissiveStrength: .9, roughness: 1});
+  m.add('rust', new THREE.LatheGeometry([[0, .14], [.2, .15], [.36, .2], [.47, .29], [.5, .37], [.525, .372], [.522, .385], [.49, .385], [.45, .29], [.34, .215], [.2, .17], [0, .16]].map(p => new THREE.Vector2(...p)), 40));
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + .4; m.rod('rust', .016, [.3 * Math.cos(a), .19, .3 * Math.sin(a)], [.4 * Math.cos(a), 0, .4 * Math.sin(a)], 8); }
+  m.cyl('ash', .35, .3, .05, [0, .225, 0], [0, 0, 0], 24); m.cyl('ember', .2, .24, .012, [0, .256, 0], [0, 0, 0], 14);
+  for (let i = 0; i < 5; i++) { const a = i * 1.257, c = Math.cos(a), s = Math.sin(a); m.rod('bark', .038 + .008 * (i % 3), [.31 * c, .27, .31 * s], [-.04 * c, .46, -.04 * s], 9); }
+  await save(m, {n: 'Fire pit', s: '1 m across', spec: 'Steel fire bowl, about 1.05 m across and 0.39 m high, on three legs', replaces: 'firepit'});
+}
+{
+  const m = real('table'), L = 1.8;
+  for (let i = 0; i < 5; i++) m.box(shade('oak', i), [L, .038, .14], [0, .73, -.29 + i * .145]);
+  for (const s of [1, -1]) for (let i = 0; i < 2; i++) m.box(shade('oak', i + 1), [L, .038, .14], [0, .45, s * (.61 + i * .145)]);
+  for (const x of [-.62, .62]) { m.box('oak2', [.045, .09, .7], [x, .665, 0]); m.box('oak2', [.045, .09, 1.5], [x, .385, 0]); for (const s of [1, -1]) m.beam('oak2', .045, .095, [x + .045, .69, s * .26], [x + .045, .02, s * .62]); m.beam('oak2', .045, .07, [x, .36, 0], [x * .28, .7, 0]); }
+  await save(m, {n: 'Picnic table', s: '1.8 × 1.5 m', spec: 'A-frame picnic table, 1.8 x 1.5 m, top 0.75 m high, seats 6', replaces: 'table'});
+}
+{
+  const m = real('planter'), L = 1.2, D = .5, H = .5;
+  m.mat('soil', {color: 0x2e2620, roughness: 1, metalness: .3});
+  for (let i = 0; i < 3; i++) { for (const s of [1, -1]) { m.box(shade('timber', i), [L - .04, .15, .028], [0, .1 + i * .155, s * (D / 2 - .02)]); m.box(shade('timber', i + 1), [.028, .15, D - .06], [s * (L / 2 - .02), .1 + i * .155, 0]); } }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) m.boxB('timber2', [.06, H - .02, .06], [x * (L / 2 - .05), 0, z * (D / 2 - .05)]);
+  for (const s of [1, -1]) { m.box('timber', [L, .025, .07], [0, H - .012, s * (D / 2 - .035)]); m.box('timber', [.07, .025, D - .14], [s * (L / 2 - .035), H - .012, 0]); }
+  m.box('soil', [L - .12, .04, D - .12], [0, H - .07, 0]);
+  await save(m, {n: 'Planter', s: '1.2 × 0.5 m', spec: 'Timber planter, 1.2 x 0.5 x 0.5 m', replaces: 'planter'});
 }
 
 /* ---------- 9. Vehicles ---------- */
@@ -696,7 +699,7 @@ function bicycle(m, x, z, ry = 0) {
   m.cyl('black', .08, .08, .02, P(-.05, .3, .06), [90, ry, 0], 12);
 }
 {
-  const m = palette(new Model('bikerack'));
+  const m = real('bikerack');
   m.mat('frame', {color: 0x2f5d50, roughness: .4, metalness: .4});
   const r = .024, h = .75, half = .5, bend = .12;
   for (const z of [-1, 0, 1]) {

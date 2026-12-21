@@ -21,7 +21,7 @@ export const POPUP_MODELS = [
   "key": "sauna_blue",
   "file": "sauna_blue.glb",
   "n": "Wildwood Blue Sauna (10)",
-  "s": "6.300000000000001 × 2.2 m est.",
+  "s": "6.3 × 2.2 m est.",
   "size": [
    6.3,
    3.36,
@@ -30,24 +30,24 @@ export const POPUP_MODELS = [
   "spec": "ESTIMATE from supplier photos: round-topped double horsebox, body 3.7 x 1.7 x 2.52 m high, about 2.2 m over the mudguards, 4.95 m with drawbar, 1.35 m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.",
   "facing": "Long side along X. Drawbar and hitch point +X; door, round windows and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
   "replaces": null,
-  "tris": 19700,
-  "kb": 285.2
+  "tris": 19764,
+  "kb": 286.3
  },
  {
   "key": "sauna_black",
   "file": "sauna_black.glb",
   "n": "Wildwood Black Sauna (5)",
-  "s": "5.45 × 1.75 m est.",
+  "s": "5.45 × 2.1 m est.",
   "size": [
-   5.49,
-   3.39,
-   1.81
+   5.51,
+   2.96,
+   2.07
   ],
-  "spec": "ESTIMATE from supplier photos: smaller round-topped horsebox, body 3.1 x 1.75 x 2.5 m high, 4.25 m with drawbar, 1.2 m ramp/deck at the door end. Seats 5. Needs 6.5 x 2.5 m level ground.",
+  "spec": "ESTIMATE from supplier photos: smaller horsebox with a rounded nose, body 3 x 1.6 x 2.47 m high, about 2.1 m over the mudguards, 4.25 m with drawbar, 1.2 m ramp/deck at the door end. Seats 5. Needs 6.5 x 2.5 m level ground.",
   "facing": "Long side along X. Drawbar and hitch point +X; sliding door and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
   "replaces": null,
-  "tris": 2042,
-  "kb": 31.1
+  "tris": 15116,
+  "kb": 217.8
  },
  {
   "key": "plunge",
@@ -56,14 +56,14 @@ export const POPUP_MODELS = [
   "s": "1.8 × 0.6 m tub",
   "size": [
    1.89,
-   0.63,
+   0.62,
    1.23
   ],
   "spec": "Tarter WT226 galvanised oval stock tank, 2 x 2 x 6 ft (1.83 x 0.61 x 0.61 m, 170 US gal / 640 L), with a 2-tread timber step",
   "facing": "Long side along X. Step faces +Z. Origin: ground, centre of the tub.",
   "replaces": "plunge",
-  "tris": 3384,
-  "kb": 42.9
+  "tris": 4360,
+  "kb": 46.6
  },
  {
   "key": "plunge_round",
@@ -72,14 +72,14 @@ export const POPUP_MODELS = [
   "s": "1.8 m across",
   "size": [
    1.89,
-   0.63,
+   0.62,
    2.44
   ],
   "spec": "CountyLine round galvanised stock tank, 6 ft x 2 ft (1.83 m across, 0.61 m deep, 390 US gal / 1,475 L), with a 2-tread timber step",
   "facing": "Step on the +Z side. Origin: ground, centre of the tub.",
   "replaces": null,
-  "tris": 2984,
-  "kb": 50.7
+  "tris": 3864,
+  "kb": 42.2
  },
  {
   "key": "deck",
@@ -94,8 +94,8 @@ export const POPUP_MODELS = [
   "spec": "144 x 28 mm grooved softwood boards, 47 x 100 mm joists at 400 mm centres, 150 mm high on pads",
   "facing": "Square. Boards run along X. Top 0.15 m. Origin: ground, centre.",
   "replaces": "deck",
-  "tris": 468,
-  "kb": 10.7
+  "tris": 3012,
+  "kb": 48.3
  },
  {
   "key": "boardwalk",
@@ -110,8 +110,8 @@ export const POPUP_MODELS = [
   "spec": "Modular boardwalk: 144 x 28 mm boards across three 47 x 90 mm runners, 120 mm high",
   "facing": "2.4 m along X, 1.2 m across Z; boards run across Z. Top 0.12 m. Origin: ground, centre.",
   "replaces": null,
-  "tris": 228,
-  "kb": 6.9
+  "tris": 932,
+  "kb": 17
  },
  {
   "key": "bench",
@@ -126,8 +126,8 @@ export const POPUP_MODELS = [
   "spec": "Rustic timber bench, 1.8 x 0.38 m, seat 0.45 m high",
   "facing": "Long side along X. Origin: ground, centre.",
   "replaces": "bench",
-  "tris": 132,
-  "kb": 4.7
+  "tris": 388,
+  "kb": 8.9
  },
  {
   "key": "chair",
@@ -142,8 +142,8 @@ export const POPUP_MODELS = [
   "spec": "Classic Adirondack chair, 0.76 W x 0.94 D x 0.95 H m, seat 0.36 m at the front",
   "facing": "Seat faces +Z. Origin: ground, centre of the seat.",
   "replaces": "chair",
-  "tris": 276,
-  "kb": 6.9
+  "tris": 644,
+  "kb": 13.9
  },
  {
   "key": "lowtable",
@@ -158,8 +158,8 @@ export const POPUP_MODELS = [
   "spec": "Low timber coffee table, 1.0 x 0.55 m, 0.42 m high",
   "facing": "Long side along X. Origin: ground, centre.",
   "replaces": null,
-  "tris": 180,
-  "kb": 5.2
+  "tris": 484,
+  "kb": 10.1
  },
  {
   "key": "festoon",
@@ -174,8 +174,8 @@ export const POPUP_MODELS = [
   "spec": "10 m festoon string, 20 x G45 (45 mm) globe bulbs at 0.5 m, on two 3 m posts, 0.5 m sag",
   "facing": "Run along X, posts at x = ±5 m. Origin: ground, midway between the posts.",
   "replaces": null,
-  "tris": 3856,
-  "kb": 25.1
+  "tris": 4048,
+  "kb": 55.1
  },
  {
   "key": "festoon_bay",
@@ -191,7 +191,7 @@ export const POPUP_MODELS = [
   "facing": "Run along X, hook points at x = ±1.5 m, 2.4 m up. Origin: ground below the middle of the span.",
   "replaces": null,
   "tris": 1272,
-  "kb": 11.2
+  "kb": 20.9
  },
  {
   "key": "sign",
@@ -206,8 +206,8 @@ export const POPUP_MODELS = [
   "spec": "1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high. Wording is a placeholder.",
   "facing": "Lettered face looks +Z. Origin: ground, between the posts.",
   "replaces": "sign",
-  "tris": 74,
-  "kb": 46.4
+  "tris": 266,
+  "kb": 50.7
  },
  {
   "key": "signpost",
@@ -222,8 +222,8 @@ export const POPUP_MODELS = [
   "spec": "0.5 x 0.2 m board on a 75 mm post, 1.3 m high",
   "facing": "Lettered face looks +Z. Origin: ground, at the post.",
   "replaces": null,
-  "tris": 26,
-  "kb": 18.6
+  "tris": 74,
+  "kb": 21.7
  },
  {
   "key": "infoboard",
@@ -238,8 +238,8 @@ export const POPUP_MODELS = [
   "spec": "Lectern-style A1-ish panel (0.9 x 0.6 m) at 35 degrees on two posts, front edge about 0.85 m high",
   "facing": "Panel faces +Z, tilted back. Origin: ground, between the posts.",
   "replaces": null,
-  "tris": 38,
-  "kb": 28.5
+  "tris": 134,
+  "kb": 31.9
  },
  {
   "key": "changing",
@@ -254,8 +254,8 @@ export const POPUP_MODELS = [
   "spec": "Open-topped timber booth, 1.0 x 0.9 x 2.0 m, bench, hooks and linen curtain",
   "facing": "Curtain (open side) faces +Z; bench on the back wall at -Z. Origin: ground, centre.",
   "replaces": "changing",
-  "tris": 728,
-  "kb": 18.4
+  "tris": 2040,
+  "kb": 41.9
  },
  {
   "key": "changing3",
@@ -270,8 +270,8 @@ export const POPUP_MODELS = [
   "spec": "Three booths in a row, 3.0 x 0.9 x 2.0 m",
   "facing": "Row along X; curtains face +Z. Origin: ground, centre of the row.",
   "replaces": null,
-  "tris": 1812,
-  "kb": 29.9
+  "tris": 5188,
+  "kb": 90.1
  },
  {
   "key": "changing_area",
@@ -286,8 +286,8 @@ export const POPUP_MODELS = [
   "spec": "Shared open-topped changing space, 2.55 W x 1.8 D x 2.0 H m: full-width linen curtain, bench and 8 hooks on the back wall, boarded ends",
   "facing": "Curtain faces +Z; bench and hooks on the back wall at -Z; solid boarded ends at +X and -X. Origin: ground, centre of the footprint.",
   "replaces": null,
-  "tris": 3332,
-  "kb": 33.9
+  "tris": 7300,
+  "kb": 126.6
  },
  {
   "key": "woodstore",
@@ -302,8 +302,8 @@ export const POPUP_MODELS = [
   "spec": "Pent-roof log store 1.5 W x 0.6 D x 1.6 H m, two bays of 33 cm sauna logs",
   "facing": "Open log face looks +Z; roof falls toward +Z. Origin: ground, centre.",
   "replaces": null,
-  "tris": 3465,
-  "kb": 35.7
+  "tris": 5017,
+  "kb": 96.4
  },
  {
   "key": "steps",
@@ -318,8 +318,8 @@ export const POPUP_MODELS = [
   "spec": "Two-tread timber step, 0.6 W x 0.5 D m, treads at 0.22 and 0.44 m",
   "facing": "Climb from +Z towards -Z (taller tread at -Z). Origin: ground, centre.",
   "replaces": null,
-  "tris": 156,
-  "kb": 5
+  "tris": 364,
+  "kb": 8.5
  },
  {
   "key": "beanbag",
@@ -335,7 +335,7 @@ export const POPUP_MODELS = [
   "facing": "Round. Origin: ground, centre.",
   "replaces": null,
   "tris": 952,
-  "kb": 7
+  "kb": 12.4
  },
  {
   "key": "rug",
@@ -350,8 +350,104 @@ export const POPUP_MODELS = [
   "spec": "Standard 160 x 230 cm jute rug",
   "facing": "2.3 m along X, 1.6 m along Z. Origin: ground, centre.",
   "replaces": null,
-  "tris": 60,
-  "kb": 3.7
+  "tris": 348,
+  "kb": 9.5
+ },
+ {
+  "key": "barrel",
+  "file": "barrel.glb",
+  "n": "Barrel sauna",
+  "s": "3 × 2.1 m",
+  "size": [
+   3,
+   2.92,
+   2.05
+  ],
+  "spec": "Typical 3 m barrel sauna, 2.05 m across and 2.2 m to the top, with a glass door and small porch",
+  "facing": "Long side along X. Door and porch at +X. Origin: ground, centre.",
+  "replaces": "barrel",
+  "tris": 6120,
+  "kb": 101.9
+ },
+ {
+  "key": "hottub",
+  "file": "hottub.glb",
+  "n": "Hot tub, square + steps",
+  "s": "2.2 × 2.2 m",
+  "size": [
+   2.2,
+   0.9,
+   2.79
+  ],
+  "spec": "Typical timber-clad square hot tub, 2.2 x 2.2 x 0.9 m, about 6 seats, with a 2-tread step",
+  "facing": "Square. Step on the +Z side. Origin: ground, centre of the tub.",
+  "replaces": "hottub",
+  "tris": 2526,
+  "kb": 46.4
+ },
+ {
+  "key": "shower",
+  "file": "shower.glb",
+  "n": "Outdoor shower",
+  "s": "1 × 1 m",
+  "size": [
+   1.01,
+   2.15,
+   1.01
+  ],
+  "spec": "Timber screened outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks",
+  "facing": "Screens at -X and -Z; walk in from +X or +Z. Origin: ground, centre.",
+  "replaces": "shower",
+  "tris": 1812,
+  "kb": 34.6
+ },
+ {
+  "key": "firepit",
+  "file": "firepit.glb",
+  "n": "Fire pit",
+  "s": "1 m across",
+  "size": [
+   1.05,
+   0.51,
+   1.05
+  ],
+  "spec": "Steel fire bowl, about 1.05 m across and 0.39 m high, on three legs",
+  "facing": "Round. Origin: ground, centre.",
+  "replaces": "firepit",
+  "tris": 1308,
+  "kb": 26.3
+ },
+ {
+  "key": "table",
+  "file": "table.glb",
+  "n": "Picnic table",
+  "s": "1.8 × 1.5 m",
+  "size": [
+   1.8,
+   0.75,
+   1.65
+  ],
+  "spec": "A-frame picnic table, 1.8 x 1.5 m, top 0.75 m high, seats 6",
+  "facing": "Long side along X, benches at +Z and -Z. Origin: ground, centre.",
+  "replaces": "table",
+  "tris": 884,
+  "kb": 16.9
+ },
+ {
+  "key": "planter",
+  "file": "planter.glb",
+  "n": "Planter",
+  "s": "1.2 × 0.5 m",
+  "size": [
+   1.2,
+   0.5,
+   0.5
+  ],
+  "spec": "Timber planter, 1.2 x 0.5 x 0.5 m",
+  "facing": "Long side along X. Origin: ground, centre.",
+  "replaces": "planter",
+  "tris": 732,
+  "kb": 16
  },
  {
   "key": "bikerack",
@@ -367,7 +463,7 @@ export const POPUP_MODELS = [
   "facing": "Stands run along X (bikes park along X, either side of each stand); the 3 stands are 1 m apart along Z. Origin: ground, centre.",
   "replaces": null,
   "tris": 3840,
-  "kb": 16.5
+  "kb": 39.5
  },
  {
   "key": "bike",
