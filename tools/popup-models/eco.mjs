@@ -24,14 +24,17 @@ function greenRoof(m, {w, d, yf, yb, z0 = 0}) {
   m.box('timber2', [w, .05, len], at(0, 0, .025), rx);
   for (const s of [1, -1]) { pole(m, at(s * (w / 2 - .02), -len / 2 - .12, .1), at(s * (w / 2 - .02), len / 2 + .12, .1), .08); pole(m, at(-w / 2 - .12, s * (len / 2), .1), at(w / 2 + .12, s * (len / 2), .1), .08); }
   m.add('soil', new THREE.BoxGeometry(w - .1, .08, len - .1), at(0, 0, .09), rx);
+  // one unbroken sward first, so no soil shows between the cushions from above
+  m.add('sedum', new THREE.BoxGeometry(w - .12, .07, len - .12), at(0, 0, .145), rx, undefined, {tint: .68});
   // sedum: low cushions of mixed green and russet
   const nx = Math.round(w / .42), nz = Math.round(len / .42);
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const r = m.rand(), sx = (w - .14) / nx, sz = (len - .14) / nz, h = .05 + m.rand() * .06;
-    m.add(r < .5 ? 'sedum' : r < .78 ? 'sedum3' : 'sedum2', new THREE.SphereGeometry(.5, 6, 3, 0, 6.3, 0, 1.5708), at(-w / 2 + .07 + sx * (i + .5) + (m.rand() - .5) * .08, -len / 2 + .07 + sz * (j + .5) + (m.rand() - .5) * .08, .12), rx, [sx * 1.25, h * 2, sz * 1.25], {tint: .8 + m.rand() * .4});
+    const kx = sx * (1.3 + m.rand() * .5), kz = sz * (1.3 + m.rand() * .5), cl = (v, lim) => Math.max(-lim, Math.min(lim, v));
+    m.add(r < .6 ? 'sedum' : r < .85 ? 'sedum3' : 'sedum2', new THREE.SphereGeometry(.5, 10, 4, 0, 6.3, 0, 1.5708), at(cl(-w / 2 + sx * (i + .5) + (m.rand() - .5) * .3, w / 2 - .1 - kx / 2), cl(-len / 2 + sz * (j + .5) + (m.rand() - .5) * .3, len / 2 - .1 - kz / 2), .16), rx, [kx, h * .9, kz], {tint: .62 + m.rand() * .2});
   }
   // long grass and seed heads growing out of the turf, thickest at the edges
-  const blades = [], N = Math.round(w * len * 16);
+  const blades = [], N = Math.round(w * len * 30);
   for (let i = 0; i < N; i++) {
     const e = m.rand() < .45, x = (m.rand() - .5) * (w - .1), u = e ? (m.rand() < .5 ? -1 : 1) * (len / 2 - .05 - m.rand() * .25) : (m.rand() - .5) * (len - .1), h = .12 + m.rand() * .3, lx = (m.rand() - .5) * .16, lz = (m.rand() - .5) * .16, t = .012 + m.rand() * .012, b = at(x, u, .16), tp = at(x + lx, u + lz, .16 + h);
     blades.push({p: [[b[0] - t, b[1], b[2]], [b[0] + t, b[1], b[2]], tp, tp], uv: [[0, 0], [.02, 0], [.01, h], [.01, h]], t: .7 + m.rand() * .6});

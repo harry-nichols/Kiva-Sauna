@@ -606,8 +606,8 @@ export const POPUP_MODELS = [
   "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the coffee truck: no engine or generator.",
   "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 13176,
-  "kb": 299.1
+  "tris": 17658,
+  "kb": 357.7
  },
  {
   "key": "eco_stall_taco",
@@ -622,8 +622,8 @@ export const POPUP_MODELS = [
   "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the taco trailer: cooking on induction or bottled gas, not a generator.",
   "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 13176,
-  "kb": 296.3
+  "tris": 17658,
+  "kb": 354.8
  },
  {
   "key": "snug",
@@ -638,8 +638,8 @@ export const POPUP_MODELS = [
   "spec": "Small timber-frame cabin, 6 x 3.6 m inside the walls (about 20 m2, 12 to 14 seats), clad in reclaimed boards with reused windows, sheep's wool or wood-fibre insulation, a sedum roof, a small wood stove and a rainwater butt. On ground screws, no concrete, so it can be taken away again.",
   "facing": "Long side along X. Glazed door, windows and covered deck face +Z; side window at +X. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 22460,
-  "kb": 431.1
+  "tris": 31124,
+  "kb": 543.5
  },
  {
   "key": "compost_loo",
@@ -654,8 +654,8 @@ export const POPUP_MODELS = [
   "spec": "Two waterless composting toilet cubicles (one wide, with a level threshold from a raised path) over sealed chambers, with vent stacks and a sedum roof. No mains water or sewer needed; needs emptying and somewhere agreed for the compost.",
   "facing": "Doors and landing face +Z; the ramp runs along the +X side from behind. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 8874,
-  "kb": 177.2
+  "tris": 11702,
+  "kb": 208.9
  },
  {
   "key": "log_seat",
