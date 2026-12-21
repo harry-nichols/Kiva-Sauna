@@ -154,10 +154,39 @@ const site=new THREE.Group();scene.add(site);
 const timber=M(0x8b7a66),roof=M(0x8f9599,.6),post=M(0x6b4f35),tarmac=M(0x4b4f52,1);
 // From Environment Agency LiDAR: main shed about 13 x 5.5 m, roof about 3.4 m, canopy about 2.5 m on the south side, turned about 20 degrees from east-west.
 const SHED={L:13,W:5.5,eave:2.9};site.rotation.y=THREE.MathUtils.degToRad(20);
-site.add(box(SHED.L,SHED.eave,SHED.W,timber));
-const roofG=new THREE.Group();
-[-1,1].forEach(s=>{const r=box(SHED.L+.4,.12,SHED.W/2+.4,roof);r.position.set(0,SHED.eave+.25,s*SHED.W/4);r.rotation.x=s*0.18;roofG.add(r)});
-site.add(roofG);
+// Shed detail from Harry's site photos: weathered vertical timber boards, dark plinth, low-pitch corrugated roof with rooflights,
+// pale sliding door panels under the canopy
+function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.repeat.set(rx,ry);return t}
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
+const boardTex=canvasTex(512,512,(g,w,h)=>{const n=16,bw=w/n;for(let i=0;i<n;i++){const v=110+rnd()*40|0;g.fillStyle=`rgb(${v+12},${v+2},${v-12})`;g.fillRect(i*bw,0,bw,h);
+  for(let k=0;k<40;k++){g.fillStyle=`rgba(${rnd()<.5?40:200},${rnd()<.5?35:190},30,${.05+rnd()*.06})`;g.fillRect(i*bw+rnd()*bw,rnd()*h,1+rnd()*2,20+rnd()*120)}
+  g.fillStyle='rgba(30,24,18,.85)';g.fillRect(i*bw,0,3,h)}
+ const gr=g.createLinearGradient(0,h*.7,0,h);gr.addColorStop(0,'rgba(40,50,30,0)');gr.addColorStop(1,'rgba(40,50,30,.45)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const roofTex=canvasTex(256,256,(g,w,h)=>{for(let i=0;i<16;i++){const x=i*w/16;const gr=g.createLinearGradient(x,0,x+w/16,0);gr.addColorStop(0,'#6f7579');gr.addColorStop(.5,'#b4babd');gr.addColorStop(1,'#6f7579');g.fillStyle=gr;g.fillRect(x,0,w/16,h)}
+ for(let k=0;k<300;k++){g.fillStyle=`rgba(90,70,50,${rnd()*.12})`;g.fillRect(rnd()*w,rnd()*h,2+rnd()*6,2+rnd()*6)}});
+const wallMat=(w,h)=>{const t=boardTex.clone();t.needsUpdate=true;t.repeat.set(w/2.4,h/2.4);return new THREE.MeshStandardMaterial({map:t,roughness:.95})};
+const plane=(w,h,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;return m};
+const shed=new THREE.Group();site.add(shed);
+const P=.3,Hc=SHED.eave-P;// plinth, cladding height
+shed.add(box(SHED.L-.05,P,SHED.W-.05,M(0x2a2826)));
+shed.add(plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,SHED.W/2,0));
+shed.add(plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,-SHED.W/2,Math.PI));
+shed.add(plane(SHED.W,Hc,wallMat(SHED.W,Hc),SHED.L/2,P+Hc/2,0,Math.PI/2));
+shed.add(plane(SHED.W,Hc,wallMat(SHED.W,Hc),-SHED.L/2,P+Hc/2,0,-Math.PI/2));
+// gable ends
+const rise=.5,gab=new THREE.Shape([new THREE.Vector2(-SHED.W/2,0),new THREE.Vector2(SHED.W/2,0),new THREE.Vector2(0,rise)]);
+[-1,1].forEach(sd=>{const g=new THREE.ShapeGeometry(gab);const m=new THREE.Mesh(g,wallMat(SHED.W,rise));m.rotation.y=sd*Math.PI/2;m.position.set(sd*SHED.L/2,SHED.eave,0);m.castShadow=true;shed.add(m)});
+// sliding door panels on the canopy side
+const doorM=M(0xd9dcd6,.7);[-3.2,0.4].forEach(x=>shed.add(plane(2.6,2.2,doorM,x,P+1.1,SHED.W/2+.02)));
+// roof: two low-pitch corrugated slopes with clear rooflights
+const roofG=new THREE.Group();const slope=Math.atan2(rise,SHED.W/2),rl=Math.hypot(rise,SHED.W/2)+.35;
+const roofM=new THREE.MeshStandardMaterial({map:(()=>{const t=roofTex.clone();t.needsUpdate=true;t.repeat.set((SHED.L+.4)/1.2,1);return t})(),roughness:.5,metalness:.3,side:THREE.DoubleSide});
+const lightM=new THREE.MeshStandardMaterial({color:0xe8f0ee,roughness:.3,transparent:true,opacity:.75,side:THREE.DoubleSide});
+[-1,1].forEach(sd=>{const g=new THREE.Group();g.position.set(0,SHED.eave+rise/2,sd*SHED.W/4);g.rotation.x=sd*slope;
+ const r=new THREE.Mesh(new THREE.PlaneGeometry(SHED.L+.4,rl),roofM);r.rotation.x=-Math.PI/2;r.castShadow=r.receiveShadow=true;g.add(r);
+ [-4,0,4].forEach(x=>{const l=new THREE.Mesh(new THREE.PlaneGeometry(.9,rl*.6),lightM);l.rotation.x=-Math.PI/2;l.position.set(x,.01,0);g.add(l)});roofG.add(g)});
+shed.add(roofG);
 // canopy along the south side
 const cz=SHED.W/2+1.75;
 site.add(box(SHED.L,.14,3.5,post,0,2.4,cz));
