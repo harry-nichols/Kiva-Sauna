@@ -77,13 +77,14 @@ screens in the layout. Everything is in `noise/`:
 
 ## Finances
 
-**Finances** (beside Road noise) shows what each phase could make for Avon Wildlife Trust, in a cautious, a middle and a
-strong case, with sliders for the assumptions. Everything is in `finance/`:
+**Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
+of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
+weekends with sliders; the Vision is a year on fixed assumptions. Everything is in `finance/`:
 
-- `model.js`: the sums, with each case's starting figures in `CASES` and the setup items in `SETUP`.
-- `finance.js`, `finance.css`: the button and panel. `INPUTS` holds each slider's range, its note and its source.
+- `model.js`: the sums. `START` holds the pop-up's starting sliders, `ONCE` its set-up costs and `VISION` the year's assumptions.
+- `finance.js`, `finance.css`: the button and panel, with the sources in "What is assumed".
 
-`node tools/finance/check.mjs` tests the sums and prints every case. The site is public, so don't put private quotes in here.
+`node tools/finance/check.mjs` tests the sums and prints the results. The site is public, so don't put private quotes in here.
 
 ## Labels
 
