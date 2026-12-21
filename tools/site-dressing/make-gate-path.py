@@ -5,15 +5,16 @@ and in ground-a.png clears its leaf litter and marks it in the blue channel (sta
 everywhere else). Running it twice changes nothing.
 
 Where it comes from: Harry's photo from the yard shows a strip of short grass running through the gap to the road. The line
-and widths are the open, grassy ground between the bushes in the 2021 and 2024 Environment Agency LiDAR points: bright
+is the open, grassy ground between the bushes in the 2021 and 2024 Environment Agency LiDAR points: bright
 ground returns, with nothing over 0.6 m above them. The last stretch, from the tarmac to the gate, is the way in and has no
 line of its own."""
 import json, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); OUT = ROOT + '/models/realism'
-# [x east, z south, width] in site metres, from the yard slab to the edge of the tarmac
-PATH = [(-19.6, 1.0, 2.2), (-24.3, 3.7, 2.2), (-29.5, 5.6, 3), (-33, 8.2, 3.2), (-39, 12.2, 3.2), (-46, 13.3, 3.2), (-50.2, 11.8, 3.2)]
+# [x east, z south] in site metres, from the yard slab to the edge of the tarmac
+PATH = [(-19.6, 1.0), (-24.3, 3.7), (-29.5, 5.6), (-33, 8.2), (-39, 12.2), (-46, 13.3), (-50.2, 11.8)]
+WIDTH = 1.5                                                      # from Harry, 21 Dec 2026. The LiDAR shows 2 to 3 m between bushes
 # The bushes either side that make the gap: [x, z, height], two rows deep, where the LiDAR has scrub or trees standing over
 # 1.6 m within 1.2 m of the spot. Heights are the LiDAR's, held to 5 m because the tall trees are planted already,
 # and lower beside the path where a full-size bush would cover it.
@@ -29,11 +30,11 @@ SCRUB = [(-20.7, -0.9, 2.3), (-22.3, 0.0, 2.8), (-24.0, 1.0, 2.6), (-25.5, 1.7, 
 
 
 def spaced(step=.1):
-    p = np.array(PATH); s = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))]
+    p = np.array(PATH); s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
     t = np.arange(0, s[-1] + step, step)
-    q = np.stack([np.interp(t, s, p[:, k]) for k in range(3)], 1)
+    q = np.stack([np.interp(t, s, p[:, k]) for k in range(2)], 1)
     k = np.ones(21) / 21                                         # rounds the corners over 2 m
-    q[10:-10] = np.stack([np.convolve(q[:, c], k, 'valid') for c in range(3)], 1)
+    q[10:-10] = np.stack([np.convolve(q[:, c], k, 'valid') for c in range(2)], 1)
     return q
 
 
@@ -42,15 +43,15 @@ line = spaced()
 
 def on_path(x, z, reach):
     d = np.hypot(line[:, 0] - x, line[:, 1] - z)
-    return bool((d < line[:, 2] / 2 + reach).any())
+    return bool(d.min() < WIDTH / 2 + reach)
 
 
 p = json.load(open(OUT + '/planting.json')); n = len(p['under'])
 p['under'] = [r for r in p['under'] if not on_path(r[0], r[1], .15 + .6 * r[2])]   # a bramble is wider than it is tall
 rng = np.random.default_rng(3); p['gap'] = []
 for x, z, h in SCRUB:
-    room = (np.hypot(line[:, 0] - x, line[:, 1] - z) - line[:, 2] / 2).min()
-    p['gap'].append([x, z, round(float(min(h, 2 * room + .8)), 1), int(rng.integers(3))])   # as wide as they are tall, so kept off the path
+    room = np.hypot(line[:, 0] - x, line[:, 1] - z).min() - WIDTH / 2
+    p['gap'].append([x, z, round(float(min(h, 2 * room + .2)), 1), int(rng.integers(3))])   # as wide as they are tall, so kept off the path
 json.dump(p, open(OUT + '/planting.json', 'w'), separators=(',', ':'))
 
 t = json.load(open(ROOT + '/terrain.json')); x0, z0 = t['ox'] - t['w'] / 2, t['oz'] - t['d'] / 2
@@ -59,15 +60,15 @@ im = Image.open(OUT + '/ground-a.png'); K = 8
 
 def strip(widen, soft):
     m = Image.new('L', (im.width * K, im.height * K)); d = ImageDraw.Draw(m)
-    for x, z, w in line:
-        cx, cz, r = (x - x0) * 2 * K, (z - z0) * 2 * K, (w * widen) * K
+    for x, z in line:
+        cx, cz, r = (x - x0) * 2 * K, (z - z0) * 2 * K, WIDTH * widen * K
         d.ellipse((cx - r, cz - r, cx + r, cz + r), fill=255)
     return np.asarray(m.filter(ImageFilter.GaussianBlur(soft * K)).resize(im.size, Image.BOX), float) / 255
 
 
 a = np.asarray(im).astype(float)
 off_hard = np.clip(1 - a[..., 0] / 255 * 2.5, 0, 1)              # the blue channel means puddles on hard surfaces: fade out before them
-edge, middle = strip(1.05, .8), strip(.3, .7)                    # the whole strip, and the worn line down its middle
+edge, middle = strip(1.1, .6), strip(.4, .5)                    # the whole strip, and the worn line down its middle
 a[..., 1] = np.minimum(a[..., 1], 255 * (1 - edge))
 mark = 255 * (edge * .5 + middle * .5) * off_hard
 a[..., 2] = np.maximum(a[..., 2], mark)
