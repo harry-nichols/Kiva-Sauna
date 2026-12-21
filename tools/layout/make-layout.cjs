@@ -9,8 +9,12 @@ const A=20*PI/180,c=Math.cos(A),s=Math.sin(A);
 const W=(k,x,z,r=0)=>[k,+(x*c+z*s).toFixed(2),+(-x*s+z*c).toFixed(2),+((r+A)%(2*PI)).toFixed(3)];
 const toLocal=(x,z)=>[x*c-z*s,x*s+z*c];
 // ---------- layouts (shed-local unless written as plain arrays) ----------
-const interior=[W('changing3',-4.6,-2.0),W('bench',-4.6,-0.6),W('rug',2.2,-1.0),W('lowtable',2.2,-1.0),W('beanbag',1.0,-1.7),W('beanbag',2.2,-2.0),W('beanbag',3.4,-1.7),W('beanbag',3.5,-0.3),
- W('bench',5.9,0.3,H),...[-4.5,-1.5,1.5,4.5].map(x=>W('festoon_bay',x,0))];
+// Inside the shed. Left as you walk in from the canopy (the west end): two curtained changing areas side by side, curtains facing the room.
+// Kept clear: the way in from both doors, a check-in spot on the north wall opposite the left door, and the toilet corner (south-east).
+// The cosy corner (rug, low table, beanbags) is at the east end, with the bench on the east wall beside room for water and tea.
+const interior=[W('changing_area',-5.45,1.31,H),W('changing_area',-5.45,-1.31,H),
+ W('rug',2.4,-1.0),W('lowtable',2.4,-1.0),W('beanbag',1.2,-1.7),W('beanbag',2.4,-2.0),W('beanbag',3.6,-1.7),W('beanbag',3.7,-0.3),
+ W('bench',6.1,-1.4,H),...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
 const canopyDeck=[-4.9,-1.9,1.1,4.1].map(x=>W('deck',x,4.4));
 const canopyLights=[-4.65,-1.55,1.55,4.65].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.4)]);
 // seating keeps to the outer half of the canopy so the two doors and a walkway along the wall stay clear
@@ -69,6 +73,7 @@ const PLANT=new Set(['birch_a','birch_b','birch_c','scrub_a','scrub_b','bramble_
 const props=JSON.parse(fs.readFileSync(R+'models/site/layout.json')).items.filter(i=>!PLANT.has(i[0]));
 const shed=boxL(-6.5,-2.75,6.5,2.75),inner=boxL(-6.4,-2.65,6.4,2.65),posts=[-6.2,-3.1,0,3.1,6.2].map(x=>{const p=W('',x,6.1);return sq(p[1],p[2],.13,A)});
 const doors=[-3.2,0.4].map(x=>boxL(x-1,2.75,x+1,4.0));
+const keepClear={'the way in':[[-4.5,0.4,-1.9,2.65],[-0.9,0.4,1.7,2.65],[-4.5,-0.6,0.6,0.4]],'the check-in spot':[[-4.2,-2.65,-1.4,-0.6]],'the toilet corner':[[4.6,0.6,6.4,2.65]]};
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
 const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
@@ -81,7 +86,7 @@ function check(name,L){const out=[];const PLAT=new Set(['deck','boardwalk']),FLA
  for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k!==things[b].k&&[things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
  for(const t of things){const on=t.P.map(p=>plats.some(q=>inPoly(p,q.P)));const touching=plats.some(q=>sat(t.P,q.P));
   if(touching&&!on.every(Boolean)&&!['person','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
- for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside)continue;
+ for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
   if(!PLAT.has(s2.k))posts.forEach(p=>{if(sat(s2.P,p))out.push(`hits a canopy post: ${tag(s2)}`)});
   if(!PLAT.has(s2.k))doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
