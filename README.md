@@ -10,3 +10,5 @@ A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trus
 Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.
 
 Hard surfaces (Portway, hardstanding, yard track) are traced from the EA LiDAR hillshade.
+
+The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, menu). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.
