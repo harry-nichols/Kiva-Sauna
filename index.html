@@ -71,6 +71,7 @@
 <div id="menu" class="glass" popover>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
+ <button id="earlier" style="display:none" title="Swap back to the layout this browser had saved before the site's layouts were updated"><svg><use href="#i-load"/></svg>Restore my earlier layout</button>
  <hr>
  <button id="mapset"><svg><use href="#i-key"/></svg>Map settings</button>
 </div>
@@ -190,13 +191,13 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
   const H=(a,b)=>t.h[b*t.nx+a]-t.base;
   return (H(i,j)*(1-u)+H(i+1,j)*u)*(1-v)+(H(i,j+1)*(1-u)+H(i+1,j+1)*u)*v;
  };
- settleAll();
+ settleAll();buildChip();
  buildSurfaces();buildFence();
  // Road noise heatmap and before/after panel
  import('./noise/noise.js?v=2').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
- plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).catch(e=>console.warn('Vegetation did not load',e));
+ plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
  import('./models/site/dressing.js?v=12').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
@@ -412,19 +413,54 @@ function keyMove(){const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);
  if(turn){const a=-turn*1.4*dt,o=walking?camera.position:orbit.target,p=walking?orbit.target:camera.position;const v=p.clone().sub(o).applyAxisAngle(kup,walking?a:-a);p.copy(o).add(v)}}
 
 /* ---- Phases and save / load ---- */
-const KEY='sauna-site-layout-v4',OLD='sauna-site-layout-v1';
+const KEY='sauna-site-layout-v5',OLD='sauna-site-layout-v1',BEFORE=['sauna-site-layout-v4','sauna-site-layout-v3','sauna-site-layout-v2'],BACKUP='sauna-site-layout-backup';
 const DEFAULTS={
  current:[],
  // Phase 1 and Phase 2 follow Harry's concept render: decked canopy with seating, boardwalk to the plunge deck, horsebox saunas past the east end
- phase1:[["deck",-3.1,5.8,0.35],["deck",-0.3,4.8,0.35],["deck",2.5,3.8,0.35],["deck",5.4,2.7,0.35],["festoon_bay",-3.2,4.8,0.35],["festoon_bay",-2.5,6.7,0.35],["festoon_bay",-0.3,3.7,0.35],["festoon_bay",0.4,5.6,0.35],["festoon_bay",2.6,2.7,0.35],["festoon_bay",3.3,4.5,0.35],["festoon_bay",5.5,1.6,0.35],["festoon_bay",6.2,3.5,0.35],["rug",-1.9,5.4,0.35],["lowtable",-1.9,5.4,0.35],["bench",-3.9,4.8,0.35],["chair",-1.2,4.1,0.7],["chair",-0.7,6,-2.15],["chair",-2.6,6.7,2.85],["rug",3,3.6,0.35],["lowtable",3,3.6,0.35],["chair",1.6,3,0.75],["chair",3.7,2.3,-0.05],["chair",2.1,4.9,2.65],["bench",4.9,4.1,0.35],["boardwalk",5.8,5.4,1.92],["boardwalk",7,6.9,0.35],["deck",9.9,6.8,0.35],["deck",12.7,5.8,0.35],["plunge",10.5,6.2,-1.22],["plunge",12.5,6.3,-1.22],["bench",10.7,7.7,0.35],["signpost",15.2,6.9,-1.22],["boardwalk",14.2,8.1,1.92],["boardwalk",15.1,10.4,1.92],["trailer",14.6,0.4,-1.22],["trailer",16.5,5.6,-1.22],["woodstore",13.4,-3.1,0.35],["sign",-20,9,-1.57],["car",-52,-20,1.57],["car",-52,-25,1.57],["car",-52,-30,1.57],["person",7.5,5.4,0.35],["changing3",-5,-0.4,0.35],["bench",-4.5,1,0.35],["rug",1.7,-1.7,0.35],["lowtable",1.7,-1.7,0.35],["beanbag",0.4,-1.9,0.35],["beanbag",1.3,-2.7,0.35],["beanbag",2.6,-2.8,0.35],["beanbag",3.2,-1.6,0.35],["bench",5.6,-1.7,1.92],["festoon_bay",-4.2,1.5,0.35],["festoon_bay",-1.4,0.5,0.35],["festoon_bay",1.4,-0.5,0.35],["festoon_bay",4.2,-1.5,0.35]],
- phase2:[["deck",-3.1,5.8,0.35],["deck",-2.1,8.6,0.35],["deck",-0.3,4.8,0.35],["deck",0.7,7.6,0.35],["deck",2.5,3.8,0.35],["deck",3.6,6.6,0.35],["deck",5.4,2.7,0.35],["deck",6.4,5.6,0.35],["festoon_bay",-3.2,4.8,0.35],["festoon_bay",-2.5,6.7,0.35],["festoon_bay",-0.3,3.7,0.35],["festoon_bay",0.4,5.6,0.35],["festoon_bay",2.6,2.7,0.35],["festoon_bay",3.3,4.5,0.35],["festoon_bay",5.5,1.6,0.35],["festoon_bay",6.2,3.5,0.35],["rug",-1.9,5.4,0.35],["lowtable",-1.9,5.4,0.35],["bench",-3.9,4.8,0.35],["chair",-1.2,4.1,0.7],["chair",-0.7,6,-2.15],["chair",-2.6,6.7,2.85],["rug",3,3.6,0.35],["lowtable",3,3.6,0.35],["chair",1.6,3,0.75],["chair",3.7,2.3,-0.05],["chair",2.1,4.9,2.65],["bench",4.9,4.1,0.35],["changing3",-1.8,9.5,3.49],["table",2,7.3,0.35],["table",5.4,6,0.35],["planter",-2.5,10.8,0.35],["planter",1.3,9.4,0.35],["planter",5.1,8.1,0.35],["planter",8.1,7,0.35],["boardwalk",9,4.8,0.35],["deck",11.3,3.1,0.35],["deck",12.3,6,0.35],["deck",13.3,8.8,0.35],["deck",15.1,4.9,0.35],["deck",16.1,7.8,0.35],["deck",14.1,2.1,0.35],["plunge",10.9,3.1,-1.22],["plunge",11.7,5.3,-1.22],["plunge_round",13.4,2.8,-1.22],["hottub",15.3,5.7,0.35],["shower",12.7,9.8,0.35],["shower",14.2,9.3,0.35],["bench",16.5,8.5,0.35],["signpost",11.6,8.1,-1.22],["changing3",13.5,1.2,0.35],["trailer",17.4,-0.8,-1.22],["trailer",19.3,4.4,-1.22],["trailer",21.1,9.5,-1.22],["woodstore",16.1,-4.3,0.35],["barrel",17.4,12.8,1.92],["barrel",13.4,14.8,1.92],["boardwalk",14.2,11.3,1.92],["boardwalk",15,13.6,1.92],["boardwalk",15.9,15.8,1.92],["boardwalk",16.7,18.1,1.92],["infoboard",18.2,18.5,-1.22],["firepit",2.1,14.7,0.35],["chair",3.9,16.2,3.99],["chair",4.3,13.9,5.04],["chair",2.6,12.4,6.09],["chair",0.4,13.1,0.85],["chair",0,15.4,1.9],["chair",1.7,16.9,2.94],["festoon",1,11.5,0.35],["festoon",3.3,17.8,0.35],["woodstore",-1.8,16.1,1.92],["table",-5.8,11.7,0.35],["table",-4.7,15,0.35],["tree",-1.4,19.7,0.35],["tree",7.8,20,0.35],["tree",-9.4,9.3,0.35],["sign",-20,9,-1.57],["sign",-47,-28,1.57],["signpost",-40,10,-1.57],["car",-52,-20,1.57],["car",-52,-25,1.57],["car",-52,-30,1.57],["car",-52,-35,1.57],["car",-52,-40,1.57],["van",-52,-45,1.57],["car",-63,-22,-1.57],["car",-63,-27,-1.57],["car",-63,-32,-1.57],["person",7.5,5.4,0.35],["person",3.4,12.2,0.35],["person",14.3,7.1,0.35],["changing3",-5,-0.4,0.35],["bench",-4.5,1,0.35],["rug",1.7,-1.7,0.35],["lowtable",1.7,-1.7,0.35],["beanbag",0.4,-1.9,0.35],["beanbag",1.3,-2.7,0.35],["beanbag",2.6,-2.8,0.35],["beanbag",3.2,-1.6,0.35],["bench",5.6,-1.7,1.92],["festoon_bay",-4.2,1.5,0.35],["festoon_bay",-1.4,0.5,0.35],["festoon_bay",1.4,-0.5,0.35],["festoon_bay",4.2,-1.5,0.35],["changing3",-2,-1.5,0.35],["bench",-1.5,-0.1,0.35],["beanbag",0.7,-0.6,0.35]]
+ phase1:[["deck",-3.1,5.81,0.349],["deck",-0.28,4.78,0.349],["deck",2.54,3.76,0.349],["deck",5.36,2.73,0.349],["festoon_bay",-3.21,4.79,0.349],["festoon_bay",-2.52,6.66,0.349],["festoon_bay",-0.29,3.73,0.349],["festoon_bay",0.39,5.6,0.349],["festoon_bay",2.62,2.66,0.349],["festoon_bay",3.3,4.54,0.349],["festoon_bay",5.53,1.6,0.349],["festoon_bay",6.22,3.48,0.349],["rug",-2.61,6.27,0.349],["lowtable",-2.61,6.27,0.349],["chair",-3.79,6.7,1.92],["chair",-1.44,5.84,-1.222],["rug",3.21,4.15,0.349],["lowtable",3.21,4.15,0.349],["chair",2.04,4.58,1.92],["chair",4.39,3.72,-1.222],["bench",-4,4.81,0.349],["bench",4.08,1.87,0.349],["bench",6.33,3.65,0.349],["boardwalk",7.22,4.93,1.92],["deck",8.99,7.16,0.349],["deck",11.81,6.13,0.349],["plunge",10.12,6.75,-1.222],["plunge",12.18,5.99,-1.222],["bench",12.89,5.74,1.92],["signpost",9.33,9.27,-1.222],["boardwalk",14.04,4.36,0.349],["trailer",14.21,-1.02,-1.222],["trailer",17.18,7.15,-1.222],["woodstore",18.27,2.82,-1.222],["sign",-22.5,-13.5,-2.36],["car",-45.5,-33,1.5707963267948966],["car",-42.7,-33,1.5707963267948966],["car",-39.9,-33,1.5707963267948966],["person",7.32,5.21,0.349],["changing3",-5.01,-0.31,0.349],["bench",-4.53,1.01,0.349],["rug",1.73,-1.69,0.349],["lowtable",1.73,-1.69,0.349],["beanbag",0.36,-1.94,0.349],["beanbag",1.38,-2.63,0.349],["beanbag",2.61,-2.76,0.349],["beanbag",3.19,-1.48,0.349],["bench",5.65,-1.74,1.92],["festoon_bay",-4.23,1.54,0.349],["festoon_bay",-1.41,0.51,0.349],["festoon_bay",1.41,-0.51,0.349],["festoon_bay",4.23,-1.54,0.349]],
+ phase2:[["deck",-3.1,5.81,0.349],["deck",-0.28,4.78,0.349],["deck",2.54,3.76,0.349],["deck",5.36,2.73,0.349],["deck",-2.07,8.63,0.349],["deck",0.75,7.6,0.349],["deck",3.56,6.58,0.349],["deck",6.38,5.55,0.349],["festoon_bay",-3.21,4.79,0.349],["festoon_bay",-2.52,6.66,0.349],["festoon_bay",-0.29,3.73,0.349],["festoon_bay",0.39,5.6,0.349],["festoon_bay",2.62,2.66,0.349],["festoon_bay",3.3,4.54,0.349],["festoon_bay",5.53,1.6,0.349],["festoon_bay",6.22,3.48,0.349],["rug",-2.61,6.27,0.349],["lowtable",-2.61,6.27,0.349],["chair",-3.79,6.7,1.92],["chair",-1.44,5.84,-1.222],["rug",3.21,4.15,0.349],["lowtable",3.21,4.15,0.349],["chair",2.04,4.58,1.92],["chair",4.39,3.72,-1.222],["bench",-4,4.81,0.349],["bench",4.08,1.87,0.349],["bench",6.33,3.65,0.349],["table",-1.8,8.64,0.349],["table",1.11,7.58,0.349],["table",4.02,6.52,0.349],["bench",7.2,6.32,0.349],["planter",-1.5,10.5,0.349],["planter",1.32,9.47,0.349],["planter",4.14,8.44,0.349],["planter",6.96,7.42,0.349],["boardwalk",8.92,4.63,0.349],["deck",11.25,3.14,0.349],["deck",14.07,2.11,0.349],["deck",12.28,5.96,0.349],["deck",15.1,4.93,0.349],["deck",13.3,8.78,0.349],["deck",16.12,7.75,0.349],["plunge",11.18,2.95,-1.222],["plunge",12.07,5.4,-1.222],["plunge_round",14.23,2.27,-1.222],["hottub",15.5,5.75,0.349],["shower",12.92,9.77,0.349],["shower",14.24,9.29,0.349],["bench",16.49,8.47,0.349],["signpost",10.54,7.02,-1.222],["boardwalk",16.47,0.82,0.349],["boardwalk",18.93,7.58,0.349],["trailer",17.43,-3.58,-1.222],["trailer",19.96,3.38,-1.222],["trailer",22.49,10.33,-1.222],["woodstore",12.99,-6.11,0.349],["boardwalk",15.64,10.8,1.92],["boardwalk",16.46,13.06,1.92],["barrel",14.15,13.15,1.92],["barrel",18.29,11.65,1.92],["firepit",1.63,15.58,0.349],["chair",3.43,17.17,3.991],["chair",3.9,14.82,5.038],["chair",2.1,13.23,6.085],["chair",-0.17,14,0.849],["chair",-0.65,16.35,1.896],["chair",1.16,17.94,2.943],["festoon",0.36,12.11,0.349],["festoon",2.89,19.06,0.349],["woodstore",-2.41,17.05,1.92],["table",-5.4,13.24,0.349],["tree",10.77,19.07,0.349],["tree",1.42,22.9,0.349],["sign",-22.5,-13.5,-2.36],["sign",-62,-100,3.141592653589793],["boardwalk",-22.9,-21.4,-1.07],["boardwalk",-21.8,-19.3,-1.07],["boardwalk",-20.6,-17.2,-1.07],["boardwalk",-19.5,-15.1,-1.07],["boardwalk",-18.4,-13,-1.07],["car",-45.5,-33,1.5707963267948966],["car",-42.7,-33,1.5707963267948966],["car",-39.9,-33,1.5707963267948966],["car",-37.1,-33,1.5707963267948966],["van",-34.3,-33,1.5707963267948966],["car",-44,-24.6,-1.5707963267948966],["car",-41.2,-24.6,-1.5707963267948966],["car",-38.4,-24.6,-1.5707963267948966],["car",-35.6,-24.6,-1.5707963267948966],["person",8.92,4.63,0.349],["person",3.61,11.67,0.349],["person",14.44,7.51,0.349],["changing3",-5.01,-0.31,0.349],["bench",-4.53,1.01,0.349],["rug",1.73,-1.69,0.349],["lowtable",1.73,-1.69,0.349],["beanbag",0.36,-1.94,0.349],["beanbag",1.38,-2.63,0.349],["beanbag",2.61,-2.76,0.349],["beanbag",3.19,-1.48,0.349],["bench",5.65,-1.74,1.92],["festoon_bay",-4.23,1.54,0.349],["festoon_bay",-1.41,0.51,0.349],["festoon_bay",1.41,-0.51,0.349],["festoon_bay",4.23,-1.54,0.349]]
 };
 let phase='phase1';const layouts={};
 const snap=()=>objects.filter(o=>LIB[o.userData.kind]).map(o=>({id:o.userData.id,kind:o.userData.kind,x:+o.position.x.toFixed(2),z:+o.position.z.toFixed(2),r:+o.rotation.y.toFixed(3),s:o.scale.toArray().map(n=>+n.toFixed(3))}));
 const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()}});
-function persist(){layouts[phase]=snap();try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts}))}catch(e){}}
+// Only phases the viewer has changed are saved. An untouched phase always follows the site's current layout, so updating
+// the layouts here never overwrites someone's own arrangement and needs no change of storage key.
+const untouched=(k,list)=>{const d=DEFAULTS[k];return !!d&&Array.isArray(list)&&list.length===d.length&&list.every((o,i)=>{const [kind,x,z,r=0]=d[i];
+ return o.kind===kind&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02&&Math.abs((+o.r||0)-r)<.005&&(!Array.isArray(o.s)||o.s.every(n=>Math.abs(n-1)<.002))})};
+function persist(){clearPlants();layouts[phase]=snap();const mine={};for(const k in layouts)if(!untouched(k,layouts[k]))mine[k]=layouts[k];
+ try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts:mine}))}catch(e){}}
 function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
- (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll()}
+ (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants()}
+/* ---- Woodchip ground for the pop-up phases, and clearing: no grass or undergrowth pokes through woodchip or pop-up objects ---- */
+// Woodchip outlines per phase, in site metres (x east, z south): the apron south of the canopy, round the plunge deck and under the saunas
+const CHIP={"phase1":[[-4.94,8.08],[-4.2,10.68],[0.81,10.99],[6.66,10.99],[11.43,10.95],[17.42,11.32],[21.14,9.55],[19.62,2.44],[15.62,-5.05],[13.51,-5.56],[6.54,-2.8],[8.69,3.12]],"phase2":[[-3.91,10.89],[-4.63,14.46],[-3.04,19.73],[0.84,21.3],[6.17,19.89],[10.46,17.05],[14.09,16.79],[20.44,15.23],[25.67,13.22],[21.53,0.68],[18.02,-7.2],[15.09,-8.26],[5.78,-4.87],[8.48,2.55],[9.24,2.28],[10.47,5.66],[8.4,6.41]]};
+const chipTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#8a6a45';g.fillRect(0,0,512,512);
+ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,cols=['#a07a4c','#b89263','#7a5a38','#c9a877','#93703f','#6b4d2e','#ad8a5a','#d2b488'];
+ for(let i=0;i<5200;i++){const x=rnd()*512,y=rnd()*512,w=5+rnd()*11,h=2+rnd()*4,a=rnd()*Math.PI;g.fillStyle=cols[Math.floor(rnd()*cols.length)];
+  for(const dx of[-512,0,512])for(const dy of[-512,0,512]){if(x+dx<-20||x+dx>532||y+dy<-20||y+dy>532)continue;g.save();g.translate(x+dx,y+dy);g.rotate(a);g.globalAlpha=.55+rnd()*.45;g.fillRect(-w/2,-h/2,w,h);g.restore()}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
+const chipMat=new THREE.MeshStandardMaterial({map:chipTex,color:0xc9bba8,roughness:1,vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+const chipGroup=new THREE.Group();chipGroup.name='Woodchip';scene.add(chipGroup);lidarParts.push(chipGroup);
+const inPoly=(x,z,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+// A grid laid on the terrain inside the outline; it thins out over the last metre so the edge is soft and a little uneven
+function buildChip(){chipGroup.children.forEach(m=>m.geometry.dispose());chipGroup.clear();const poly=CHIP[phase];if(!poly)return;
+ const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]),x0=Math.min(...xs)-1,z0=Math.min(...zs)-1,S=.5,nx=Math.ceil((Math.max(...xs)+1-x0)/S),nz=Math.ceil((Math.max(...zs)+1-z0)/S);
+ const edge=(x,z)=>{let d=1e9;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i],ex=b[0]-a[0],ez=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez)));d=Math.min(d,Math.hypot(x-a[0]-t*ex,z-a[1]-t*ez))}return inPoly(x,z,poly)?d:-d};
+ const A=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*S,z=z0+j*S;A.push(Math.max(0,Math.min(1,(edge(x,z)+.25*Math.sin(x*2.3+z*1.1)+.2*Math.sin(z*3.1-x*1.7))/.7+.35)))}
+ const pos=[],uv=[],col=[],P=(i,j)=>{const x=x0+i*S,z=z0+j*S;pos.push(x,heightAt(x,z)+.035,z);uv.push(x/2.6,z/2.6);col.push(1,1,1,A[j*(nx+1)+i])};
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!(A[j*(nx+1)+i]||A[j*(nx+1)+i+1]||A[(j+1)*(nx+1)+i]||A[(j+1)*(nx+1)+i+1]))continue;P(i,j);P(i,j+1);P(i+1,j);P(i+1,j);P(i,j+1);P(i+1,j+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));g.computeVertexNormals();
+ const m=new THREE.Mesh(g,chipMat);m.receiveShadow=true;m.raycast=()=>{};chipGroup.add(m)}
+// Hide the small plants (not the trees) that stand under woodchip or under any placed object; they come back when the object moves away
+let plantGroup=null;const plantHome=new WeakMap(),pM=new THREE.Matrix4(),pZero=new THREE.Matrix4().makeScale(0,0,0),pBox=new THREE.Box3();
+function clearPlants(){if(!plantGroup)return;const poly=CHIP[phase],boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.35,pBox.max.x+.35,pBox.min.z-.35,pBox.max.z+.35]});
+ const trees=plantGroup.children[0]&&plantGroup.children[0].material;
+ plantGroup.children.forEach(im=>{if(!im.isInstancedMesh||im.material===trees)return;
+  if(!plantHome.has(im))plantHome.set(im,im.instanceMatrix.array.slice());const home=plantHome.get(im);
+  for(let i=0;i<im.count;i++){const x=home[i*16+12],z=home[i*16+14];
+   const gone=(poly&&inPoly(x,z,poly))||boxes.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]);
+   if(gone)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
+  im.instanceMatrix.needsUpdate=true})}
 const fromDefault=k=>DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
 function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
  document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));persist()}
@@ -445,6 +481,11 @@ $('glb').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.creat
 
 // Start where the viewer left off, or with the sample phases
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+// A layout saved before the last layout update is kept as a backup (never replaced by a later one) and can be swapped back from the menu
+try{if(!saved&&!localStorage.getItem(BACKUP)){const k=BEFORE.find(k=>localStorage.getItem(k));if(k)localStorage.setItem(BACKUP,localStorage.getItem(k))}
+ if(localStorage.getItem(BACKUP))$('earlier').style.display=''}catch(e){}
+$('earlier').onclick=()=>{try{const txt=localStorage.getItem(BACKUP);if(!txt)return;const now=dump();for(const k in layouts)delete layouts[k];restore(txt);localStorage.setItem(BACKUP,now);
+ $('earlier').lastChild.textContent='Swap back to the other layout';$('menu').hidePopover?.()}catch(e){console.warn('Could not restore the earlier layout',e)}};
 try{if(saved)restore(saved);else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
  if(old){layouts.phase1=JSON.parse(old).objects;}setPhase('phase1')}}catch(e){setPhase('phase1')}
 
