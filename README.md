@@ -29,3 +29,7 @@ infill, boulders, the Portway fence, gate and lighting columns, the painted hoar
 Sources and how things were placed are in `models/CREDITS.md`. To move things, edit
 `tools/site-dressing/make-layout.py` and run `python3 make-layout.py` there; to rebuild the models, run
 `npm install`, then `node make-trees.mjs`, `node make-props.mjs` and `bash polyhaven.sh`.
+
+## Interface
+
+The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, menu). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.

@@ -2,94 +2,117 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Sauna site model</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<title>Kiva · Sauna site model</title>
 <meta name="claude:search" content="An interactive 3D site planner of a small brownfield yard with a timber shed and canopy. Visitors orbit or walk around the scene, add objects such as sauna trailers, plunge tubs, decking, benches and cars from a library, and drag, rotate and scale them. Three phase buttons switch between the site as it is, a pop-up layout and a full vision. Layouts save in the browser and can be copied as text. An optional photoreal 3D map can sit underneath. Similar to a simple 3D room planner or site layout tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--panel:light-dark(rgba(255,255,255,.94),rgba(11,23,38,.92));--sky:#4fb3e8;--acc:#ff7a1a;--line:light-dark(#d6e2ea,#24384f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
-#view{position:fixed;inset:0}
-canvas{display:block;touch-action:none}
-header{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:3;flex-wrap:wrap}
-h1{font:600 20px/1.05 Outfit,sans-serif;margin:0;flex:1 1 auto}
-h1 small{display:block;font:400 13px Inter,sans-serif;opacity:.7;margin-top:2px}
-button,select{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
-button.on{background:var(--sky);color:#fff;border-color:var(--sky)}
-button.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
-#lib{position:fixed;left:10px;top:76px;bottom:10px;width:190px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:2;display:flex;flex-direction:column;gap:6px}
-#lib h2,#sel h2{font:600 15px Outfit,sans-serif;margin:2px 0 4px}
-#lib button{text-align:left;display:flex;justify-content:space-between;gap:6px}
-#lib button span{opacity:.6;font-size:13px}
-#sel{position:fixed;right:10px;bottom:10px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:2;display:none}
-#sel .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-#sel .row button{flex:1 1 auto}
-#info{font-size:13px;opacity:.85}
-#note{position:fixed;left:210px;bottom:10px;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;z-index:2;max-width:calc(100% - 480px)}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,92vw)}
-textarea{width:100%;height:220px;font:13px ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
-#libtoggle{display:none}
-#phases{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:0 0 auto}
-#phases button{border:0;border-radius:0;border-inline-end:1px solid var(--line)}#phases button:last-child{border-inline-end:0}
-#phases button.on{background:var(--acc);color:#fff}
-#attr{position:fixed;right:10px;top:76px;font-size:12px;background:var(--panel);border-radius:8px;padding:3px 8px;z-index:2;max-width:50vw;display:none}
-#tok{width:100%;font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
-@media(max-width:700px){
- header{gap:6px;padding:8px}#phases{order:5;flex:1 1 100%}#phases button{flex:1 1 0;padding:0 4px;font-size:13px}
- #lib,#attr{top:auto}
- #lib{top:auto;bottom:0;left:0;right:0;width:auto;height:44vh;border-radius:14px 14px 0 0;display:none}
- #lib.open{display:flex}
- #libtoggle{display:inline-block}
- #sel{left:10px;right:10px;width:auto;bottom:10px}
- #note{display:none}
- h1{font-size:17px}
-}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css?v=3">
 </head>
 <body>
-<header>
- <h1>Sauna site model<small>Bennett's Patch shed and yard, terrain from EA LiDAR</small></h1>
- <div id="phases" role="group" aria-label="Site phase"><button data-p="current">Current</button><button data-p="phase1">Phase 1: Pop-up</button><button data-p="phase2">Phase 2: Vision</button></div>
- <button id="libtoggle">Add</button>
- <button id="orbit" class="on">Orbit</button>
- <button id="walk">Walk</button>
- <button id="top">Top</button>
- <button id="save">Copy layout</button>
- <button id="load">Load layout</button>
- <button id="inside">Look inside</button>
- <button id="mapbtn">3D map</button>
-</header>
+<!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-25 12 12)"/></symbol>
+ <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="12.5" cy="4.5" r="1.8"/><path d="M12 8.5l-3 2.5v3M12 8.5v5.5l3 2.5 1 4M12 14l-2 2.5-2.5 4M12.5 9.5l3 2.5h2.5"/></symbol>
+ <symbol id="i-top" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5l-6-2zM9 4.5v13M15 6.5v13"/></symbol>
+ <symbol id="i-inside" viewBox="0 0 24 24"><path d="M3.5 11L12 4.5l8.5 6.5M5.5 9.5V19.5h13V9.5M9.5 19.5v-5.5h5v5.5" stroke-dasharray="none"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+ <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+ <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></symbol>
+ <symbol id="i-scale" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol>
+ <symbol id="i-turn" viewBox="0 0 24 24"><path d="M5 19V11a5 5 0 0 1 5-5h9M15 2l4 4-4 4"/></symbol>
+ <symbol id="i-dup" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/></symbol>
+ <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><path d="M12 15V4M12 4L8 8M12 4l4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></symbol>
+ <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 4v11M12 15l-4-4M12 15l4-4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l3 3M14 9l2 2"/></symbol>
+</defs></svg>
+
 <div id="view"></div>
-<nav id="lib"><h2>Add an object</h2></nav>
-<section id="sel">
- <h2 id="selname">Selected</h2>
- <div id="info"></div>
- <div class="row"><button id="mMove" class="on">Move</button><button id="mRot">Rotate</button><button id="mScale">Scale</button></div>
- <div class="row"><button id="rot45">Turn 45°</button><button id="dup">Duplicate</button><button id="del" class="acc">Delete</button></div>
+
+<header class="chrome">
+ <div class="brand glass">
+  <h1><span class="wm">Kiva</span><small>Bennett's Patch <i>·</i> site model</small></h1>
+ </div>
+ <div id="phases" class="seg glass" role="group" aria-label="Site phase">
+  <button data-p="current"><small>Today</small>Current</button>
+  <button data-p="phase1"><small>Phase 1</small>Pop-up</button>
+  <button data-p="phase2"><small>Phase 2</small>Vision</button>
+ </div>
+ <div class="tools glass">
+  <div class="seg" id="views" role="group" aria-label="View">
+   <button id="orbit" class="on" title="Orbit around the site"><svg><use href="#i-orbit"/></svg><span>Orbit</span></button>
+   <button id="walk" title="Walk at eye level"><svg><use href="#i-walk"/></svg><span>Walk</span></button>
+   <button id="top" title="Plan view from above"><svg><use href="#i-top"/></svg><span>Top</span></button>
+  </div>
+  <i class="rule"></i>
+  <button id="inside" class="ghost" title="Lift the shed roof and front wall to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
+  <button id="mapbtn" class="ghost" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
+  <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
+ </div>
+ <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
+</header>
+
+<div id="menu" class="glass" popover>
+ <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
+ <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
+ <hr>
+ <button id="mapset"><svg><use href="#i-key"/></svg>Map settings</button>
+</div>
+
+<div id="scrim"></div>
+<nav id="lib" class="glass" aria-label="Object library">
+ <div class="libhead">
+  <i class="grab"></i>
+  <div class="libtitle"><h2>Add an object</h2><button id="libclose" class="ghost icon" aria-label="Close library"><svg><use href="#i-x"/></svg></button></div>
+  <label class="search"><svg><use href="#i-search"/></svg><input id="libq" type="search" placeholder="Search" autocomplete="off" aria-label="Search objects"></label>
+  <p id="libnone" hidden>Nothing matches that.</p>
+ </div>
+</nav>
+
+<section id="sel" class="glass" aria-live="polite">
+ <div class="selhead"><h2 id="selname">Selected</h2><div id="info"></div></div>
+ <div class="selrow">
+  <div class="seg" role="group" aria-label="Transform">
+   <button id="mMove" class="on"><svg><use href="#i-move"/></svg><span>Move</span></button>
+   <button id="mRot"><svg><use href="#i-rotate"/></svg><span>Rotate</span></button>
+   <button id="mScale"><svg><use href="#i-scale"/></svg><span>Scale</span></button>
+  </div>
+  <div class="acts">
+   <button id="rot45" class="ghost" title="Turn 45°"><svg><use href="#i-turn"/></svg><span>45°</span></button>
+   <button id="dup" class="ghost" title="Duplicate"><svg><use href="#i-dup"/></svg><span>Copy</span></button>
+   <button id="del" class="ghost danger" title="Delete"><svg><use href="#i-bin"/></svg><span>Delete</span></button>
+  </div>
+ </div>
 </section>
+
 <div id="attr"></div>
+<div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there.</div>
+
 <dialog id="mapdlg">
- <h2 style="font:600 18px Outfit,sans-serif;margin:0 0 8px">Photoreal 3D map</h2>
- <p style="margin:0 0 8px;font-size:14px">Shows Google's photorealistic 3D map, cut to the site boundary, under your layout. Paste a Cesium ion access token. It is kept only in this browser. The map can't load inside Claude's own viewer, so use the website version of this page.</p>
+ <h2>Photoreal 3D map</h2>
+ <p>Shows Google's photorealistic 3D map, cut to the site boundary, under your layout. Paste a Cesium ion access token. It is kept only in this browser. The map can't load inside Claude's own viewer, so use the website version of this page.</p>
  <input id="tok" type="password" autocomplete="off" placeholder="Cesium ion token">
- <p id="mapmsg" style="font-size:13px;margin:6px 0 0"></p>
- <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap"><button id="mapoff">Use LiDAR model</button><button id="mapgo" class="on">Show 3D map</button><button id="mapx">Close</button></div>
+ <p id="mapmsg" class="msg"></p>
+ <div class="dlgrow"><button id="mapx" class="ghost">Close</button><button id="mapoff">Use LiDAR model</button><button id="mapgo" class="on">Show 3D map</button></div>
 </dialog>
-<div id="note">Tap an object to select it and drag the arrows to move it. Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. In Walk, double-tap the ground to walk there.</div>
 <dialog id="dlg">
- <h2 style="font:600 18px Outfit,sans-serif;margin:0 0 8px" id="dlgT">Layout</h2>
- <p id="dlgP" style="margin:0 0 8px;font-size:14px"></p>
+ <h2 id="dlgT">Layout</h2>
+ <p id="dlgP"></p>
  <textarea id="dlgTxt" spellcheck="false"></textarea>
- <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap">
-  <input type="file" id="file" accept=".json,application/json" style="flex:1 1 auto;font-size:14px">
-  <button id="dlgGo" class="on">Load</button><button id="dlgX">Close</button>
+ <div class="dlgrow">
+  <input type="file" id="file" accept=".json,application/json">
+  <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
+<script src="ui.js?v=3"></script>
 <script src="config.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
