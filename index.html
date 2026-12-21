@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=6">
+<link rel="stylesheet" href="noise/noise.css?v=2">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -61,14 +62,13 @@
   <button id="inside" class="ghost" title="Lift the shed roof and front wall to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
   <button id="mapbtn" class="ghost" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
   <button id="timebtn" class="ghost" popovertarget="time" title="Time of day"><svg><use href="#i-sun"/></svg><span id="timelabel">14:00</span></button>
-  <button id="noisebtn" class="ghost" aria-pressed="false" title="Road noise heatmap and screens"><svg><use href="#i-noise"/></svg><span>Noise</span></button>
   <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
  </div>
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
+ <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
 </header>
 
 <div id="menu" class="glass" popover>
- <button id="noisemenu" aria-pressed="false"><svg><use href="#i-noise"/></svg>Road noise</button>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
  <hr>
@@ -193,7 +193,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  settleAll();
  buildSurfaces();buildFence();
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=1').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=2').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).catch(e=>console.warn('Vegetation did not load',e));

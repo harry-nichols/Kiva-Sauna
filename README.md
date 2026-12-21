@@ -55,7 +55,7 @@ The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, men
 
 ## Road noise
 
-**Noise** (in the More menu on phones) lays a heatmap of the Portway's noise over the ground and compares today with the
+**Road noise** (beside Add, or under the phase buttons on phones) lays a heatmap of the Portway's noise over the ground and compares today with the
 screens in the layout. Everything is in `noise/`:
 
 - `defra-laeq16h.json`: starting levels, from Defra's strategic noise mapping, Round 4 (2022), road noise LAeq,16h,

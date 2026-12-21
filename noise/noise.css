@@ -23,12 +23,12 @@
 #noise details{margin-top:12px;font-size:12.5px;color:var(--mute)}
 #noise summary{cursor:pointer;padding:6px 0}
 #noise details p{line-height:1.45}
-#noisemenu{display:none}
+/* The switch: a labelled button beside Add, and under the phase buttons on phones */
+#noisebtn{position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 102px);top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 20px 0 16px;font:600 14px/1 var(--sans)}
+#noisebtn.on{background:var(--on)}
 .noise-open #note{visibility:hidden}
-@media(max-width:1220px){#noisebtn{width:40px;padding:0}#noisebtn span{display:none}}
 @media(max-width:720px){
- #noisebtn{display:none}
- #noisemenu{display:flex}
+ #noisebtn{left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px;padding:0 16px 0 13px}
  #noise{left:calc(var(--sl) + var(--gap));width:auto;top:auto;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-height:46dvh}
  #noise h2{font-size:21px}
  .ntry button,#nview button{height:42px}
