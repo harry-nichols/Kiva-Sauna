@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=4">
+<link rel="stylesheet" href="ui.css?v=6">
+<link rel="stylesheet" href="noise/noise.css?v=2">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -20,6 +21,10 @@
  <symbol id="i-top" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/></symbol>
  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5l-6-2zM9 4.5v13M15 6.5v13"/></symbol>
  <symbol id="i-inside" viewBox="0 0 24 24"><path d="M3.5 11L12 4.5l8.5 6.5M5.5 9.5V19.5h13V9.5M9.5 19.5v-5.5h5v5.5" stroke-dasharray="none"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></symbol>
  <symbol id="i-noise" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -56,18 +61,26 @@
   <i class="rule"></i>
   <button id="inside" class="ghost" title="Lift the shed roof and front wall to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
   <button id="mapbtn" class="ghost" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
-  <button id="noisebtn" class="ghost" aria-pressed="false" title="Road noise heatmap and screens"><svg><use href="#i-noise"/></svg><span>Noise</span></button>
+  <button id="timebtn" class="ghost" popovertarget="time" title="Time of day"><svg><use href="#i-sun"/></svg><span id="timelabel">14:00</span></button>
   <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
  </div>
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
+ <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
 </header>
 
 <div id="menu" class="glass" popover>
- <button id="noisemenu" aria-pressed="false"><svg><use href="#i-noise"/></svg>Road noise</button>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
  <hr>
  <button id="mapset"><svg><use href="#i-key"/></svg>Map settings</button>
+</div>
+
+<div id="time" class="glass" popover>
+ <div class="timehead"><h2 id="timeclock">14:00</h2><p id="timename">Afternoon</p><button id="timeplay" class="icon" aria-label="Play the day"><svg><use href="#i-play"/></svg></button></div>
+ <input id="timeslider" type="range" min="5" max="22" step="0.0833333" value="14" aria-label="Time of day">
+ <div id="timepicks" class="seg" role="group" aria-label="Jump to">
+  <button data-t="8">Morning</button><button data-t="14">Afternoon</button><button data-t="18">Sunset</button><button data-t="21">Night</button>
+ </div>
 </div>
 
 <div id="scrim"></div>
@@ -115,28 +128,29 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="ui.js?v=5"></script>
+<script src="ui.js?v=6"></script>
 <script src="config.js?v=2"></script>
-<!-- Browsers keep these files for 10 minutes: raise ?v= here, in library.js and in dressing.js when a module changes, or old and new files mix -->
+<!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=9';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=8';
-import {registerScreens} from './noise/screens.js?v=1';
+import {registerPopupModels} from './models/popup/library.js?v=10';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=10';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=10';
+import {registerScreens} from './noise/screens.js?v=2';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
-const renderer=new THREE.WebGLRenderer({antialias:true});
+// No alpha channel in the canvas: soft plant edges would otherwise let the page colour show through as pale outlines
+const glCanvas=document.createElement('canvas');
+const renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:glCanvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false})??undefined,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xbcd3e6);
-scene.fog=new THREE.Fog(0xbcd3e6,400,2600);
 const camera=new THREE.PerspectiveCamera(55,1,0.1,4000);
 camera.position.set(-45,40,55);
 const hemi=new THREE.HemisphereLight(0xdfeaf2,0x4a5a3a,1.4);scene.add(hemi);
@@ -145,8 +159,9 @@ sun.position.set(-40,70,30);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:250});
 scene.add(sun);
-// Overcast sky, haze, tone mapping and soft shadows (models/realism)
-setupLook({renderer,scene,sun,hemi});
+// Tone mapping and shadows, then the sun, sky and lamps for the chosen time of day (models/realism)
+setupLook({renderer,sun});
+const day=createDaylight({renderer,scene,sun,hemi,heightAt:(x,z)=>heightAt(x,z)});
 
 /* ---- Site data. Local metres: x = east, z = south, y = up. Origin = shed centre. ---- */
 const SITE={w:120,d:170};
@@ -178,11 +193,11 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  settleAll();buildChip();
  buildSurfaces();buildFence();
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=1').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=2').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=9').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=10').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -252,10 +267,11 @@ function band(curve,a,b,yOff,{from=0,to=1,step=1.5}={}){const L=curve.getLength(
  for(let i=0;i<n;i++)for(let k=0;k<across;k++){const r=across+1,q=i*r+k;idx.push(q,q+r,q+1,q+1,q+r,q+r+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
 const surfMat=(c,r=.95)=>new THREE.MeshStandardMaterial({color:c,roughness:r,polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide});
+const paint=unlit(new THREE.MeshBasicMaterial({color:0x9c9c96,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide}));
 function buildSurfaces(){surfaceGroup.clear();
  const curve=new THREE.CatmullRomCurve3(PORTWAY.map(([x,z])=>new THREE.Vector3(x,0,z)));
  const R=ROAD,half=R.median/2,cw=R.bus+R.lane,Y=.1,add=(g,mat,name)=>{const m=new THREE.Mesh(g,mat);m.receiveShadow=true;if(name)m.name=name;surfaceGroup.add(m)};
- const tarmac=roadMaterial(surfMat(0x3b3e41),0x4b4e52),busRed=roadMaterial(surfMat(0x9c3a30),0x84584f),kerbM=surfMat(0xb8b6ae,.8),verge=surfMat(0x4f6b38),white=new THREE.MeshBasicMaterial({color:0xf0f0ea,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
+ const tarmac=roadMaterial(surfMat(0x3b3e41),0x4b4e52),busRed=roadMaterial(surfMat(0x9c3a30),0x84584f),kerbM=surfMat(0xb8b6ae,.8),verge=surfMat(0x4f6b38),white=paint;
  [-1,1].forEach(sd=>{
   add(band(curve,sd*half,sd*(half+R.lane),Y),tarmac,'Portway traffic lane');
   add(band(curve,sd*(half+R.lane),sd*(half+cw),Y),busRed,'Portway bus lane');
@@ -281,7 +297,7 @@ fetch('trees.json').then(r=>r.ok?r.json():[]).then(list=>{
  crown.castShadow=trunk.castShadow=true;crown.receiveShadow=true;scene.add(crown,trunk);lidarParts.push(crown,trunk);crown.visible=trunk.visible=!photoreal}).catch(()=>{});
 
 /* ---- Object library (real-world sizes in metres) ---- */
-const wood=M(0xb58a5c),dark=M(0x2c2a28),steel=M(0xb9c0c6,.4),water=new THREE.MeshStandardMaterial({color:0x4a8fb0,roughness:.1,metalness:.1}),white=M(0xf2f2ee),green=M(0x3f6b3a),red=M(0xb23a2a,.5),warm=new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffb347,emissiveIntensity:1.5});
+const wood=M(0xb58a5c),dark=M(0x2c2a28),steel=M(0xb9c0c6,.4),water=new THREE.MeshStandardMaterial({color:0x4a8fb0,roughness:.1,metalness:.1}),white=M(0xf2f2ee),green=M(0x3f6b3a),red=M(0xb23a2a,.5),warm=new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffb347,emissiveIntensity:1.5});lamp(warm);
 [wood,post,dark,steel,white,red].forEach(weather);
 const LIB={
  trailer:{n:'Sauna trailer',s:'4.5 × 2.2 m',make(){const g=new THREE.Group();g.add(box(4.5,2.4,2.2,wood,0,.5,0));g.add(box(4.7,.15,2.4,dark,0,2.9,0));g.add(cyl(.35,.25,dark,-1.2,0,1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(cyl(.35,.25,dark,-1.2,0,-1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(box(1.2,.12,.12,steel,2.9,.45,0));g.add(cyl(.09,1.2,steel,1.6,2.9,-.6,12));return g}},
@@ -467,6 +483,7 @@ const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ell
 // Site boundary in local metres (x east, z south), from Harry's pink line (21 Dec): the parking strip from the Portway verge,
 // round the T arm and the shed yard, back along the south edge. The road, woodland and railway are left to the Google map.
 const BOUNDARY=[[-76.9,-108],[-50.5,-108],[-49,-80],[-47,-50],[-46,-41],[-33,-41],[-20,-28],[2,-18],[24,-9],[32,4],[34,22],[22,27],[-21,35],[-59.1,33],[-66,0],[-72.5,-60]];
+const insideSite=(x,z)=>{let c=false;for(let i=0,j=BOUNDARY.length-1;i<BOUNDARY.length;j=i++){const [a,b]=BOUNDARY[i],[d,e]=BOUNDARY[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
 // The boundary is not convex, so clipping planes can't trace it. Every clipped material keeps one dummy plane (to get vClipPosition)
 // and this shader test does the work: tiles (clipIntersection) drop what is inside, our model drops what is outside.
 THREE.ShaderChunk.clipping_planes_pars_fragment+=`
@@ -534,7 +551,7 @@ async function startTiles(token){
   t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.';
    // A token pasted into this browser earlier may be out of date: fall back once to the site's own token
    const site=String(window.KIVA_ION_TOKEN||'');if(!t.root){if(!tokenRetry&&site&&token!==site){tokenRetry=true;try{localStorage.removeItem(TOKEN)}catch(e){}startTiles(site)}else setPhotoreal(false)}});
-  mapRoot.add(t.group);tiles=t;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
+  mapRoot.add(t.group);tiles=t;day.tiles=t.group;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
  }catch(e){$('mapmsg').textContent='The 3D map could not start here. Open the website version of this page.';setPhotoreal(false)}
 }
 // Line the map's ground up with the LiDAR ground at an open point in the yard
@@ -554,7 +571,23 @@ const savedToken=()=>{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}r
 if(savedToken())startTiles(savedToken());
 
 // For checking the scene from the browser console
-window.kivaDebug={scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
+window.kivaDebug={day,objects,orbit,scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
+/* ---- Time of day ---- */
+{const TK='kiva.time',sl=$('timeslider'),icon=(b,n)=>b.querySelector('use').setAttribute('href','#i-'+n);let playing=false,last=0;
+ const say=h=>h<6?'Before dawn':h<7?'Sunrise':h<11.5?'Morning':h<13?'Midday':h<16.75?'Afternoon':h<17.6?'Golden hour':h<18.6?'Sunset':h<19.2?'Dusk':'Night';
+ const setTime=(h,keep=true)=>{h=Math.min(22,Math.max(5,h));day.set(h);const m=Math.round(h*12)*5,t=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  sl.value=h;sl.setAttribute('aria-valuetext',t+', '+say(h));$('timeclock').textContent=$('timelabel').textContent=t;$('timename').textContent=say(h);icon($('timebtn'),h>6.2&&h<18.4?'sun':'moon');
+  fenceMat.uniforms.color.value.set(0x5ff7ef).multiplyScalar(1-.8*day.glow);edgeMat.color.set(0x9be15d).multiplyScalar(1-.7*day.glow);
+  document.querySelectorAll('#timepicks button').forEach(b=>b.classList.toggle('on',Math.abs(b.dataset.t-h)<.05));
+  if(keep)try{localStorage.setItem(TK,h.toFixed(3))}catch(e){}};
+ const play=on=>{playing=on;last=performance.now();icon($('timeplay'),on?'pause':'play');$('timeplay').setAttribute('aria-label',on?'Pause':'Play the day');if(on)requestAnimationFrame(tick);else setTime(day.hours)};
+ // The whole day passes in about 35 seconds, slower around sunrise and sunset
+ const tick=now=>{if(!playing)return;const h=day.hours,dt=Math.min(.1,(now-last)/1000);last=now;const slow=Math.min(Math.abs(h-6.3),Math.abs(h-18.3))<1?.28:.8;if(h>=22)return play(false);setTime(h+dt*slow,false);requestAnimationFrame(tick)};
+ sl.oninput=()=>{if(playing)play(false);setTime(+sl.value)};
+ $('timepicks').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(playing)play(false);setTime(+b.dataset.t)};
+ $('timeplay').onclick=()=>{if(!playing&&day.hours>21.9)setTime(5);play(!playing)};
+ let h=NaN;try{h=parseFloat(localStorage.getItem(TK))}catch(e){}setTime(h>=5&&h<=22?h:14,false)}
+
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
@@ -562,7 +595,7 @@ const smooth=keepSmooth(renderer);
 renderer.setAnimationLoop(()=>{keyMove();smooth();
  // Close in, OrbitControls pans and zooms in tiny steps; keep them brisk at any distance
  {const d=camera.position.distanceTo(orbit.target);orbit.panSpeed=walking?1:Math.min(10,Math.max(1,12/d));orbit.zoomSpeed=d<15?2:1}
- orbit.update();if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
+ orbit.update();day.frame(orbit.target,objects);if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
 }
 </script>
 </body>
