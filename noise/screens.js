@@ -1,6 +1,6 @@
 // Noise screens for the Add library: timber, willow, earth, straw and stone, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
-import {standingPlant} from '../models/realism/realism.js?v=11';
+import {standingPlant} from '../models/realism/realism.js?v=12';
 
 // Pop-up elements that also stand in the way of the road. Trailers and booths have gaps under them, so they block less.
 const ALREADY = {
