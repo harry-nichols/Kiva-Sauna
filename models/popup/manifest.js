@@ -599,15 +599,15 @@ export const POPUP_MODELS = [
   "n": "Eco stall, coffee",
   "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
   "size": [
-   4.74,
-   3.16,
-   3.97
+   4.94,
+   3.54,
+   4.09
   ],
   "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the coffee truck: no engine or generator.",
   "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 13330,
-  "kb": 291
+  "tris": 13176,
+  "kb": 299.1
  },
  {
   "key": "eco_stall_taco",
@@ -615,15 +615,15 @@ export const POPUP_MODELS = [
   "n": "Eco stall, tacos",
   "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
   "size": [
-   4.74,
-   3.16,
-   3.97
+   4.94,
+   3.54,
+   4.09
   ],
   "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the taco trailer: cooking on induction or bottled gas, not a generator.",
   "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 13330,
-  "kb": 288.2
+  "tris": 13176,
+  "kb": 296.3
  },
  {
   "key": "snug",
@@ -631,31 +631,79 @@ export const POPUP_MODELS = [
   "n": "The Snug, warm cabin",
   "s": "6 × 3.6 m, roof 6.7 × 5.1 m",
   "size": [
-   6.76,
+   6.94,
    3.97,
-   5.32
+   5.44
   ],
   "spec": "Small timber-frame cabin, 6 x 3.6 m inside the walls (about 20 m2, 12 to 14 seats), clad in reclaimed boards with reused windows, sheep's wool or wood-fibre insulation, a sedum roof, a small wood stove and a rainwater butt. On ground screws, no concrete, so it can be taken away again.",
   "facing": "Long side along X. Glazed door, windows and covered deck face +Z; side window at +X. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 22324,
-  "kb": 416.3
+  "tris": 22460,
+  "kb": 431.1
  },
  {
   "key": "compost_loo",
   "file": "compost_loo.glb",
   "n": "Composting toilets, twin",
-  "s": "3.2 × 1.9 m plus ramp",
+  "s": "3.2 × 1.9 m",
   "size": [
-   3.72,
-   3.66,
-   5.1
+   3.94,
+   3.54,
+   3.22
   ],
-  "spec": "Two waterless composting toilet cubicles (one wide, reached by a ramp) over sealed chambers, with vent stacks and a sedum roof. No mains water or sewer needed; needs emptying and somewhere agreed for the compost.",
+  "spec": "Two waterless composting toilet cubicles (one wide, with a level threshold from a raised path) over sealed chambers, with vent stacks and a sedum roof. No mains water or sewer needed; needs emptying and somewhere agreed for the compost.",
   "facing": "Doors and landing face +Z; the ramp runs along the +X side from behind. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 8786,
-  "kb": 164.1
+  "tris": 8874,
+  "kb": 177.2
+ },
+ {
+  "key": "log_seat",
+  "file": "log_seat.glb",
+  "n": "Log seats, three",
+  "s": "1.2 m across",
+  "size": [
+   1.22,
+   0.46,
+   1.01
+  ],
+  "spec": "Three sawn log rounds, 0.4 to 0.45 m high, from timber felled on site",
+  "facing": "Round group. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 180,
+  "kb": 7.2
+ },
+ {
+  "key": "log_bench",
+  "file": "log_bench.glb",
+  "n": "Log bench",
+  "s": "2.0 m",
+  "size": [
+   2,
+   0.67,
+   0.61
+  ],
+  "spec": "Half a log, flat side up, on two short logs: seat 0.43 m high",
+  "facing": "Long side along X. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 252,
+  "kb": 9.9
+ },
+ {
+  "key": "habitat_pile",
+  "file": "habitat_pile.glb",
+  "n": "Habitat log pile",
+  "s": "2.3 × 1.5 m",
+  "size": [
+   3.09,
+   0.69,
+   2.91
+  ],
+  "spec": "Stacked logs and brash left to rot: cover for slow-worms, toads, beetles and fungi",
+  "facing": "Logs lie along X. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 1376,
+  "kb": 30
  },
  {
   "key": "bikerack",

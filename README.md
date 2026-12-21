@@ -62,11 +62,16 @@ screens in the layout. Everything is in `noise/`:
 - `defra-laeq16h.json`: starting levels, from Defra's strategic noise mapping, Round 4 (2022), road noise LAeq,16h,
   all roads, 10 m grid at 4 m height. Contains Defra data, Open Government Licence v3.0. It is modelled, not measured,
   and leaves out the railway.
+- `portway.json`: the whole Portway, Hotwells to Avonmouth, as short lengths with their real position and height, and what soft
+  ground and hills take off each one on the way to the site. Made by `tools/noise/make-route.py` from OpenStreetMap
+  (© OpenStreetMap contributors, ODbL) and Environment Agency LiDAR (Open Government Licence v3.0).
 - `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
-  along the road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it.
+  along the whole road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it, including against Defra's map.
   `node tools/noise/line.mjs` prints the drops, length and cost of Phase 2's wall, or of a line you pass it.
+- The Vision's willow wall is drawn as curves in `tools/layout/willow-wall.cjs`, which `tools/layout/make-layout.cjs` cuts into
+  2 m pieces. Run it on its own for the length and the clear width of the way in.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
-- `noise.js`, `noise.css`: the heatmap and the panel. The slider's options are in `STOPS`, in order of what the model says
+- `noise.js`, `noise.css`: the heatmap, the panel and its small map of where the road sound comes from. The slider's options are in `STOPS`, in order of what the model says
   they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
   wildlife notes. Everything on the slider is a preview until it is kept. If the layout has its own
   solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
@@ -74,13 +79,14 @@ screens in the layout. Everything is in `noise/`:
 
 ## Finances
 
-**Finances** (beside Road noise) shows what each phase could make for Avon Wildlife Trust, in a cautious, a middle and a
-strong case, with sliders for the assumptions. Everything is in `finance/`:
+**Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
+of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
+weekends with sliders; the Vision is a year on fixed assumptions. Everything is in `finance/`:
 
-- `model.js`: the sums, with each case's starting figures in `CASES` and the setup items in `SETUP`.
-- `finance.js`, `finance.css`: the button and panel. `INPUTS` holds each slider's range, its note and its source.
+- `model.js`: the sums. `START` holds the pop-up's starting sliders, `ONCE` its set-up costs and `VISION` the year's assumptions.
+- `finance.js`, `finance.css`: the button and panel, with the sources in "What is assumed".
 
-`node tools/finance/check.mjs` tests the sums and prints every case. The site is public, so don't put private quotes in here.
+`node tools/finance/check.mjs` tests the sums and prints the results. The site is public, so don't put private quotes in here.
 
 ## Labels
 

@@ -2,9 +2,10 @@
 // No drawing here, so it can run in Node as well (see tools/noise/check.mjs).
 //
 // Starting level: Defra's 2022 road noise map (defra-laeq16h.json), which already includes the road, the ground and the shed.
-// Change from screens: the road is split into short lengths. For each one, the extra distance sound travels over a screen
+// Change from screens: the whole Portway, from Hotwells to Avonmouth, is split into short lengths (portway.json). Each one is
+// weakened by distance, air, soft ground and any land in the way. For each one, the extra distance sound travels over a screen
 // gives the reduction, using the barrier curve from the UK method "Calculation of Road Traffic Noise" (CRTN, 1988).
-// The lengths are then added up, so noise coming round the ends of a short screen is counted.
+// The lengths are then added up, so noise coming round the ends of a screen from further along the road is counted.
 // Coordinates: x = east, z = south, y = up, metres from the shed centre.
 
 export const EAR = 1.2;          // seated ear height
@@ -26,23 +27,33 @@ export function crtn(d, shadow) {
   return Math.max(0, Math.min(5, -c.reduceRight((s, k) => s * x + k, 0)));
 }
 
-// The road as noise sources: two lines, one for each carriageway, carried on past the ends of the model
-export function roadSources(line, heightAt) {
-  const pts = line.map(p => [...p]);
-  const extend = (a, b, m) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]); return [a[0] + (a[0] - b[0]) / l * m, a[1] + (a[1] - b[1]) / l * m]; };
-  const n = pts.length, first = pts[0], last = pts[n - 1];
-  const all = [extend(first, pts[1], 250), ...pts, extend(last, pts[n - 2], 250)];
-  const out = [], y0 = heightAt(...first), y1 = heightAt(...last);
-  for (let i = 0; i < all.length - 1; i++) {
-    const [ax, az] = all[i], [bx, bz] = all[i + 1], L = Math.hypot(bx - ax, bz - az), outer = i === 0 || i === all.length - 2;
-    const k = Math.max(1, Math.round(L / (outer ? 12 : 5))), nx = -(bz - az) / L, nz = (bx - ax) / L;
-    for (let j = 0; j < k; j++) {
-      const t = (j + .5) / k, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-      const y = (i === 0 ? y0 : i === all.length - 2 ? y1 : heightAt(x, z)) + SOURCE;
-      for (const o of [-4.6, 4.6]) out.push({x: x + nx * o, z: z + nz * o, y, len: L / k});
-    }
+const AIR = .004;                // dB lost to the air per metre
+
+// The road as noise sources, from portway.json (made by tools/noise/make-route.py): position, metres of two-way road (len), and
+// the ground and land losses on a grid of listeners
+export function roadSources(j) {
+  const read = t => Uint8Array.from(t, c => c.charCodeAt(0) - 35);
+  const list = j.sources.map(([x, z, y, len], i) => ({x, z, y: y + SOURCE, len, ground: read(j.ground[i]), land: read(j.land[i])}));
+  list.grid = j;
+  return list;
+}
+// Adds what reaches a listener from each length of road, today and with the screens: calls add(i, today, after) in relative energy.
+// "existing" is what stands there today.
+export function arrivals(r, sources, screens, existing, add) {
+  const g = sources.grid, fx = Math.max(0, Math.min(g.nx - 1.001, (r.x - g.x0) / g.step)), fz = Math.max(0, Math.min(g.nz - 1.001, (r.z - g.z0) / g.step));
+  const c = Math.floor(fx), u = fx - c, v = fz - Math.floor(fz), k = Math.floor(fz) * g.nx + c, n = k + g.nx;
+  const at = a => ((a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[n] * (1 - u) + a[n + 1] * u) * v) / 2;
+  for (let i = 0; i < sources.length; i++) {
+    const s = sources[i], d2 = (r.x - s.x) ** 2 + (r.z - s.z) ** 2 + (r.y - s.y) ** 2;
+    let now = at(s.land), then = 0;
+    for (const b of existing) now = Math.max(now, screenLoss(s, r, b));
+    for (const b of screens) then = Math.max(then, screenLoss(s, r, b));
+    // Only the gain over what already shields this path counts
+    let gain = Math.max(0, then - now);
+    gain = Math.max(0, gain - GROUND_LOSS * Math.min(1, gain / 8));
+    const w = s.len / d2 * 10 ** (-(AIR * Math.sqrt(d2) + Math.max(at(s.ground), now)) / 10);
+    add(i, w, gain ? w * 10 ** (-gain / 10) : w);
   }
-  return out;
 }
 
 // Reduction (dB) one screen gives between a source s and a listener r. A screen is a line on plan with a top height and
@@ -59,21 +70,11 @@ function screenLoss(s, r, b) {
   return A <= 0 ? 0 : -10 * Math.log10(10 ** (-A / 10) + 10 ** (-b.tl / 10));
 }
 
-// Change in level (dB, zero or negative) at a listener once the screens are added. "existing" is what stands there today.
+// Change in level (dB, zero or negative) at a listener once the screens are added
 export function change(r, sources, screens, existing = []) {
   if (!screens.length) return 0;
   let before = 0, after = 0;
-  for (const s of sources) {
-    const e = s.len / ((r.x - s.x) ** 2 + (r.z - s.z) ** 2 + (r.y - s.y) ** 2);
-    let now = 0, then = 0;
-    for (const b of existing) now = Math.max(now, screenLoss(s, r, b));
-    for (const b of screens) then = Math.max(then, screenLoss(s, r, b));
-    // Only the gain over what already shields this path counts
-    let gain = Math.max(0, then - now);
-    gain = Math.max(0, gain - GROUND_LOSS * Math.min(1, gain / 8));
-    const w = e * 10 ** (-now / 10);
-    before += w; after += w * 10 ** (-gain / 10);
-  }
+  arrivals(r, sources, screens, existing, (i, a, b) => { before += a; after += b; });
   return 10 * Math.log10(after / before);
 }
 

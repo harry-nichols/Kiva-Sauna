@@ -338,6 +338,37 @@ export function standingPlant(kind, h, w) {
   return g;
 }
 
+// Wild planting for the Vision: a clump of plants from the same sheet as one mesh, so a hundred clumps stay cheap on a phone.
+// Winter drawings, tinted: tussock grass and seed heads, evergreen sedge and fern green, red dogwood stems, hazel coppice.
+const WILD = {
+  meadow: {n: 9, spread: 1.1, cells: [2, 3, 4, 11, 11, 4], h: [.35, .85], tint: [[1, 1, 1], [1.05, 1, .85], [.92, .95, .8]]},
+  sedge: {n: 7, spread: .9, cells: [2, 3, 4], h: [.3, .6], tint: [[.5, .78, .42], [.42, .66, .36], [.62, .82, .45]]},
+  dogwood: {n: 4, spread: .7, cells: [5, 6], h: [1.3, 2.1], tint: [[1.5, .5, .42], [1.3, .62, .4], [1.6, .75, .5]], under: 3},
+  hazel: {n: 3, spread: .6, cells: [5, 6], h: [2.6, 3.8], tint: [[1, .92, .78], [1.1, 1, .8]], under: 4},
+};
+let wildMat, wildN = 0;
+export function wildClump(kind) {
+  const W = WILD[kind], cols = 4, rows = 3, P = [], U = [], C = [], I = [];
+  let sd = 977 + 131 * wildN++ + kind.length * 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const plant = (x, z, h, w, cell, t) => {
+    const turn = rnd() * 3.14, cu = cell % cols, cv = Math.floor(cell / cols);
+    for (let k = 0; k < (LIGHT ? 2 : 3); k++) {
+      const a = turn + k * Math.PI / (LIGHT ? 2 : 3), dx = Math.cos(a) * w / 2, dz = Math.sin(a) * w / 2, i = P.length / 3;
+      P.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + dx, h / .8, z + dz, x - dx, h / .8, z - dz);
+      for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { U.push((cu + .004 + u * .992) / cols, 1 - (cv + 1.003 - v * .996) / rows); C.push(...t); }
+      I.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    }
+  };
+  for (let i = 0; i < W.n; i++) {
+    const a = rnd() * 6.283, r = Math.sqrt(rnd()) * W.spread, h = W.h[0] + rnd() * (W.h[1] - W.h[0]);
+    plant(Math.cos(a) * r, Math.sin(a) * r, h, h * (W.cells[0] > 4 ? .8 : 1.5), W.cells[Math.floor(rnd() * W.cells.length)], W.tint[Math.floor(rnd() * W.tint.length)]);
+  }
+  for (let i = 0; i < (W.under || 0); i++) { const a = rnd() * 6.283, r = .3 + rnd() * W.spread, h = .3 + rnd() * .35; plant(Math.cos(a) * r, Math.sin(a) * r, h, h * 1.5, [2, 3, 4][i % 3], i % 2 ? [.5, .75, .42] : [1, 1, .9]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+  wildMat ??= unlit(new THREE.MeshBasicMaterial({map: tex('plants.webp'), alphaTest: .3, side: THREE.DoubleSide, vertexColors: true}));
+  const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, wildMat)); return grp;
+}
+
 /* ---- Keeps movement smooth: lowers the render resolution a step on a device that can't hold about 24 frames a second ----
    Displays and embedded views capped at 30 frames a second are not slow, and loading stutters don't count. */
 export function keepSmooth(renderer) {

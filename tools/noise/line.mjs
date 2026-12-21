@@ -11,7 +11,7 @@ const heightAt = (x, z) => {
   const i = Math.max(0, Math.min(t.nx - 1, Math.round((x - t.ox + t.w / 2) / t.w * (t.nx - 1)))), j = Math.max(0, Math.min(t.nz - 1, Math.round((z - t.oz + t.d / 2) / t.d * (t.nz - 1))));
   return t.h[j * t.nx + i] - t.base;
 };
-const sources = roadSources(JSON.parse(html.match(/const PORTWAY=(\[\[.*?\]\]);/)[1]), heightAt);
+const sources = roadSources(JSON.parse(read('noise/portway.json')));
 const num = (o, k) => +html.match(new RegExp('const ' + o + '=\\{[^}]*\\b' + k + ':(-?[\\d.]+)'))[1];
 const SX = num('SHED', 'x'), SZ = num('SHED', 'z'), A = num('SHED', 'turn') * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
 const world = ([x, z]) => [SX + x * c + z * s, SZ - x * s + z * c], local = (x, z) => [(x - SX) * c - (z - SZ) * s, (x - SX) * s + (z - SZ) * c];
@@ -25,7 +25,7 @@ if (arg?.startsWith('[')) {
     const [p, q] = [world(run[i]), world(b)], len = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(len / 4)), r = Math.atan2(p[1] - q[1], q[0] - p[0]);
     return Array.from({length: n}, (_, k) => wall(p[0] + (q[0] - p[0]) * (k + .5) / n, p[1] + (q[1] - p[1]) * (k + .5) / n, r, len / n));
   }));
-} else walls = items.filter(o => o[0] === 'earthwall').map(([, x, z, r]) => wall(x, z, r, 4));
+} else walls = items.filter(o => /^earth(wall|curve)$/.test(o[0])).map(([k, x, z, r]) => wall(x, z, r, k === 'earthwall' ? 4 : 2));
 
 const mean = list => ['0', '1'].map(i => list.reduce((a, p) => a + p[i], 0) / list.length);
 const doors = items.filter(o => /^sauna_|^trailer$/.test(o[0])).map(([, x, z, r]) => ({west: local(x, z)[0] < 0, at: [x - 2.5 * Math.cos(r), z + 2.5 * Math.sin(r)]}));
