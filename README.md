@@ -93,6 +93,21 @@ weekends with sliders; the Vision is a year on fixed assumptions. Everything is 
 
 `node tools/finance/check.mjs` tests the sums and prints the results. The site is public, so don't put private quotes in here.
 
+## Photo view
+
+**Photo view** (beside Finances) saves a clean 2048-pixel picture of the current view and copies a prompt that asks Google's Gemini app to
+turn it into a realistic photo. The viewer adds both to Gemini by hand, so there is no key, server or cost, and the page sends nothing.
+Everything is in `photo/`:
+
+- `photo.js`: the picture, the prompt and the dialog. The prompt fits the phase, time of day, viewpoint and shape, and counts only the
+  objects that can be seen. `WORDS` holds how each kind of object is described; a kind that is missing uses its name in the Add library.
+- `photo.css`: the button and dialog.
+
+Google's terms do not allow its 3D map to be stored or read by a machine, so the map must never be in the picture. The `hide` list in the
+`initPhoto` call in `index.html` takes out the map, the curtain shaped from it, and the overlays. Add any new overlay, or anything made from the map, to it.
+`node tools/photo/check.cjs <folder with node_modules/three> <output folder> [desk|phone]` tests this with a pink stand-in for the map.
+AI results are artist's impressions and should be labelled as such.
+
 ## Labels
 
 Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Each shows as a faint dot whose label fades in when the mouse is near, or when it is tapped on a phone. "Show all labels" in the "…" menu keeps them all up for presenting. Inside the shed, only labels in the room or in view through the doorway show, and labels keep clear of the buttons. With all labels up, labels without room stay as dots.
