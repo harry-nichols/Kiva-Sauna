@@ -18,6 +18,8 @@ Pick a work folder outside the repo, say `~/stills`, then:
 5. `v/bin/python render.py --work ~/stills --phase phase1 --view veranda --width 800 --samples 12 --out test.png` for a quick look,
    then `--width 2400 --samples 72` for the finished one
 
+6. `v/bin/python finish.py out.png out.jpg` adds a light camera finish
+
 `--blend scene.blend` also saves the scene, to open in Blender. When the ground plan changes, delete `mask-*.png` in the work folder.
 
 ## Change it
