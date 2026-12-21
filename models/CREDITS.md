@@ -64,6 +64,7 @@ No Google imagery was used for any position.
 | File | Source | Licence |
 |---|---|---|
 | `ground-a.png`, `ground-b.png`, `planting.json` | Environment Agency LiDAR point clouds, tile ST57ne, 2021 and 2024. Contains Environment Agency information © Environment Agency and database right | Open Government Licence v3.0 |
+| `thicket.webp` | Layered by `tools/realism/make-thicket.py` from `trees.webp` and `plants.webp`, so the same sources | As those files |
 | `ground-col.webp`, `ground-nrm.webp` | Poly Haven: asphalt_04, asphalt_02, leafy_grass, concrete_moss, forest_leaves_03, gravel_floor (regraded to the site photos) | CC0 |
 | `plants.webp` | Drawn in code by `tools/realism/make-plants.py`; bramble leaves from Poly Haven nettle_plant | CC0 |
 | `trees.webp` | Grown in code by `tools/realism/make-plants.py` | Original work |

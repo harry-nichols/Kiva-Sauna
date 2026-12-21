@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=15';
 
-const url = f => new URL(f + '?v=16', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=18', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
 const loader = new THREE.TextureLoader();
@@ -194,7 +194,8 @@ export function weather(m) {
 }
 
 /* ---- Vegetation: sprites that turn to face the viewer, at LiDAR positions and heights ---- */
-function spriteMaterial(map, cols, rows, tilt) {
+// `still` ones keep the way they were turned (woodland-edge cards that run along the boundary)
+function spriteMaterial(map, cols, rows, tilt, still) {
   const m = new THREE.MeshBasicMaterial({map, alphaTest: .35, side: THREE.DoubleSide});
   m.userData.keepWhole = true;   // plants are kept or dropped by where they are rooted, never sliced at the boundary
   if (!LIGHT) { m.alphaToCoverage = true; m.alphaTest = 0; }
@@ -204,16 +205,16 @@ function spriteMaterial(map, cols, rows, tilt) {
       .replace('#include <uv_vertex>', `#include <uv_vertex>
  { float c=mod(aSpr.x,${cols}.),r=floor(aSpr.x/${cols}.); float u=aSpr.y>0.?uv.x:1.-uv.x; vMapUv=vec2((c+mix(.004,.996,u))/${cols}.,1.-(r+1.-mix(.003,.997,uv.y))/${rows}.); vShade=aSpr.z; vUp=uv.y; }`)
       .replace('#include <project_vertex>', `
- vec3 ip=instanceMatrix[3].xyz; vec3 to=cameraPosition-ip; vec3 rt=normalize(vec3(to.z,0.,-to.x)+vec3(1e-5,0.,0.)); vec3 vd=normalize(to);
- vec3 up=normalize(mix(vec3(0.,1.,0.),cross(vd,rt),${tilt.toFixed(2)})); if(up.y<0.)up=-up;
+ vec3 ip=instanceMatrix[3].xyz; vec3 to=cameraPosition-ip; vec3 rt=${still ? 'normalize(instanceMatrix[0].xyz)' : 'normalize(vec3(to.z,0.,-to.x)+vec3(1e-5,0.,0.))'}; vec3 vd=normalize(to);
+ vec3 up=normalize(mix(vec3(0.,1.,0.),${still ? 'vec3(0.,1.,0.)' : 'cross(vd,rt)'},${tilt.toFixed(2)})); if(up.y<0.)up=-up;
  vFace=.5+.5*dot(normalize(to.xz+1e-5),normalize(uSunD.xz+1e-5));   // sunlit when the sun is behind the viewer, in shade against the light
- vec4 mvPosition=viewMatrix*vec4(ip+rt*position.x*instanceMatrix[0].x+up*position.y*instanceMatrix[1].y,1.); gl_Position=projectionMatrix*mvPosition;`);
+ vec4 mvPosition=viewMatrix*vec4(ip+rt*position.x*length(instanceMatrix[0].xyz)+up*position.y*instanceMatrix[1].y,1.); gl_Position=projectionMatrix*mvPosition;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmb; uniform vec3 uSunC; varying float vShade; varying float vUp; varying float vFace;')
       .replace('#include <map_fragment>', `#include <map_fragment>
  { vec2 d=fwidth(vMapUv*vec2(textureSize(map,0))); float l=max(0.,log2(max(d.x,d.y))); diffuseColor.a=clamp(diffuseColor.a*(1.+l*.2),0.,1.); ${LIGHT ? '' : 'if(diffuseColor.a<.12)discard; diffuseColor.a=smoothstep(.12,.75,diffuseColor.a);'} }
  diffuseColor.rgb*=vShade*mix(.62,1.08,smoothstep(0.,.55,vUp))*(uAmb+uSunC*mix(.35,1.35,vFace)*mix(.6,1.,vUp));`);
   };
-  m.customProgramCacheKey = () => `sprite${cols}x${rows}`;
+  m.customProgramCacheKey = () => `sprite${cols}x${rows}${still ? 'still' : ''}`;
   return m;
 }
 
@@ -234,17 +235,17 @@ function shadowMaterial(map, cols, rows) {
 
 const within = boundary => (x, z) => { let c = false; for (let i = 0, j = boundary.length - 1; i < boundary.length; j = i++) { const [a, b] = boundary[i], [d, e] = boundary[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 const json = f => fetch(url(f)).then(r => r.json());
-// Rows of [x, z, height, sprite, y?] become instanced sprites, split into tiles so off-screen ones are skipped
+// Rows of [x, z, height, sprite, y?, turn?] become instanced sprites, split into tiles so off-screen ones are skipped
 function planter(group, heightAt, TILE = 40) {
-  const quad = new THREE.PlaneGeometry(1, 1), M = new THREE.Matrix4(); quad.translate(0, .5, 0);
+  const quad = new THREE.PlaneGeometry(1, 1), M = new THREE.Matrix4(), V = new THREE.Vector3(); quad.translate(0, .5, 0);
   return (rows, mat, aspect, top, shadow) => {
     const tiles = new Map();
     rows.forEach(r => { const k = Math.floor(r[0] / TILE) + ',' + Math.floor(r[1] / TILE); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(r); });
     for (const list of tiles.values()) {
       const g = quad.clone(), spr = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(g, mat, list.length);
-      list.forEach(([x, z, h, k, y], i) => {
+      list.forEach(([x, z, h, k, y, turn = 0], i) => {
         const s = h / top[k], v = R(), a = typeof aspect === 'function' ? aspect(k) : aspect;
-        M.makeScale(s * a * (.85 + v * .3), s, 1); M.setPosition(x, (y ?? heightAt(x, z)) - .04 * h - .02, z); im.setMatrixAt(i, M);
+        M.makeRotationY(turn).scale(V.set(s * a * (.85 + v * .3), s, 1)); M.setPosition(x, (y ?? heightAt(x, z)) - .04 * h - .02, z); im.setMatrixAt(i, M);
         spr.set([k, R() - .5, .78 + R() * .42], i * 3);
       });
       g.setAttribute('aSpr', new THREE.InstancedBufferAttribute(spr, 3));
@@ -267,6 +268,11 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   const mixed = rows => rows.map(([x, z, h, k]) => [x, z, h, twin[k] && R() < (k === 4 ? .3 : .5) ? twin[k] : k]);
   batch(mixed(rooted(plan.under)).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 3));
   batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);
+  // The belt just inside the boundary that hides the cut edge of the 3D map: see tools/realism/make-edge-belt.py
+  const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.color.setScalar(1.05);
+  batch(rooted(plan.belt || []), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
+  batch(rooted(plan.beltUnder || []).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
+  batch(rooted(plan.thicket || []).map(([x, z, h, k, turn]) => [x, z, h, k, undefined, turn]), em, 1, tops.thicket);
   return group;
 }
 
