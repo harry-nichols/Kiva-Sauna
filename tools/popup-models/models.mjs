@@ -33,6 +33,8 @@ function palette(m) {
 const shade = (base, i) => [base, base + '2', base === 'timber' ? 'timber3' : base][i % 3];
 
 const FACING = {
+ "sauna_blue": "Long side along X. Drawbar and hitch point +X; door, round windows and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
+ "sauna_black": "Long side along X. Drawbar and hitch point +X; sliding door and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
  "trailer": "Long side along X. Drawbar and hitch point +X; rear door and steps at -X; lit side window on +Z. Origin: ground, middle of the 4.3 m overall length.",
  "plunge": "Long side along X. Step faces +Z. Origin: ground, centre of the tub.",
  "plunge_round": "Step on the +Z side. Origin: ground, centre of the tub.",
@@ -154,6 +156,101 @@ function wheel(m, x, y, z, r, w, rimMat = 'steel') {
     [-1, 1].forEach(s => m.extrude('oak2', (() => { const p = new THREE.Shape(); p.moveTo(-.65, 0); p.lineTo(0, 0); p.lineTo(0, .54); p.lineTo(-.16, .54); p.lineTo(-.65, .14); p.lineTo(-.65, 0); return p; })(), .04, [xr - .02, 0, sz + s * (sw / 2 - .02)]));
   }
   await save(m, {n: 'Sauna horsebox trailer', s: '4.3 × 2.1 m', spec: 'Ifor Williams HB506 double horsebox: 4.30 m overall, 2.13 m wide, twin axle, 165R13C tyres', replaces: 'trailer'});
+}
+
+/* ---------- 1b. The two hired Wildwood saunas ---------- */
+// Converted horseboxes from Wildwood Sauna (Frome). The supplier publishes no external sizes, so these are
+// ESTIMATES from their photos and typical sizes of the trailers they are built from. Change the numbers in
+// WILDWOOD below and rebuild. Both need level ground of at least 6.5 x 2.5 m (supplier), which the drawbar,
+// the body and the lowered rear ramp fill.
+//   Blue Sauna (seats 10): round-topped double horsebox (Rice style), dark blue ribbed sides, timber upper rear
+//     with a glass door between two round windows, parallel benches, skylight, wood stove.
+//   Black Sauna (seats 5): smaller round-topped horsebox, smooth dark sides, timber rear with a dark-glass
+//     sliding door, L-shaped benches, skylight, wood stove.
+const WILDWOOD = {
+  sauna_blue: {L: 3.7, W: 1.95, H: 2.0, r: .42, overall: 4.95, ramp: 1.35, shell: 0x1f2b3c, ribs: true, round: true, sliding: false, wheel: .3},
+  sauna_black: {L: 3.1, W: 1.75, H: 1.95, r: .38, overall: 4.25, ramp: 1.2, shell: 0x1e1e20, ribs: false, round: false, sliding: true, wheel: .29},
+};
+function wildwood(key, P) {
+  const m = palette(new Model(key));
+  m.mat('shell', {color: P.shell, roughness: .55, metalness: .25});
+  m.mat('rib', {color: P.shell, roughness: .5, metalness: .3});
+  m.mat('oiled', {color: 0x8a5a34, roughness: .6});           // oiled timber on the rear face
+  m.mat('oiled2', {color: 0x74492a, roughness: .6});
+  m.mat('dglass', {color: 0x151c22, roughness: .05, metalness: .6});
+  m.mat('skyl', {color: 0x9fb4c2, roughness: .05, metalness: .5});
+  m.mat('reflector', {color: 0xc01010, emissive: 0x400000, emissiveStrength: .3, roughness: .3});
+  // Layout along X: rear (door, ramp) at -X, drawbar at +X. The body + drawbar is centred on the origin.
+  const {L, W, H, r} = P, y0 = .55, xr = -P.overall / 2, xf = xr + L, x0 = (xr + xf) / 2;
+  // body shell: rounded-top cross-section extruded along X
+  const s = new THREE.Shape(); s.moveTo(-W / 2, 0); s.lineTo(W / 2, 0); s.lineTo(W / 2, H - r);
+  s.absarc(W / 2 - r, H - r, r, 0, Math.PI / 2, false); s.lineTo(-W / 2 + r, H); s.absarc(-W / 2 + r, H - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-W / 2, 0);
+  m.extrude('shell', s, L, [x0, y0, 0], [0, 90, 0]);
+  // vertical ribs on the sides and over the roof (blue), or a plain rubbing strip (black)
+  if (P.ribs) for (let x = xr + .15; x < xf - .1; x += .45) {
+    const rib = new THREE.Shape(); rib.moveTo(-W / 2 - .02, 0); rib.lineTo(-W / 2 - .02, H - r);
+    rib.absarc(-W / 2 + r, H - r, r + .02, Math.PI, Math.PI / 2, true); rib.lineTo(W / 2 - r, H + .02); rib.absarc(W / 2 - r, H - r, r + .02, Math.PI / 2, 0, true);
+    rib.lineTo(W / 2 + .02, 0); rib.lineTo(W / 2, 0); rib.lineTo(W / 2, H - r); rib.absarc(W / 2 - r, H - r, r, 0, Math.PI / 2, false);
+    rib.lineTo(-W / 2 + r, H); rib.absarc(-W / 2 + r, H - r, r, Math.PI / 2, Math.PI, false); rib.lineTo(-W / 2, 0);
+    m.extrude('rib', rib, .05, [x, y0, 0], [0, 90, 0]);
+  }
+  [-1, 1].forEach(k => m.box('black', [L, .06, .03], [x0, y0 + .05, k * (W / 2 + .015)]));
+  // rear face: oiled timber boards on the upper part, lowered ramp below
+  const doorW = P.sliding ? .7 : .62, doorH = H - .3, doorZ = P.sliding ? .25 : 0;
+  for (let y = 0; y < H - .05; y += .15) {
+    const half = Math.min(W / 2 - .03, y > H - r ? (W / 2 - r) + Math.sqrt(Math.max(0, r * r - (y + .075 - (H - r)) ** 2)) - .03 : W / 2 - .03);
+    // boards either side of the door opening
+    const l = -half, rr = half, d0 = doorZ - doorW / 2 - .04, d1 = doorZ + doorW / 2 + .04;
+    const segs = y < doorH + .02 ? [[l, d0], [d1, rr]] : [[l, rr]];
+    for (const [a, b] of segs) if (b - a > .04) m.box(shade('oiled', Math.round(y / .15)), [.03, .14, b - a], [xr - .015, y0 + y + .07, (a + b) / 2]);
+  }
+  // door: glass door (blue) or dark-glass sliding door on a top rail (black)
+  m.box('oiled2', [.04, doorH + .06, doorW + .08], [xr - .02, y0 + doorH / 2 + .02, doorZ]);
+  m.box('dglass', [.02, doorH - .06, doorW - .06], [xr - .045, y0 + doorH / 2 + .02, doorZ]);
+  if (P.sliding) { m.box('black', [.05, .05, doorW * 2 + .1], [xr - .06, y0 + doorH + .09, doorZ - doorW / 2]); }
+  else m.cyl('steel', .015, .015, .2, [xr - .07, y0 + doorH / 2, doorW / 2 - .1], [0, 0, 0], 6);
+  // round windows either side of the door (blue)
+  if (P.round) [-1, 1].forEach(k => {
+    const z = k * (doorW / 2 + .36), y = y0 + 1.35;
+    m.cyl('steel', .23, .23, .05, [xr - .02, y, z], [0, 0, 90], 24);
+    m.cyl('dglass', .19, .19, .06, [xr - .025, y, z], [0, 0, 90], 24);
+  });
+  // lower rear: open ramp lying as a deck down to the ground, with side gates folded back
+  const rampLen = P.ramp, drop = y0, ang = Math.atan2(drop, rampLen);
+  m.beam('oiled', W - .1, .05, [xr, drop - .02, 0], [xr - rampLen, .03, 0]);
+  for (let i = 1; i < 6; i++) { const t = i / 6; m.box('black', [.03, .025, W - .12], [xr - rampLen * t, drop * (1 - t) + .045 - .02 * t, 0], [0, 0, ang * 180 / Math.PI]); }
+    // front: plain, with a small window
+  m.box('dglass', [.02, .3, .7], [xf + .012, y0 + 1.45, 0]);
+  // roof skylight and wood-stove flue (front end)
+  m.box('black', [.95, .06, .75], [x0 - .2, y0 + H + .03, 0]);
+  m.box('skyl', [.85, .02, .65], [x0 - .2, y0 + H + .065, 0]);
+  m.cyl('steel', .075, .075, .9, [xf - .55, y0 + H + .4, W / 2 - .5], [0, 0, 0], 12);
+  m.cyl('black', .13, .13, .04, [xf - .55, y0 + H + .87, W / 2 - .5], [0, 0, 0], 12);
+  // chassis, twin axle wheels and mudguards
+  [-.6, .6].forEach(z => m.box('galv', [L, .12, .08], [x0, .45, z]));
+  const wr = P.wheel, wz = W / 2 - .12;
+  const ax = x0 + .15;
+  [-.33, .33].forEach(dx => [-1, 1].forEach(k => wheel(m, ax + dx, wr, k * wz, wr, .17)));
+  [-1, 1].forEach(k => m.box('black', [1.45, .03, .24], [ax, .7, k * wz]));
+  // lights and reflectors on the rear corners
+  [-1, 1].forEach(k => { m.box('lightR', [.04, .12, .18], [xr - .02, y0 + .3, k * (W / 2 - .12)]); m.add('reflector', new THREE.CircleGeometry(.07, 3), [xr - .045, y0 + .1, k * (W / 2 - .2)], [0, -90, 90]); });
+  // A-frame drawbar, hitch, jockey wheel, corner steadies
+  const hx = xr + P.overall;
+  m.rod('galv', .04, [xf, .45, .55], [hx - .25, .45, .04]); m.rod('galv', .04, [xf, .45, -.55], [hx - .25, .45, -.04]);
+  m.box('galv', [.3, .1, .12], [hx - .15, .45, 0]); m.cyl('black', .06, .06, .06, [hx - .03, .48, 0], [90, 0, 0], 12);
+  m.cyl('galv', .03, .03, .55, [hx - .7, .3, .15]); wheel(m, hx - .7, .1, .15, .1, .06, 'galv');
+  [[xr + .15, .6], [xr + .15, -.6], [xf - .15, .6], [xf - .15, -.6]].forEach(([x, z]) => m.box('galv', [.04, .4, .04], [x, .2, z]));
+  return m;
+}
+{
+  const P = WILDWOOD.sauna_blue, m = wildwood('sauna_blue', P);
+  await save(m, {n: 'Wildwood Blue Sauna (10)', s: `${P.overall + P.ramp} × ${P.W} m est.`,
+    spec: `ESTIMATE from supplier photos: round-topped double horsebox, body ${P.L} x ${P.W} x ${P.H + .55} m high, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.`});
+}
+{
+  const P = WILDWOOD.sauna_black, m = wildwood('sauna_black', P);
+  await save(m, {n: 'Wildwood Black Sauna (5)', s: `${P.overall + P.ramp} × ${P.W} m est.`,
+    spec: `ESTIMATE from supplier photos: smaller round-topped horsebox, body ${P.L} x ${P.W} x ${P.H + .55} m high, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 5. Needs 6.5 x 2.5 m level ground.`});
 }
 
 /* ---------- 2. Galvanised stock-tank plunge tubs ---------- */
