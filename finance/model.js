@@ -39,30 +39,44 @@ export function popup({weekends, sessions, fill, cost, trust, friends}) {
 }
 
 // ---- Vision: one normal year, on fixed assumptions ----
+// Set-up, item by item. No quotes yet: the listed prices some start from are in the panel's notes.
+export const SAUNAS = [['Ten-seat and five-seat trailer saunas', 15 * 21500 * 1.2 / 8], ['Two 8-seat barrel saunas, with stoves', 16000]];
+export const KIT = [
+  ['The Snug, a 6 × 3.6 m warm cabin with stove', 15000], ['Twin composting toilets', 11000], ['Double willow wall with soil', 11000],
+  ['Two timber food stalls with turf roofs', 8000], ['Wood-fired hot tub for 5', 5000], ['Three plunge baths', 1500],
+  ['Showers, water, power and drainage', 12000], ['Check-in, tea area and changing booths', 6500],
+  ['Seating, decking, fire pit and lights', 10000], ['Parking and paths', 8000], ['Planning, ecology and design', 7500]
+];
+const total = list => list.reduce((t, [, v]) => t + v, 0), CONTINGENCY = Math.round(total(KIT) * .1 / 500) * 500;
+KIT.push(['Contingency', CONTINGENCY]);
+
 export const VISION = {
-  weeks: 48, days: 4, sessions: 5, seats: 15, fill: 60, cost: 10, trust: 3, friends: 2,
-  members: 150, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
-  hosts: 1, manager: 12, fixed: 11000, foodTakings: 400, foodCut: .12,
-  setup: 62000, seatPrice: 21500 * 1.2 / 8, life: 10          // buying: an 8-seat trailer sauna at £21,500 plus VAT
+  weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 10, trust: 3, friends: 2,
+  members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
+  hosts: 2, manager: 16, fixed: 14000, foodTakings: 700, foodCut: .12,
+  stoves: 4, stove: 20, otherFires: 20,                       // firewood a day: each sauna, then the hot tub and fire pit together
+  upkeep: 2500,                                               // hot tub water treatment and emptying the toilets, a year
+  life: 10                                                    // years before the saunas and hot tub need replacing
 };
 
 export function vision(change = {}) {
   const v = {...VISION, ...change}, days = v.weeks * v.days, places = days * v.sessions * v.seats, guests = places * v.fill / 100;
   const cheap = Math.min(guests, v.members * (v.visits - 1)), full = guests - cheap, price = v.cost + v.trust + v.friends;
   const food = days * v.foodTakings * v.foodCut, tickets = full * price + cheap * v.memberPrice, sales = tickets + food;
-  const saunas = v.seats * v.seatPrice;
+  const saunas = total(SAUNAS), tub = KIT.find(k => k[0].includes('hot tub'))[1];
   const costs = [
     ['Hosts’ wages', days * (v.sessions * 1.25 + 2.5) * v.hosts * HOST],
     ['VAT', sales > VAT_AT ? sales * VAT : 0],
     ['Organising', v.weeks * v.manager * ORGANISER],
-    ['Firewood', days * v.seats / 7.5 * 20],
+    ['Firewood', days * (v.stoves * v.stove + v.otherFires)],
     ['Insurance, marketing, repairs', v.fixed],
-    ['Wear on the saunas', saunas / v.life],
-    ['Cleaning and supplies', days * v.sessions * Math.ceil(v.seats / 7.5) * 3],
+    ['Hot tub water and toilets', v.upkeep],
+    ['Wear on saunas and hot tub', (saunas + tub) / v.life],
+    ['Cleaning and supplies', days * v.sessions * v.stoves * 3],
     ['Card and booking fees', tickets * .02 + 240]
   ].filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]);
   const spend = costs.reduce((t, [, c]) => t + c, 0), income = full * v.cost + cheap * v.memberPrice + food;
   const fromTickets = full * v.trust, fromMembers = v.members * v.membership * 12;
   return {v, places, guests, full, cheap, price, sales, food, trust: fromTickets + fromMembers, fromTickets, fromMembers,
-    friends: full * v.friends, costs, spend, income, left: income - spend, setup: v.setup, saunas};
+    friends: full * v.friends, costs, spend, income, left: income - spend, setup: total(KIT), saunas, wear: (saunas + tub) / v.life};
 }
