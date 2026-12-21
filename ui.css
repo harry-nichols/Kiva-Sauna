@@ -118,9 +118,9 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 #file::file-selector-button{font:500 13px var(--sans);height:36px;padding:0 14px;margin-right:10px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);cursor:pointer}
 
 /* Mid-width screens: icons only */
-@media(max-width:1120px){
- #views button,#mapbtn{width:40px;padding:0}
- #views button span,#mapbtn span{display:none}
+@media(max-width:1220px){
+ #views button,#mapbtn,#inside{width:40px;padding:0}
+ #views button span,#mapbtn span,#inside span{display:none}
 }
 @media(max-width:900px){h1 small{display:none}}
 
@@ -132,7 +132,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #phases{position:fixed;z-index:5;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));height:var(--bar)}
  #phases button{flex:1 1 0;height:44px;padding:0 4px}
  .tools{position:fixed;z-index:5;left:calc(var(--sl) + var(--gap));bottom:calc(var(--sb) + var(--gap));height:var(--bar)}
- .tools button{height:44px;width:42px;padding:0}
+ .tools button{height:44px;width:40px;padding:0}
  .tools button svg{width:20px;height:20px}
  .rule{margin:0 3px}
  .add{top:auto;left:auto;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap));padding:0 20px 0 14px;font-size:15px}
@@ -160,7 +160,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  dialog{padding:22px 18px 18px;border-radius:24px}
 }
 @media(min-width:480px) and (max-width:720px){#lib{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:345px){.add span{display:none}.add{padding:0;width:var(--bar)}}
+@media(max-width:389px){.add span{display:none}.add{padding:0;width:var(--bar)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}}
 /* Keep the selected-object bar clear of the open library on narrower desktops */
 @media(min-width:721px) and (max-width:1400px){

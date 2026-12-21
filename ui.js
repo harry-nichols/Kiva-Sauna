@@ -50,7 +50,7 @@
   });
 
   // Tell screen readers which toggles are on (the scene script only switches the "on" class)
-  const toggles = document.querySelectorAll('.seg button, #mapbtn');
+  const toggles = document.querySelectorAll('.seg button, #mapbtn, #inside');
   const sync = b => b.setAttribute('aria-pressed', b.classList.contains('on'));
   toggles.forEach(b => { sync(b); new MutationObserver(() => sync(b)).observe(b, { attributes: true, attributeFilter: ['class'] }); });
 
