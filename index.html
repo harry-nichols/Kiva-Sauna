@@ -462,7 +462,11 @@ function placeMap(t){
  const pageToEnu=new THREE.Matrix4().set(1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1);
  const m=enu.multiply(pageToEnu).invert();
  m.decompose(t.group.position,t.group.quaternion,t.group.scale);t.group.updateMatrixWorld(true)}
-function setPhotoreal(on){photoreal=on;clipOurs(on);mapRoot.visible=on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
+function setPhotoreal(on){photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
+// Our model only ever shows inside the boundary. With the 3D map off, a plain ground fills the outside.
+const plainOutside=new THREE.Mesh(new THREE.CircleGeometry(1400,64),new THREE.MeshStandardMaterial({color:0x8fa486,roughness:1,clippingPlanes:outsidePlanes,clipIntersection:true}));
+plainOutside.rotation.x=-Math.PI/2;plainOutside.position.y=-.6;plainOutside.receiveShadow=true;scene.add(plainOutside);
+let tokenRetry=false;
 async function startTiles(token){
  if(tiles){tiles.dispose();mapRoot.remove(tiles.group);tiles=null}mapRoot.position.y=0;
  $('mapmsg').textContent='Loading the 3D map…';
@@ -475,13 +479,15 @@ async function startTiles(token){
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
   t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.FrontSide}}));
-  t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.'});
+  t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.';
+   // A token pasted into this browser earlier may be out of date: fall back once to the site's own token
+   const site=String(window.KIVA_ION_TOKEN||'');if(!t.root){if(!tokenRetry&&site&&token!==site){tokenRetry=true;try{localStorage.removeItem(TOKEN)}catch(e){}startTiles(site)}else setPhotoreal(false)}});
   mapRoot.add(t.group);tiles=t;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
  }catch(e){$('mapmsg').textContent='The 3D map could not start here. Open the website version of this page.';setPhotoreal(false)}
 }
 // Line the map's ground up with the LiDAR ground at an open point in the yard
 const groundRay=new THREE.Raycaster();
-setInterval(()=>{clipOurs(photoreal);if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
+setInterval(()=>{clipOurs(true);if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
  const h=groundRay.intersectObject(tiles.group,true)[0];if(h){mapRoot.position.y-=h.point.y-heightAt(0,11);fixes++}
  $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
 $('mapbtn').onclick=()=>{if(tiles){setPhotoreal(!photoreal);return}if(savedToken()){startTiles(savedToken());return}let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
