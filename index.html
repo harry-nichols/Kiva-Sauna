@@ -660,11 +660,11 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   // Built-in labels, most important first: where there isn't room for all of them, the ones lower down shrink to a dot.
   // To label something new, add a line. With `kinds` (names from the Add library) the label follows that object and shows
   // only in phases that have one; otherwise give a spot, and `phases` if it shouldn't be in every view. up = dot height in metres.
+  {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
   {key:'sauna_blue',text:'Blue sauna · seats 10',kinds:['sauna_blue'],up:2.6},
   {key:'sauna_black',text:'Black sauna · seats 5',kinds:['sauna_black'],up:2.6},
   {key:'plunge',text:'Plunge tubs',kinds:['plunge','plunge_round'],up:.6},
   {key:'checkin',text:'Check-in',...at(DOORWAY.x,P+DOORWAY.h,SHED.W/2+.05),phases:['phase1','phase2'],h:2.4},
-  {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
   {key:'gate',text:'Portway gate',x:GATE[0],z:GATE[1],up:1.6},
   {key:'parking',text:'Parking',x:-40,z:-28.8,up:.1,h:3},
   {key:'bikes',text:'Bike rack',kinds:['bikerack'],up:.8},
@@ -672,8 +672,10 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   {key:'canopy',text:'Canopy',...at(2.5,2.55,SHED.W/2+3.4),h:1.4},
   {key:'shower',text:'Showers',kinds:['shower'],up:2.2},
   {key:'firepit',text:'Fire pit',kinds:['firepit'],up:.4},
-  {key:'changing',text:'Changing areas',kinds:['changing','changing3'],up:2},
-  {key:'seating',text:'Seating',kinds:['chair'],up:.8},
+  {key:'changing',text:'Changing areas',kinds:['changing_area','changing','changing3'],up:2},
+  {key:'tea',text:'Tea area',x:1.91,z:-1.76,up:.8,phases:['phase1','phase2'],h:2.6},
+  {key:'seating',text:'Seating',x:-2.61,z:6.27,up:.6,phases:['phase1','phase2']},
+  {key:'stepfree',text:'Planned step-free path',x:7.62,z:1.06,up:.3,phases:['phase1','phase2']},
   {key:'doors',text:'Metal doors',...at(DOORWAY.x+DOORWAY.w*5/8,P+1.8,SHED.W/2+.2),h:2},
   {key:'board',text:'Interpretation board',x:-6.17,z:8.2,up:1.2},
   {key:'mural',text:'Mural wall',x:-49.6,z:-58,up:1.5},
