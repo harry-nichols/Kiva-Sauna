@@ -152,11 +152,11 @@ import {initLabels} from './labels.js?v=5';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=22';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=21';
+import {registerPopupModels} from './models/popup/library.js?v=23';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=22';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
 import {openShed} from './models/site/shed-inside.js?v=2';
-import {registerScreens} from './noise/screens.js?v=11';
+import {registerScreens} from './noise/screens.js?v=12';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -209,7 +209,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  settleAll();buildChip();
  buildSurfaces();buildFence();
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=5').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=6').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
@@ -415,7 +415,7 @@ function standY(x,z){const g=heightAt(x,z);stepRay.set(new THREE.Vector3(x,g+1.4
 function walkTo(x,z){const d=new THREE.Vector3().subVectors(orbit.target,camera.position);d.y=0;d.normalize();
  camera.position.set(x,standY(x,z)+EYE,z);orbit.target.set(x+d.x*.5,camera.position.y,z+d.z*.5)}
 function setView(v){walking=v==='walk';['orbit','walk','top'].forEach(b=>$(b).classList.toggle('on',b===v));
- if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;const a=site.localToWorld(new THREE.Vector3(DOORWAY.x,0,9.5)),b=site.localToWorld(new THREE.Vector3(DOORWAY.x,0,0));camera.position.set(a.x,EYE,a.z);orbit.target.set(b.x,EYE,b.z);walkTo(a.x,a.z)}
+ if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;const a=site.localToWorld(new THREE.Vector3(DOORWAY.x+DOORWAY.w/4,0,9.5)),b=site.localToWorld(new THREE.Vector3(DOORWAY.x+DOORWAY.w/4,0,0));camera.position.set(a.x,EYE,a.z);orbit.target.set(b.x,EYE,b.z);walkTo(a.x,a.z)}
  else{orbit.minDistance=1;orbit.maxDistance=FAR_HARD;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.49;orbit.rotateSpeed=1;
   if(v==='top'){camera.position.set(0,140,0.01);orbit.target.set(0,0,0)}else{camera.position.set(-45,40,55);orbit.target.set(0,0,5)}}
  orbit.update()}
