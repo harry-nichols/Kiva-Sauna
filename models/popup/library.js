@@ -1,0 +1,37 @@
+// Pop-up element models (GLB, meshopt-compressed) for the Add library.
+// The models are built from real-world dimensions by tools/popup-models (npm run build there).
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+import {POPUP_MODELS} from './manifest.js';
+export {POPUP_MODELS};
+
+const BASE = new URL('./', import.meta.url);
+
+// Adds every model to LIB (replacing the simple box versions that share a key) and loads the GLBs.
+// Objects placed before a GLB arrives show the old shape, or a faint box, and swap over when it loads.
+export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const ghost = new THREE.MeshStandardMaterial({color: 0xb58a5c, transparent: true, opacity: .35});
+  for (const m of POPUP_MODELS) {
+    const old = LIB[m.key], waiting = [];
+    let tmpl = null;
+    LIB[m.key] = {n: m.n, s: m.s, spec: m.spec, glb: true, make() {
+      const g = new THREE.Group();
+      if (tmpl) g.add(tmpl.clone(true));
+      else {
+        let f;
+        if (old) f = old.make();
+        else { f = new THREE.Mesh(new THREE.BoxGeometry(...m.size), ghost); f.position.y = m.size[1] / 2; }
+        f.userData.placeholder = true; g.add(f); waiting.push(g);
+      }
+      return g;
+    }};
+    loader.load(new URL(m.file, BASE).href, gltf => {
+      tmpl = gltf.scene;
+      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(tmpl.clone(true)); }
+      onLoaded(m.key);
+    }, undefined, err => console.warn('Could not load', m.file, err));
+  }
+}

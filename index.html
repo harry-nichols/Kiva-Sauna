@@ -96,6 +96,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {registerPopupModels} from './models/popup/library.js';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -243,6 +244,8 @@ const LIB={
  person:{n:'Person, for scale',s:'1.75 m',make(){const g=new THREE.Group();g.add(cyl(.2,1.45,M(0x355c7d),0,0,0,10));const h=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),M(0xd8b49a));h.position.y=1.62;g.add(h);return g}},
  marker:{n:'Zone marker',s:'5 × 5 m',make(){const m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.05;const g=new THREE.Group();g.add(m);return g}}
 };
+// Real-size GLB models of the pop-up elements (models/popup): replaces the box versions above and adds more
+registerPopupModels(LIB,THREE,()=>{if(sel)info()});
 $('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
  '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
