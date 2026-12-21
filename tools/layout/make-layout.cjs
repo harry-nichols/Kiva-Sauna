@@ -17,7 +17,7 @@ const toLocal=(x,z)=>[(x-SX)*c-(z-SZ0)*s,(x-SX)*s+(z-SZ0)*c];
 // Kept clear: the way in from both doors, a check-in spot on the north wall opposite them, the kitchen (south-east) and the east gable door.
 // The room stops at the toilet's inner wall (TOILET in index.html), with the kitchen in front of it. The cosy corner (rug, low table, beanbags)
 // is on the north wall between check-in and the kitchen, which serves water and tea.
-const interior=[W('changing_area',-5.85,1.31,H),W('changing_area',-5.85,-1.31,H),
+const interior=[W('checkin_desk',-2.6,-1.5),W('changing_area',-5.85,1.31,H),W('changing_area',-5.85,-1.31,H),
  W('rug',0.9,-1.35),W('lowtable',0.9,-1.2),W('beanbag',-0.75,-1.1),W('beanbag',0.35,-2.1),W('beanbag',1.45,-2.1),W('beanbag',2.5,-1.1),
  ...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
 const canopyDeck=[-7.7,-4.7,-1.7,1.3,4.3].map(x=>W('deck',x,4.4));
@@ -49,10 +49,10 @@ const C=[-1.65,9.2],RR=1.8;
 const fire=[W('firepit',...C),...[1.55,2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)),W('woodstore',0.9,7.0)];
 const core=[...canopyDeck,...canopyLights,...seating,...tubs,...saunas,...showers,...toiletWalk,...fire];
 // 15 people in each phase: arriving, at the check-in desk, having tea, by the tubs and saunas, round the fire and under the canopy
-const P=(x,z,r=0)=>W('person',x,z,r),round=a=>P(C[0]+1.3*Math.sin(a),C[1]+1.3*Math.cos(a),a+PI);
-const everyone=[P(-14.6,2.35,H-.4),P(-2.8,-2.3),P(-2.6,-0.8,PI),P(3.6,3.6),P(5.8,6.7,PI),P(-3.4,3.9),round(2.0),round(4.2)];
-const people1=[...everyone,P(-20.8,-1.4,H),P(1.8,-0.2,PI),P(2.6,0.4,H),P(-10.8,-1.9,H),P(2.2,7.0,PI),P(6.6,4.4,H),round(3.05)];
-const people2=[...everyone,P(1.8,-0.2,PI),P(-10.4,-8.2,PI),P(-9.7,-7.8,PI),P(-4.7,-8.1,PI),P(-8.5,-5.9,-H),P(-2.4,-5.3,H),P(-12.0,-3.4,H)];
+const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byFire=a=>sit(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
+const everyone=[P(-14.6,2.35,H-.4),W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),P(1.8,0.1,PI),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
+const people1=[...everyone,P(-20.8,-1.4,H),P(2.8,0.3,H),P(-10.9,-1.6,H),P(6.6,3.6,H),sit(-2.35,5.1,-H),byFire(5.95)];
+const people2=[...everyone,P(-10.5,-8.0,PI),P(-9.6,-7.6,PI),P(-4.7,-8.0,PI),sit(-10.4,-6.18),sit(-3.6,-4.82,PI),P(-11.9,-3.2,H)];
 const p1=[...core,signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior];
 const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
 const p2=[...core,W('planter',-2.6,6.6),...food,...bikesYard,...wall,W('tree',3.6,21.6),W('tree',-6.5,22),
@@ -72,8 +72,8 @@ const LIMIT=(x,z)=>z<-2.75?7.2:z<6?8.8:8.83+.0735*(z-7.08);
 // ---------- checks ----------
 const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');return JSON.parse(t.slice(t.indexOf('[',t.indexOf('POPUP_MODELS')),t.lastIndexOf(']')+1))})();
 const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
-Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.4,.4,0,0]});
-for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],person_host:[.4,.4]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
+Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.6,.6,0,0],person_seated:[.65,.84,0,0]});
+for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
 SZ.earthwall=[4,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
 SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
@@ -98,24 +98,25 @@ const keepClear={'the way in':[[Math.max(L,-3.5),-0.5,Rt,2.65]],'the check-in sp
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
 const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
+const PPL=new Set(['person','person_seated','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
 function check(name,L){const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
  const tag=s=>`${s.k}@${toLocal(s.o[1],s.o[2]).map(v=>v.toFixed(1))}`;
  for(let a=0;a<plats.length;a++)for(let b=a+1;b<plats.length;b++)if(sat(plats[a].P,plats[b].P))out.push(`platforms overlap: ${tag(plats[a])} / ${tag(plats[b])}`);
- for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k==='earthwall'&&things[b].k==='earthwall')&&!(things[a].k!==things[b].k&&([things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')||[things[a].k,things[b].k].every(k=>k==='table'||k==='parasol'))))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
+ for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k==='earthwall'&&things[b].k==='earthwall')&&!(things[a].k!==things[b].k&&([things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')||[things[a].k,things[b].k].every(k=>k==='table'||k==='parasol')||[things[a].k,things[b].k].includes('person_seated')&&[things[a].k,things[b].k].some(k=>k==='chair'||k==='table'))))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
  for(const t of things){const on=t.P.map(p=>plats.some(q=>inPoly(p,q.P)));const touching=plats.some(q=>sat(t.P,q.P));
-  if(touching&&!on.every(Boolean)&&!['person','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
+  if(touching&&!on.every(Boolean)&&!['person','person_seated','person_host','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
  const toilet=boxL(HL+.05,0.9,HL+1.8,2.9);for(const s2 of solids)if(!PLAT.has(s2.k)&&sat(s2.P,toilet))out.push(`blocks the toilet door: ${tag(s2)}`);
  items.forEach(it=>{if((it.P||[]).some(p=>{const [x,z]=toLocal(...p);return x>LIMIT(x,z)+.02}))out.push(`past the eastern limit: ${tag(it)}`)});
  items.forEach(it=>{if(!it.P)return;const M=it.P.flatMap((p,i)=>{const q=it.P[(i+1)%4];return[p,[(p[0]+q[0])/2,(p[1]+q[1])/2]]}).concat([it.o.slice(1,3)]);
   if(!['tree','festoon_bay','deck'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
-  if(!['person','boardwalk','deck','festoon_bay'].includes(it.k)&&M.some(p=>toPath(...p)<.75))out.push(`on the gate path: ${tag(it)}`)});
- for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&s2.k!=='person'){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
+  if(!['person','person_seated','boardwalk','deck','festoon_bay'].includes(it.k)&&M.some(p=>toPath(...p)<.75))out.push(`on the gate path: ${tag(it)}`)});
+ for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&!PPL.has(s2.k)){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
   if(!PLAT.has(s2.k))posts.forEach(p=>{if(sat(s2.P,p))out.push(`hits a canopy post: ${tag(s2)}`)});
-  if(!PLAT.has(s2.k)&&s2.k!=='person')doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
+  if(!PLAT.has(s2.k)&&!PPL.has(s2.k))doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
   for(const [x,z] of [...pl.trees,...(pl.belt||[])]){const r=PLAT.has(s2.k)?.5:1.0;if(sat(s2.P,sq(x,z,r)))out.push(`within ${r} m of a tree at ${x},${z}: ${tag(s2)}`)}
   for(const [m,x,z] of props){if(sat(s2.P,sq(x,z,m==='mural_wall'?3.7:m==='info_board'?.6:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
   if(BOUND&&!s2.P.every(p=>inPoly(p,BOUND)))out.push(`outside the boundary: ${tag(s2)}`);
