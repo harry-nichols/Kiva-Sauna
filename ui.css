@@ -204,3 +204,27 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 }
 @media(min-width:721px) and (max-width:900px){.lib-open .acts span{display:none}.lib-open .acts button{width:40px;padding:0}.lib-open #sel .seg button{padding:0 11px}}
 .lib-open #note{opacity:0;visibility:hidden}
+
+/* Floating labels (labels.js) */
+#labels{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#labels.off{display:none}
+#labels svg{position:absolute;inset:0;width:100%;height:100%}
+#labels line{stroke:#fff;stroke-width:1.2;opacity:.9;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
+#labels circle{fill:#fff;stroke:rgba(22,24,26,.55);stroke-width:1.2}
+.lab{position:absolute;left:0;top:0;height:26px;padding:0 11px;border-radius:999px;background:light-dark(rgba(255,255,255,.9),rgba(30,32,34,.86));color:var(--ink);font:600 12px/1 var(--sans);letter-spacing:.005em;box-shadow:0 0 0 1px var(--line),0 4px 14px -4px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:auto;will-change:transform;transition:none}
+@media(hover:hover){.lab:hover{background:light-dark(#fff,rgba(44,46,48,.95))}}
+.lab.sel{box-shadow:0 0 0 2px var(--acc),0 4px 14px -4px rgba(0,0,0,.35)}
+.lab-placing #view{cursor:crosshair}.lab-placing .lab{pointer-events:none;opacity:.6}
+#labedit,#labhint{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap));border-radius:24px;padding:10px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - var(--gap)*2)}
+#labedit[hidden],#labhint[hidden]{display:none}
+#labtext{flex:1 1 180px;height:40px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:500 15px var(--sans);padding:0 16px;min-width:120px}
+#labedit .acts{margin:0;align-items:center}
+#labedit button.on{padding:0 16px}
+#labhint{padding:8px 8px 8px 18px;font-size:13.5px;font-weight:500;gap:12px;white-space:nowrap}
+@media(max-width:720px){
+ #labedit,#labhint{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));translate:none;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px)}
+ #labedit{flex-direction:column;align-items:stretch;padding:10px}
+ #labtext{flex:none;height:46px;font-size:16px}
+ #labedit .acts{gap:4px}#labedit .acts button{height:42px;flex:0 0 auto;padding:0 12px}#labedit .acts button.icon{flex:0 0 42px;padding:0}#labdel span{display:none}#labdone{margin-left:auto}
+ #labhint{justify-content:space-between;white-space:normal}
+}
