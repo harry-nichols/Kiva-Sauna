@@ -23,7 +23,8 @@ const p1=[...canopyDeck,...canopyLights,...seating,
  W('boardwalk',5.1,7.1,H),W('deck',6,9.8),W('deck',9,9.8),
  W('plunge',7.2,9.8,-H),W('plunge',9.4,9.8,-H),W('bench',10.15,9.8,H),W('signpost',5.6,11.9,-H),
  W('boardwalk',11.7,8.9),
- W('trailer',13.7,3.9,-H),W('trailer',13.7,12.6,-H),W('woodstore',16.2,8.9,-H),
+ // the two hired Wildwood saunas: doors and ramps face each other across the gap the boardwalk leads into
+ W('sauna_blue',13.7,4.1,H),W('sauna_black',13.7,13.3,-H),W('woodstore',16.2,8.9,-H),
  signA,...bays([-45.5,-42.7,-39.9],-33.0,H),
  W('person',5.1,7.4),...interior];
 const C=[-3.8,15.2],RR=2.4;
@@ -36,8 +37,8 @@ const p2=[...canopyDeck,...[-4.9,-1.9,1.1,4.1].map(x=>W('deck',x,7.4)),...canopy
  ...[6.8,9.8,12.8].flatMap(z=>[W('deck',9.5,z),W('deck',12.5,z)]),
  W('plunge',9.5,6.6,-H),W('plunge',9.5,9.2,-H),W('plunge_round',12.6,7.0,-H),W('hottub',12.6,10.7),
  W('shower',8.8,13.6),W('shower',10.2,13.6),W('bench',12.6,13.6),W('signpost',7.5,10.2,-H),
- W('boardwalk',15.2,6.4),W('boardwalk',15.2,13.6),
- W('trailer',17.6,2.6,-H),W('trailer',17.6,10.0,-H),W('trailer',17.6,17.4,-H),W('woodstore',14.3,-1.3),
+ W('boardwalk',15.2,6.8),W('boardwalk',15.2,13.9),
+ W('sauna_blue',17.6,1.9,H),W('sauna_black',17.6,11.1,-H),W('trailer',17.6,17.6,-H),W('woodstore',14.3,-1.3),
  W('boardwalk',11,15.5,H),W('boardwalk',11,17.9,H),W('barrel',8.8,17.2,H),W('barrel',13.2,17.2,H),
  ...fire,W('table',-9.6,10.6),W('tree',3.6,21.6),W('tree',-6.5,22),
  signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),
@@ -51,6 +52,8 @@ const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');ret
 const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.4,.4,0,0]});
 SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
+// hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
+SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
 const rect=([k,x,z,r=0])=>{const [w,d,ox,oz]=SZ[k];const cr=Math.cos(r),sr=Math.sin(r);const cx=x+ox*cr+oz*sr,cz=z-ox*sr+oz*cr;
  return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[cx+a*cr+b*sr,cz-a*sr+b*cr])};
 const sq=(x,z,h,r=0)=>{const cr=Math.cos(r),sr=Math.sin(r);return [[-h,-h],[h,-h],[h,h],[-h,h]].map(([a,b])=>[x+a*cr+b*sr,z-a*sr+b*cr])};
