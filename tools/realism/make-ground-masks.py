@@ -28,7 +28,11 @@ TARMAC = [(-67.9, -104), (-53.5, -104.5), (-52, -80), (-50, -50), (-49.9, -36), 
 # Tarmac apron inside the Portway gate (gate at -67.0, 7.3; photos show tarmac with the curved steel gate track)
 APRON = [(-67.5, 4), (-57, 2.5), (-56.5, 11.5), (-67.5, 10.8)]
 YARD = [(-18, -11.5), (-7, -14.5), (4, -8.5), (12, -2), (16.5, 3), (16, 9.5), (6, 9), (-3, 6.8), (-10, 6), (-19, 2.5), (-20.5, -4)]
-PATH = [(4.5, 9), (11, 24.6), (18, 48.6), (24, 66.6), (34, 84.6), (46, 100.6), (56, 108)]
+# The narrow paved path from the slab to the field: the dark dip in the intensity, traced every few metres
+PATH = [(4.7, 8.6), (6.5, 14.3), (8.3, 20), (10.1, 25.7), (11.8, 31.5), (13.7, 37.1), (15.5, 42.9), (17.2, 48.6), (19, 54.4), (20.8, 60.1), (22.7, 65.8),
+        (24.6, 71.5), (27.7, 76.7), (31.2, 81.6), (34.7, 86.5), (38, 91.5), (41.2, 96.5), (44.6, 101.5), (52, 108)]
+# The mown grass track from the tarmac by the gate round into the field: bright grass with nothing over 0.45 m standing on it, 5 m wide or more
+TRACK = [(-52, 13), (-46, 14.3), (-38, 14), (-30, 14.5), (-22, 18), (-16, 24), (-10, 31), (-4, 39), (2, 47), (8, 54)]
 RAIL = [(-32, -114), (-14, -81.4), (2, -57.4), (20, -25.4), (34, .6), (56, 28.6), (82, 78.6), (92, 95)]
 # Low joints across the parking strip that hold water (dark lines in the intensity, puddles in the photos)
 SHED = {k: float(v) for k, v in re.findall(r'(\w+):(-?[\d.]+)', re.search(r'const SHED=\{(.*?)\}', open(os.path.join(ROOT, 'index.html'), encoding='utf8').read())[1])}
@@ -40,6 +44,26 @@ GRASS = [([(-7.2, 1.6), (-10.5, 1.9), (-15.5, 1.7)], .4), ([(-8.6, -2.4), (-12.6
 MOSS = [[(-9.6, -3.4), (-7, -4.9), (-1, -4.6), (0, -2.8), (-7, -2.8), (-7, .8), (-8.3, .6)]]
 PUDDLES = [[(-14.5, 2.6), (-11, 2.4), (-6.5, 3), (-1, 3.2), (-1.5, 4.6), (-8, 5), (-13, 4.6)], [(-12, -.9), (-8.6, -.8), (-8.4, .7), (-12, 1)], [(-4.6, -5.6), (-2.4, -5.8), (-2.6, -4.8), (-4.4, -4.6)]]
 JOINTS = [((-66.5, -73.4), (-51, -74), 1.2), ((-63.5, -34.6), (-47, -34.6), 3)]
+
+
+def off_line(line, x, z):
+    """Distance from a point, or a grid of points, to a line."""
+    best = np.full(np.shape(x), 1e9)
+    for (ax, az), (bx, bz) in zip(line, line[1:]):
+        u, v = bx - ax, bz - az; t = np.clip(((x - ax) * u + (z - az) * v) / (u * u + v * v), 0, 1)
+        best = np.minimum(best, np.hypot(x - ax - u * t, z - az - v * t))
+    return best
+
+
+def inside_site():
+    """A test for points inside BOUNDARY in index.html."""
+    b = json.loads(re.search(r'const BOUNDARY=(\[\[.*?\]\]);', open(os.path.join(ROOT, 'index.html'), encoding='utf8').read())[1])
+    def test(x, z):
+        c = False
+        for (ax, az), (bx, bz) in zip(b, b[-1:] + b[:-1]):
+            if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax: c = not c
+        return c
+    return test
 
 
 def height(x, z):
@@ -85,7 +109,7 @@ def main(p24, p21):
     chm = np.maximum(canopy(a), canopy(b) * .9)
     tarmac = draw(lambda d, f, k: [d.polygon(f(TARMAC), fill=255), d.polygon(f(APRON), fill=255)])
     yard = draw(lambda d, f, k: d.polygon(f(YARD), fill=255))
-    path = draw(lambda d, f, k: d.line(f(PATH), fill=255, width=int(1.2 * k), joint='curve'))
+    path = draw(lambda d, f, k: d.line(f(PATH), fill=255, width=int(1.6 * k), joint='curve'))
     rail = draw(lambda d, f, k: d.line(f(RAIL), fill=255, width=int(6 * k), joint='curve'))
     wetline = draw(lambda d, f, k: [d.line(f([p, q]), fill=255, width=int(w * k)) for p, q, w in JOINTS])
     hard = blur(np.maximum.reduce([tarmac, yard, path]), .9)

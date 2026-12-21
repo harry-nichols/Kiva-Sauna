@@ -1,9 +1,9 @@
 // Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
-// winter vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
+// green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=20';
 
-const url = f => new URL(f + '?v=24', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=28', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
 const loader = new THREE.TextureLoader();
@@ -85,9 +85,9 @@ void lay(float l,float scale,float w,float mixn,inout vec4 acc,inout vec4 nacc){
  lay(3.,2.2,max(mossy,worn*.5),.4,ac,nc); lay(5.,1.6,ball,.4,ac,nc);
  lay(2.,2.6,soft*(1.-litter*.85),.45,ac,nc); lay(4.,1.5,soft*litter,.35,ac,nc);
  vec3 gc=ac.rgb/max(ac.a,.001); gN=nc.xy/max(nc.w,.001);
- // broad tone changes: dry straw and lush patches in the grass, stains on the tarmac
- gc*=mix(vec3(1.),mix(vec3(.84,.8,.7),vec3(1.24,1.1,.9),big),soft); gc*=mix(1.,.72+.5*n1,hard);
- gc*=mix(vec3(1.),vec3(1.,1.24,.78),trail); gc=mix(gc,gc*vec3(.74,.66,.6),worn*.75);
+ // broad tone changes: drier and lusher patches in the grass, stains on the tarmac
+ gc*=mix(vec3(1.),mix(vec3(.8,.88,.74),vec3(1.14,1.16,.92),big),soft); gc*=mix(1.,.72+.5*n1,hard);
+ gc*=mix(vec3(1.),vec3(1.12,1.12,.92),trail); gc=mix(gc,gc*vec3(.74,.66,.6),worn*.75);
  // pale lichen spots on the slab
  vec2 lc=vW.xz*3.2,li=floor(lc); float lr=h21(li+3.); vec2 lo=vec2(h21(li),h21(li+17.))*.6+.2;
  float ls=.05+.15*h21(li+41.); float spot=step(.8,lr)*step(.42,n1)*smoothstep(ls,ls*.55,length(fract(lc)-lo)+.09*(n3-.5))*onhard*slab; gc=mix(gc,vec3(.36,.36,.31),spot*(.35+.4*h21(li+9.)));
@@ -212,6 +212,9 @@ export function weather(m) {
   m.needsUpdate = true;
 }
 
+// One tint over every plant sheet: deepens the drawn greens towards the dark, slightly blue green of full summer cover
+const LEAF = new THREE.Color().setRGB(.6, .74, .66);
+
 /* ---- Vegetation: sprites that turn to face the viewer, at LiDAR positions and heights ---- */
 // `still` ones mostly keep the way they were turned (woodland-edge cards along the boundary), so they don't swing out over the tarmac
 function spriteMaterial(map, cols, rows, tilt, still) {
@@ -277,10 +280,10 @@ function planter(group, heightAt, TILE = 40) {
 
 export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   const [plan, tops] = await Promise.all([json('planting.json'), json('sprites.json')]);
-  const group = new THREE.Group(); group.name = 'Winter vegetation'; group.visible = visible(); scene.add(group); parts.push(group);
+  const group = new THREE.Group(); group.name = 'Vegetation'; group.visible = visible(); scene.add(group); parts.push(group);
   const batch = planter(group, heightAt), inside = within(boundary), rooted = l => l.filter(p => inside(p[0], p[1]));
   const trees = tex('trees.webp'), plants = tex('plants.webp');
-  const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 3, .5); tm.color.setScalar(.95); pm.color.setScalar(1);
+  const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 3, .5); tm.color.copy(LEAF); pm.color.copy(LEAF);
   batch(rooted(plan.trees), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
   // Two drawings of each common plant, picked at random, and bramble spread wider than it is tall
   const twin = {0: 8, 1: 9, 7: 10, 4: 11}, wide = k => k < 2 || k > 6 && k < 11 ? 1.35 : 1;
@@ -290,12 +293,12 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   batch(mixed(rooted(plan.bankDeep || [])).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);
   // The belt just inside the boundary that hides the cut edge of the 3D map: see tools/realism/make-edge-belt.py
-  const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.color.setScalar(1.05);
+  const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.color.copy(LEAF);
   batch(rooted(plan.belt || []), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
   batch(rooted(plan.beltUnder || []).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(rooted(plan.thicket || []).map(([x, z, h, k, turn]) => [x, z, h, k, undefined, turn]), em, 1, tops.thicket);
   // The bushes either side of the path to the gate, which turn to face you: tools/site-dressing/make-gate-path.py
-  if (plan.gap) { const gm = spriteMaterial(edge, 3, 1, 0); gm.color.setScalar(1.05); batch(rooted(plan.gap), gm, 1, tops.thicket); }
+  if (plan.gap) { const gm = spriteMaterial(edge, 3, 1, 0); gm.color.copy(LEAF); batch(rooted(plan.gap), gm, 1, tops.thicket); }
   return group;
 }
 
@@ -312,7 +315,7 @@ async function tufts(heightAt) {
     const hard = at(x, z, 0), lit = at(x, z, 1), edge = hard > .12 && hard < .62, trail = hard < .5 && at(x, z, 2) > .18;
     if (hard > .62 || R() > (edge ? 1 : lit > .5 ? .25 : .5)) continue;
     if (trail) { if (at(x, z, 2) < .7) out.push([x, z, .07 + R() * .07, 3]); continue; }   // short grass on the path to the gate, none where it is trodden
-    const u = R(); out.push([x, z, edge ? .1 + R() * .16 : .14 + R() * .3, lit > .5 ? (u < .5 ? 7 : u < .8 ? 3 : 4) : u < .5 ? 3 : u < .8 ? 2 : 4]);
+    const u = R(); out.push([x, z, edge ? .08 + R() * .12 : .14 + R() * .3, lit > .5 ? (u < .5 ? 7 : u < .8 ? 3 : 4) : u < .5 ? 3 : u < .8 ? 2 : 4]);
   }
   return out;
 }
@@ -320,17 +323,18 @@ async function tufts(heightAt) {
 // Outside the boundary, when the 3D map is off: wooded slopes fading into the haze. Only suggested, not surveyed.
 export async function surroundings({group, heightAt, boundary, planes}) {
   const tops = await json('sprites.json'), mat = spriteMaterial(tex('trees.webp'), 6, 1, .22);
-  mat.color.setScalar(.95); const inside = within(boundary);
+  mat.color.copy(LEAF); const inside = within(boundary);
   const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const H = (x, z) => { const k = smooth(110, 260, Math.hypot(x, z)), hill = x > 0 ? 40 * smooth(110, 480, x) : 38 * smooth(230, 520, -x); return (heightAt(x, z) - .5) * (1 - k) + (hill - 3 + 3 * Math.sin(x * .013) * Math.cos(z * .011)) * k; };
   const g = new THREE.RingGeometry(1, 900, 96, 70); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), k = (r / 900) ** .8; p.setXYZ(i, x * k, H(x * k, z * k), z * k); }
   g.computeVertexNormals();
-  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x5a5838, roughness: 1, clippingPlanes: planes, clipIntersection: true})));
+  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x4c5a30, roughness: 1, clippingPlanes: planes, clipIntersection: true})));
+  const field = within([[-18, 24], [-8, 24], [6, 44], [9, 26], [16, 26], [22, 55], [48, 105], [-4, 115], [-12, 60], [-6, 47]]);   // open ground in the LiDAR
   const rows = [], n = LIGHT ? 1100 : 3600;
   for (let i = 0; i < n; i++) {
     const a = R() * 6.283, r = 45 + R() ** 1.3 * 420, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (inside(x, z) || (x < -118 && x > -215)) continue;   // leaves the river open to the west
+    if (inside(x, z) || (x < -118 && x > -215) || field(x, z)) continue;   // leaves the river open to the west, and the big field to the south
     rows.push([x, z, 4.5 + R() * 8, Math.floor(R() * 6), H(x, z)]);
   }
   planter(group, heightAt, 120)(rows, mat, .56, tops.trees);

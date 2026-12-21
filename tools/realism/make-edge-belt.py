@@ -1,4 +1,4 @@
-"""Plants a belt of winter trees and scrub just inside the site boundary, wherever there is woodland right behind it,
+"""Plants a belt of trees and scrub just inside the site boundary, wherever there is woodland right behind it,
 so the cut edge of the 3D map is screened at walking height. The woodland comes from the EA LiDAR canopy, not from the map.
   python3 make-edge-belt.py     (after make-planting.py and place-gate.py; needs /tmp/ground-debug.npz)
 Run it again whenever BOUNDARY or the layouts in index.html change. It only replaces these lists in planting.json:
@@ -37,6 +37,7 @@ def off(x, z, cx, cz, r, hl, hw):
 
 def free(x, z, gap):
     if not inside(x, z) or cell(hard, x, z) > .4 or before_hoarding(x, z): return False
+    if m.off_line(m.TRACK, x, z) < 2.4 + gap or m.off_line(m.PATH, x, z) < 1.2 + gap: return False     # the ways through to the field stay open
     for k, cx, cz, r in things:
         w, d = size.get(k, (2., 2.))
         if off(x, z, cx, cz, r, w / 2 + (.7 if 'sauna' in k else 0), d / 2) < gap: return False
