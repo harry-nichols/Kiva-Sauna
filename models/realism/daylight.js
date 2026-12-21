@@ -44,7 +44,7 @@ const lamps = []; let glow = 0;
 export function lamp(m, day = .06) { m.userData.lamp = {on: m.emissiveIntensity * 1.6, day}; lamps.push(m); m.emissiveIntensity = m.userData.lamp.on * lerp(day, 1, glow); return m; }
 
 const SKY = `
-uniform vec3 uZen,uHor,uGlow,uBelt,uLit,uShade,uSun,uMoon,uFloor; uniform float uStar,uEnv,uDisc; varying vec3 vD;
+uniform vec3 uZen,uHor,uGlow,uBelt,uLit,uShade,uSun,uMoon,uFloor,uEarth; uniform float uStar,uEnv,uDisc; varying vec3 vD;
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<${LIGHT ? 4 : 6};i++){s+=a*vn(p);p=mat2(.8,-.6,.6,.8)*p*2.07+3.1;a*=.5;}return s;}
@@ -67,7 +67,8 @@ void main(){
    c+=vec3(.8,.88,1.)*uStar*clear*up*step(.955,r)*smoothstep(.16,.02,length(fract(q)-o))*(.15+.85*h2(i+3.));
    float md=max(dot(d,uMoon),0.); c+=vec3(.75,.8,.9)*uStar*(smoothstep(.99972,.99984,md)*1.1+pow(md,400.)*.09); }
  }
- c=mix(uFloor,c,smoothstep(-.02,.005,d.y));
+ // well below the horizon: shaded undergrowth, seen through gaps where the 3D map is cut along the boundary
+ vec3 low=mix(uFloor,uEarth,smoothstep(-.03,-.14,d.y)); c=mix(low,c,smoothstep(-.02,.005,d.y));
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -76,10 +77,11 @@ void main(){
 export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
   scene.fog = new THREE.Fog(0xffffff, 80, 950);
   scene.background = null; hemi.intensity = 0;
-  const U = {uSun: {value: new THREE.Vector3()}, uMoon: {value: MOON}, uFloor: {value: new THREE.Color()}, uStar: {value: 0}, uDisc: {value: 1}};
+  const U = {uSun: {value: new THREE.Vector3()}, uMoon: {value: MOON}, uFloor: {value: new THREE.Color()}, uEarth: {value: new THREE.Color()}, uStar: {value: 0}, uDisc: {value: 1}};
   for (const f of ['zen', 'hor', 'glow', 'belt', 'lit', 'shade']) U['u' + f[0].toUpperCase() + f.slice(1)] = {value: look[f]};
   const vertexShader = 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position=p.xyww; }';
-  const dome = env => new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), new THREE.ShaderMaterial({uniforms: {...U, uEnv: {value: env}, ...(env ? {uFloor: {value: new THREE.Color()}} : {})}, vertexShader, fragmentShader: SKY, side: THREE.BackSide, depthWrite: false, depthTest: !env, fog: false}));
+  const envFloor = {value: new THREE.Color()};
+  const dome = env => new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), new THREE.ShaderMaterial({uniforms: {...U, uEnv: {value: env}, ...(env ? {uFloor: envFloor, uEarth: envFloor} : {})}, vertexShader, fragmentShader: SKY, side: THREE.BackSide, depthWrite: false, depthTest: !env, fog: false}));
   const sky = dome(0); sky.name = 'Sky'; sky.frustumCulled = false; sky.renderOrder = 1; sky.raycast = () => {}; scene.add(sky);
   // The same sky, without the sun's disc, lights everything from all around
   const envScene = new THREE.Scene(), envDome = dome(1), pmrem = new THREE.PMREMGenerator(renderer); envDome.frustumCulled = false; envScene.add(envDome);
@@ -100,7 +102,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     // Long shadows near sunset soften
     sun.shadow.radius = lerp(4.5, 1.8, smoothstep(alt, 2, 20)); sun.shadow.intensity = lerp(.8, .94, smoothstep(alt, 2, 20));
     scene.fog.color.copy(l.hor).lerp(l.zen, .12).add(new THREE.Color().copy(l.glow).multiplyScalar(.07)); U.uFloor.value.copy(scene.fog.color);
-    envDome.material.uniforms.uFloor.value.copy(l.amb).multiply(new THREE.Color(.2, .19, .14)).add(new THREE.Color().copy(l.sun).multiplyScalar(.035 * Math.max(0, dir.y)));
+    U.uEarth.value.copy(l.amb).multiply(new THREE.Color(.05, .058, .032)); envFloor.value.copy(l.amb).multiply(new THREE.Color(.2, .19, .14)).add(new THREE.Color().copy(l.sun).multiplyScalar(.035 * Math.max(0, dir.y)));
     scene.environmentIntensity = l.env; envDue = 1;
     DAY.uAmb.value.copy(l.amb); DAY.uSunC.value.copy(l.sun).multiplyScalar(.15); DAY.uSunD.value.copy(dir);
     tintOf(l, tint); flat.forEach(m => m.color.copy(m.userData.base).multiply(tint));
