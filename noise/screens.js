@@ -1,6 +1,6 @@
 // Noise screens for the Add library: timber, logs, willow, earth, straw and rubble, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
-import {standingPlant} from '../models/realism/realism.js?v=13';
+import {standingPlant} from '../models/realism/realism.js?v=15';
 
 // Pop-up elements that also stand in the way of the road. Trailers and booths have gaps under them, so they block less.
 const ALREADY = {
@@ -123,6 +123,18 @@ export function registerScreens(LIB, THREE) {
     return g;
   };
 
+  // Two woven willow walls 40 cm apart with a fill between
+  const skins = fill => {
+    const g = new THREE.Group(), w = once('weaveM', () => mat({map: weave()}));
+    g.add(box(4, 1.9, .4, fill)); for (const z of [-.22, .22]) g.add(box(4, 1.98, .05, w, 0, 0, z));
+    for (let x = -1.9; x <= 1.91; x += .95) for (const z of [-.25, .25]) g.add(box(.06, 2.1, .06, timber(), x, 0, z));
+    return g;
+  };
+  const chips = () => once('chips', () => texture(256, 256, (g, w, h) => {
+    g.fillStyle = '#5a4430'; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 900; k++) { const v = rnd() * 70 | 0; g.save(); g.translate(rnd() * w, rnd() * h); g.rotate(rnd() * 3); g.fillStyle = `rgb(${118 + v},${88 + v},${58 + v * .8 | 0})`; g.fillRect(0, 0, 8 + rnd() * 10, 3 + rnd() * 4); g.restore(); }
+  }, 3, 1));
+
   const add = {
     fence2: {n: 'Timber noise fence, 2 m', s: '6 × 2 m', spec: 'Solid tongue-and-groove boards, no gaps, sealed to the ground', screen: {L: 6, h: 2, tl: 25}, make: fence(2)},
     fence3: {n: 'Timber noise fence, 3 m', s: '6 × 3 m', spec: 'As the 2 m fence. Over 2 m needs planning permission', screen: {L: 6, h: 3, tl: 25}, make: fence(3)},
@@ -141,12 +153,12 @@ export function registerScreens(LIB, THREE) {
       g.add(many(geo, once('logM', () => [mat({color: 0x4a3a29}), mat({map: logEnd()}), mat({map: logEnd()})]), list), box(3, 1.96, .36, earth()));
       for (const x of [-1.47, 1.47]) g.add(box(.1, 2.1, .5, timber(), x));
       ferns(g, [[-.9, 1.97, 0, .45], [.7, 1.97, .05, .5]]); return g; }},
-    earthwall: {n: 'Planted earth wall', s: '4 × 2 m, 0.6 m deep', spec: 'Two woven willow faces with soil packed between, planted with ferns and ivy', screen: {L: 4, h: 2, tl: 30}, make() {
-      const g = new THREE.Group(), w = once('weaveM', () => mat({map: weave()}));
-      g.add(box(4, 1.9, .5, earth())); for (const z of [-.28, .28]) g.add(box(4, 1.98, .05, w, 0, 0, z));
-      for (let x = -1.9; x <= 1.91; x += .95) for (const z of [-.31, .31]) g.add(box(.06, 2.1, .06, timber(), x, 0, z));
-      g.add(sheet(1.7, 1.75, ivy(), -.95, .02, .35), sheet(1.7, 1.6, ivy(), 1.05, .02, -.35, Math.PI), sheet(1.2, 1.3, ivy(), 1.3, .02, .35));
+    earthwall: {n: 'Double willow wall, soil', s: '4 × 2 m, 0.5 m deep', spec: 'Two woven willow walls 40 cm apart, packed with soil or compost and planted', screen: {L: 4, h: 2, tl: 30}, make() {
+      const g = skins(earth());
+      g.add(sheet(1.7, 1.75, ivy(), -.95, .02, .29), sheet(1.7, 1.6, ivy(), 1.05, .02, -.29, Math.PI), sheet(1.2, 1.3, ivy(), 1.3, .02, .29));
       ferns(g, [[-1.5, 1.88, .08, .6], [-.7, 1.88, -.1, .7], [.2, 1.88, .1, .6], [1.6, 1.88, 0, .65]]); addPlants(g, [[.95, 1.75, 0, .7]]); return g; }},
+    // Woodchip has air paths right through it. tl is from a porous-layer sum for 40 cm of chips, coarse (5 dB) to small (9 dB)
+    willowchip: {n: 'Double willow wall, woodchip', s: '4 × 2 m, 0.5 m deep', spec: 'As the soil version but packed with coarse woodchip, which lets more sound through', screen: {L: 4, h: 2, tl: 6}, make: () => skins(once('chip', () => mat({map: chips()})))},
     gabion: {n: 'Rubble gabion wall', s: '3 × 2 m, 1 m deep', spec: 'Cages of reclaimed brick and stone round a solid core, planted on top', screen: {L: 3, h: 2, tl: 25}, make() {
       const g = new THREE.Group(), m = once('rubbleM', () => mat({map: rubble()}));
       for (const x of [-.75, .75]) for (const y of [0, 1]) g.add(box(1.48, .98, .98, m, x, y)); g.add(box(2.9, .05, .85, earth(), 0, 1.98));

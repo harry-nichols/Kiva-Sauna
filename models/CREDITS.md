@@ -37,7 +37,7 @@ The trees, scrub and props drawn in every phase to show the site as it is today 
 | `dead_tree_trunk` | [Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk), Poly Haven | CC0 |
 | `shrub_02` | [Shrub 02](https://polyhaven.com/a/shrub_02), Poly Haven | CC0 |
 | `birch_a/b/c`, `scrub_a/b`, `ivy_trunk`, `bramble_a/b` | Generated for this project by `tools/site-dressing/make-trees.mjs` | Original work |
-| `gate_mesh`, `fence_mesh`, `lamp_column`, `bollard`, `info_board`, `timber_pile`, `mural_wall`, `ring_marking` | Generated for this project by `tools/site-dressing/make-props.mjs` | Original work |
+| `gate_portway`, `chainlink_fence`, `lamp_column`, `info_board`, `timber_pile`, `mural_wall` | Generated for this project by `tools/site-dressing/make-props.mjs` | Original work |
 
 Poly Haven models are CC0, so no credit is required; it is given here with thanks. They were cut down for phones
 (1k glTF, simplified with meshoptimizer, 512 px WebP textures, meshopt compression) by `tools/site-dressing/polyhaven.sh`.
@@ -48,10 +48,14 @@ Where things are placed (`models/site/layout.json`, made by `tools/site-dressing
   LiDAR height. Under 4.5 m is drawn as sallow scrub, taller as silver birch, with a few ivy-clad trunks.
 - **Infill:** bramble, scrub, young birch and fallen wood scattered over the unsurfaced ground at about 5.5 m spacing,
   denser bramble along the tarmac edges, to match the photos. These are not individually surveyed plants.
-- **Props:** read off Harry's site photos: the Portway weldmesh fence and double gate with bollards, boulders and the
-  turning circle at the north end of the parking strip; lighting columns on the Portway verge; the painted hoarding
-  along the strip; timber stacks along the shed's north wall; the info board by the canopy. Positions are estimates
-  to within a few metres. Edit the numbers in `make-layout.py` and rerun it to move them.
+- **Portway gate** (`tools/site-dressing/place-gate.py`): the parking entrance, modelled from Harry's photos: a green
+  weldmesh double gate on dark timber posts, four galvanised drop bollards, the curved steel track in the tarmac, the
+  black side gate in the chain-link fence and the row of boulders beside it. It sits on the Portway's east verge west of
+  the shed (about x -67, z 7). The parking strip and north pad are about 3 m below the road behind a bank (EA LiDAR),
+  and the gate is level with the road in the photos, which only fits there. The photo down the old track from the shed
+  yard also sees the lorry parked outside the gate.
+- **Other props:** lighting columns on the Portway verge; the painted hoarding along the strip; timber stacks along the
+  shed's north wall; the info board by the canopy. Positions are estimates to within a few metres.
 
 No Google imagery was used for any position.
 

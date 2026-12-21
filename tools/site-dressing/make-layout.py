@@ -6,6 +6,9 @@ the hard surfaces and site boundary traced from the LiDAR (copied from index.htm
 and positions read off Harry's site photos (December 2026).
 
 Usage: python3 make-layout.py   (deterministic; edit the FEATURES section and rerun)
+
+Note: layout.json has since been edited by hand (boulders, lamps and mural moved to the surveyed surfaces), and the
+Portway gate and fence now come from place-gate.py. Rerunning this script loses those edits; run place-gate.py after it.
 """
 import json, math, random, os
 

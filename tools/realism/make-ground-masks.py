@@ -25,6 +25,8 @@ HGT = np.array(T['h'], float).reshape(T['nz'], T['nx']) - T['base']
 # Outlines in local metres (x east, z south of the shed centre)
 TARMAC = [(-67.9, -104), (-53.5, -104.5), (-52, -80), (-50, -50), (-49.9, -36), (-33, -36.5), (-28, -31.5), (-21, -20.5), (-28, -19.8), (-49, -20),
           (-54.5, -12), (-56, -4), (-51.5, 6), (-51, 18), (-57.5, 23), (-60, 16), (-61.5, -4), (-63.5, -32), (-66, -70)]
+# Tarmac apron inside the Portway gate (gate at -67.0, 7.3; photos show tarmac with the curved steel gate track)
+APRON = [(-67.5, 4), (-61.5, 3.5), (-61.5, 10.5), (-67.5, 10.8)]
 YARD = [(-18, -11.5), (-7, -14.5), (4, -8.5), (12, -2), (16.5, 3), (16, 9.5), (6, 9), (-3, 6.8), (-10, 6), (-19, 2.5), (-20.5, -4)]
 PATH = [(4.5, 9), (11, 24.6), (18, 48.6), (24, 66.6), (34, 84.6), (46, 100.6), (56, 108)]
 RAIL = [(-32, -114), (-14, -81.4), (2, -57.4), (20, -25.4), (34, .6), (56, 28.6), (82, 78.6), (92, 95)]
@@ -73,7 +75,7 @@ def main(p24, p21):
         lo, hi = np.percentile(r[r > 0], [2, 98])
         refl += np.clip((r - lo) / (hi - lo), 0, 1) / 2
     chm = np.maximum(canopy(a), canopy(b) * .9)
-    tarmac = draw(lambda d, f, k: d.polygon(f(TARMAC), fill=255))
+    tarmac = draw(lambda d, f, k: [d.polygon(f(TARMAC), fill=255), d.polygon(f(APRON), fill=255)])
     yard = draw(lambda d, f, k: d.polygon(f(YARD), fill=255))
     path = draw(lambda d, f, k: d.line(f(PATH), fill=255, width=int(1.2 * k), joint='curve'))
     rail = draw(lambda d, f, k: d.line(f(RAIL), fill=255, width=int(6 * k), joint='curve'))
