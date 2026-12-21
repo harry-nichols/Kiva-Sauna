@@ -121,7 +121,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {registerPopupModels} from './models/popup/library.js';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth} from './models/realism/realism.js';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -203,10 +203,10 @@ const shed=new THREE.Group();site.add(shed);
 const P=.3,Hc=SHED.eave-P;// plinth, cladding height
 const plinth=box(SHED.L-.05,P,SHED.W-.05,M(0x2a2826));shed.add(plinth);
 // pale concrete floor inside, seen when the roof is lifted
-{const f=new THREE.Mesh(new THREE.PlaneGeometry(SHED.L-.1,SHED.W-.1),M(0xb9b6ae,.95));f.rotation.x=-Math.PI/2;f.position.y=P+.005;f.receiveShadow=true;shed.add(f)}
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(SHED.L-.1,SHED.W-.1),M(0x7d7a73,.95));weather(f.material);f.rotation.x=-Math.PI/2;f.position.y=P+.005;f.receiveShadow=true;shed.add(f)}
 const southWall=plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,SHED.W/2,0);shed.add(southWall);
 // inner faces so the walls read from inside too
-[[SHED.L,0,SHED.W/2-.03,Math.PI],[SHED.L,0,-SHED.W/2+.03,0],[SHED.W,SHED.L/2-.03,0,-Math.PI/2],[SHED.W,-SHED.L/2+.03,0,Math.PI/2]].forEach(([w,x,z,r])=>shed.add(plane(w,Hc,M(0x9a7b58),x,P+Hc/2,z,r)));
+[[SHED.L,0,SHED.W/2-.03,Math.PI],[SHED.L,0,-SHED.W/2+.03,0],[SHED.W,SHED.L/2-.03,0,-Math.PI/2],[SHED.W,-SHED.L/2+.03,0,Math.PI/2]].forEach(([w,x,z,r])=>{const m=plane(w,Hc,M(0x9a7b58),x,P+Hc/2,z,r);m.name='inner wall';shed.add(m)});
 const walls=[plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,-SHED.W/2,Math.PI),plane(SHED.W,Hc,wallMat(SHED.W,Hc),SHED.L/2,P+Hc/2,0,Math.PI/2),plane(SHED.W,Hc,wallMat(SHED.W,Hc),-SHED.L/2,P+Hc/2,0,-Math.PI/2)];shed.add(...walls);
 // gable ends
 const rise=.5,gab=new THREE.Shape([new THREE.Vector2(-SHED.W/2,0),new THREE.Vector2(SHED.W/2,0),new THREE.Vector2(0,rise)]);
@@ -227,7 +227,7 @@ const cz=SHED.W/2+1.75;
 const canopy=[box(SHED.L,.14,3.5,post,0,2.4,cz)];
 for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)canopy.push(box(.2,2.4,.2,post,x,0,cz+1.6));site.add(...canopy);
 // Real wall photos, corrugated roof and timber canopy over the plain shapes above
-dressShed({SHED,shed,southWall,walls,gables,doors,roofG,plinth,canopy});
+cutaway.push(...dressShed({SHED,shed,southWall,walls,gables,doors,roofG,plinth,canopy}));
 // yard hardstanding around the shed
 const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;yard.visible=false;site.add(yard);// shape only: the ground material now shows the real slab
 // The parking strip, yard slab and path are part of the ground material (outlines in tools/realism/make-ground-masks.py)
@@ -275,6 +275,7 @@ fetch('trees.json').then(r=>r.ok?r.json():[]).then(list=>{
 
 /* ---- Object library (real-world sizes in metres) ---- */
 const wood=M(0xb58a5c),dark=M(0x2c2a28),steel=M(0xb9c0c6,.4),water=new THREE.MeshStandardMaterial({color:0x4a8fb0,roughness:.1,metalness:.1}),white=M(0xf2f2ee),green=M(0x3f6b3a),red=M(0xb23a2a,.5),warm=new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffb347,emissiveIntensity:1.5});
+[wood,post,dark,steel,white,red].forEach(weather);
 const LIB={
  trailer:{n:'Sauna trailer',s:'4.5 × 2.2 m',make(){const g=new THREE.Group();g.add(box(4.5,2.4,2.2,wood,0,.5,0));g.add(box(4.7,.15,2.4,dark,0,2.9,0));g.add(cyl(.35,.25,dark,-1.2,0,1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(cyl(.35,.25,dark,-1.2,0,-1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(box(1.2,.12,.12,steel,2.9,.45,0));g.add(cyl(.09,1.2,steel,1.6,2.9,-.6,12));return g}},
  barrel:{n:'Barrel sauna',s:'3 × 2.2 m',make(){const g=new THREE.Group();const c=cyl(1.1,3,wood,0,0,0,28);c.rotation.z=Math.PI/2;c.position.y=1.2;g.add(c);g.add(box(2.6,.2,1.8,dark,0,0,0));return g}},
@@ -288,8 +289,8 @@ const LIB={
  lights:{n:'Festoon pole',s:'3 m',make(){const g=new THREE.Group();g.add(cyl(.05,3,post,0,0,0,8));for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),warm);b.position.set(.25+i*.5,2.85-Math.sin(i/4*Math.PI)*.25,0);g.add(b)}return g}},
  shower:{n:'Outdoor shower',s:'1 m',make(){const g=new THREE.Group();g.add(box(1,.1,1,wood));g.add(cyl(.04,2.3,steel,-.4,0,-.4,8));g.add(box(.5,.04,.04,steel,-.2,2.25,-.4));return g}},
  changing:{n:'Changing hut',s:'2 × 1.5 m',make(){const g=new THREE.Group();g.add(box(2,2.3,1.5,wood));g.add(box(2.2,.1,1.7,dark,0,2.3,0));return g}},
- planter:{n:'Planter',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.5,.5,wood));const p=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),green);p.position.set(0,.75,0);p.scale.set(1.4,.7,.6);p.castShadow=true;g.add(p);return g}},
- tree:{n:'Tree',s:'6 m',make(){const g=new THREE.Group();g.add(cyl(.15,2.5,post,0,0,0,8));const c=new THREE.Mesh(new THREE.IcosahedronGeometry(2,1),green);c.position.y=4;c.castShadow=true;g.add(c);return g}},
+ planter:{n:'Planter',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.5,.5,wood));const p=standingPlant('shrub',.75,1.15);p.position.y=.45;g.add(p);return g}},
+ tree:{n:'Tree',s:'6 m',make(){const g=new THREE.Group();g.add(standingPlant('birch',6,3.4));return g}},
  sign:{n:'Sign board',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.8,.06,white,0,1,0));[-.5,.5].forEach(x=>g.add(box(.08,1.8,.08,post,x)));return g}},
  car:{n:'Car',s:'4.5 × 1.8 m',make(){const g=new THREE.Group();g.add(box(4.5,.8,1.8,red,0,.3,0));g.add(box(2.4,.6,1.6,M(0x2a3540,.3),-.2,1.1,0));[-1.4,1.4].forEach(x=>[-.85,.85].forEach(z=>{const w=cyl(.34,.25,dark,x,0,z);w.rotation.x=Math.PI/2;w.position.y=.34;g.add(w)}));return g}},
  van:{n:'Van',s:'5.5 × 2 m',make(){const g=new THREE.Group();g.add(box(5.5,2.2,2,white,0,.35,0));[-1.8,1.8].forEach(x=>[-.95,.95].forEach(z=>{const w=cyl(.36,.25,dark,x,0,z);w.rotation.x=Math.PI/2;w.position.y=.36;g.add(w)}));return g}},

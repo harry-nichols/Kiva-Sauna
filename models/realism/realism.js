@@ -165,6 +165,9 @@ export function dressShed({SHED, shed, southWall, walls, gables, doors, roofG, p
   part(L + .1, .018, D + .15, std({color: 0xa27a50}), 0, 2.585, z0 + D / 2, G);
   part(L + .2, .07, D + .3, std({color: 0x2c2e2f}), 0, 2.63, z0 + D / 2 + .05, G);
   shed.parent.add(G);
+  const inner = shed.children.filter(o => o.name === 'inner wall');
+  inner.forEach(o => { const len = o.geometry.parameters.width, h = o.geometry.parameters.height; o.geometry.dispose(); o.geometry = strip(len, h, null, Math.max(2, Math.round(len / 2))).geometry; o.material = boards(); o.material.map.repeat.y = .6; o.material.map.offset.y = .36; o.material.color.setRGB(2.1, 1.6, 1.12); });
+  return G.children.filter(o => o.position.y > 2.48);   // canopy roof and joists lift away with the shed roof in the inside view
 }
 function canvas(w, h, draw, rx = 1, ry = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(rx, ry); return t; }
 let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -293,6 +296,20 @@ export async function surroundings({group, heightAt, boundary, planes}) {
     rows.push([x, z, 4.5 + R() * 8, Math.floor(R() * 6), H(x, z)]);
   }
   planter(group, heightAt, 120)(rows, mat, .56, tops.trees);
+}
+
+// A plant that can be placed and moved like any other object: three crossed cards from the sprite sheets
+const cards = {};
+export function standingPlant(kind, h, w) {
+  const [file, cols, rows, cell, top] = kind === 'birch' ? ['trees.webp', 6, 1, 0, .984] : ['plants.webp', 4, 2, 0, .867];
+  cards[kind] ??= new THREE.MeshBasicMaterial({map: tex(file), alphaTest: .3, side: THREE.DoubleSide});
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const p = new THREE.PlaneGeometry(w, h / top), uv = p.attributes.uv; p.translate(0, h / top / 2, 0);
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, (cell + .004 + uv.getX(k) * .992) / cols, 1 - (1.003 - uv.getY(k) * .996) / rows);
+    const m = new THREE.Mesh(p, cards[kind]); m.rotation.y = i * Math.PI / 3; g.add(m);
+  }
+  return g;
 }
 
 /* ---- Keeps movement smooth: drops the render resolution a step if a device can't hold about 35 frames a second ---- */
