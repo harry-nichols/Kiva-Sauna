@@ -15,7 +15,7 @@ const LOW = 'Usually not needed, but check reserve rules';
 const STOPS = [
   {n: 'Nothing added'},
   {k: 'hurdle', n: 'Woven willow hurdles', run: WRAP, cost: 'About £2,400', plan: LOW, wild: 'Neutral. Hides the road, but sound goes straight through.'},
-  {k: 'shield', n: 'Saunas parked as a shield', cost: 'Free, if the trailers are coming anyway', plan: 'Nothing extra for moving them', wild: 'No digging. Board the gap underneath, or sound leaks through.'},
+  {k: 'shield', n: 'Saunas parked as a shield', cost: 'Free, if the saunas are coming anyway', plan: 'Nothing extra for moving them', wild: 'No digging. Board the gap underneath, or sound leaks through.'},
   {k: 'hedgerow', n: 'Native hedge', run: WRAP, cost: 'About £1,100', plan: 'Not needed', wild: 'The best for wildlife. Takes years to fill out.'},
   {k: 'bund', n: 'Planted earth bank', run: BANK, cost: 'Get a quote: about 570 m³ of soil', plan: 'Normally needs permission', wild: 'Very good once grown. Needs an ecologist first, as badgers and slow worms live here.'},
   {k: 'logwall', n: 'Stacked log wall', run: WRAP, cost: 'About £3,000 of logs, less from tree surgeons', plan: LOW, wild: 'Very good for insects. Keep it well away from stoves.'},
@@ -27,7 +27,9 @@ const STOPS = [
   {k: 'earthwall', n: 'Planted earth wall', run: WRAP, cost: 'Get a quote: about 56 m³ of soil', plan: LOW, wild: 'Very good for insects and ferns. Needs watering at first.'},
   {k: 'fence3', n: 'New timber fence, 3 m', run: WRAP, cost: 'Get a quote, well above the 2 m price', plan: 'Needs permission', wild: 'Neutral. The most out of place on a reserve.'}
 ];
-const SHIELD = [[-9.4, -.4], [-10.3, 3.2], [-11.2, 6.8]], SHIELD_R = Math.atan2(-3.6, -.9), WATER = {x: -5.9, z: 4.9, r: 1.92};
+// The layout's saunas, parked nose to tail along a line west of the canopy. Lengths include drawbars and lowered ramps.
+const SAUNAS = {sauna_blue: 6.4, sauna_black: 5.6, trailer: 3.6}, SHIELD = {x: -8.9, z: -3.2, dx: -.243, dz: .97, max: 3};
+const WATER = {x: -5.9, z: 4.9, r: 1.92};
 
 export async function initNoise({THREE, scene, LIB, objects, heightAt, road, shed, shedAngle, lidarParts, add, persist}) {
   const $ = id => document.getElementById(id), btn = $('noisebtn');
@@ -102,18 +104,22 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
   }
   const sig = () => view + (trial?.name || '') + inPlay().filter(o => LIB[o.userData.kind]?.screen)
     .map(o => [o.userData.kind, ...o.position.toArray(), o.rotation.y, ...o.scale.toArray()].map(v => typeof v === 'number' ? v.toFixed(2) : v).join()).join(';');
-  const trailers = () => objects.filter(o => o.userData.kind === 'trailer').slice(0, SHIELD.length);
+  const saunas = () => objects.filter(o => o.userData.kind in SAUNAS).slice(0, SHIELD.max);
   const check = () => {
     if (!on || !grid) return;
-    // The phase or its trailers changed while the shield is on show
-    if (STOPS[stop].k === 'shield') { const t = trailers(); if (t.length !== hidden.length || t.some((o, i) => o !== hidden[i])) return setStop(stop); }
+    // The phase or its saunas changed while the shield is on show
+    if (STOPS[stop].k === 'shield') { const t = saunas(); if (t.length !== hidden.length || t.some((o, i) => o !== hidden[i])) return setStop(stop); }
     const s = sig(); if (s !== last) { last = s; update(); }
   };
 
   const place = (kind, x, z, r, sx = 1) => { const o = LIB[kind].make(); o.userData = {kind}; o.position.set(x, heightAt(x, z), z); o.rotation.y = r; o.scale.x = sx; return o; };
   function build({k, run}) {
     const g = new THREE.Group(); g.name = k;
-    if (k === 'shield') { SHIELD.slice(0, Math.max(2, hidden.length)).forEach(([x, z]) => g.add(place('trailer', x, z, SHIELD_R))); return g; }
+    if (k === 'shield') { 
+      const {x, z, dx, dz} = SHIELD; let at = 0;
+      for (const kind of hidden.length ? hidden.map(o => o.userData.kind) : ['sauna_blue', 'sauna_black']) { const L = SAUNAS[kind], m = at + L / 2; at += L; g.add(place(kind, x + dx * m, z + dz * m, Math.atan2(-dz, dx))); }
+      return g;
+    }
     const L = LIB[k].screen.L;
     for (const pts of run) for (let i = 1; i < pts.length; i++) {
       const [ax, az] = pts[i - 1], [bx, bz] = pts[i], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / L));
@@ -121,7 +127,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
     }
     return g;
   }
-  // The layout's own trailers step aside while they are shown as a shield. Layers also keep them from being tapped.
+  // The layout's own saunas step aside while they are shown as a shield. Layers also keep them from being tapped.
   const show = (o, v) => { o.visible = v; o.traverse(c => v ? c.layers.enable(0) : c.layers.disable(0)); };
 
   // Everything on the slider is only a preview until it is kept
@@ -130,8 +136,8 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
     hidden.forEach(o => show(o, true)); hidden = []; stop = i;
     const s = STOPS[i];
     if (s.k) {
-      if (s.k === 'shield') { hidden = trailers(); hidden.forEach(o => show(o, false)); }
-      trial = cache[s.k + (s.k === 'shield' ? hidden.length : '')] ??= build(s); scene.add(trial); view = 'after';
+      if (s.k === 'shield') { hidden = saunas(); hidden.forEach(o => show(o, false)); }
+      trial = cache[[s.k, ...hidden.map(o => o.userData.kind)].join()] ??= build(s); scene.add(trial); view = 'after';
     }
     $('nstop').value = i; $('nstop').setAttribute('aria-valuetext', s.n); $('nstop').style.setProperty('--p', i / (STOPS.length - 1)); $('nname').textContent = s.n;
     $('nfacts').hidden = !s.k; $('nfacts').querySelectorAll('dd').forEach((d, j) => { d.textContent = [s.cost, s.plan, s.wild][j] || ''; });
@@ -146,7 +152,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
     const pieces = [...(trial ? trial.children : []), ...(water ? [water] : [])].map(o => [o.userData.kind, {x: o.position.x, z: o.position.z, r: o.rotation.y, s: o.scale.toArray()}]);
     const move = [...hidden]; setStop(0); setWater(false);
     for (const [k, o] of pieces) {
-      const own = k === 'trailer' && move.shift();
+      const own = k in SAUNAS && move.shift();
       if (own) { own.position.set(o.x, heightAt(o.x, o.z), o.z); own.rotation.y = o.r; } else add(k, o);
     }
     persist(); check();
