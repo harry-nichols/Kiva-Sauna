@@ -14,10 +14,10 @@ for (let w = 1; w <= 6; w++) for (const sessions of [6, 7, 8]) for (const fill o
 }
 assert.equal(popup({...START, fill: 0}).need, null);
 const v = vision();
-near(v.full + v.cheap, v.guests); near(v.trust, v.full * 3 + 150 * 60);
+near(v.full + v.cheap, v.guests); near(v.trust, v.full * 3 + 300 * 60);
 near(v.trust + v.friends + v.income - v.fromMembers, v.sales);   // every pound of sales goes somewhere
 const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}`);
 for (const w of [1, 2, 4, 6]) show(`${w} weekends`, popup({...START, weekends: w}));
 show('6 wk, 8, 100%', popup({...START, weekends: 6, sessions: 8, fill: 100})); console.log('need', p.need.toFixed(2));
-for (const s of [15, 25, 30]) for (const f of [40, 60]) show(`Vision ${s} ${f}%`, vision({fill: f, seats: s}));
-console.log(v.costs, v.saunas); console.log('all checks passed');
+for (const fill of [40, 50, 60]) show(`Vision ${fill}%`, vision({fill}));
+console.log(v.costs, 'saunas', v.saunas, 'site', v.setup, 'wear', v.wear); console.log('all checks passed');

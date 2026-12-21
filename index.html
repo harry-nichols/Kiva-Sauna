@@ -148,7 +148,7 @@
 </dialog>
 <script src="ui.js?v=23"></script>
 <script src="config.js?v=2"></script>
-<script type="module">import('./finance/finance.js?v=2').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./finance/finance.js?v=3').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
