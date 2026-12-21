@@ -8,7 +8,9 @@ Where it comes from: Harry's photos show a strip of short grass that leaves the 
 trees beside the slab, and runs through the gap to the road. The line
 is the open, grassy ground between the bushes in the 2021 and 2024 Environment Agency LiDAR points: bright
 ground returns, with nothing over 0.6 m above them. The last stretch, from the tarmac to the gate, is the way in and has no
-line of its own."""
+line of its own.
+It also marks the wide grass track from the gate to the field, TRACK in tools/realism/make-ground-masks.py."""
+import importlib.util
 import json, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -56,6 +58,7 @@ for x, z, h in SCRUB:
     p['gap'].append([x, z, round(float(min(h, 2 * room + .2)), 1), int(rng.integers(3))])   # as wide as they are tall, so kept off the path
 json.dump(p, open(OUT + '/planting.json', 'w'), separators=(',', ':'))
 
+sp = importlib.util.spec_from_file_location('m', ROOT + '/tools/realism/make-ground-masks.py'); masks = importlib.util.module_from_spec(sp); sp.loader.exec_module(masks)
 t = json.load(open(ROOT + '/terrain.json')); x0, z0 = t['ox'] - t['w'] / 2, t['oz'] - t['d'] / 2
 im = Image.open(OUT + '/ground-a.png'); K = 8
 
@@ -75,5 +78,10 @@ a[..., 1] = np.minimum(a[..., 1], 255 * (1 - edge))
 off_hard = np.clip(1 - a[..., 0] / 255 * 2.5, 0, 1)              # the blue channel means puddles on hard surfaces: fade out before them
 mark = 255 * (edge * .5 + middle * .5) * off_hard
 a[..., 2] = np.maximum(a[..., 2], mark)
+# the grass track: short grass about 4 m wide, with two faint wheel lines 1.8 m apart
+gx, gz = np.meshgrid(x0 + (np.arange(im.width) + .5) / 2, z0 + (np.arange(im.height) + .5) / 2); far = masks.off_line(masks.TRACK, gx, gz)
+grass = np.clip((2.4 - far) / .6, 0, 1); off_hard = np.clip(1 - a[..., 0] / 255 * 2.5, 0, 1)
+a[..., 1] = np.minimum(a[..., 1], 255 * (1 - grass))
+a[..., 2] = np.maximum(a[..., 2], 255 * (.42 * grass + .2 * np.exp(-((far - .9) / .35) ** 2)) * off_hard)
 Image.fromarray(np.round(a).astype('uint8')).save(OUT + '/ground-a.png', optimize=True)
 print(n - len(p['under']), 'plants dropped,', round(len(line) * .1), 'm of path')
