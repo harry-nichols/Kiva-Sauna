@@ -16,12 +16,22 @@ tarmac, slab, grass and leaf litter much as a near-infrared photo would. There i
 
 `models/realism/realism.js` sets up tone mapping and soft shadows; builds the ground
 material (tarmac, slab, moss, grass, leaf litter, puddles) from the LiDAR masks; puts Harry's flattened photos of the
-real walls on the shed; and plants winter trees at their surveyed positions and heights. Phones (coarse pointers) get
+real walls on the shed; and plants trees and scrub in full green leaf at their surveyed positions and heights. Phones (coarse pointers) get
 half-size ground textures, cheaper shading and half the undergrowth, and any device that runs slowly drops its render
 resolution a step. About 3.3 MB in all. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
 in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`,
 `make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `../site-dressing/make-gate-path.py`, `make-edge-belt.py`. The last one plants
 the belt of trees and scrub that hides the cut edge of the 3D map; run it again when the boundary or the layouts change.
+
+## Paths and the trailer route
+
+Three ways are drawn on the ground, all traced from the EA LiDAR: the 1.5 m path from the veranda to the gate (`tools/site-dressing/make-gate-path.py`),
+and the paved path and the wide grass track to the field (`PATH` and `TRACK` in `tools/realism/make-ground-masks.py`). Planting keeps off all three.
+
+In the Pop-up, an amber band shows how the hired trailer saunas would be towed in: gate, grass track, a loop in the field, then back up the paved path.
+It is as wide as a trailer and mostly lies outside the site boundary, which doesn't change. "Hide trailer route" is in the "…" menu, and Photo view leaves
+the band out. The code is `route/route.js` and the line is `route/route.json`. `tools/route/check.py` drives a car and trailer along it and
+measures the gaps, slopes and turns against the LiDAR. Vehicle sizes are typical, and a survey can't show how soft the ground is.
 
 ## The Vision's wildlife mural
 

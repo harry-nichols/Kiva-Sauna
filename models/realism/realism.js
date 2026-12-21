@@ -293,7 +293,7 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   batch(mixed(rooted(plan.bankDeep || [])).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);
   // The belt just inside the boundary that hides the cut edge of the 3D map: see tools/realism/make-edge-belt.py
-  const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.color.copy(LEAF);
+  const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.color.copy(LEAF); em.userData.woodEdge = true;
   batch(rooted(plan.belt || []), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
   batch(rooted(plan.beltUnder || []).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(rooted(plan.thicket || []).map(([x, z, h, k, turn]) => [x, z, h, k, undefined, turn]), em, 1, tops.thicket);

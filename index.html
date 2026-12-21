@@ -531,12 +531,12 @@ let plantGroup=null;const plantHome=new WeakMap(),pM=new THREE.Matrix4(),pZero=n
 const RESERVE_VIEW=[[8,-14],[30,-9],[30,29],[9,29],[6,10]];// site metres: east of the shed and saunas, out to the boundary by the railway
 function clearPlants(){if(!plantGroup)return;const bare=[SLAB,...outlines(CHIP[phase])],onBare=(x,z)=>bare.some(p=>inPoly(x,z,p)),boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.1,pBox.max.x+.1,pBox.min.z-.1,pBox.max.z+.1]});
  const trees=plantGroup.children[0]&&plantGroup.children[0].material;
- // Vision only: the birch scrub between the saunas and the railway is thinned to one tree in four, so the wooded hillside of the Old Sneed Park
+ // Vision only: the birch scrub between the saunas and the railway is thinned to one tree in twelve (in leaf, one in four closed the view again), and the wood's edge behind it is kept low, so the wooded hillside of the Old Sneed Park
  // reserve shows from the seating, fire and saunas (Harry, 21 Dec 2026). Current and the pop-up keep every surveyed tree.
  plantGroup.children.forEach(im=>{if(!im.isInstancedMesh||im.material!==trees)return;
   if(!plantHome.has(im))plantHome.set(im,im.instanceMatrix.array.slice());const home=plantHome.get(im);
   for(let i=0;i<im.count;i++){const x=home[i*16+12],z=home[i*16+14];
-   if(phase==='phase2'&&inPoly(x,z,RESERVE_VIEW)&&Math.floor(Math.abs(x*7.3+z*3.1))%4)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
+   if(phase==='phase2'&&inPoly(x,z,RESERVE_VIEW)&&Math.floor(Math.abs(x*7.3+z*3.1))%12)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
   im.instanceMatrix.needsUpdate=true});
  plantGroup.children.forEach(im=>{if(!im.isInstancedMesh||im.material===trees)return;
   if(!plantHome.has(im))plantHome.set(im,im.instanceMatrix.array.slice());const home=plantHome.get(im);
@@ -544,7 +544,7 @@ function clearPlants(){if(!plantGroup)return;const bare=[SLAB,...outlines(CHIP[p
    // a wide bramble clump goes when its spread, not just its stem, reaches the woodchip or an object
    const w=Math.max(.25,Math.hypot(home[i*16],home[i*16+2])*.36);
    const gone=onBare(x,z)||(w>.4&&[[w,0],[-w,0],[0,w],[0,-w]].some(([a,b])=>onBare(x+a,z+b)))||boxes.some(b=>x>b[0]-w&&x<b[1]+w&&z>b[2]-w&&z<b[3]+w);
-   if(gone)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
+   if(gone)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);if(phase==='phase2'&&im.material.userData.woodEdge&&inPoly(x,z,RESERVE_VIEW))pM.elements[5]*=.4;im.setMatrixAt(i,pM)}}
   im.instanceMatrix.needsUpdate=true})}
 const fromDefault=k=>DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
 function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
