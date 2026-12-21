@@ -208,7 +208,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=13').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=14').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -503,7 +503,7 @@ try{if(saved)restore(saved);else{let old=null;try{old=localStorage.getItem(OLD)}
 const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
 // Site boundary in local metres (x east, z south), redrawn tight to Harry's pink line (21 Dec): about 2 m round the parking
 // strip and its T arm, a few metres round the shed yard, and down to z=28 south of it. Everything else is the Google map.
-const BOUNDARY=[[-70,-106.5],[-51.5,-106.5],[-50,-80],[-48,-50],[-47.5,-38.5],[-31,-38.5],[-19,-24],[-7,-18.5],[4,-14],[13,-10],[22,-5],[27,6],[27,20],[22,26],[-21,28],[-61,27],[-62.5,16],[-63.5,-4],[-65.5,-32],[-68,-70]];
+const BOUNDARY=[[-70,-106.5],[-51.5,-106.5],[-50,-80],[-48,-50],[-47.5,-38.5],[-31,-38.5],[-19,-24],[-7,-18.5],[4,-14],[13,-10],[22,-5],[27,6],[27,20],[22,26],[-21,28],[-61,27],[-62.5,16],[-62.7,12.3],[-68.4,12.3],[-71.9,-16.5],[-64.3,-16.5],[-65.5,-32],[-68,-70]];
 const insideSite=(x,z)=>{let c=false;for(let i=0,j=BOUNDARY.length-1;i<BOUNDARY.length;j=i++){const [a,b]=BOUNDARY[i],[d,e]=BOUNDARY[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
 // The boundary is not convex, so clipping planes can't trace it. Every clipped material keeps one dummy plane (to get vClipPosition)
 // and this shader test does the work: tiles (clipIntersection) drop what is inside, our model drops what is outside.

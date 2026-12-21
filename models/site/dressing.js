@@ -7,7 +7,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const BASE = new URL('./', import.meta.url);
 
 // Which models cast shadows. Low ground cover only receives them, which keeps the shadow pass cheap.
-const NO_SHADOW = new Set(['bramble_a', 'bramble_b', 'shrub_02', 'ring_marking', 'scrub_a', 'scrub_b']);
+const NO_SHADOW = new Set(['bramble_a', 'bramble_b', 'shrub_02', 'scrub_a', 'scrub_b']);
 // Trees and undergrowth now come from models/realism, at their 2024 LiDAR positions
 const PLANTS = new Set(['birch_a', 'birch_b', 'birch_c', 'scrub_a', 'scrub_b', 'bramble_a', 'bramble_b', 'shrub_02', 'ivy_trunk']);
 // Instances are split into 40 m tiles so the camera and the sun's shadow pass skip the tiles they can't see
@@ -15,7 +15,7 @@ const TILE = 40;
 const SINK = new Set(['boulder_01', 'rock_07']);
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json?v=8', BASE)).then(r => r.json());
+  const layout = await fetch(new URL('layout.json?v=9', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = matchMedia('(pointer: coarse)').matches;
@@ -52,7 +52,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
         list.forEach((it, i) => {
           const s = Array.isArray(it.s) ? it.s : [it.s, it.s, it.s];
           // sink a little so stems and stones sit in the ground on slopes
-          const y = heightAt(it.x, it.z) - (name === 'ring_marking' ? -0.05 : 0.05 * s[1]);
+          const y = heightAt(it.x, it.z) - 0.05 * s[1];
           M.compose(v.set(it.x, y, it.z), q.setFromAxisAngle(up, it.r), sc.set(...s));
           P.multiplyMatrices(M, o.matrixWorld);
           if (SINK.has(name)) {
