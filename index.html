@@ -30,6 +30,7 @@
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5s9.5 6.5 9.5 6.5S18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.5-5.6M4.5 4v4h4"/><circle cx="12" cy="12" r="1.5"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -127,6 +128,7 @@
  </div>
 </section>
 <div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
+<button id="resetview" class="glass" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
 <div id="attr"></div>
 <div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there.</div>
 
@@ -139,7 +141,7 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="ui.js?v=22"></script>
+<script src="ui.js?v=23"></script>
 <script src="config.js?v=2"></script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
@@ -657,7 +659,7 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   {key:'sauna_blue',text:'Blue sauna · seats 10',kinds:['sauna_blue'],up:2.6},
   {key:'sauna_black',text:'Black sauna · seats 5',kinds:['sauna_black'],up:2.6},
   {key:'plunge',text:'Plunge tubs',kinds:['plunge','plunge_round'],up:.6},
-  {key:'checkin',text:'Check-in',...at(-3.2,2.2,SHED.W/2+.05),phases:['phase1','phase2'],h:2.4},
+  {key:'checkin',text:'Check-in',...at(DOORWAY.x,P+DOORWAY.h,SHED.W/2+.05),phases:['phase1','phase2'],h:2.4},
   {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
   {key:'gate',text:'Portway gate',x:GATE[0],z:GATE[1],up:1.6},
   {key:'parking',text:'Parking',x:-40,z:-28.8,up:.1,h:3},
@@ -668,6 +670,7 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   {key:'firepit',text:'Fire pit',kinds:['firepit'],up:.4},
   {key:'changing',text:'Changing areas',kinds:['changing','changing3'],up:2},
   {key:'seating',text:'Seating',kinds:['chair'],up:.8},
+  {key:'doors',text:'Metal doors',...at(DOORWAY.x+DOORWAY.w*5/8,P+1.8,SHED.W/2+.2),h:2},
   {key:'board',text:'Interpretation board',x:-6.17,z:8.2,up:1.2},
   {key:'mural',text:'Mural wall',x:-49.6,z:-58,up:1.5},
   {key:'portway',text:'The Portway (A4)',x:-79,z:-5,up:.1,h:3},
