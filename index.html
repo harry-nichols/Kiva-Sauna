@@ -121,6 +121,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {registerPopupModels} from './models/popup/library.js';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -133,12 +134,14 @@ scene.background=new THREE.Color(0xbcd3e6);
 scene.fog=new THREE.Fog(0xbcd3e6,400,2600);
 const camera=new THREE.PerspectiveCamera(55,1,0.1,4000);
 camera.position.set(-45,40,55);
-scene.add(new THREE.HemisphereLight(0xdfeaf2,0x4a5a3a,1.4));
+const hemi=new THREE.HemisphereLight(0xdfeaf2,0x4a5a3a,1.4);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1.6);
 sun.position.set(-40,70,30);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:250});
 scene.add(sun);
+// Overcast sky, haze, tone mapping and soft shadows (models/realism)
+setupLook({renderer,scene,sun,hemi});
 
 /* ---- Site data. Local metres: x = east, z = south, y = up. Origin = shed centre. ---- */
 const SITE={w:120,d:170};
@@ -157,8 +160,8 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  for(let i=0;i<p.count;i++)p.setZ(i,t.h[i]-t.base);
  g.computeVertexNormals();
  ground.geometry.dispose();ground.geometry=g;
- const tex=new THREE.TextureLoader().load('ground.jpg');tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
- ground.material=new THREE.MeshStandardMaterial({map:tex,roughness:1});
+ // Tarmac, slab, grass, moss, leaf litter and puddles where the LiDAR surveys show them
+ groundMaterial(t).then(m=>{ground.material=m}).catch(e=>console.warn('Ground textures did not load',e));
  grid.visible=false;
  heightAt=(x,z)=>{
   x-=t.ox;z-=t.oz;const fx=(x+t.w/2)/t.w*(t.nx-1),fz=(z+t.d/2)/t.d*(t.nz-1);
@@ -169,7 +172,9 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  };
  settleAll();
  buildSurfaces();buildFence();
- // Existing trees, scrub and site props as they are today (models/site)
+ // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
+ surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
+ plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).catch(e=>console.warn('Vegetation did not load',e));
  import('./models/site/dressing.js').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
@@ -198,13 +203,11 @@ const shed=new THREE.Group();site.add(shed);
 const P=.3,Hc=SHED.eave-P;// plinth, cladding height
 const plinth=box(SHED.L-.05,P,SHED.W-.05,M(0x2a2826));shed.add(plinth);
 // pale concrete floor inside, seen when the roof is lifted
-{const f=new THREE.Mesh(new THREE.PlaneGeometry(SHED.L-.1,SHED.W-.1),M(0xb9b6ae,.95));f.rotation.x=-Math.PI/2;f.position.y=P+.005;f.receiveShadow=true;shed.add(f)}
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(SHED.L-.1,SHED.W-.1),M(0x7d7a73,.95));weather(f.material);f.rotation.x=-Math.PI/2;f.position.y=P+.005;f.receiveShadow=true;shed.add(f)}
 const southWall=plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,SHED.W/2,0);shed.add(southWall);
 // inner faces so the walls read from inside too
-[[SHED.L,0,SHED.W/2-.03,Math.PI],[SHED.L,0,-SHED.W/2+.03,0],[SHED.W,SHED.L/2-.03,0,-Math.PI/2],[SHED.W,-SHED.L/2+.03,0,Math.PI/2]].forEach(([w,x,z,r])=>shed.add(plane(w,Hc,M(0x9a7b58),x,P+Hc/2,z,r)));
-shed.add(plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,-SHED.W/2,Math.PI));
-shed.add(plane(SHED.W,Hc,wallMat(SHED.W,Hc),SHED.L/2,P+Hc/2,0,Math.PI/2));
-shed.add(plane(SHED.W,Hc,wallMat(SHED.W,Hc),-SHED.L/2,P+Hc/2,0,-Math.PI/2));
+[[SHED.L,0,SHED.W/2-.03,Math.PI],[SHED.L,0,-SHED.W/2+.03,0],[SHED.W,SHED.L/2-.03,0,-Math.PI/2],[SHED.W,-SHED.L/2+.03,0,Math.PI/2]].forEach(([w,x,z,r])=>{const m=plane(w,Hc,M(0x9a7b58),x,P+Hc/2,z,r);m.name='inner wall';shed.add(m)});
+const walls=[plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,-SHED.W/2,Math.PI),plane(SHED.W,Hc,wallMat(SHED.W,Hc),SHED.L/2,P+Hc/2,0,Math.PI/2),plane(SHED.W,Hc,wallMat(SHED.W,Hc),-SHED.L/2,P+Hc/2,0,-Math.PI/2)];shed.add(...walls);
 // gable ends
 const rise=.5,gab=new THREE.Shape([new THREE.Vector2(-SHED.W/2,0),new THREE.Vector2(SHED.W/2,0),new THREE.Vector2(0,rise)]);
 const gables=[-1,1].map(sd=>{const g=new THREE.ShapeGeometry(gab);const m=new THREE.Mesh(g,wallMat(SHED.W,rise));m.rotation.y=sd*Math.PI/2;m.position.set(sd*SHED.L/2,SHED.eave,0);m.castShadow=true;shed.add(m);return m});
@@ -221,28 +224,19 @@ shed.add(roofG);
 const cutaway=[roofG,...gables,southWall,...doors];// hidden by the Look inside button
 // canopy along the south side
 const cz=SHED.W/2+1.75;
-site.add(box(SHED.L,.14,3.5,post,0,2.4,cz));
-for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)site.add(box(.2,2.4,.2,post,x,0,cz+1.6));
+const canopy=[box(SHED.L,.14,3.5,post,0,2.4,cz)];
+for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)canopy.push(box(.2,2.4,.2,post,x,0,cz+1.6));site.add(...canopy);
+// Real wall photos, corrugated roof and timber canopy over the plain shapes above
+cutaway.push(...dressShed({SHED,shed,southWall,walls,gables,doors,roofG,plinth,canopy}));
 // yard hardstanding around the shed
-const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;site.add(yard);
-// Hard surfaces traced from the Environment Agency LiDAR hillshade (local metres, x east, z south)
-// Hard surfaces traced from the Environment Agency LiDAR hillshade (local metres, x east, z south)
-const SURFACES=[
- {n:'Hardstanding strip',c:0x5a5d60,p:[[-67,-112],[-62,-116],[-53,-115],[-49,-108],[-48,-32],[-67,-30]]},
- {n:'Hardstanding pad',c:0x5a5d60,p:[[-72,-32],[-12,-32],[-8,-14],[-30,-14],[-40,14],[-70,14]]},
- {n:'Track to the yard',c:0x63666a,p:[[-45,8],[-18,10],[-10,16],[-14,22],[-44,16]]}
-];
+const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;yard.visible=false;site.add(yard);// shape only: the ground material now shows the real slab
+// The parking strip, yard slab and path are part of the ground material (outlines in tools/realism/make-ground-masks.py)
 // The Portway (A4): a dual carriageway along the centre line below, each side a red bus lane on the nearside and a traffic lane,
 // with a raised central reservation and a steel barrier, kerbs and white lining
-const PORTWAY=[[-92,-150],[-88,-125],[-82,-60],[-75.5,0],[-65,50],[-49,100],[-40,125]];
+// (centre line traced from the 2021 and 2024 LiDAR intensity)
+const PORTWAY=[[-91.5,-150],[-89.6,-125],[-86.6,-65],[-81.6,-20],[-73.4,27],[-62.4,64.6],[-47.4,104.6],[-38,126]];
 const ROAD={median:1.8,bus:3.2,lane:3.5,kerb:.25};
 const surfaceGroup=new THREE.Group();scene.add(surfaceGroup);
-const inPoly=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,zi]=p[i],[xj,zj]=p[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
-// A flat outline would sink into the ground between its corners, so each surface is a 0.5 m grid that follows the LiDAR ground
-function drapedPolygon(poly,yOff=.07,step=.5){const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
- const pos=[];for(let x=x0;x<x1;x+=step)for(let z=z0;z<z1;z+=step){if(!inPoly(x+step/2,z+step/2,poly))continue;
-  const q=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]].map(([a,b])=>[a,heightAt(a,b)+yOff,b]);[0,2,1,0,3,2].forEach(k=>pos.push(...q[k]))}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g}
 // A band along a centre line, from offset a to b metres (positive = east side of the line as you walk north to south)
 function band(curve,a,b,yOff,{from=0,to=1,step=1.5}={}){const L=curve.getLength(),n=Math.max(2,Math.ceil(L*(to-from)/step)),across=Math.max(1,Math.ceil(Math.abs(b-a)/1.2));
  const pos=[],idx=[],P=new THREE.Vector3(),T=new THREE.Vector3();
@@ -252,10 +246,9 @@ function band(curve,a,b,yOff,{from=0,to=1,step=1.5}={}){const L=curve.getLength(
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
 const surfMat=(c,r=.95)=>new THREE.MeshStandardMaterial({color:c,roughness:r,polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide});
 function buildSurfaces(){surfaceGroup.clear();
- SURFACES.forEach(f=>{const m=new THREE.Mesh(drapedPolygon(f.p),surfMat(f.c));m.receiveShadow=true;m.name=f.n;surfaceGroup.add(m)});
  const curve=new THREE.CatmullRomCurve3(PORTWAY.map(([x,z])=>new THREE.Vector3(x,0,z)));
  const R=ROAD,half=R.median/2,cw=R.bus+R.lane,Y=.1,add=(g,mat,name)=>{const m=new THREE.Mesh(g,mat);m.receiveShadow=true;if(name)m.name=name;surfaceGroup.add(m)};
- const tarmac=surfMat(0x3b3e41),busRed=surfMat(0x9c3a30),kerbM=surfMat(0xb8b6ae,.8),verge=surfMat(0x4f6b38),white=new THREE.MeshBasicMaterial({color:0xf0f0ea,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
+ const tarmac=roadMaterial(surfMat(0x3b3e41),0x4b4e52),busRed=roadMaterial(surfMat(0x9c3a30),0x84584f),kerbM=surfMat(0xb8b6ae,.8),verge=surfMat(0x4f6b38),white=new THREE.MeshBasicMaterial({color:0xf0f0ea,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
  [-1,1].forEach(sd=>{
   add(band(curve,sd*half,sd*(half+R.lane),Y),tarmac,'Portway traffic lane');
   add(band(curve,sd*(half+R.lane),sd*(half+cw),Y),busRed,'Portway bus lane');
@@ -282,6 +275,7 @@ fetch('trees.json').then(r=>r.ok?r.json():[]).then(list=>{
 
 /* ---- Object library (real-world sizes in metres) ---- */
 const wood=M(0xb58a5c),dark=M(0x2c2a28),steel=M(0xb9c0c6,.4),water=new THREE.MeshStandardMaterial({color:0x4a8fb0,roughness:.1,metalness:.1}),white=M(0xf2f2ee),green=M(0x3f6b3a),red=M(0xb23a2a,.5),warm=new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffb347,emissiveIntensity:1.5});
+[wood,post,dark,steel,white,red].forEach(weather);
 const LIB={
  trailer:{n:'Sauna trailer',s:'4.5 × 2.2 m',make(){const g=new THREE.Group();g.add(box(4.5,2.4,2.2,wood,0,.5,0));g.add(box(4.7,.15,2.4,dark,0,2.9,0));g.add(cyl(.35,.25,dark,-1.2,0,1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(cyl(.35,.25,dark,-1.2,0,-1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(box(1.2,.12,.12,steel,2.9,.45,0));g.add(cyl(.09,1.2,steel,1.6,2.9,-.6,12));return g}},
  barrel:{n:'Barrel sauna',s:'3 × 2.2 m',make(){const g=new THREE.Group();const c=cyl(1.1,3,wood,0,0,0,28);c.rotation.z=Math.PI/2;c.position.y=1.2;g.add(c);g.add(box(2.6,.2,1.8,dark,0,0,0));return g}},
@@ -295,8 +289,8 @@ const LIB={
  lights:{n:'Festoon pole',s:'3 m',make(){const g=new THREE.Group();g.add(cyl(.05,3,post,0,0,0,8));for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),warm);b.position.set(.25+i*.5,2.85-Math.sin(i/4*Math.PI)*.25,0);g.add(b)}return g}},
  shower:{n:'Outdoor shower',s:'1 m',make(){const g=new THREE.Group();g.add(box(1,.1,1,wood));g.add(cyl(.04,2.3,steel,-.4,0,-.4,8));g.add(box(.5,.04,.04,steel,-.2,2.25,-.4));return g}},
  changing:{n:'Changing hut',s:'2 × 1.5 m',make(){const g=new THREE.Group();g.add(box(2,2.3,1.5,wood));g.add(box(2.2,.1,1.7,dark,0,2.3,0));return g}},
- planter:{n:'Planter',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.5,.5,wood));const p=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),green);p.position.set(0,.75,0);p.scale.set(1.4,.7,.6);p.castShadow=true;g.add(p);return g}},
- tree:{n:'Tree',s:'6 m',make(){const g=new THREE.Group();g.add(cyl(.15,2.5,post,0,0,0,8));const c=new THREE.Mesh(new THREE.IcosahedronGeometry(2,1),green);c.position.y=4;c.castShadow=true;g.add(c);return g}},
+ planter:{n:'Planter',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.5,.5,wood));const p=standingPlant('shrub',.75,1.15);p.position.y=.45;g.add(p);return g}},
+ tree:{n:'Tree',s:'6 m',make(){const g=new THREE.Group();g.add(standingPlant('birch',6,3.4));return g}},
  sign:{n:'Sign board',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.8,.06,white,0,1,0));[-.5,.5].forEach(x=>g.add(box(.08,1.8,.08,post,x)));return g}},
  car:{n:'Car',s:'4.5 × 1.8 m',make(){const g=new THREE.Group();g.add(box(4.5,.8,1.8,red,0,.3,0));g.add(box(2.4,.6,1.6,M(0x2a3540,.3),-.2,1.1,0));[-1.4,1.4].forEach(x=>[-.85,.85].forEach(z=>{const w=cyl(.34,.25,dark,x,0,z);w.rotation.x=Math.PI/2;w.position.y=.34;g.add(w)}));return g}},
  van:{n:'Van',s:'5.5 × 2 m',make(){const g=new THREE.Group();g.add(box(5.5,2.2,2,white,0,.35,0));[-1.8,1.8].forEach(x=>[-.95,.95].forEach(z=>{const w=cyl(.36,.25,dark,x,0,z);w.rotation.x=Math.PI/2;w.position.y=.36;g.add(w)}));return g}},
@@ -440,7 +434,7 @@ const clipPlanes=(()=>{const c=BOUNDARY.reduce((a,p)=>[a[0]+p[0]/BOUNDARY.length
 renderer.localClippingEnabled=true;
 // The 3D map shows only outside the boundary, as context; our own model fills the inside
 const outsidePlanes=clipPlanes.map(p=>p.clone().negate());
-const clipOurs=on=>lidarParts.forEach(part=>part.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{const want=on?clipPlanes:null;if(m.clippingPlanes!==want){m.clippingPlanes=want;m.needsUpdate=true}})}));
+const clipOurs=on=>lidarParts.forEach(part=>part.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.userData.keepWhole)return;const want=on?clipPlanes:null;if(m.clippingPlanes!==want){m.clippingPlanes=want;m.needsUpdate=true}})}));
 // Site boundary drawn the way the property search app draws its area: a low translucent teal band, fading upwards, with a lime edge on the ground
 const outline=new THREE.Group();outline.renderOrder=2;scene.add(outline);
 const fenceMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{color:{value:new THREE.Color(0x5ff7ef)}},
@@ -463,9 +457,8 @@ function placeMap(t){
  const m=enu.multiply(pageToEnu).invert();
  m.decompose(t.group.position,t.group.quaternion,t.group.scale);t.group.updateMatrixWorld(true)}
 function setPhotoreal(on){photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
-// Our model only ever shows inside the boundary. With the 3D map off, a plain ground fills the outside.
-const plainOutside=new THREE.Mesh(new THREE.CircleGeometry(1400,64),new THREE.MeshStandardMaterial({color:0x8fa486,roughness:1,clippingPlanes:outsidePlanes,clipIntersection:true}));
-plainOutside.rotation.x=-Math.PI/2;plainOutside.position.y=-.6;plainOutside.receiveShadow=true;scene.add(plainOutside);
+// Our model only ever shows inside the boundary. With the 3D map off, hazy winter woodland (not survey data) fills the outside: see surroundings() below.
+const plainOutside=new THREE.Group();plainOutside.visible=!photoreal;scene.add(plainOutside);
 let tokenRetry=false;
 async function startTiles(token){
  if(tiles){tiles.dispose();mapRoot.remove(tiles.group);tiles=null}mapRoot.position.y=0;
@@ -478,7 +471,7 @@ async function startTiles(token){
   t.registerPlugin(new P.TileCompressionPlugin());t.registerPlugin(new P.UnloadTilesPlugin());t.registerPlugin(new P.TilesFadePlugin());
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
-  t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.FrontSide}}));
+  t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.FrontSide;o.material.toneMapped=false}}));
   t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.';
    // A token pasted into this browser earlier may be out of date: fall back once to the site's own token
    const site=String(window.KIVA_ION_TOKEN||'');if(!t.root){if(!tokenRetry&&site&&token!==site){tokenRetry=true;try{localStorage.removeItem(TOKEN)}catch(e){}startTiles(site)}else setPhotoreal(false)}});
@@ -504,7 +497,8 @@ window.kivaDebug={scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-renderer.setAnimationLoop(()=>{keyMove();
+const smooth=keepSmooth(renderer);
+renderer.setAnimationLoop(()=>{keyMove();smooth();
  // Close in, OrbitControls pans and zooms in tiny steps; keep them brisk at any distance
  {const d=camera.position.distanceTo(orbit.target);orbit.panSpeed=walking?1:Math.min(10,Math.max(1,12/d));orbit.zoomSpeed=d<15?2:1}
  orbit.update();if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});

@@ -3,6 +3,7 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
+import {weather} from '../realism/realism.js';
 import {POPUP_MODELS} from './manifest.js';
 export {POPUP_MODELS};
 
@@ -29,7 +30,7 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     }};
     loader.load(new URL(m.file, BASE).href, gltf => {
       tmpl = gltf.scene;
-      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; weather(o.material); } });
       for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(tmpl.clone(true)); }
       onLoaded(m.key);
     }, undefined, err => console.warn('Could not load', m.file, err));

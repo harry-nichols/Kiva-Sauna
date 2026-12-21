@@ -153,23 +153,24 @@ for (x1, z1), (x2, z2) in zip(edge, edge[1:]):
         if z > -32 and z < 14 and x > -73:
             pass
         put('fence_mesh', x, z, yaw)
-# boulders: a row inside the fence either side of the gate and along the strip (photos: 4-6 dark boulders by the gate)
+# boulders: a row inside the fence either side of the gate and along the strip's west edge as traced from the LiDAR
+# intensity (photos: 4-6 dark boulders by the gate)
 for k, z in enumerate([-115, -112, -110.2, -103.5, -100, -96, -88, -79, -70, -61, -52, -43, -35]):
-    x = -66.4 + (z + 125) * 0.075 + rnd.uniform(-.3, .3)
+    x = -68.9 + (z + 104) * 0.062 + rnd.uniform(-.3, .3)
     put('boulder_01' if k % 3 else 'rock_07', x, z, rnd.uniform(0, 6.28), rnd.uniform(.7, 1.0) if k % 3 else rnd.uniform(5, 7))
 # boulders where the pad meets the Portway, to stop vehicles
 for z in [-26, -18, -10, -2, 6, 12]:
-    put('boulder_01', -70.8 + (z + 30) * 0.05, z, rnd.uniform(0, 6.28), rnd.uniform(.7, .95))
+    put('boulder_01', -64.6 + (z + 30) * 0.085, z, rnd.uniform(0, 6.28), rnd.uniform(.7, .95))
 # Portway lighting columns on the verge, about 35 m apart, arm over the road (west)
 for z in [-120, -85, -50, -15, 20, 55, 90]:
     xe = -77 + (z + 125) * (5 / 65) if z < -60 else (-72 + (z + 60) * 0.1 if z < 0 else -66 + z * 0.2)
     put('lamp_column', xe + 0.6, z, math.pi)
 # the two shorter lamp posts on the hardstanding (photos), drawn with the same column at about 6.5 m
-put('lamp_column', -57.5, -33.5, math.pi / 2, 0.65)
+put('lamp_column', -48.9, -35.4, math.pi / 2, 0.65)  # end of the mural, at the corner of the T
 put('lamp_column', -30, -23, -math.pi / 2, 0.65)
 # painted mural hoarding along the east side of the parking strip (photo looking north up the strip)
 for k in range(4):
-    put('mural_wall', -47.2, -70 + k * 7.25, math.pi / 2)
+    put('mural_wall', -48.9 - (3 - k) * .3, -62 + k * 7.25, math.pi / 2)
 # shed: timber stacks along the north (graffiti) wall, info board at the west end of the canopy
 for a, b, rr in [(-2.5, -3.6, 0), (3.2, -3.5, .04), (-6.0, -3.4, -.03)]:
     x, z = shed_to_world(a, b); put('timber_pile', x, z, SHED_ROT + rr)

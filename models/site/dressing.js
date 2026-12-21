@@ -8,6 +8,8 @@ const BASE = new URL('./', import.meta.url);
 
 // Which models cast shadows. Low ground cover only receives them, which keeps the shadow pass cheap.
 const NO_SHADOW = new Set(['bramble_a', 'bramble_b', 'shrub_02', 'ring_marking', 'scrub_a', 'scrub_b']);
+// Trees and undergrowth now come from models/realism, at their 2024 LiDAR positions
+const PLANTS = new Set(['birch_a', 'birch_b', 'birch_c', 'scrub_a', 'scrub_b', 'bramble_a', 'bramble_b', 'shrub_02', 'ivy_trunk']);
 // Instances are split into 40 m tiles so the camera and the sun's shadow pass skip the tiles they can't see
 const TILE = 40;
 
@@ -18,6 +20,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   const light = matchMedia('(pointer: coarse)').matches;
   let skip = 0;
   for (const [m, x, z, r, s, fill] of layout.items) {
+    if (PLANTS.has(m)) continue;
     if (light && fill && (skip++ % 2)) continue;
     if (!byModel.has(m)) byModel.set(m, new Map());
     const tiles = byModel.get(m), key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE);
@@ -39,6 +42,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
     const shadow = !NO_SHADOW.has(name) && !(light && name === 'birch_a');
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
+      if (name === 'timber_pile') { o.material = o.material.clone(); o.material.color.multiplyScalar(.38); } // old, wet and mossy in the photos
       for (const list of tiles.values()) {
         const inst = new THREE.InstancedMesh(o.geometry, o.material, list.length);
         inst.name = name;
