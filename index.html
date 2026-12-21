@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=11">
+<link rel="stylesheet" href="ui.css?v=12">
 <link rel="stylesheet" href="noise/noise.css?v=3">
 </head>
 <body>
@@ -148,7 +148,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=4';
+import {initLabels} from './labels.js?v=5';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -657,7 +657,13 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
 {scene.updateMatrixWorld(true);const at=(x,y,z)=>{const q=shed.localToWorld(new THREE.Vector3(x,y,z));return{x:q.x,y:q.y,z:q.z}};// a spot on the shed, in its own metres
  const GATE=[-67.03,7.34];// gate_portway in models/site/layout.json
  const p=toiletDoor.localToWorld(new THREE.Vector3(0,2.1,.05));
- window.kivaLabels=initLabels({THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),objects,getPhase:()=>phase,features:[
+ // Standing in the shed, a label shows only if it is in the room or in view through the doorway. With the front lifted off, only the back wall hides things.
+ const eye=new THREE.Vector3(),to=new THREE.Vector3(),inRoom=v=>Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave;
+ const seen=spot=>{shed.worldToLocal(eye.copy(camera.position));if(!inRoom(eye))return true;shed.worldToLocal(to.copy(spot));if(inRoom(to))return true;
+  to.sub(eye);const side=(d,e,half)=>d?((d>0?half:-half)-e)/d:Infinity,tz=side(to.z,eye.z,SHED.W/2),front=to.z>0&&tz<side(to.x,eye.x,SHED.L/2);
+  if(!southWall.visible)return to.z>0||tz>=1;
+  return front&&Math.abs(eye.x+to.x*tz-DOORWAY.x)<DOORWAY.w/2&&eye.y+to.y*tz<P+DOORWAY.h+.1};
+ window.kivaLabels=initLabels({seen,THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),objects,getPhase:()=>phase,features:[
   // Built-in labels, most important first: with "Show all labels" on, the ones lower down shrink to a dot where there isn't room.
   // To label something new, add a line. With `kinds` (names from the Add library) the label follows that object and shows
   // only in phases that have one; otherwise give a spot, and `phases` if it shouldn't be in every view. up = dot height in metres.

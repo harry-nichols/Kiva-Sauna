@@ -211,13 +211,13 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 #labels svg{position:absolute;inset:0;width:100%;height:100%}
 #labels line{stroke:#fff;stroke-width:1.2;opacity:0;transition:opacity .18s;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
 #labels circle{fill:#fff;stroke:rgba(22,24,26,.55);stroke-width:1.2;opacity:.55;transition:opacity .18s}
-#labels line.on{opacity:.9}#labels circle.on{opacity:1}
+#labels line.lit{opacity:.9}#labels circle.lit{opacity:1}
 .lab{position:absolute;left:0;top:0;height:26px;padding:0 11px;border-radius:999px;background:light-dark(rgba(255,255,255,.9),rgba(30,32,34,.86));color:var(--ink);font:600 12px/1 var(--sans);letter-spacing:.005em;box-shadow:0 0 0 1px var(--line),0 4px 14px -4px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;will-change:transform;opacity:0;transition:opacity .18s}
-.lab.on{opacity:1;pointer-events:auto}
+.lab.lit{opacity:1;pointer-events:auto}
 @media(hover:hover){.lab:hover{background:light-dark(#fff,rgba(44,46,48,.95))}}
 .lab small{font:500 11.5px/1 var(--sans);color:var(--mute);margin-left:-2px}
 .lab.sel{box-shadow:0 0 0 2px var(--acc),0 4px 14px -4px rgba(0,0,0,.35)}
-.lab-placing #view{cursor:crosshair}.lab-placing .lab.on{pointer-events:none;opacity:.6}
+.lab-placing #view{cursor:crosshair}.lab-placing .lab.lit{pointer-events:none;opacity:.6}
 #labedit,#labhint{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap));border-radius:24px;padding:10px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - var(--gap)*2)}
 #labedit[hidden],#labhint[hidden]{display:none}
 #labtext{flex:1 1 180px;height:40px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:500 15px var(--sans);padding:0 16px;min-width:120px}

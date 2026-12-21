@@ -7,8 +7,9 @@
 //  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too.
 // Each feature shows a faint dot. Its label fades in when the mouse comes near, or when the dot is tapped on a touch screen;
 // "Show all labels" in the menu keeps them all up, for presenting.
+// `seen(point)` can hide a label, such as one behind a wall. Labels also keep clear of the buttons and panels.
 // Both can be renamed, moved, raised, lowered and deleted. Changes are kept in this browser and travel with Copy layout.
-export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features}) {
+export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features, seen = () => true}) {
   const KEY = 'sauna-site-labels-v1';
   const NEAR = 1.5; // metres: how close an object must be to where a viewer's label last saw it
   const $ = id => document.getElementById(id);
@@ -103,22 +104,32 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   }
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   const rank = l => l === active ? -3 : l === near ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
-  function place() {
+  // Where the buttons and open panels are, looked up a few times a second
+  const CONTROLS = '.brand, #phases, .tools, #libtoggle, #noisebtn, #resetview, #noise, #lib, #sel, #labedit, #note, #attr';
+  let controls = [], looked = -1e9;
+  function lookAtControls(now) {
+    if (now - looked < 250) return; looked = now;
+    controls = [...document.querySelectorAll(CONTROLS)].filter(n => !n.checkVisibility || n.checkVisibility({opacityProperty: true, visibilityProperty: true}))
+      .map(n => n.getBoundingClientRect()).filter(c => c.width && c.height);
+  }
+  function place(now = 0) {
     requestAnimationFrame(place);
     if (!show) return;
     const w = innerWidth, h = innerHeight, small = phone.matches, top = small ? 146 : 96, foot = small ? 84 : 12;
     const taken = [];
-    hover();
+    lookAtControls(now); hover();
     [...els.keys()].sort((p, q) => rank(p) - rank(q)).forEach(l => {
       const e = els.get(l);
-      let ok = spot(l, v);
+      let ok = spot(l, v) && (l === active || seen(v));
       if (ok) {
         a.copy(v).project(camera); b.copy(v).setY(v.y + l.h).project(camera);
         ok = a.z > -1 && a.z < 1 && Math.abs(a.x) < 1 && Math.abs(a.y) < 1;
       }
+      const ax = (a.x + 1) / 2 * w, ay = (1 - a.y) / 2 * h;
+      if (ok && l !== active) ok = !controls.some(c => ax > c.left - 4 && ax < c.right + 4 && ay > c.top - 4 && ay < c.bottom + 4);
       e.pill.style.display = e.line.style.display = e.dot.style.display = ok ? '' : 'none';
       e.ok = ok; if (!ok) { e.on = false; return; }
-      const ax = (a.x + 1) / 2 * w, ay = (1 - a.y) / 2 * h; let bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
+      let bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
       // keep a readable stalk however far away the camera is, and a short one while labels come and go with the pointer
       const len = Math.hypot(bx - ax, by - ay);
       if (len < 26) { bx = ax; by = ay - 26; }
@@ -126,18 +137,22 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
       // a label near the camera would fly off the screen: keep the pill in view
       const pw = (e.w ||= e.pill.offsetWidth), ph = 26;
       bx = Math.min(w - pw / 2 - 8, Math.max(pw / 2 + 8, bx)); by = Math.min(h - foot, Math.max(top, by));
+      const under = y => controls.find(c => bx + pw / 2 > c.left - 6 && bx - pw / 2 < c.right + 6 && y > c.top - 6 && y - ph < c.bottom + 6);
+      const c = under(by);
+      if (c && c.top > h / 2) by = c.top - 8;
+      else if (c) { by = c.bottom + 8 + ph; if (by > ay - 6 && by - ph < ay + 10) by = ay + 10 + ph; } // below the button, and below its own dot if they'd meet
       const forced = l === active || l === near;
       e.on = forced || all;
       if (e.on) {
         // Where pills would overlap, lift this one clear; if there is no room, leave just its dot until the view opens up
         const gap = e.out ? 10 : 4;
-        const hits = y => taken.some(t => Math.abs(t.x - bx) < (t.w + pw) / 2 + gap && Math.abs(t.y - y) < ph + gap);
+        const hits = y => !!under(y) || taken.some(t => Math.abs(t.x - bx) < (t.w + pw) / 2 + gap && Math.abs(t.y - y) < ph + gap);
         let y = by, tries = small ? 2 : 3; while (hits(y) && tries--) y -= ph + 6;
         e.out = !forced && (y < top || hits(y));
         if (e.out) e.on = false; else { by = forced && y < top ? by : y; taken.push({x: bx, y: by, w: pw}); }
       }
       Object.assign(e, {ax, ay, bx, by});
-      [e.pill, e.line, e.dot].forEach(n => n.classList.toggle('on', e.on));
+      [e.pill, e.line, e.dot].forEach(n => n.classList.toggle('lit', e.on));
       e.pill.tabIndex = e.on ? 0 : -1;
       e.pill.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) translate(-50%,-100%)`;
       e.line.setAttribute('x1', ax); e.line.setAttribute('y1', ay); e.line.setAttribute('x2', bx); e.line.setAttribute('y2', by);
