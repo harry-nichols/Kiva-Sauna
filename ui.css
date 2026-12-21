@@ -230,3 +230,4 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #labhint{justify-content:space-between;white-space:normal}
 }
 @media(max-width:720px){.lab{height:24px;padding:0 9px;font-size:11.5px}.lab.site small{display:none}}
+#labels circle.tap{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}.lab-placing #labels circle.tap{pointer-events:none}

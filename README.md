@@ -72,6 +72,6 @@ screens in the layout. Everything is in `noise/`:
 
 ## Labels
 
-Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Where labels would overlap, the less important ones shrink to a dot until there is room.
+Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Where labels would overlap, the less important ones shrink to a dot until there is room; tap a dot to read it.
 
 Visitors can add their own from the "…" menu, and tap any label to rename, move, raise, lower or delete it. Their changes are kept in the browser and included in Copy layout. The toilet door on the shed's east gable is set by `TOILET_DOOR` in `index.html`.

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=9">
+<link rel="stylesheet" href="ui.css?v=10">
 <link rel="stylesheet" href="noise/noise.css?v=3">
 </head>
 <body>
@@ -145,7 +145,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=2';
+import {initLabels} from './labels.js?v=3';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -666,7 +666,13 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   {key:'shed',text:'Shed',...at(-3.5,SHED.eave+.6,0),h:1.8},
   {key:'canopy',text:'Canopy',...at(2.5,2.55,SHED.W/2+3.4),h:1.4},
   {key:'shower',text:'Showers',kinds:['shower'],up:2.2},
-  {key:'firepit',text:'Fire pit',kinds:['firepit'],up:.4}
+  {key:'firepit',text:'Fire pit',kinds:['firepit'],up:.4},
+  {key:'changing',text:'Changing areas',kinds:['changing','changing3'],up:2},
+  {key:'seating',text:'Seating',kinds:['chair'],up:.8},
+  {key:'board',text:'Interpretation board',x:-6.17,z:8.2,up:1.2},
+  {key:'mural',text:'Mural wall',x:-49.6,z:-58,up:1.5},
+  {key:'portway',text:'The Portway (A4)',x:-79,z:-5,up:.1,h:3},
+  {key:'railway',text:'Railway',x:28,z:-10,up:.2,h:3}
  ]})}
 
 // For checking the scene from the browser console
