@@ -28,7 +28,7 @@ if (arg?.startsWith('[')) {
 } else walls = items.filter(o => /^earth(wall|curve)$/.test(o[0])).map(([k, x, z, r]) => wall(x, z, r, k === 'earthwall' ? 4 : 2));
 
 const mean = list => ['0', '1'].map(i => list.reduce((a, p) => a + p[i], 0) / list.length);
-const doors = items.filter(o => /^sauna_|^trailer$/.test(o[0])).map(([, x, z, r]) => ({west: local(x, z)[0] < 0, at: [x - 2.5 * Math.cos(r), z + 2.5 * Math.sin(r)]}));
+const doors = items.filter(o => /^sauna_|^trailer$|^barrel_sauna$/.test(o[0])).map(([, x, z, r]) => ({west: local(x, z)[0] < 0, at: [x - 2.5 * Math.cos(r), z + 2.5 * Math.sin(r)]}));
 const tubs = items.filter(o => /^plunge/.test(o[0]) && Math.hypot(...local(o[1], o[2])) < 9).map(o => [o[1], o[2]]), fire = items.filter(o => o[0] === 'firepit').map(o => [o[1], o[2]]);
 const spots = {'Canopy seating': [world([-3.6, 5.1])], 'Plunge tubs': tubs, 'Saunas, west end': doors.filter(d => d.west).map(d => d.at), 'Saunas, other': doors.filter(d => !d.west).map(d => d.at), 'Fire pit': fire, 'Food tables': items.filter(o => o[0] === 'table').map(o => [o[1], o[2]])};
 const shed = [screenLine({x: SX, z: SZ, r: A, L: num('SHED', 'L'), h: 3.3, tl: 22}), screenLine({x: SX, z: SZ, r: A + Math.PI / 2, L: 5.5, h: 3.3, tl: 22})];

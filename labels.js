@@ -3,7 +3,7 @@
 // Two sorts of label:
 //  - Site labels come from the `features` list passed in by index.html. Each is either fixed to a spot
 //    ({key, text, x, z, y or up}) or tied to a kind of object ({key, text, kinds, up}). A tied label follows its object
-//    when it is moved and only shows in the phases that have one. `phases` limits a fixed label to some phases.
+//    when it is moved and only shows in the phases that have one. `phases` limits a fixed label to some phases, `when` to times its test passes.
 //  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too.
 // Each feature shows a faint dot. Its label fades in when the mouse comes near, or when the dot is tapped on a touch screen;
 // "Show all labels" in the menu keeps them all up, for presenting.
@@ -77,6 +77,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
     }
     if (f) {
       if (f.phases && !f.phases.includes(getPhase())) return false;
+      if (f.when && !f.when()) return false;
       if (l.off) out.fromArray(l.off); else out.set(f.x, f.y ?? heightAt(f.x, f.z) + (f.up ?? 0), f.z);
     } else out.set(l.x, l.y, l.z);
     return true;

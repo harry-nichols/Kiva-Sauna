@@ -564,18 +564,18 @@ export const POPUP_MODELS = [
  {
   "key": "barrel_sauna",
   "file": "barrel_sauna.glb",
-  "n": "Barrel sauna (8)",
-  "s": "4.0 × 2.3 m",
+  "n": "Barrel sauna (10)",
+  "s": "5.0 × 2.4 m",
   "size": [
-   4.57,
-   3.55,
-   2.35
+   5.57,
+   3.65,
+   2.45
   ],
-  "spec": "Typical 4 m barrel sauna in untreated larch or thermowood, 2.3 m across, 2.5 m to the top: a 3.2 m hot room with two benches for 7 to 8, a wood stove, a half-moon window and a small porch. Stands on timber cradles and ground screws, no concrete.",
+  "spec": "Typical 5 m barrel sauna in untreated larch or thermowood, 2.4 m across, 2.6 m to the top: a 4.2 m hot room with two benches for 10, a wood stove, a half-moon window and a small porch. Stands on timber cradles and ground screws, no concrete.",
   "facing": "Long side along X. Door, porch and step at -X; half-moon window at +X. Origin: ground, centre of the barrel.",
   "replaces": null,
-  "tris": 7784,
-  "kb": 134.4
+  "tris": 8876,
+  "kb": 165
  },
  {
   "key": "hottub_wood",
