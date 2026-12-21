@@ -194,7 +194,7 @@ export function weather(m) {
 }
 
 /* ---- Vegetation: sprites that turn to face the viewer, at LiDAR positions and heights ---- */
-// `still` ones keep the way they were turned (woodland-edge cards that run along the boundary)
+// `still` ones mostly keep the way they were turned (woodland-edge cards along the boundary), so they don't swing out over the tarmac
 function spriteMaterial(map, cols, rows, tilt, still) {
   const m = new THREE.MeshBasicMaterial({map, alphaTest: .35, side: THREE.DoubleSide});
   m.userData.keepWhole = true;   // plants are kept or dropped by where they are rooted, never sliced at the boundary
@@ -205,7 +205,7 @@ function spriteMaterial(map, cols, rows, tilt, still) {
       .replace('#include <uv_vertex>', `#include <uv_vertex>
  { float c=mod(aSpr.x,${cols}.),r=floor(aSpr.x/${cols}.); float u=aSpr.y>0.?uv.x:1.-uv.x; vMapUv=vec2((c+mix(.004,.996,u))/${cols}.,1.-(r+1.-mix(.003,.997,uv.y))/${rows}.); vShade=aSpr.z; vUp=uv.y; }`)
       .replace('#include <project_vertex>', `
- vec3 ip=instanceMatrix[3].xyz; vec3 to=cameraPosition-ip; vec3 rt=${still ? 'normalize(instanceMatrix[0].xyz)' : 'normalize(vec3(to.z,0.,-to.x)+vec3(1e-5,0.,0.))'}; vec3 vd=normalize(to);
+ vec3 ip=instanceMatrix[3].xyz; vec3 to=cameraPosition-ip; vec3 rt=normalize(vec3(to.z,0.,-to.x)+vec3(1e-5,0.,0.)); ${still ? 'vec3 fx=normalize(instanceMatrix[0].xyz); rt=normalize(mix(fx,dot(rt,fx)<0.?-rt:rt,.3));' : ''} vec3 vd=normalize(to);
  vec3 up=normalize(mix(vec3(0.,1.,0.),${still ? 'vec3(0.,1.,0.)' : 'cross(vd,rt)'},${tilt.toFixed(2)})); if(up.y<0.)up=-up;
  vFace=.5+.5*dot(normalize(to.xz+1e-5),normalize(uSunD.xz+1e-5));   // sunlit when the sun is behind the viewer, in shade against the light
  vec4 mvPosition=viewMatrix*vec4(ip+rt*position.x*length(instanceMatrix[0].xyz)+up*position.y*instanceMatrix[1].y,1.); gl_Position=projectionMatrix*mvPosition;`);

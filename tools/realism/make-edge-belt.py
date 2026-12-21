@@ -63,21 +63,21 @@ for a, b in zip(B, B[1:] + B[:1]):
 
     def wood(s):   # canopy height just outside, or 0 where it is open
         q = [cell(chm, *(a + t * (s + u) - n * d)) for d in (1, 2.5, 4, 5.5, 7) for u in (-2.5, 0, 2.5)]
-        return max(q) if max(q) > 3 and np.mean(q) > 1 else 0.
+        return max(q) if max(q) > 2.5 and np.mean(q) > .6 else 0.
 
     for row, (lo, hi, step) in enumerate(((.35, .8, 2.6), (1.4, 2.3, 3.4))):           # dense cards, two rows deep
         s = rng.uniform(.3, 1.6)
         while s < L:
             h = wood(s); d = rng.uniform(lo, hi); p = a + t * s + n * d
-            H = np.clip(h * rng.uniform(.62, .85), 3.4, 8.5) * (1 if row == 0 else .62)
-            if h and all(free(*(p + t * u * H * .36), .5) for u in (-1, 0, 1)):
+            H = np.clip(h * rng.uniform(.8, 1.05), 4.5, 12) * (1 if row == 0 else .6)
+            if h and all(free(*(p + t * u * min(H * .36, 2.4)), .5) for u in (-1, 0, 1)):
                 thicket.append(r2(*p, H) + [int(rng.integers(3)), round(turn + rng.uniform(-.2, .2), 2)])
             s += step * rng.uniform(.8, 1.2)
     s = rng.uniform(0, 1)
     while s < L:                                                                       # single trees among them
         h = wood(s); p = a + t * s + n * rng.uniform(.5, 3.4)
         if h and free(*p, 1.5) and all(np.hypot(p[0] - q[0], p[1] - q[1]) > 1.1 for q in old['trees'] + belt):
-            H = np.clip(h * rng.uniform(.7, 1.05), 4, 13)
+            H = np.clip(h * rng.uniform(.9, 1.25), 5, 16)
             k = rng.choice([4, 5, 0, 1], p=[.38, .3, .16, .16]) if H > 7 else rng.choice([2, 3, 5], p=[.38, .4, .22])
             belt.append(r2(*p, H) + [int(k)])
         s += rng.uniform(1.1, 2.3)
