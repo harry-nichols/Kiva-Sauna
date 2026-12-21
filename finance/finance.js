@@ -1,13 +1,20 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, ONCE, HOST, SAUNAS, KIT, discount, popup, vision} from './model.js?v=3';
+import {START, SEATS, TEN, FIVE, ONCE, WAGE as PAY, CREW, WOOD, PER_KG, SAUNAS, KIT, discount, popup, vision} from './model.js?v=5';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
+const hours = n => (Math.round(n / 10) * 10).toLocaleString('en-GB');
 const gbp = n => { const r = round(n); return (r < 0 ? '−£' : '£') + Math.abs(r).toLocaleString('en-GB'); };
 const pence = n => '£' + (Number.isInteger(n) ? n : n.toFixed(2));
 const link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const WAGE = link('real Living Wage', 'https://www.livingwage.org.uk/calculating-real-living-wage-london-and-rest-uk-2026');
 const GUIDE = link('Saunista', 'https://saunista.co.uk/start-a-sauna-business'), TYPICAL = link('about a third', 'https://bookasession.org/guides/how-saunas-run-2026');
+
+const FIRE = (l, days, tub) => [
+  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${tub ? 'Four' : 'Two'} stoves over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
+  `Each stove uses about ${WOOD.stove} kg an hour, worked out from ${link('one supplier’s guide', 'https://www.scandinaviansauna.dk/faq/wood-burner-oven')} and ${link('Finnish figures', 'https://www.homesaunatips.com/wood-saunas/')}. The fire pit is put at ${WOOD.fire} kg an hour while open${tub ? `, and the hot tub at ${WOOD.tubHeat} kg to heat (${link('one maker says 15 to 30', 'https://www.skargards.com/uk/customer-service/faq/usage/how-much-wood-do-i-need/')}) plus ${WOOD.tubHold} kg an hour` : ''}.`,
+  `That is about ${l.kg >= 5000 ? `${Math.round(l.kg / 1000)} tonnes` : `${(Math.round(l.kg / 10) * 10).toLocaleString('en-GB')} kg`} of kiln-dried logs, or ${Math.round(l.kg / WOOD.density * 10) / 10} m³, at ${Math.round(PER_KG * 100)}p a kg. That is ${link(`£${WOOD.bag} for a ${WOOD.m3} m³ bag`, 'https://firewoodfund.co.uk/kiln-dried-logs-sale-bristol/')}, delivered to Bristol.`
+];
 
 // key, label, min, max, step, how to show it
 const RUN = [['weekends', 'Weekends', 1, 6, 1, v => v], ['sessions', 'Sessions a day, Saturday and Sunday', 6, 8, 1, v => v], ['fill', 'Places filled', 0, 100, 1, v => v + '%']];
@@ -28,6 +35,7 @@ export function initFinance() {
      <div><span>For Old Sneed Park</span><b id="finfriends"></b></div><div><span id="finleftname"></span><b id="finleft"></b></div></div>
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
+     <p class="fin-note fin-crew" id="fincrew"></p>
      <div id="finrun">
       ${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>
       <h3 class="fin-ticket">Ticket price <output id="finprice"></output></h3>${PRICE.map(slider).join('')}
@@ -66,9 +74,10 @@ export function initFinance() {
     q('#finnotes').innerHTML = [
       `Assumed sauna hire for a weekend: £${TEN} for the ten-seater, and about £${FIVE} for the five-seater, scaled from published hire prices for the two sizes. Neither is a quote.`,
       `Booking more weekends takes off 5% for each extra one, up to 20%${off ? ` (${off}% here)` : ''}. The size of the discount is a guess.`,
-      'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge and some firewood.',
-      `One paid host at the ${WAGE} of £14.10 an hour plus 15%. A second host would add about ${gbp(run.weekends * 2 * (run.sessions * 1.25 + 2.5) * HOST)}.`,
-      'Organising is 5 hours a weekend at £23. If it is done unpaid, take that off.',
+      'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge.',
+      ...FIRE(r.logs, run.weekends * 2, false),
+      'The hire may come with some firewood, which would lower this. It is charged in full here.',
+      `${CREW} volunteers on every shift, plus 5 hours of organising a weekend. Setting up beforehand is extra. Volunteers’ travel and food aren’t counted.`,
       `One-off set-up of ${gbp(ONCE.reduce((t, [, v]) => t + v, 0))}: ${ONCE.map(([n, v]) => `${n.toLowerCase()} £${v}`).join(', ')}.`,
       `A typical UK sauna fills ${TYPICAL} of its places over a year, so 60% is hopeful, though weekends do better.`,
       'Not included: business rates, parking changes, the road noise wall, or any planning or ecology work.'
@@ -93,10 +102,12 @@ export function initFinance() {
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
       `The saunas are bought and wear out over 10 years. The trailer saunas are priced at £21,500 plus VAT for each 8 places (${GUIDE}). A barrel sauna for 6 to 8 is listed at ${link('£5,781 without a stove', 'https://finnmarksauna.com/products/thermo-wood-barrel-sauna-large')}, so £8,000 each allows for the stove, base and delivery.`,
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
-      `Two paid hosts at the ${WAGE} of £14.10 an hour plus 15%, and ${v.manager} hours a week of organising. A third host would add about ${gbp(v.weeks * v.days * (v.sessions * 1.25 + 2.5) * HOST)} a year.`,
+      `${CREW} volunteers on every shift, plus ${v.organising} hours a week of organising. Building the site is extra. Volunteers’ travel and food aren’t counted.`,
+      'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice.',
       `The two food stalls take £${v.foodTakings} a day between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
-      `No set-up cost has a quote. Listed prices behind some of them: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}. Bases, delivery and fitting are guesses on top.`,
-      `Firewood is £20 a day for each sauna and £20 for the hot tub and fire pit. Hot tub water treatment and emptying the toilets are put at ${gbp(v.upkeep)} a year.`,
+      `No set-up cost has a quote. Listed prices behind some of them: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}. Bases, delivery and other materials are guesses on top.`,
+      ...FIRE(r.logs, v.weeks * v.days, true),
+      `Hot tub water treatment and emptying the toilets are put at ${gbp(v.upkeep)} a year.`,
       'Any money left after costs is reinvested in the site, for maintenance and repairs.',
       'Not included: rent, business rates, loan interest and grants.'
     ].map(t => `<li>${t}</li>`).join('');
@@ -107,7 +118,9 @@ export function initFinance() {
     const pop = phase === 'phase1';
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('finrun').hidden = !pop; $('finyear').hidden = pop; $('finkit').hidden = pop;
-    const r = pop ? drawRun() : drawYear(), per = pop ? '' : '<small> a year</small>';
+    const r = pop ? drawRun() : drawYear();
+    $('fincrew').innerHTML = `<b>Relies on volunteers:</b> about ${hours(r.hours)} hours${pop ? '' : ` a year, or ${Math.round(r.hours / r.v.weeks)} each open week`}. Paid at the ${WAGE}, that would cost ${gbp(r.hours * PAY)}.`;
+    const per = pop ? '' : '<small> a year</small>';
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);
     $('finleftname').textContent = r.left < 0 ? 'Costs fall short by' : 'Reinvested in the site';
     $('finleft').textContent = gbp(Math.abs(r.left)); $('finleft').className = r.left < 0 ? 'short' : '';
