@@ -298,7 +298,8 @@ try{if(saved)restore(saved);else{let old=null;try{old=localStorage.getItem(OLD)}
 /* ---- Photoreal 3D map: Google Photorealistic 3D Tiles via Cesium ion (same set-up as the NextMove app) ---- */
 const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
 // Site boundary in local metres (x east, z south), anticlockwise from the north-west corner
-const BOUNDARY=[[-76.2,-116.2],[-74.9,35.8],[-16.8,63.2],[42.9,44.7],[26.4,-12.1],[-24.4,-116.7]];
+// Takes in the Portway, the T-shaped hardstanding, the shed and yard, out to the railway
+const BOUNDARY=[[-105,-125],[-100,40],[-16.8,63.2],[42.9,44.7],[26.4,-12.1],[-24.4,-125]];
 const clipPlanes=(()=>{const c=BOUNDARY.reduce((a,p)=>[a[0]+p[0]/BOUNDARY.length,a[1]+p[1]/BOUNDARY.length],[0,0]);
  return BOUNDARY.map((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];let n=new THREE.Vector3(-(b[1]-a[1]),0,b[0]-a[0]).normalize();
   const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,new THREE.Vector3(a[0],0,a[1]));if(pl.distanceToPoint(new THREE.Vector3(c[0],0,c[1]))<0)pl.negate();return pl})})();
