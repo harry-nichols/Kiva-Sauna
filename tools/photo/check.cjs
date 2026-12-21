@@ -17,6 +17,9 @@ let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok 
   const p = await c.newPage(); p.on('pageerror', e => check(false, 'page error: ' + e.message)); p.on('console', m => { if (/Photo view/.test(m.text())) check(false, m.text()); });
   await p.route(u => !u.href.startsWith('http://localhost'), r => { const m = r.request().url().match(/npm\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/([^?]*)/), f = m && path.join(NM, m[1], m[2]); return f && fs.existsSync(f) ? r.fulfill({path: f, contentType: type(f)}) : r.abort(); });
   await p.route('**/config.js*', r => r.fulfill({body: 'window.KIVA_ION_TOKEN="";', contentType: 'text/javascript'}));
+  // Test browsers have no share sheet: stand in for a phone's
+  if (phone) await p.addInitScript(() => { navigator.canShare = () => true; navigator.share = async d => { window.__shared = {name: d.files[0].name, type: d.files[0].type, size: d.files[0].size, text: d.text}; }; });
+  await c.route('https://gemini.google.com/**', r => r.fulfill({contentType: 'text/html', body: '<textarea autofocus></textarea><script>addEventListener("paste",e=>{window.__got={files:[...e.clipboardData.files].map(f=>f.type),text:e.clipboardData.getData("text/plain")}})</script>'}));
   // The page draws only when asked to, which keeps a computer without a graphics card quick
   await p.goto(`http://localhost:${srv.address().port}/`);
   await p.waitForFunction(() => window.kivaDebug && !document.getElementById('photobtn').hidden, null, {timeout: 60000});
@@ -33,14 +36,22 @@ let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok 
       const g = (a) => [a[0], a[1] + k.heightAt(a[0], a[2]), a[2]]; k.camera.position.set(...g(cam)); k.orbit.target.set(...g(to)); k.camera.lookAt(k.orbit.target); k.camera.updateMatrixWorld(); k.day.set(hour); for (let i = 0; i < 25; i++) k.day.frame(k.orbit.target, k.objects); }, [phase, hour, cam, to]);
     await p.waitForTimeout(700);
     const t = Date.now(), before = await p.evaluate(() => [kivaDebug.renderer.domElement.width, kivaDebug.mapRoot.visible]);
-    const [d] = await Promise.all([p.waitForEvent('download', {timeout: 90000}), p.click('#photobtn')]);
-    const ms = Date.now() - t; await d.saveAs(`${OUT}/${phone ? 'phone' : 'desk'}-${name}.jpg`); await p.waitForSelector('#photo[open]');
+    await p.click('#photobtn'); await p.waitForSelector('#photo[open]', {timeout: 60000}); const ms = Date.now() - t;
+    fs.writeFileSync(`${OUT}/${phone ? 'phone' : 'desk'}-${name}.jpg`, Buffer.from(await p.evaluate(async () => { const b = new Uint8Array(await (await fetch(document.getElementById('photoimg').src)).arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }), 'base64'));
     const r = await p.evaluate(async before => { const i = document.getElementById('photoimg'); await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
       const a = g.getImageData(0, 0, c.width, c.height).data; let pink = 0; for (let k = 0; k < a.length; k += 4) if (a[k] > 180 && a[k + 1] < 60 && a[k + 2] > 180) pink++;
       return {w: c.width, h: c.height, pink, text: await navigator.clipboard.readText(), same: kivaDebug.renderer.domElement.width === before[0] && kivaDebug.mapRoot.visible === before[1]}; }, before);
-    console.log(`\n== ${name}: ${r.w} x ${r.h}, ${ms} ms, ${d.suggestedFilename()}\n${r.text}\n`);
-    check(r.pink === 0, 'no map in the picture'); check(r.same, 'page back as it was'); check(/^Turn the attached/.test(r.text), 'prompt copied');
+    console.log(`\n== ${name}: ${r.w} x ${r.h}, ${ms} ms\n${r.text}\n`);
+    check(r.pink === 0, 'no map in the picture'); check(r.same, 'page back as it was'); check(/^Create a real photograph/.test(r.text), 'prompt copied');
     if (name === SHOTS[0][0]) await p.screenshot({path: `${OUT}/${phone ? 'phone' : 'desk'}-dialog.png`});
+    if (name === SHOTS[0][0]) {   // the way to Gemini, with the prompt changed first
+      await p.evaluate(() => { const t = document.getElementById('phototext'); t.value += ' EDITED'; t.dispatchEvent(new Event('input')); });
+      if (phone) { await p.click('#photogo'); await p.waitForFunction(() => window.__shared); const s = await p.evaluate(() => window.__shared);
+        check(s.type === 'image/jpeg' && s.size > 1e5 && /EDITED$/.test(s.text), 'share sheet gets the picture and prompt: ' + s.name);
+      } else { const [g] = await Promise.all([c.waitForEvent('page'), p.click('#photogo')]); await g.waitForLoadState(); await g.bringToFront(); await g.click('textarea'); await g.keyboard.press('Control+V'); const got = await g.waitForFunction(() => window.__got, null, {timeout: 5000}).then(h => h.jsonValue(), () => null);
+        check(got && got.files.join() === 'image/png' && /EDITED$/.test(got.text), 'one paste gives the picture and prompt'); await g.close(); await p.bringToFront(); }
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#photosave')]); check(/^kiva-.*jpg$/.test(d.suggestedFilename()), 'Save picture: ' + d.suggestedFilename());
+    }
     await p.click('#photoclose');
   }
   await b.close(); srv.close(); console.log(bad ? `${bad} failed` : 'All passed'); process.exit(bad ? 1 : 0);

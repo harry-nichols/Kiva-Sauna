@@ -97,12 +97,13 @@ weekends with sliders; the Vision is a year on fixed assumptions. Everything is 
 
 ## Photo view
 
-**Photo view** (beside Finances) saves a clean 2048-pixel picture of the current view and copies a prompt that asks Google's Gemini app to
-turn it into a realistic photo. The viewer adds both to Gemini by hand, so there is no key, server or cost, and the page sends nothing.
+**Photo view** (beside Finances) takes a clean 2048-pixel picture of the current view and writes a prompt that asks Google's Gemini app to
+turn it into a realistic photo. On a computer both go on the clipboard for one paste; on a phone both go to the share sheet, with the prompt
+copied as well. Where neither works, the picture is downloaded. A website can't fill in Gemini's box itself, and this needs no key, server or cost.
 Everything is in `photo/`:
 
-- `photo.js`: the picture, the prompt and the dialog. The prompt fits the phase, time of day, viewpoint and shape, and counts only the
-  objects that can be seen. `WORDS` holds how each kind of object is described; a kind that is missing uses its name in the Add library.
+- `photo.js`: the picture, the prompt and the dialog. The prompt fits the phase, time of day, viewpoint, lens and shape, and counts only the
+  objects that are easy to see. It also works with a second, real photo of the site as a reference for materials. `WORDS` holds how each kind of object is described; a kind that is missing uses its name in the Add library.
 - `photo.css`: the button and dialog.
 
 Google's terms do not allow its 3D map to be stored or read by a machine, so the map must never be in the picture. The `hide` list in the
