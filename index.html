@@ -361,6 +361,8 @@ $('mapgo').onclick=()=>{const v=$('tok').value.trim();if(!v){$('mapmsg').textCon
 // A token saved in this browser wins; otherwise use the site's built-in token from config.js, if there is one
 {let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}v=v||String(window.KIVA_ION_TOKEN||'');if(v)startTiles(v)}
 
+// For checking the scene from the browser console
+window.kivaDebug={scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
