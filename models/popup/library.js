@@ -3,7 +3,8 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather} from '../realism/realism.js?v=8';
+import {weather} from '../realism/realism.js?v=10';
+import {lamp} from '../realism/daylight.js?v=10';
 import {POPUP_MODELS} from './manifest.js?v=9';
 export {POPUP_MODELS};
 
@@ -41,7 +42,7 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     }};
     loader.load(new URL(m.file + V, BASE).href, gltf => {
       tmpl = gltf.scene;
-      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; weather(o.material); } });
+      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
       for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(tmpl.clone(true))); }
       onLoaded(m.key);
     }, undefined, err => console.warn('Could not load', m.file, err));

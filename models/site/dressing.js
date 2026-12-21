@@ -30,6 +30,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   }
   const group = new THREE.Group();
   group.name = 'Existing site scenery';
+  group.userData.lamps = layout.items.filter(i => i[0] === 'lamp_column').map(i => i.slice(1, 5));   // for the lights at night
   // Follow the 3D map switch like the rest of the LiDAR model
   group.visible = lidarParts[0] ? lidarParts[0].visible : true;
   scene.add(group);

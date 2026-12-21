@@ -14,13 +14,22 @@ tarmac, slab, grass and leaf litter much as a near-infrared photo would. There i
 
 ## Photoreal look
 
-`models/realism/realism.js` sets up the overcast sky light, haze, tone mapping and soft shadows; builds the ground
+`models/realism/realism.js` sets up tone mapping and soft shadows; builds the ground
 material (tarmac, slab, moss, grass, leaf litter, puddles) from the LiDAR masks; puts Harry's flattened photos of the
 real walls on the shed; and plants winter trees at their surveyed positions and heights. Phones (coarse pointers) get
 half-size ground textures, cheaper shading and half the undergrowth, and any device that runs slowly drops its render
 resolution a step. About 3.3 MB in all. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
-in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`, `make-sky.py`,
+in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`,
 `make-plants.py`, `make-planting.py`.
+
+## Time of day
+
+The clock button in the toolbar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
+chosen time is kept in the browser. `models/realism/daylight.js` works out the sun's real position over the site for the
+spring equinox (sunrise about 06:15, sunset about 18:20), and draws the sky, clouds, stars and haze to match. Around
+sunset the festoon bulbs, sauna windows, fire pit and lighting columns come on. Bulbs close together share one real
+light, and only the nearest 8 (4 on phones) light their surroundings, so night costs little more than day. To give a new
+model lights, add it to `KIND` in that file; a GLB material named `glow` lights up by itself.
 
 ## Pop-up models
 
