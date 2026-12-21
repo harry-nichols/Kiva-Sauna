@@ -18,7 +18,7 @@ export async function initRoute({THREE, scene, heightAt, inside, button}) {
     if (i) run += Math.hypot(x - line[i - 1][0], z - line[i - 1][1]);
     for (let k = 0; k <= ACROSS; k++) {
       const f = k / ACROSS - .5, px = x + nx * f * WIDTH, pz = z + nz * f * WIDTH;
-      pos.push(px, heightAt(px, pz) + (inside(px, pz) ? .1 : .4), pz); uv.push(k / ACROSS, run / STEP);
+      pos.push(px, heightAt(px, pz) + (inside(px, pz) ? .1 : .7), pz); uv.push(k / ACROSS, run / STEP);
       if (i && k) { const q = i * (ACROSS + 1) + k; idx.push(q - 1, q - ACROSS - 2, q, q, q - ACROSS - 2, q - ACROSS - 1); }
     }
   });

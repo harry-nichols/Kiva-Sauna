@@ -775,7 +775,7 @@ window.kivaDebug={day,objects,orbit,scene,camera,renderer,get tiles(){return til
  let h=NaN;try{h=parseFloat(localStorage.getItem(TK))}catch(e){}setTime(h>=5&&h<=22?h:14,false)}
 
 /* ---- How the hired trailer saunas would be towed in, in the Pop-up ---- */
-import('./route/route.js?v=1').then(m=>m.initRoute({THREE,scene,heightAt:(x,z)=>heightAt(x,z),inside:insideSite,button:$('routebtn')})).then(r=>{route=r;r.setPhase(phase)}).catch(e=>console.warn('Trailer route did not load',e));
+import('./route/route.js?v=2').then(m=>m.initRoute({THREE,scene,heightAt:(x,z)=>heightAt(x,z),inside:insideSite,button:$('routebtn')})).then(r=>{route=r;r.setPhase(phase)}).catch(e=>console.warn('Trailer route did not load',e));
 
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
 import('./photo/photo.js?v=3').then(m=>m.initPhoto({THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
