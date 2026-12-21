@@ -483,8 +483,9 @@ try{if(saved)restore(saved);else{let old=null;try{old=localStorage.getItem(OLD)}
 /* ---- Photoreal 3D map: Google Photorealistic 3D Tiles via Cesium ion (same set-up as the NextMove app) ---- */
 const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
 // Site boundary in local metres (x east, z south), from Harry's pink line (21 Dec): the parking strip from the Portway verge,
-// round the T arm and the shed yard, back along the south edge. The road, woodland and railway are left to the Google map.
-const BOUNDARY=[[-76.9,-108],[-50.5,-108],[-49,-80],[-47,-50],[-46,-41],[-33,-41],[-20,-28],[2,-18],[24,-9],[32,4],[34,22],[22,27],[-21,35],[-59.1,33],[-66,0],[-72.5,-60]];
+// round the T arm and the shed yard, back along the south edge. North-east of the yard it runs along the railway (just west of the
+// tracks), so the Google trees there are left out whole rather than sliced. The road, woodland and railway are left to the Google map.
+const BOUNDARY=[[-76.9,-108],[-50.5,-108],[-49,-80],[-47,-50],[-46,-41],[-33,-41],[-20,-28],[8.5,-38],[16.5,-23.5],[30.2,2.5],[34,22],[22,27],[-21,35],[-59.1,33],[-66,0],[-72.5,-60]];
 const insideSite=(x,z)=>{let c=false;for(let i=0,j=BOUNDARY.length-1;i<BOUNDARY.length;j=i++){const [a,b]=BOUNDARY[i],[d,e]=BOUNDARY[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
 // The boundary is not convex, so clipping planes can't trace it. Every clipped material keeps one dummy plane (to get vClipPosition)
 // and this shader test does the work: tiles (clipIntersection) drop what is inside, our model drops what is outside.
