@@ -3,6 +3,7 @@
 import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';
 import {foodModels} from './food.mjs';
+import {ecoModels} from './eco.mjs';
 import {RealModel} from './real.mjs';
 import {Model, THREE, rand, roundedRect} from './kit.mjs';
 import fs from 'node:fs';
@@ -82,6 +83,12 @@ const FACING = {
  "beanbag": "Round. Origin: ground, centre.",
  "rug": "2.3 m along X, 1.6 m along Z. Origin: ground, centre.",
  "checkin_desk": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
+ "barrel_sauna": "Long side along X. Door, porch and step at -X; half-moon window at +X. Origin: ground, centre of the barrel.",
+ "hottub_wood": "Tub toward -X with its step at -X; stove and flue at +X. Origin: ground, 0.2 m from the tub's centre toward the stove.",
+ "eco_stall_coffee": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
+ "eco_stall_taco": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
+ "snug": "Long side along X. Glazed door, windows and covered deck face +Z; side window at +X. Origin: ground, centre of the walls.",
+ "compost_loo": "Doors and landing face +Z; the ramp runs along the +X side from behind. Origin: ground, centre of the walls.",
  "coffee_truck": "Long side along X, cab at +X. Serving hatch faces +Z. Origin: ground, centre of the truck without the open flap.",
  "taco_trailer": "Long side along X, drawbar at +X, door at -X. Serving hatch faces +Z. Origin: ground, middle of body + drawbar.",
  "parasol": "Round. Origin: ground, at the pole.",
@@ -608,6 +615,7 @@ function booths(m, n) {
 
 /* ---------- 8d. Check-in desk and food area ---------- */
 await foodModels(real, save);
+await ecoModels(real, save, stepBox);
 
 /* ---------- 9. Vehicles ---------- */
 // Bodies are lofted from cross-sections every 5 cm along the length, so they taper in plan, have a narrower

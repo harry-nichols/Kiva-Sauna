@@ -62,5 +62,50 @@ export const PEOPLE = [
   "replaces": null,
   "tris": 14218,
   "kb": 198.9
+ },
+ {
+  "key": "person_lite",
+  "n": "Person, lighter",
+  "s": "mixed adults",
+  "facing": "Faces +Z. Origin: ground, between the feet.",
+  "spec": "Eight different adults standing or walking in winter coats, dry robes and a bathrobe, 1.65 to 1.8 m tall. The same figures with about a third of the detail, for layouts with many people.",
+  "files": [
+   "person_a_lite.glb",
+   "person_b_lite.glb",
+   "person_c_lite.glb",
+   "person_d_lite.glb",
+   "person_e_lite.glb",
+   "person_f_lite.glb",
+   "person_g_lite.glb",
+   "person_h_lite.glb"
+  ],
+  "size": [
+   0.6,
+   1.74,
+   0.78
+  ],
+  "replaces": null,
+  "tris": 4809,
+  "kb": 812.7
+ },
+ {
+  "key": "person_seated_lite",
+  "n": "Person, seated, lighter",
+  "s": "mixed adults",
+  "facing": "Faces +Z. Origin: ground, centre of the seat. Suits seats 0.4 to 0.45 m high.",
+  "spec": "Three different adults sitting, one with a mug. The same figures with about a third of the detail, for layouts with many people.",
+  "files": [
+   "person_sit_a_lite.glb",
+   "person_sit_b_lite.glb",
+   "person_sit_c_lite.glb"
+  ],
+  "size": [
+   0.65,
+   1.3,
+   0.84
+  ],
+  "replaces": null,
+  "tris": 4887,
+  "kb": 270.7
  }
 ];

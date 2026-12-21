@@ -52,17 +52,56 @@ const core=[...canopyDeck,...canopyLights,...seating,...tubs,...saunas,...shower
 const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byFire=a=>sit(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
 const everyone=[P(-14.6,2.35,H-.4),W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),P(1.8,0.1,PI),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
 const people1=[...everyone,P(-20.8,-1.4,H),P(2.8,0.3,H),P(-10.9,-1.6,H),P(6.6,3.6,H),sit(-2.35,5.1,-H),byFire(5.95)];
-const people2=[...everyone,P(-10.5,-8.0,PI),P(-9.6,-7.6,PI),P(-4.7,-8.0,PI),sit(-10.4,-6.18),sit(-3.6,-4.82,PI),P(-11.9,-3.2,H)];
+// ---------- Phase 2, the eco Vision for 30 guests (Harry, 21 Dec 22:12) ----------
+// Four saunas face one another across a small court, COURT, 3.6 m across: the hired Black (5) on the level slab to the north, the Blue (10) on the
+// level strip to the south, and two 8-seat barrel saunas east and west on timber cradles and ground screws, which cope with the gentle bank there.
+// 5 + 10 + 8 + 8 = 31 seats. It only fits here: the trees and willow wall are to the west and the bramble LIMIT to the east, 13.3 m apart.
+const COURT=[2.2,14.2],CR=1.8;
+const saunas2=[W('sauna_black',2.6,COURT[1]-CR-3.365,H),W('sauna_blue',1.45,COURT[1]+CR+3.865,-H),
+ W('barrel_sauna',COURT[0]+CR+2.0,14.25,-.12),W('barrel_sauna',COURT[0]-CR-2.0,14.0,PI+.12)];
+// A third plunge tub under the veranda (all three moved up to clear the doorway), and the wood-fired hot tub (5) in the pocket between the Black sauna,
+// the east barrel and the showers: open sky for the flue, logs beside it. The fire circle keeps four chairs; the fifth would sit against the Black sauna.
+const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',6.7,9.4,.25),W('woodstore',6.1,6.95),W('bench',5.9,11.5,.3)];
+const fire2=[W('firepit',...C),...[2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI))];
+// Behind the shed (the graffiti side) the yard becomes a small court: the coffee stall on the north side and the taco stall on the east, both reclaimed
+// timber with green roofs in place of the truck and trailer; the Snug, a small warm cabin, on the west side facing them; tables in the middle.
+// Three more changing booths and the composting toilets stand south of the Snug, by the way in from the gate path.
+// The way in from the car park boardwalk is the gap between the end of the willow wall and the coffee stall.
+const yard2=[W('snug',-13.6,-8.7,H),W('changing3',-15.55,-3.0,H),W('compost_loo',-11.6,-3.4),W('eco_stall_coffee',-4.65,-10.0),W('eco_stall_taco',0.1,-7.2,-H),
+ W('menu_board',-7.3,-7.4),W('bin',-7.6,-10.6),...[-8.6,-6.2,-3.8].flatMap(x=>[W('table',x,-4.7)]),W('bikerack',-8.7,-1.6),W('bike',-8.7,-2.1),W('bike',-8.7,-1.1,PI)];
+// Until the road noise thread's curved wall arrives (tools/layout/willow-wall.cjs), the old line, without its last piece, which stood where the west barrel is.
+const wall2=[...run([[-8.4,-12.5],[-16.4,-12.5],[-16.4,-.4],[-12.7,1.35]]),...run([[-8.8,6.45],[-4.95,7.4],[-4.2,11.3]])];
+// 50 people (Harry, 21 Dec 22:14): 30 from the session under way, and 20 arriving from the car park for the changeover. Lighter figures keep phones quick.
+const Q=(x,z,r=0)=>W('person_lite',x,z,r),qs=(x,z,r=0)=>W('person_seated_lite',x,z,r),qFire=a=>qs(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
+const session=[
+ Q(1.7,13.6,H),Q(2.9,14.9,-2.2),Q(1.9,15.0,2.6),Q(3.0,13.4,-.6),               // in the court between rounds
+ Q(4.5,8.3,H),Q(8.0,11.3,PI+.5),Q(7.2,11.5,PI),qs(5.9,11.5,PI+.3),                 // by the hot tub
+ Q(2.0,3.6),Q(4.0,3.6),Q(6.0,3.7,.3),Q(7.3,5.3,H),                                // plunge tubs and showers
+ qFire(2.5),qFire(3.6),qFire(5.95),Q(-0.3,6.6,PI+.6),                             // round the fire
+ qs(-4.85,5.1,H),qs(-2.35,5.1,-H),Q(-6.6,4.9,H),                                  // under the veranda
+ Q(1.8,0.1,PI),Q(2.8,0.3,H),Q(0.9,0.3,.4),                                      // tea and the cosy corner inside
+ Q(-10.0,-7.3,-H),Q(-9.7,-9.3,-H+.5),Q(-14.3,-3.0,-H),                            // at the Snug and the changing booths
+ Q(-4.8,-7.2,PI),Q(-3.0,-7.0,H),qs(-8.6,-5.38),qs(-6.2,-4.02,PI),qs(-3.8,-5.38)];  // coffee, tacos and the tables
+const arriving=[
+ ['person_lite',-58.5,-62,0],['person_lite',-57.6,-52.5,.2],['person_lite',-58.6,-51.8,0],['person_lite',-55,-41,.5],['person_lite',-48.5,-28.5,H],['person_lite',-47.4,-27.6,H],
+ ['person_lite',-41,-28,H],['person_lite',-36.5,-27.6,H],['person_lite',-35.6,-28.6,H],['person_lite',-29.5,-26.5,H-.3],['person_lite',-25.6,-24.2,H-.4],
+ ['person_lite',-22.3,-20.3,2.07],['person_lite',-20.6,-17.2,2.07],['person_lite',-18.9,-14.0,2.07],
+ Q(-12.6,-13.6,H),Q(-9.9,-13.5,H),Q(-7.6,-12.6,.6),Q(-7.8,-9.4,0),Q(-9.6,0.7,.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
+const people2=[...session,...arriving,W('person_host',-2.6,-2.25)];
+// 30 cars on the paved area (Harry): 12 on the T-arm in two rows with a 6 m aisle, and 18 nose-in along the west edge of the strip.
+// The east side of the strip stays clear to drive and walk; the boardwalk's foot stays clear at the east end of the arm.
+const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45.8,-43.2,-40.6,-38,-35.4,-32.8],-22.7,-H),
+ ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
 const p1=[...core,signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior];
 const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
-const p2=[...core,W('planter',-2.6,6.6),...food,...bikesYard,...wall,W('tree',3.6,21.6),W('tree',-6.5,22),
- signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),
- ...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H,['car','car','car','car','van']),...bays([-46.8,-44,-41.2,-38.4,-35.6,-32.8],-24.6,-H),
- ...people2,...interior];
+const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...wall2,
+ signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),...cars2,...people2,...interior];
 // woodchip areas, shed-local
 // Kept close: the strip between canopy and saunas, and the fire circle. The saunas stand on the slab itself.
 const front=[[-4.6,5.8],[-4.5,8.2],[-4,11.4],[-2.6,12],[-1.6,10.6],[0.4,10.4],[1.6,9.4],[2,7.7],[8.7,7.4],[8.6,6.2],[7.7,6.3],[7.6,4.3],[6.7,4.3],[6.6,5.8]];
-const chip={phase1:front,phase2:front};
+// Phase 2 adds the court and the hot tub pocket, all inside the saunas.
+const front2=[[-4.6,5.8],[-4.5,8.2],[-4,11.4],[-2.6,12],[-0.2,12.4],[-0.2,16.2],[3.7,16.2],[3.7,12.4],[8.9,12.3],[8.7,7.4],[8.6,6.2],[7.7,6.3],[7.6,4.3],[6.7,4.3],[6.6,5.8]];
+const chip={phase1:front,phase2:front2};
 // Edge of the trees south-west of the canopy, and the 1.5 m wide gate path (site metres, from the LiDAR): keep both clear.
 const WOOD=[[-20,4.1],[-18,3.1],[-16,4.8],[-14,5.4],[-12,5.2],[-10,5.6],[-8,6],[-6,7.2],[-4,7.2],[-2,8.4],[0,10.6],[2,15.4],[2,30],[-20,30]];
 const GATE=[[-6.4,5.4],[-10,4.5],[-14,4],[-17.5,2.6],[-20.5,2.3],[-24.3,3.7],[-29.5,5.6],[-33,8.2],[-39,12.2],[-46,13.3],[-50.2,11.8]];
@@ -76,7 +115,8 @@ Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table
 for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
 SZ.earthwall=[4,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
-SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
+SZ.barrel_sauna=[4.57,2.35,-.285,0];SZ.hottub_wood=[3.21,2.0,-.1,0];SZ.eco_stall_coffee=SZ.eco_stall_taco=[4.74,3.97,0,.26];SZ.snug=[6.76,5.32,0,.4];SZ.compost_loo=[3.72,5.1,0,1.3];
+SZ.person_lite=SZ.person;SZ.person_seated_lite=SZ.person_seated;SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
 const rect=([k,x,z,r=0])=>{const [w,d,ox,oz]=SZ[k];const cr=Math.cos(r),sr=Math.sin(r);const cx=x+ox*cr+oz*sr,cz=z-ox*sr+oz*cr;
  return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[cx+a*cr+b*sr,cz-a*sr+b*cr])};
 const sq=(x,z,h,r=0)=>{const cr=Math.cos(r),sr=Math.sin(r);return [[-h,-h],[h,-h],[h,h],[-h,h]].map(([a,b])=>[x+a*cr+b*sr,z-a*sr+b*cr])};
@@ -98,21 +138,21 @@ const keepClear={'the way in':[[Math.max(L,-3.5),-0.5,Rt,2.65]],'the check-in sp
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
 const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
-const PPL=new Set(['person','person_seated','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
+const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
 function check(name,L){const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
  const tag=s=>`${s.k}@${toLocal(s.o[1],s.o[2]).map(v=>v.toFixed(1))}`;
  for(let a=0;a<plats.length;a++)for(let b=a+1;b<plats.length;b++)if(sat(plats[a].P,plats[b].P))out.push(`platforms overlap: ${tag(plats[a])} / ${tag(plats[b])}`);
- for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k==='earthwall'&&things[b].k==='earthwall')&&!(things[a].k!==things[b].k&&([things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')||[things[a].k,things[b].k].every(k=>k==='table'||k==='parasol')||[things[a].k,things[b].k].includes('person_seated')&&[things[a].k,things[b].k].some(k=>k==='chair'||k==='table'))))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
+ for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k==='earthwall'&&things[b].k==='earthwall')&&!(things[a].k!==things[b].k&&([things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')||[things[a].k,things[b].k].every(k=>k==='table'||k==='parasol')||[things[a].k,things[b].k].some(k=>k.startsWith('person_seated'))&&[things[a].k,things[b].k].some(k=>k==='chair'||k==='table'||k==='bench'))))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
  for(const t of things){const on=t.P.map(p=>plats.some(q=>inPoly(p,q.P)));const touching=plats.some(q=>sat(t.P,q.P));
-  if(touching&&!on.every(Boolean)&&!['person','person_seated','person_host','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
+  if(touching&&!on.every(Boolean)&&!['person','person_seated','person_lite','person_seated_lite','person_host','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
  const toilet=boxL(HL+.05,0.9,HL+1.8,2.9);for(const s2 of solids)if(!PLAT.has(s2.k)&&sat(s2.P,toilet))out.push(`blocks the toilet door: ${tag(s2)}`);
  items.forEach(it=>{if((it.P||[]).some(p=>{const [x,z]=toLocal(...p);return x>LIMIT(x,z)+.02}))out.push(`past the eastern limit: ${tag(it)}`)});
  items.forEach(it=>{if(!it.P)return;const M=it.P.flatMap((p,i)=>{const q=it.P[(i+1)%4];return[p,[(p[0]+q[0])/2,(p[1]+q[1])/2]]}).concat([it.o.slice(1,3)]);
   if(!['tree','festoon_bay','deck'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
-  if(!['person','person_seated','boardwalk','deck','festoon_bay'].includes(it.k)&&M.some(p=>toPath(...p)<.75))out.push(`on the gate path: ${tag(it)}`)});
+  if(!['person','person_seated','person_lite','person_seated_lite','boardwalk','deck','festoon_bay'].includes(it.k)&&M.some(p=>toPath(...p)<.75))out.push(`on the gate path: ${tag(it)}`)});
  for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&!PPL.has(s2.k)){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
   if(!PLAT.has(s2.k))posts.forEach(p=>{if(sat(s2.P,p))out.push(`hits a canopy post: ${tag(s2)}`)});
@@ -127,4 +167,5 @@ const bad=check('phase1',p1)+check('phase2',p2);
 const cw=p=>p.map(([x,z])=>W('',x,z).slice(1,3));
 fs.writeFileSync(path.join(__dirname,'defaults.txt'),' phase1:'+JSON.stringify(p1)+',\n phase2:'+JSON.stringify(p2));
 fs.writeFileSync(path.join(__dirname,'chip.txt'),JSON.stringify({phase1:cw(chip.phase1),phase2:cw(chip.phase2)}));
+if(process.env.DUMP)fs.writeFileSync(process.env.DUMP,JSON.stringify(p2.filter(o=>SZ[o[0]]).map(o=>({k:o[0],p:rect(o).map(p=>toLocal(...p))}))));
 process.exitCode=bad?1:0;
