@@ -65,3 +65,7 @@ screens in the layout. Everything is in `noise/`:
   along the road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
 - `noise.js`, `noise.css`: the heatmap and the panel, including the ready-made screens to try.
+
+## Labels
+
+Floating labels (`labels.js`) point at features of the site with a thin line and a dot. Add one from the "…" menu, tap it to rename, move, raise, lower or delete it, and hide or show them all from the same menu. Labels belong to the site rather than to a phase, are kept in the browser, and are included in Copy layout. The toilet door on the shed's east gable is set by `TOILET_DOOR` in `index.html`.

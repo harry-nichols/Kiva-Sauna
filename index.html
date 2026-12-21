@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=6">
+<link rel="stylesheet" href="ui.css?v=8">
 <link rel="stylesheet" href="noise/noise.css?v=2">
 </head>
 <body>
@@ -26,6 +26,10 @@
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></symbol>
  <symbol id="i-noise" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.3a1.5 1.5 0 0 1 1.1.45l6.6 6.6a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0l-6.65-6.6A1.5 1.5 0 0 1 4 11.8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5s9.5 6.5 9.5 6.5S18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -72,6 +76,9 @@
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
  <button id="earlier" style="display:none" title="Swap back to the layout this browser had saved before the site's layouts were updated"><svg><use href="#i-load"/></svg>Restore my earlier layout</button>
+ <hr>
+ <button id="labadd"><svg><use href="#i-tag"/></svg>Add a label</button>
+ <button id="labtoggle"><svg><use href="#i-eye"/></svg>Hide labels</button>
 </div>
 
 <div id="time" class="glass" popover>
@@ -108,6 +115,17 @@
  </div>
 </section>
 
+<section id="labedit" class="glass" hidden>
+ <input id="labtext" type="text" maxlength="60" placeholder="Label" aria-label="Label text" autocomplete="off">
+ <div class="acts">
+  <button id="labup" class="ghost icon" title="Raise the label"><svg><use href="#i-up"/></svg></button>
+  <button id="labdown" class="ghost icon" title="Lower the label"><svg><use href="#i-down"/></svg></button>
+  <button id="labmove" class="ghost" title="Tap a new spot for the dot"><svg><use href="#i-move"/></svg><span>Move</span></button>
+  <button id="labdel" class="ghost danger" title="Delete this label"><svg><use href="#i-bin"/></svg><span>Delete</span></button>
+  <button id="labdone" class="on">Done</button>
+ </div>
+</section>
+<div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
 <div id="attr"></div>
 <div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there.</div>
 
@@ -129,10 +147,11 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=13';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=12';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=12';
-import {registerScreens} from './noise/screens.js?v=4';
+import {initLabels} from './labels.js?v=1';
+import {registerPopupModels} from './models/popup/library.js?v=14';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=13';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=13';
+import {registerScreens} from './noise/screens.js?v=5';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -189,7 +208,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=12').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=13').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -413,7 +432,7 @@ const DEFAULTS={
 };
 let phase='phase1';const layouts={};
 const snap=()=>objects.filter(o=>LIB[o.userData.kind]).map(o=>({id:o.userData.id,kind:o.userData.kind,x:+o.position.x.toFixed(2),z:+o.position.z.toFixed(2),r:+o.rotation.y.toFixed(3),s:o.scale.toArray().map(n=>+n.toFixed(3))}));
-const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()}});
+const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()},labels:window.kivaLabels?.get()});
 // Only phases the viewer has changed are saved. An untouched phase always follows the site's current layout, so updating
 // the layouts here never overwrites someone's own arrangement and needs no change of storage key.
 const untouched=(k,list)=>{const d=DEFAULTS[k];return !!d&&Array.isArray(list)&&list.length===d.length&&list.every((o,i)=>{const [kind,x,z,r=0]=d[i];
@@ -456,7 +475,7 @@ const fromDefault=k=>DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
 function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
  document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));persist()}
 $('phases').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!==phase)setPhase(b.dataset.p)});
-function restore(txt){const d=JSON.parse(txt);
+function restore(txt){const d=JSON.parse(txt);if(d&&Array.isArray(d.labels))window.kivaLabels?.set(d.labels);
  if(d&&d.v===2&&d.layouts){for(const k in DEFAULTS)if(Array.isArray(d.layouts[k]))layouts[k]=d.layouts[k];const p=d.phase in DEFAULTS?d.phase:phase;phase=p;show(layouts[p]??fromDefault(p));document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));persist();return}
  if(!d||!Array.isArray(d.objects))throw new Error('Not a layout');show(d.objects);persist()}
 const dlg=$('dlg');
@@ -550,7 +569,7 @@ async function startTiles(token){
   t.registerPlugin(new P.TileCompressionPlugin());t.registerPlugin(new P.UnloadTilesPlugin());t.registerPlugin(new P.TilesFadePlugin());
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
-  t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.FrontSide;o.material.toneMapped=false}}));
+  t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.DoubleSide;o.material.toneMapped=false}}));
   t.addEventListener('load-error',()=>{mapNote='Some map tiles did not load. Check the token, or open the website version of this page.';
    // A token pasted into this browser earlier may be out of date: fall back once to the site's own token
    const site=String(window.KIVA_ION_TOKEN||'');if(!t.root){if(!tokenRetry&&site&&token!==site){tokenRetry=true;try{localStorage.removeItem(TOKEN)}catch(e){}startTiles(site)}else setPhotoreal(false)}});
@@ -570,6 +589,20 @@ try{localStorage.removeItem(TOKEN)}catch(e){}
 const savedToken=()=>String(window.KIVA_ION_TOKEN||'');
 // Show the surrounding 3D map as context from the start when the site has a token
 if(savedToken())startTiles(savedToken());
+
+/* ---- Toilet door and floating labels (labels.js) ---- */
+// The toilet is entered from the east gable end, at the canopy side. To move the door, change these two numbers:
+// end = 1 for the east gable or -1 for the west; along = metres from the middle of the gable towards the canopy (south) side.
+const TOILET_DOOR={end:1,along:SHED.W/2-.85};
+const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
+{const frame=M(0x2f2a25),leaf=M(0x5c6b5a,.7);
+ [[.06,2.06,-.48,1.03],[.06,2.06,.48,1.03],[1.02,.06,0,2.06]].forEach(([w,h,x,y])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.08),frame);b.position.set(x,y,0);b.castShadow=true;toiletDoor.add(b)});
+ const d=new THREE.Mesh(new THREE.BoxGeometry(.9,2,.05),leaf);d.position.set(0,1,0);toiletDoor.add(d);
+ const k=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),M(0xb9c0c6,.3));k.position.set(.34,1,.05);toiletDoor.add(k);
+ const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,P,.5),M(0x7d7a73,.95));st.position.set(0,-P/2,.25);st.receiveShadow=true;toiletDoor.add(st);
+ toiletDoor.position.set(TOILET_DOOR.end*(SHED.L/2+.04),P,TOILET_DOOR.along);toiletDoor.rotation.y=TOILET_DOOR.end*Math.PI/2;shed.add(toiletDoor)}
+{scene.updateMatrixWorld(true);const p=toiletDoor.localToWorld(new THREE.Vector3(0,2.1,.05));
+ window.kivaLabels=initLabels({THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),defaults:[{text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6}]})}
 
 // For checking the scene from the browser console
 window.kivaDebug={day,objects,orbit,scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};

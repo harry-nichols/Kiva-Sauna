@@ -1,9 +1,9 @@
 // Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
 // winter vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
-import {DAY, unlit} from './daylight.js?v=12';
+import {DAY, unlit} from './daylight.js?v=13';
 
-const url = f => new URL(f + '?v=12', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=13', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
 const loader = new THREE.TextureLoader();
@@ -241,13 +241,13 @@ function planter(group, heightAt, TILE = 40) {
     const tiles = new Map();
     rows.forEach(r => { const k = Math.floor(r[0] / TILE) + ',' + Math.floor(r[1] / TILE); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(r); });
     for (const list of tiles.values()) {
-      const g = quad.clone(), a = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(g, mat, list.length);
+      const g = quad.clone(), spr = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(g, mat, list.length);
       list.forEach(([x, z, h, k, y], i) => {
-        const s = h / top[k], v = R();
-        M.makeScale(s * aspect * (.85 + v * .3), s, 1); M.setPosition(x, (y ?? heightAt(x, z)) - .04 * h - .02, z); im.setMatrixAt(i, M);
-        a.set([k, R() - .5, .78 + R() * .42], i * 3);
+        const s = h / top[k], v = R(), a = typeof aspect === 'function' ? aspect(k) : aspect;
+        M.makeScale(s * a * (.85 + v * .3), s, 1); M.setPosition(x, (y ?? heightAt(x, z)) - .04 * h - .02, z); im.setMatrixAt(i, M);
+        spr.set([k, R() - .5, .78 + R() * .42], i * 3);
       });
-      g.setAttribute('aSpr', new THREE.InstancedBufferAttribute(a, 3));
+      g.setAttribute('aSpr', new THREE.InstancedBufferAttribute(spr, 3));
       im.computeBoundingSphere(); im.boundingSphere.radius += 6; im.raycast = () => {};
       if (shadow) { im.castShadow = true; im.customDepthMaterial = shadow; }
       group.add(im);
@@ -260,10 +260,13 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   const group = new THREE.Group(); group.name = 'Winter vegetation'; group.visible = visible(); scene.add(group); parts.push(group);
   const batch = planter(group, heightAt), inside = within(boundary), rooted = l => l.filter(p => inside(p[0], p[1]));
   const trees = tex('trees.webp'), plants = tex('plants.webp');
-  const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 2, .5); tm.color.setScalar(.95); pm.color.setScalar(1);
+  const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 3, .5); tm.color.setScalar(.95); pm.color.setScalar(1);
   batch(rooted(plan.trees), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
-  batch(rooted(plan.under).filter((_, i) => !LIGHT || i % 2), pm, 1, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 2));
-  batch(rooted(await tufts(heightAt)), pm, 1, tops.plants);
+  // Two drawings of each common plant, picked at random, and bramble spread wider than it is tall
+  const twin = {0: 8, 1: 9, 7: 10, 4: 11}, wide = k => k < 2 || k > 6 && k < 11 ? 1.35 : 1;
+  const mixed = rows => rows.map(([x, z, h, k]) => [x, z, h, twin[k] && R() < (k === 4 ? .3 : .5) ? twin[k] : k]);
+  batch(mixed(rooted(plan.under)).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 3));
+  batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);
   return group;
 }
 
@@ -306,7 +309,7 @@ export async function surroundings({group, heightAt, boundary, planes}) {
 // A plant that can be placed and moved like any other object: three crossed cards from the sprite sheets
 const cards = {};
 export function standingPlant(kind, h, w) {
-  const [file, cols, rows, cell, top] = kind === 'birch' ? ['trees.webp', 6, 1, 0, .984] : ['plants.webp', 4, 2, 0, .867];
+  const [file, cols, rows, cell, top] = kind === 'birch' ? ['trees.webp', 6, 1, 0, .984] : ['plants.webp', 4, 3, 0, .8];
   cards[kind] ??= unlit(new THREE.MeshBasicMaterial({map: tex(file), alphaTest: .3, side: THREE.DoubleSide}));
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
