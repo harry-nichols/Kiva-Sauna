@@ -154,7 +154,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {registerPopupModels} from './models/popup/library.js?v=21';
 import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=20';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
-import {openShed} from './models/site/shed-inside.js?v=1';
+import {openShed} from './models/site/shed-inside.js?v=2';
 import {registerScreens} from './noise/screens.js?v=10';
 {
 const $=id=>document.getElementById(id);
@@ -224,7 +224,7 @@ const timber=M(0x8b7a66),roof=M(0x8f9599,.6),post=M(0x6b4f35),tarmac=M(0x4b4f52,
 // From Environment Agency LiDAR: main shed about 13 x 5.5 m, roof about 3.4 m, canopy about 2.5 m on the south side, turned about 20 degrees from east-west.
 const SHED={L:13,W:5.5,eave:2.9};
 // The open doorway on the canopy side: middle (metres east of the shed's centre), clear width and height. Move or resize it here.
-const DOORWAY={x:-1.4,w:5.2,h:2.05};
+const DOORWAY={x:-3.15,w:6.3,h:2.05};
 site.rotation.y=THREE.MathUtils.degToRad(20);
 // Shed detail from Harry's site photos: weathered vertical timber boards, dark plinth, low-pitch corrugated roof with rooflights,
 // pale sliding door panels under the canopy
