@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "textures": "python3 mktex.py",
-    "build": "node models.mjs ../../models/popup"
+    "build": "node models.mjs ../../models/popup",
+    "people": "node people.mjs node_modules/ara3d-data/assets ../../models/popup"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
     "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
     "three": "0.187.0",
     "three-mesh-bvh": "^0.10.1"
   }

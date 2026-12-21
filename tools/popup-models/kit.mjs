@@ -70,6 +70,7 @@ export class Model {
       const mat = doc.createMaterial(key).setBaseColorFactor([c.r, c.g, c.b, o.opacity ?? 1])
         .setRoughnessFactor(o.roughness ?? .85).setMetallicFactor(o.metalness ?? 0).setDoubleSided(!!o.doubleSide);
       if (o.opacity != null && o.opacity < 1) mat.setAlphaMode('BLEND');
+      if (o.alphaTest) mat.setAlphaMode('MASK').setAlphaCutoff(o.alphaTest);
       if (o.emissive != null) { const e = new THREE.Color(o.emissive); mat.setEmissiveFactor([e.r, e.g, e.b]);
         if (o.emissiveStrength) mat.setExtension('KHR_materials_emissive_strength', doc.createExtension(KHRMaterialsEmissiveStrength).createEmissiveStrength().setEmissiveStrength(o.emissiveStrength)); }
       const prim = doc.createPrimitive().setMaterial(mat)
@@ -80,7 +81,8 @@ export class Model {
         prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(g.attributes.uv.array)).setBuffer(buf));
       }
       if (o.map) {
-        if (!texCache.has(o.map)) texCache.set(o.map, doc.createTexture(o.map).setImage(fs.readFileSync(o.map)).setMimeType(o.map.endsWith('.png') ? 'image/png' : 'image/jpeg'));
+        if (!texCache.has(o.map)) texCache.set(o.map, doc.createTexture(o.map).setImage(fs.readFileSync(o.map)).setMimeType(o.map.endsWith('.png') ? 'image/png' : o.map.endsWith('.webp') ? 'image/webp' : 'image/jpeg'));
+        if (o.map.endsWith('.webp')) doc.createExtension(EXTTextureWebP).setRequired(true);
         mat.setBaseColorTexture(texCache.get(o.map));
         prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(g.attributes.uv.array).map((v, i) => i % 2 ? 1 - v : v)).setBuffer(buf));
       }
@@ -96,7 +98,7 @@ export class Model {
     return fs.statSync(file).size;
   }
 }
-import {KHRMaterialsEmissiveStrength} from '@gltf-transform/extensions';
+import {KHRMaterialsEmissiveStrength, EXTTextureWebP} from '@gltf-transform/extensions';
 
 // shared helpers
 export const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(42);
