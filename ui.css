@@ -63,9 +63,9 @@ h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap}h1 small i{font-s
 #menu hr{border:0;border-top:1px solid var(--line);margin:5px 8px}
 
 /* Object library */
-#lib{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar)*2 + 20px);width:328px;max-height:calc(100dvh - var(--st) - var(--sb) - var(--gap)*2 - var(--bar)*2 - 20px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.985);transform-origin:top left;transition:opacity .18s,transform .22s cubic-bezier(.3,.7,.2,1),visibility 0s .22s}
+#lib{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar)*2 + 20px);width:328px;max-height:calc(100dvh - var(--st) - var(--sb) - var(--gap)*2 - var(--bar)*2 - 20px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px;display:grid;grid-template-columns:1fr;gap:1px;align-content:start;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.985);transform-origin:top left;transition:opacity .18s,transform .22s cubic-bezier(.3,.7,.2,1),visibility 0s .22s}
 .lib-open #lib{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.libhead{grid-column:1/-1;position:sticky;top:0;z-index:1;background:var(--solid);padding:14px 2px 4px;display:grid;gap:10px}
+.libhead{grid-column:1/-1;position:sticky;top:0;z-index:1;background:var(--solid);padding:14px 2px 8px;display:grid;gap:10px}
 .libtitle{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
 #lib h2,dialog h2{font:400 24px/1.1 var(--serif);letter-spacing:.005em}
 .grab{display:none}
@@ -75,10 +75,11 @@ h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap}h1 small i{font-s
 .search input::-webkit-search-cancel-button{display:none}
 .search:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
 #libnone{color:var(--mute);font-size:13px;padding:10px 6px}
-#lib button[data-k]{height:auto;min-height:68px;border-radius:15px;background:var(--fill);padding:12px 13px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;text-align:left;white-space:normal;font:500 13.5px/1.2 var(--sans)}
-#lib button[data-k] span{font:400 11.5px/1 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
-@media(hover:hover){#lib button[data-k]:hover{background:var(--fill2)}}
-#lib>label{grid-column:1/-1;position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:2px!important;border:1px dashed var(--fill2);border-radius:15px;color:var(--mute);font:500 13px var(--sans)!important;cursor:pointer;transition:background .16s}
+#lib button[data-k]{height:auto;min-height:46px;border-radius:12px;padding:8px 12px;justify-content:space-between;gap:14px;text-align:left;white-space:normal;font:500 14px/1.25 var(--sans)}
+#lib button[data-k] span{flex:none;font:400 12px/1 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(hover:hover){#lib button[data-k]:hover{background:var(--fill)}}
+#lib button[data-k]:active{background:var(--fill2)}
+#lib>label{grid-column:1/-1;margin-top:8px!important;position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border:1px dashed var(--fill2);border-radius:15px;color:var(--mute);font:500 13px var(--sans)!important;cursor:pointer;transition:background .16s}
 #lib>label:hover{background:var(--fill)}
 #lib>label input{position:absolute;inset:0;opacity:0;width:100%!important;cursor:pointer}
 #scrim{display:none}
@@ -145,8 +146,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  .libhead{padding-top:8px;touch-action:none}
  .grab{display:block;width:38px;height:4px;border-radius:4px;background:var(--fill2);margin:0 auto 4px}
  .search{height:46px}.search input{font-size:16px}
- #lib button[data-k]{min-height:72px;font-size:14.5px}
- #lib button[data-k] span{font-size:12px}
+ #lib button[data-k]{min-height:50px;font-size:15px}
 
  #sel{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);translate:none;width:auto;max-width:none;padding:14px 10px 10px}
  .selhead{padding-bottom:10px}
@@ -159,7 +159,6 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #note{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:none;text-align:center}
  dialog{padding:22px 18px 18px;border-radius:24px}
 }
-@media(min-width:480px) and (max-width:720px){#lib{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:389px){.add span{display:none}.add{padding:0;width:var(--bar)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}}
 /* Keep the selected-object bar clear of the open library on narrower desktops */

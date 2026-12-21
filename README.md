@@ -21,6 +21,15 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 `models/popup/manifest.js`. To change a model, edit `tools/popup-models/models.mjs`, then run
 `npm install && npm run build` in that folder.
 
+## Existing site scenery
+
+Every phase shows the site as it is today: silver birch and sallow from the EA LiDAR canopy points, bramble and scrub
+infill, boulders, the Portway fence, gate and lighting columns, the painted hoarding, timber stacks and the info board
+(`models/site/`, about 930 KB). They are drawn as instanced meshes in 40 m tiles, and phones draw half of the infill.
+Sources and how things were placed are in `models/CREDITS.md`. To move things, edit
+`tools/site-dressing/make-layout.py` and run `python3 make-layout.py` there; to rebuild the models, run
+`npm install`, then `node make-trees.mjs`, `node make-props.mjs` and `bash polyhaven.sh`.
+
 ## Interface
 
 The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, menu). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.
