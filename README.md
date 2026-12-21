@@ -62,11 +62,14 @@ screens in the layout. Everything is in `noise/`:
 - `defra-laeq16h.json`: starting levels, from Defra's strategic noise mapping, Round 4 (2022), road noise LAeq,16h,
   all roads, 10 m grid at 4 m height. Contains Defra data, Open Government Licence v3.0. It is modelled, not measured,
   and leaves out the railway.
+- `portway.json`: the whole Portway, Hotwells to Avonmouth, as short lengths with their real position and height, and what soft
+  ground and hills take off each one on the way to the site. Made by `tools/noise/make-route.py` from OpenStreetMap
+  (© OpenStreetMap contributors, ODbL) and Environment Agency LiDAR (Open Government Licence v3.0).
 - `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
-  along the road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it.
+  along the whole road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it, including against Defra's map.
   `node tools/noise/line.mjs` prints the drops, length and cost of Phase 2's wall, or of a line you pass it.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
-- `noise.js`, `noise.css`: the heatmap and the panel. The slider's options are in `STOPS`, in order of what the model says
+- `noise.js`, `noise.css`: the heatmap, the panel and its small map of where the road sound comes from. The slider's options are in `STOPS`, in order of what the model says
   they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
   wildlife notes. Everything on the slider is a preview until it is kept. If the layout has its own
   solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
