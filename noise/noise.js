@@ -17,14 +17,15 @@ const STOPS = [
   {k: 'hurdle', n: 'Woven willow hurdles', run: WRAP, cost: 'About £2,400', plan: LOW, wild: 'Neutral. Hides the road, but sound goes straight through.'},
   {k: 'shield', n: 'Saunas parked as a shield', cost: 'Free, if the saunas are coming anyway', plan: 'Nothing extra for moving them', wild: 'No digging. Board the gap underneath, or sound leaks through.'},
   {k: 'hedgerow', n: 'Native hedge', run: WRAP, cost: 'About £1,100', plan: 'Not needed', wild: 'The best for wildlife. Takes years to fill out.'},
+  {k: 'willowchip', n: 'Double willow wall, packed with woodchip', run: WRAP, cost: 'About £4,800 in hurdles, plus posts and 38 m³ of chip', plan: LOW, wild: 'Good for insects. Chip lets sound through and rots down, so it needs topping up.'},
   {k: 'bund', n: 'Planted earth bank', run: BANK, cost: 'Get a quote: about 570 m³ of soil', plan: 'Normally needs permission', wild: 'Very good once grown. Needs an ecologist first, as badgers and slow worms live here.'},
   {k: 'logwall', n: 'Stacked log wall', run: WRAP, cost: 'About £3,000 of logs, less from tree surgeons', plan: LOW, wild: 'Very good for insects. Keep it well away from stoves.'},
   {k: 'reclaimed', n: 'Reclaimed scaffold boards', run: WRAP, cost: 'About £4,500 in boards, plus posts', plan: LOW, wild: 'Good with climbers. Leave small hedgehog gaps.'},
   {k: 'gabion', n: 'Rubble gabions', run: WRAP, cost: 'About £3,700 of cages, plus free rubble', plan: LOW, wild: 'Very good for slow worms and insects. Needs a firm base.'},
   {k: 'strawwall', n: 'Straw bales', run: WRAP, cost: 'About 210 bales, at a farm price', plan: 'Ask the council', wild: 'Compostable, lasts a season. Keep it well away from stoves.'},
   {k: 'fence2', n: 'New timber fence, 2 m', run: WRAP, cost: '£8,500 to £19,000 fitted', plan: LOW, wild: 'Neutral. Better with climbers and hedgehog gaps.'},
-  {k: 'willowwall', n: 'Willow noise wall', run: WRAP, cost: 'Get a quote', plan: LOW, wild: 'Good, with planting along it'},
-  {k: 'earthwall', n: 'Planted earth wall', run: WRAP, cost: 'Get a quote: about 56 m³ of soil', plan: LOW, wild: 'Very good for insects and ferns. Needs watering at first.'},
+  {k: 'willowwall', n: 'Factory-made willow noise wall', run: WRAP, cost: 'Get a quote', plan: LOW, wild: 'Good, with planting along it'},
+  {k: 'earthwall', n: 'Double willow wall, packed with soil', run: WRAP, cost: 'About £4,800 in hurdles, plus posts and 38 m³ of soil', plan: LOW, wild: 'Very good for insects and ferns. Heavy, so it needs strong posts tied across.'},
   {k: 'fence3', n: 'New timber fence, 3 m', run: WRAP, cost: 'Get a quote, well above the 2 m price', plan: 'Needs permission', wild: 'Neutral. The most out of place on a reserve.'}
 ];
 // The layout's saunas, parked nose to tail along a line west of the canopy. Lengths include drawbars and lowered ramps.
