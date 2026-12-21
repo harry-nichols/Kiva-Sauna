@@ -7,23 +7,66 @@
   const lib = $('lib'), q = $('libq');
 
   // Library: a panel on wide screens, a bottom sheet on phones
+  // Categories: the scene script adds one flat run of buttons; group them into collapsible sections
+  const CATS = [
+    ['Sauna & bathing', ['trailer', 'barrel', 'plunge', 'plunge_round', 'hottub', 'shower', 'steps', 'firepit'], /sauna|plunge|tub|shower|bath|fire/i],
+    ['Decking & paths', ['deck', 'boardwalk', 'rug'], /deck|boardwalk|path|rug|mat/i],
+    ['Seating', ['bench', 'chair', 'table', 'lowtable', 'beanbag'], /bench|chair|table|seat|bean|stool|lounger/i],
+    ['Lighting & signs', ['lights', 'festoon', 'festoon_bay', 'sign', 'signpost', 'infoboard'], /light|festoon|lamp|sign|board/i],
+    ['Structures', ['changing', 'changing3', 'woodstore'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
+    ['Vehicles', ['car', 'van'], /car|van|bike|bus|truck/i],
+    ['Nature', ['planter', 'tree'], /tree|plant|shrub|hedge|grass|log/i],
+    ['Scale & zones', ['person', 'marker'], /person|marker|zone/i]
+  ];
+  const sections = new Map();
+  const sectionFor = b => {
+    const k = b.dataset.k, name = b.firstChild ? b.firstChild.textContent : '';
+    const cat = (CATS.find(c => c[1].includes(k)) || CATS.find(c => c[2].test(name)) || ['Other'])[0];
+    if (!sections.has(cat)) {
+      const d = document.createElement('details'), s = document.createElement('summary');
+      const label = document.createElement('span'), n = document.createElement('i');
+      label.textContent = cat; s.append(label, n); d.append(s); d.className = 'cat'; d.dataset.cat = cat;
+      sections.set(cat, d);
+    }
+    return sections.get(cat);
+  };
+  const group = () => {
+    const loose = [...lib.children].filter(el => el.matches('button[data-k]'));
+    if (!loose.length) return;
+    loose.forEach(b => sectionFor(b).append(b));
+    const order = [...CATS.map(c => c[0]), 'Other'], end = lib.querySelector(':scope > label');
+    order.forEach(c => { const d = sections.get(c); if (d) lib.insertBefore(d, end); });
+    filter();
+  };
+  new MutationObserver(group).observe(lib, { childList: true });
+
   const filter = () => {
     const t = q.value.trim().toLowerCase();
     let shown = 0;
     lib.querySelectorAll('button[data-k]').forEach(b => {
       const hit = !t || b.textContent.toLowerCase().includes(t);
-      b.hidden = !hit;
       b.style.display = hit ? '' : 'none';
+      b.dataset.hit = hit ? '1' : '';
       if (hit) shown++;
+    });
+    sections.forEach(d => {
+      const n = d.querySelectorAll('button[data-hit="1"]').length;
+      d.querySelector('summary i').textContent = n;
+      d.style.display = n ? '' : 'none';
+      // Searching opens the sections that match; clearing the search folds them away again
+      if (t) { if (!('was' in d.dataset)) d.dataset.was = d.open ? '1' : ''; d.open = true; }
+      else if ('was' in d.dataset) { d.open = d.dataset.was === '1'; delete d.dataset.was; }
     });
     $('libnone').hidden = shown > 0;
   };
+  group();
   const setLib = open => {
     body.classList.toggle('lib-open', open);
     $('libtoggle').setAttribute('aria-expanded', open);
     lib.inert = !open;
     if (open && !narrow()) q.focus();
     if (!open && q.value) { q.value = ''; filter(); }
+    if (!open) sections.forEach(d => { d.open = false; });
   };
   setLib(false);
   $('libtoggle').addEventListener('click', () => setLib(!body.classList.contains('lib-open')));

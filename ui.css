@@ -79,6 +79,18 @@ h1{max-width:100%}h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap
 #lib button[data-k] span{flex:none;font:400 12px/1 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(hover:hover){#lib button[data-k]:hover{background:var(--fill)}}
 #lib button[data-k]:active{background:var(--fill2)}
+#lib .cat{border-radius:14px}
+#lib .cat+.cat{margin-top:2px}
+#lib summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px 0 14px;border-radius:12px;cursor:pointer;font:600 14px/1.2 var(--sans);letter-spacing:-.005em;user-select:none;-webkit-user-select:none;transition:background .16s}
+#lib summary::-webkit-details-marker{display:none}
+#lib summary span{flex:1}
+#lib summary i{font:500 11.5px/1 var(--sans);font-style:normal;color:var(--mute);background:var(--fill);border-radius:999px;padding:5px 8px;font-variant-numeric:tabular-nums}
+#lib summary::after{content:"";width:7px;height:7px;margin:0 4px 3px 2px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+#lib .cat[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+@media(hover:hover){#lib summary:hover{background:var(--fill)}}
+#lib summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#lib .cat[open]{background:var(--fill);padding-bottom:4px;margin-bottom:4px}
+#lib .cat button[data-k]{width:calc(100% - 8px);margin:0 4px;padding-left:14px;font-weight:450}
 #lib>label{grid-column:1/-1;margin-top:8px!important;position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border:1px dashed var(--fill2);border-radius:15px;color:var(--mute);font:500 13px var(--sans)!important;cursor:pointer;transition:background .16s}
 #lib>label:hover{background:var(--fill)}
 #lib>label input{position:absolute;inset:0;opacity:0;width:100%!important;cursor:pointer}
@@ -147,6 +159,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  .grab{display:block;width:38px;height:4px;border-radius:4px;background:var(--fill2);margin:0 auto 4px}
  .search{height:46px}.search input{font-size:16px}
  #lib button[data-k]{min-height:50px;font-size:15px}
+ #lib summary{min-height:54px;font-size:15.5px}
 
  #sel{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);translate:none;width:auto;max-width:none;padding:14px 10px 10px}
  .selhead{padding-bottom:10px}
