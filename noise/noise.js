@@ -66,10 +66,14 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
   // doors, so the saunas themselves are not counted as shelter there.
   const end = o => o.position.x * Math.cos(shedAngle) - o.position.z * Math.sin(shedAngle); // along the shed: west is negative
   function spots() {
-    const near = (n, list) => list.length ? [[n, ...['x', 'z'].map(a => list.reduce((t, o) => t + o.position[a], 0) / list.length)]] : [];
-    const items = inPlay(), kinds = items.filter(o => o.userData.kind in SAUNAS);
-    const west = kinds.filter(o => end(o) < 0), east = kinds.filter(o => end(o) >= 0), both = west.length && east.length;
-    return [SEATS, ...near('Plunge tubs', items.filter(o => TUBS.has(o.userData.kind))), ...near(both ? 'Saunas, west end' : 'Saunas', west), ...near(both ? 'Saunas, east end' : 'Saunas', east)];
+    const items = inPlay(), mean = list => ['x', 'z'].map(a => list.reduce((t, p) => t + p[a], 0) / list.length);
+    const near = (n, list) => list.length ? [[n, ...mean(list)]] : [];
+    // The doors are 2.5 m along from the middle of each sauna, at its -X end
+    const doors = items.filter(o => o.userData.kind in SAUNAS).map(o => ({x: o.position.x - 2.5 * Math.cos(o.rotation.y), z: o.position.z + 2.5 * Math.sin(o.rotation.y), o}));
+    const west = doors.filter(d => end(d.o) < 0), east = doors.filter(d => end(d.o) >= 0), both = west.length && east.length;
+    const south = east.length && mean(east.map(d => ({x: d.o.position.x * Math.sin(shedAngle) + d.o.position.z * Math.cos(shedAngle), z: 0})))[0] > 6;
+    const tubs = items.filter(o => TUBS.has(o.userData.kind)).map(o => o.position), close = tubs.filter(p => Math.hypot(p.x - SEATS[1], p.z - SEATS[2]) < 9);
+    return [SEATS, ...near('Plunge tubs', close.length ? close : tubs), ...near(both ? 'Saunas, west end' : 'Saunas', west), ...near(both ? `Saunas, ${south ? 'south side' : 'east end'}` : 'Saunas', east)];
   }
 
   function buildMesh() {

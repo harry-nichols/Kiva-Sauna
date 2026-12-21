@@ -126,8 +126,9 @@ export function registerScreens(LIB, THREE) {
   // Two woven willow walls 40 cm apart with a fill between
   const skins = fill => {
     const g = new THREE.Group(), w = once('weaveM', () => mat({map: weave()}));
-    g.add(box(4, 1.9, .4, fill)); for (const z of [-.22, .22]) g.add(box(4, 1.98, .05, w, 0, 0, z));
-    for (let x = -1.9; x <= 1.91; x += .95) for (const z of [-.25, .25]) g.add(box(.06, 2.1, .06, timber(), x, 0, z));
+    // Carried 0.6 m below ground so no gap shows where a piece crosses a slope
+    g.add(box(4, 2.5, .4, fill, 0, -.6)); for (const z of [-.22, .22]) g.add(box(4, 2.58, .05, w, 0, -.6, z));
+    for (let x = -1.9; x <= 1.91; x += .95) for (const z of [-.25, .25]) g.add(box(.06, 2.7, .06, timber(), x, -.6, z));
     return g;
   };
   const chips = () => once('chips', () => texture(256, 256, (g, w, h) => {
