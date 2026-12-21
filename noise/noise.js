@@ -57,21 +57,21 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
   document.body.append(panel);
   const body = panel.querySelector('tbody');
 
-  const existing = () => [screenLine({x: 0, z: 0, r: shedAngle, L: shed.L, h: 3.3, tl: 22}), screenLine({x: 0, z: 0, r: shedAngle + Math.PI / 2, L: shed.W, h: 3.3, tl: 22})];
+  const existing = () => [screenLine({x: shed.x, z: shed.z, r: shedAngle, L: shed.L, h: 3.3, tl: 22}), screenLine({x: shed.x, z: shed.z, r: shedAngle + Math.PI / 2, L: shed.W, h: 3.3, tl: 22})];
   const line = o => { const s = LIB[o.userData.kind]?.screen; return s && screenLine({x: o.position.x, z: o.position.z, r: o.rotation.y, y: o.position.y, L: s.L * o.scale.x, h: s.h * o.scale.y, tl: s.tl}); };
   const inPlay = () => [...objects.filter(o => !hidden.includes(o)), ...(trial ? trial.children : [])];
   const screens = () => inPlay().map(line).filter(Boolean);
 
   // Seats, tubs and each end's saunas, wherever this layout has them. Sauna levels are for the spot between the group's
   // doors, so the saunas themselves are not counted as shelter there.
-  const end = o => o.position.x * Math.cos(shedAngle) - o.position.z * Math.sin(shedAngle); // along the shed: west is negative
+  const end = o => (o.position.x - shed.x) * Math.cos(shedAngle) - (o.position.z - shed.z) * Math.sin(shedAngle); // along the shed: west is negative
   function spots() {
     const items = inPlay(), mean = list => ['x', 'z'].map(a => list.reduce((t, p) => t + p[a], 0) / list.length);
     const near = (n, list) => list.length ? [[n, ...mean(list)]] : [];
     // The doors are 2.5 m along from the middle of each sauna, at its -X end
     const doors = items.filter(o => o.userData.kind in SAUNAS).map(o => ({x: o.position.x - 2.5 * Math.cos(o.rotation.y), z: o.position.z + 2.5 * Math.sin(o.rotation.y), o}));
     const west = doors.filter(d => end(d.o) < 0), east = doors.filter(d => end(d.o) >= 0), both = west.length && east.length;
-    const south = east.length && mean(east.map(d => ({x: d.o.position.x * Math.sin(shedAngle) + d.o.position.z * Math.cos(shedAngle), z: 0})))[0] > 6;
+    const south = east.length && mean(east.map(d => ({x: (d.o.position.x - shed.x) * Math.sin(shedAngle) + (d.o.position.z - shed.z) * Math.cos(shedAngle), z: 0})))[0] > 6;
     const tubs = items.filter(o => TUBS.has(o.userData.kind)).map(o => o.position), close = tubs.filter(p => Math.hypot(p.x - SEATS[1], p.z - SEATS[2]) < 9);
     return [SEATS, ...near('Plunge tubs', close.length ? close : tubs), ...near(both ? 'Saunas, west end' : 'Saunas', west), ...near(both ? `Saunas, ${south ? 'south side' : 'east end'}` : 'Saunas', east)];
   }

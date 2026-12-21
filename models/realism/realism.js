@@ -106,8 +106,8 @@ void lay(float l,float scale,float w,float mixn,inout vec4 acc,inout vec4 nacc){
 }
 
 /* ---- Shed: Harry's photos of the real walls, a corrugated roof and the open timber canopy ---- */
-export function dressShed({SHED, shed, southWall, walls, gables, doors, roofG, plinth, canopy}) {
-  const {L, W, eave} = SHED, rise = .5, std = o => new THREE.MeshStandardMaterial({roughness: .9, ...o});
+export function dressShed({SHED, VERANDA, shed, southWall, walls, gables, doors, roofG, plinth}) {
+  const {L, W, eave, rise} = SHED, std = o => new THREE.MeshStandardMaterial({roughness: .9, ...o});
   const north = tex('shed-north.webp'), west = tex('shed-west.webp');
   // a graffiti-free stretch of the north wall dresses the two walls we have no square-on photo of
   const boards = (len, mirror) => { const t = north.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set((mirror ? -1 : 1) * .15, 1); t.offset.set(mirror ? .505 : .355, 0); return std({map: t}); };
@@ -143,17 +143,21 @@ export function dressShed({SHED, shed, southWall, walls, gables, doors, roofG, p
   part(L + .4, .1, .12, dark, 0, eave - .02, -W / 2 - .13);      // gutter
   const barge = Math.hypot(rise, W / 2) + .3;
   [-1, 1].forEach(e => [-1, 1].forEach(sd => { const b = part(.05, .2, barge, dark, e * (L / 2 + .17), eave + rise / 2, sd * W / 4, roofG); b.rotation.x = sd * Math.atan2(rise, W / 2); }));
-  // canopy: paired posts, a top and bottom rail with short struts between, joists, ply underside and a felt roof
-  canopy.forEach(o => o.removeFromParent());
-  const G = new THREE.Group(), D = 3.5, z0 = W / 2, out = z0 + D - .15, wood = std({map: timberTexture(), color: 0xc9b8a4});
+  // Veranda: it runs on past the west end (photos 1000087747 and 1000087751) and stops flush with the toilet end. Paired posts with a rusty
+  // bracket, a top and bottom rail with two short struts to each bay, joists, ply underside and a felt roof. A second rail and a post against
+  // the shed's corner line close the west end.
+  const G = new THREE.Group(), D = VERANDA.depth, z0 = W / 2, out = z0 + D - .15, xw = -L / 2 - VERANDA.west, xe = L / 2 + .1, V = xe - xw, xm = (xe + xw) / 2, wood = std({map: timberTexture(), color: 0xc9b8a4}), rust = std({color: 0x4a2a22});
   const beam = (w, h, d, x, y, z) => part(w, h, d, wood, x, y, z, G);
-  const xs = []; for (let x = -L / 2 + .3; x <= L / 2; x += 3.1) xs.push(x);
-  xs.forEach(x => { beam(.075, 2.5, .15, x - .06, 1.25, out); beam(.075, 2.5, .15, x + .06, 1.25, out); });
-  beam(L, .15, .07, 0, 2.12, out + .1); beam(L, .17, .07, 0, 2.46, out + .1); beam(L, .17, .07, 0, 2.46, z0 + .06);
-  for (let x = -L / 2 + 1.05; x < L / 2; x += 1.033) beam(.07, .26, .07, x, 2.29, out + .1);
-  for (let x = -L / 2 + .1; x < L / 2; x += .45) beam(.05, .15, D, x, 2.5, z0 + D / 2);
-  part(L + .1, .018, D + .15, std({color: 0xa27a50}), 0, 2.585, z0 + D / 2, G);
-  part(L + .2, .07, D + .3, std({color: 0x2c2e2f}), 0, 2.63, z0 + D / 2 + .05, G);
+  const bay = (V - .3) / (VERANDA.posts - 1), xs = Array.from({length: VERANDA.posts}, (_, i) => xw + .15 + i * bay);
+  xs.forEach(x => { beam(.075, 2.5, .15, x - .06, 1.25, out); beam(.075, 2.5, .15, x + .06, 1.25, out); part(.14, .22, .05, rust, x, 2.2, out + .16, G); });
+  beam(.15, 2.5, .15, xs[0], 1.25, z0 + .12);
+  beam(V, .15, .07, xm, 2.12, out + .1); beam(V, .17, .07, xm, 2.46, out + .1); beam(V, .17, .07, xm, 2.46, z0 + .06);
+  [2.12, 2.46].forEach(y => beam(.07, .16, D - .2, xw + .05, y, z0 + D / 2));
+  xs.slice(0, -1).forEach(x => [1, 2].forEach(k => beam(.07, .26, .07, x + k * bay / 3, 2.29, out + .1)));
+  [1, 2].forEach(k => beam(.07, .26, .07, xw + .05, 2.29, z0 + k * D / 3));
+  for (let x = xw + .1; x < xe; x += .45) beam(.05, .15, D, x, 2.5, z0 + D / 2);
+  part(V + .1, .018, D + .1, std({color: 0xa27a50}), xm, 2.585, z0 + D / 2, G);
+  part(V + .16, .07, D + .16, std({color: 0x2c2e2f}), xm, 2.63, z0 + D / 2 + .03, G);
   shed.parent.add(G);
   const inner = shed.children.filter(o => o.name === 'inner wall');
   inner.forEach(o => { const len = o.geometry.parameters.width, h = o.geometry.parameters.height; o.geometry.dispose(); o.geometry = strip(len, h, null, Math.max(2, Math.round(len / 2))).geometry; o.material = boards(); o.material.map.repeat.y = .6; o.material.map.offset.y = .36; o.material.color.setRGB(2.1, 1.6, 1.12); });
@@ -289,10 +293,10 @@ async function tufts(heightAt) {
   const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
   const t = await fetch(new URL('../../terrain.json', import.meta.url)).then(r => r.json()), x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2;
   const at = (x, z, k) => { const i = Math.floor((x - x0) * 2), j = Math.floor((z - z0) * 2); return i < 0 || j < 0 || i >= c.width || j >= c.height ? 0 : d[(j * c.width + i) * 4 + k] / 255; };
-  const out = [], want = LIGHT ? 4500 : 15000, cs = Math.cos(Math.PI / 9), sn = Math.sin(Math.PI / 9);
+  const out = [], want = LIGHT ? 4500 : 15000, cs = Math.cos(.2758), sn = Math.sin(.2758);   // the shed's turn and middle, as SHED in index.html
   for (let n = 0; n < want * 9 && out.length < want; n++) {
     const near = R() < .7, a = R() * 6.283, r = Math.sqrt(R()) * 36, x = near ? Math.cos(a) * r - 2 : -72 + R() * 62, z = near ? Math.sin(a) * r : -108 + R() * 135;
-    const sx = x * cs - z * sn, sz = x * sn + z * cs; if (Math.abs(sx) < 6.8 && sz > -3 && sz < 6.5) continue;
+    const dx = x - 1.31, dz = z + 1.98, sx = dx * cs - dz * sn, sz = dx * sn + dz * cs; if (sx > -9.6 && sx < 7.4 && sz > -3 && sz < 6.3) continue;
     const hard = at(x, z, 0), lit = at(x, z, 1), edge = hard > .12 && hard < .62, trail = hard < .5 && at(x, z, 2) > .18;
     if (hard > .62 || R() > (edge ? 1 : lit > .5 ? .25 : .5)) continue;
     if (trail) { if (at(x, z, 2) < .7) out.push([x, z, .07 + R() * .07, 3]); continue; }   // short grass on the path to the gate, none where it is trodden
