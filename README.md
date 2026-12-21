@@ -1,0 +1,10 @@
+# Kiva x Avon Wildlife Trust: sauna site model
+
+A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trust shed, Bennett's Patch, Bristol.
+
+- Open `index.html` (served by GitHub Pages) on a phone or laptop.
+- **Current / Phase 1: Pop-up / Phase 2: Vision** switch between three layouts.
+- **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser; **Copy layout** exports all phases as text.
+- **3D map** shows Google Photorealistic 3D Tiles (via Cesium ion asset 2275207), cut to the site boundary. Paste your own Cesium ion token; it is kept only in your browser. The tiles are shown live and are never stored in this repo.
+
+Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.

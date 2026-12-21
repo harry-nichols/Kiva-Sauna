@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Sauna site model</title>
+<meta name="claude:search" content="An interactive 3D site planner of a small brownfield yard with a timber shed and canopy. Visitors orbit or walk around the scene, add objects such as sauna trailers, plunge tubs, decking, benches and cars from a library, and drag, rotate and scale them. Three phase buttons switch between the site as it is, a pop-up layout and a full vision. Layouts save in the browser and can be copied as text. An optional photoreal 3D map can sit underneath. Similar to a simple 3D room planner or site layout tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--panel:light-dark(rgba(255,255,255,.94),rgba(11,23,38,.92));--sky:#4fb3e8;--acc:#ff7a1a;--line:light-dark(#d6e2ea,#24384f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0}
+canvas{display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:3;flex-wrap:wrap}
+h1{font:600 20px/1.05 Outfit,sans-serif;margin:0;flex:1 1 auto}
+h1 small{display:block;font:400 13px Inter,sans-serif;opacity:.7;margin-top:2px}
+button,select{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+button.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+button.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+#lib{position:fixed;left:10px;top:76px;bottom:10px;width:190px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:2;display:flex;flex-direction:column;gap:6px}
+#lib h2,#sel h2{font:600 15px Outfit,sans-serif;margin:2px 0 4px}
+#lib button{text-align:left;display:flex;justify-content:space-between;gap:6px}
+#lib button span{opacity:.6;font-size:13px}
+#sel{position:fixed;right:10px;bottom:10px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:2;display:none}
+#sel .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#sel .row button{flex:1 1 auto}
+#info{font-size:13px;opacity:.85}
+#note{position:fixed;left:210px;bottom:10px;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;z-index:2;max-width:calc(100% - 480px)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,92vw)}
+textarea{width:100%;height:220px;font:13px ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+#libtoggle{display:none}
+#phases{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:0 0 auto}
+#phases button{border:0;border-radius:0;border-inline-end:1px solid var(--line)}#phases button:last-child{border-inline-end:0}
+#phases button.on{background:var(--acc);color:#fff}
+#attr{position:fixed;right:10px;top:76px;font-size:12px;background:var(--panel);border-radius:8px;padding:3px 8px;z-index:2;max-width:50vw;display:none}
+#tok{width:100%;font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+@media(max-width:700px){
+ header{gap:6px;padding:8px}#phases{order:5;flex:1 1 100%}#phases button{flex:1 1 0;padding:0 4px;font-size:13px}
+ #lib,#attr{top:auto}
+ #lib{top:auto;bottom:0;left:0;right:0;width:auto;height:44vh;border-radius:14px 14px 0 0;display:none}
+ #lib.open{display:flex}
+ #libtoggle{display:inline-block}
+ #sel{left:10px;right:10px;width:auto;bottom:10px}
+ #note{display:none}
+ h1{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Sauna site model<small>Bennett's Patch shed and yard, terrain from EA LiDAR</small></h1>
+ <div id="phases" role="group" aria-label="Site phase"><button data-p="current">Current</button><button data-p="phase1">Phase 1: Pop-up</button><button data-p="phase2">Phase 2: Vision</button></div>
+ <button id="libtoggle">Add</button>
+ <button id="orbit" class="on">Orbit</button>
+ <button id="walk">Walk</button>
+ <button id="top">Top</button>
+ <button id="save">Copy layout</button>
+ <button id="load">Load layout</button>
+ <button id="mapbtn">3D map</button>
+</header>
+<div id="view"></div>
+<nav id="lib"><h2>Add an object</h2></nav>
+<section id="sel">
+ <h2 id="selname">Selected</h2>
+ <div id="info"></div>
+ <div class="row"><button id="mMove" class="on">Move</button><button id="mRot">Rotate</button><button id="mScale">Scale</button></div>
+ <div class="row"><button id="rot45">Turn 45°</button><button id="dup">Duplicate</button><button id="del" class="acc">Delete</button></div>
+</section>
+<div id="attr"></div>
+<dialog id="mapdlg">
+ <h2 style="font:600 18px Outfit,sans-serif;margin:0 0 8px">Photoreal 3D map</h2>
+ <p style="margin:0 0 8px;font-size:14px">Shows Google's photorealistic 3D map, cut to the site boundary, under your layout. Paste a Cesium ion access token. It is kept only in this browser. The map can't load inside Claude's own viewer, so use the website version of this page.</p>
+ <input id="tok" type="password" autocomplete="off" placeholder="Cesium ion token">
+ <p id="mapmsg" style="font-size:13px;margin:6px 0 0"></p>
+ <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap"><button id="mapoff">Use LiDAR model</button><button id="mapgo" class="on">Show 3D map</button><button id="mapx">Close</button></div>
+</dialog>
+<div id="note">Tap an object to select it. Drag the arrows to move it. In Walk, double-tap the ground to walk there.</div>
+<dialog id="dlg">
+ <h2 style="font:600 18px Outfit,sans-serif;margin:0 0 8px" id="dlgT">Layout</h2>
+ <p id="dlgP" style="margin:0 0 8px;font-size:14px"></p>
+ <textarea id="dlgTxt" spellcheck="false"></textarea>
+ <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap">
+  <input type="file" id="file" accept=".json,application/json" style="flex:1 1 auto;font-size:14px">
+  <button id="dlgGo" class="on">Load</button><button id="dlgX">Close</button>
+ </div>
+</dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {TransformControls} from 'three/addons/controls/TransformControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+{
+const $=id=>document.getElementById(id);
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xbcd3e6);
+scene.fog=new THREE.Fog(0xbcd3e6,220,600);
+const camera=new THREE.PerspectiveCamera(55,1,0.1,4000);
+camera.position.set(-45,40,55);
+scene.add(new THREE.HemisphereLight(0xdfeaf2,0x4a5a3a,1.4));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);
+sun.position.set(-40,70,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:250});
+scene.add(sun);
+
+/* ---- Site data. Local metres: x = east, z = south, y = up. Origin = shed centre. ---- */
+const SITE={w:120,d:170};
+let heightAt=()=>0;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(SITE.w,SITE.d,1,1),new THREE.MeshStandardMaterial({color:0x6f8a4e,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.name='ground';
+scene.add(ground);
+const grid=new THREE.GridHelper(170,17,0x10223a,0x10223a);
+grid.material.opacity=.18;grid.material.transparent=true;grid.position.y=0.03;scene.add(grid);
+
+// Terrain + aerial photo, when the files exist (made from Environment Agency LiDAR and aerial imagery).
+fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
+ if(!t)return;
+ const g=new THREE.PlaneGeometry(t.w,t.d,t.nx-1,t.nz-1);ground.position.set(t.ox,0,t.oz);
+ const p=g.attributes.position;
+ for(let i=0;i<p.count;i++)p.setZ(i,t.h[i]-t.base);
+ g.computeVertexNormals();
+ ground.geometry.dispose();ground.geometry=g;
+ const tex=new THREE.TextureLoader().load('ground.jpg');tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+ ground.material=new THREE.MeshStandardMaterial({map:tex,roughness:1});
+ grid.visible=false;
+ heightAt=(x,z)=>{
+  x-=t.ox;z-=t.oz;const fx=(x+t.w/2)/t.w*(t.nx-1),fz=(z+t.d/2)/t.d*(t.nz-1);
+  const i=Math.max(0,Math.min(t.nx-2,Math.floor(fx))),j=Math.max(0,Math.min(t.nz-2,Math.floor(fz)));
+  const u=Math.min(1,Math.max(0,fx-i)),v=Math.min(1,Math.max(0,fz-j));
+  const H=(a,b)=>t.h[b*t.nx+a]-t.base;
+  return (H(i,j)*(1-u)+H(i+1,j)*u)*(1-v)+(H(i,j+1)*(1-u)+H(i+1,j+1)*u)*v;
+ };
+ objects.forEach(o=>o.position.y=heightAt(o.position.x,o.position.z));
+}).catch(()=>{});
+
+/* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
+const M=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);b.castShadow=b.receiveShadow=true;return b};
+const cyl=(r,h,m,x=0,y=0,z=0,seg=24)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);c.position.set(x,y+h/2,z);c.castShadow=c.receiveShadow=true;return c};
+const site=new THREE.Group();scene.add(site);
+const timber=M(0x8b7a66),roof=M(0x8f9599,.6),post=M(0x6b4f35),tarmac=M(0x4b4f52,1);
+// From Environment Agency LiDAR: main shed about 13 x 5.5 m, roof about 3.4 m, canopy about 2.5 m on the south side, turned about 20 degrees from east-west.
+const SHED={L:13,W:5.5,eave:2.9};site.rotation.y=THREE.MathUtils.degToRad(20);
+site.add(box(SHED.L,SHED.eave,SHED.W,timber));
+const roofG=new THREE.Group();
+[-1,1].forEach(s=>{const r=box(SHED.L+.4,.12,SHED.W/2+.4,roof);r.position.set(0,SHED.eave+.25,s*SHED.W/4);r.rotation.x=s*0.18;roofG.add(r)});
+site.add(roofG);
+// canopy along the south side
+const cz=SHED.W/2+1.75;
+site.add(box(SHED.L,.14,3.5,post,0,2.4,cz));
+for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)site.add(box(.2,2.4,.2,post,x,0,cz+1.6));
+// yard hardstanding around the shed
+const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;site.add(yard);
+const siteMeshes=[];site.traverse(o=>o.isMesh&&siteMeshes.push(o));
+const lidarParts=[ground,grid,site];let photoreal=false;
+// Trees and scrub from the LiDAR surface model (height above ground)
+fetch('trees.json').then(r=>r.ok?r.json():[]).then(list=>{
+ const crown=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),M(0x3d5a2e),list.length),trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.18,1,6),M(0x5a4632),list.length);
+ const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3();
+ list.forEach(([x,z,h,y],i)=>{const r=Math.min(4,Math.max(1.2,h*.3));
+  m.compose(v.set(x,y+h-r,z),q,sc.set(r,r*.9,r));crown.setMatrixAt(i,m);
+  m.compose(v.set(x,y+(h-r)/2,z),q,sc.set(1,Math.max(.5,h-r),1));trunk.setMatrixAt(i,m)});
+ crown.castShadow=trunk.castShadow=true;crown.receiveShadow=true;scene.add(crown,trunk);lidarParts.push(crown,trunk);crown.visible=trunk.visible=!photoreal}).catch(()=>{});
+
+/* ---- Object library (real-world sizes in metres) ---- */
+const wood=M(0xb58a5c),dark=M(0x2c2a28),steel=M(0xb9c0c6,.4),water=new THREE.MeshStandardMaterial({color:0x4a8fb0,roughness:.1,metalness:.1}),white=M(0xf2f2ee),green=M(0x3f6b3a),red=M(0xb23a2a,.5),warm=new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffb347,emissiveIntensity:1.5});
+const LIB={
+ trailer:{n:'Sauna trailer',s:'4.5 × 2.2 m',make(){const g=new THREE.Group();g.add(box(4.5,2.4,2.2,wood,0,.5,0));g.add(box(4.7,.15,2.4,dark,0,2.9,0));g.add(cyl(.35,.25,dark,-1.2,0,1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(cyl(.35,.25,dark,-1.2,0,-1.2));g.children.at(-1).rotation.x=Math.PI/2;g.children.at(-1).position.y=.35;g.add(box(1.2,.12,.12,steel,2.9,.45,0));g.add(cyl(.09,1.2,steel,1.6,2.9,-.6,12));return g}},
+ barrel:{n:'Barrel sauna',s:'3 × 2.2 m',make(){const g=new THREE.Group();const c=cyl(1.1,3,wood,0,0,0,28);c.rotation.z=Math.PI/2;c.position.y=1.2;g.add(c);g.add(box(2.6,.2,1.8,dark,0,0,0));return g}},
+ plunge:{n:'Cold plunge tub',s:'1.8 m wide',make(){const g=new THREE.Group();g.add(cyl(.9,.9,wood));g.add(cyl(.82,.02,water,0,.8,0));return g}},
+ hottub:{n:'Hot tub, square',s:'2.2 m',make(){const g=new THREE.Group();g.add(box(2.2,.9,2.2,dark));g.add(box(1.9,.02,1.9,water,0,.86,0));return g}},
+ deck:{n:'Decking',s:'3 × 3 m',make(){const g=new THREE.Group();for(let i=0;i<10;i++)g.add(box(3,.15,.28,wood,0,0,-1.35+i*.3));return g}},
+ bench:{n:'Bench',s:'1.8 m',make(){const g=new THREE.Group();g.add(box(1.8,.06,.4,wood,0,.42,0));g.add(box(.08,.42,.36,post,-.8));g.add(box(.08,.42,.36,post,.8));return g}},
+ chair:{n:'Adirondack chair',s:'0.8 m',make(){const g=new THREE.Group();const s=box(.7,.05,.8,wood,0,.35,0);s.rotation.x=-.12;g.add(s);const b=box(.7,.9,.05,wood,0,.3,-.42);b.rotation.x=-.35;g.add(b);g.add(box(.1,.04,.8,wood,-.42,.6,0));g.add(box(.1,.04,.8,wood,.42,.6,0));[-.4,.4].forEach(x=>[-.3,.3].forEach(z=>g.add(box(.06,.6,.06,post,x,0,z))));return g}},
+ table:{n:'Picnic table',s:'1.8 m',make(){const g=new THREE.Group();g.add(box(1.8,.05,.8,wood,0,.72,0));[-.65,.65].forEach(z=>g.add(box(1.8,.05,.3,wood,0,.42,z)));[-.7,.7].forEach(x=>g.add(box(.08,.72,1.5,post,x)));return g}},
+ firepit:{n:'Fire pit',s:'1 m',make(){const g=new THREE.Group();g.add(cyl(.5,.35,dark));g.add(cyl(.38,.05,warm,0,.33,0));return g}},
+ lights:{n:'Festoon pole',s:'3 m',make(){const g=new THREE.Group();g.add(cyl(.05,3,post,0,0,0,8));for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),warm);b.position.set(.25+i*.5,2.85-Math.sin(i/4*Math.PI)*.25,0);g.add(b)}return g}},
+ shower:{n:'Outdoor shower',s:'1 m',make(){const g=new THREE.Group();g.add(box(1,.1,1,wood));g.add(cyl(.04,2.3,steel,-.4,0,-.4,8));g.add(box(.5,.04,.04,steel,-.2,2.25,-.4));return g}},
+ changing:{n:'Changing hut',s:'2 × 1.5 m',make(){const g=new THREE.Group();g.add(box(2,2.3,1.5,wood));g.add(box(2.2,.1,1.7,dark,0,2.3,0));return g}},
+ planter:{n:'Planter',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.5,.5,wood));const p=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),green);p.position.set(0,.75,0);p.scale.set(1.4,.7,.6);p.castShadow=true;g.add(p);return g}},
+ tree:{n:'Tree',s:'6 m',make(){const g=new THREE.Group();g.add(cyl(.15,2.5,post,0,0,0,8));const c=new THREE.Mesh(new THREE.IcosahedronGeometry(2,1),green);c.position.y=4;c.castShadow=true;g.add(c);return g}},
+ sign:{n:'Sign board',s:'1.2 m',make(){const g=new THREE.Group();g.add(box(1.2,.8,.06,white,0,1,0));[-.5,.5].forEach(x=>g.add(box(.08,1.8,.08,post,x)));return g}},
+ car:{n:'Car',s:'4.5 × 1.8 m',make(){const g=new THREE.Group();g.add(box(4.5,.8,1.8,red,0,.3,0));g.add(box(2.4,.6,1.6,M(0x2a3540,.3),-.2,1.1,0));[-1.4,1.4].forEach(x=>[-.85,.85].forEach(z=>{const w=cyl(.34,.25,dark,x,0,z);w.rotation.x=Math.PI/2;w.position.y=.34;g.add(w)}));return g}},
+ van:{n:'Van',s:'5.5 × 2 m',make(){const g=new THREE.Group();g.add(box(5.5,2.2,2,white,0,.35,0));[-1.8,1.8].forEach(x=>[-.95,.95].forEach(z=>{const w=cyl(.36,.25,dark,x,0,z);w.rotation.x=Math.PI/2;w.position.y=.36;g.add(w)}));return g}},
+ person:{n:'Person, for scale',s:'1.75 m',make(){const g=new THREE.Group();g.add(cyl(.2,1.45,M(0x355c7d),0,0,0,10));const h=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),M(0xd8b49a));h.position.y=1.62;g.add(h);return g}},
+ marker:{n:'Zone marker',s:'5 × 5 m',make(){const m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.05;const g=new THREE.Group();g.add(m);return g}}
+};
+$('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
+ '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
+
+const objects=[];let uid=1;
+function add(kind,o={}){
+ const def=LIB[kind];if(!def)return;
+ const g=def.make();g.userData={kind,id:o.id||uid++};uid=Math.max(uid,g.userData.id+1);
+ g.position.set(o.x??0,0,o.z??14);g.position.y=heightAt(g.position.x,g.position.z);
+ g.rotation.y=o.r??0;if(o.s)g.scale.set(...o.s);
+ scene.add(g);objects.push(g);return g;
+}
+
+/* ---- Controls ---- */
+const orbit=new OrbitControls(camera,renderer.domElement);
+orbit.target.set(0,0,5);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.44;orbit.maxDistance=300;
+const tc=new TransformControls(camera,renderer.domElement);
+tc.setSpace('local');tc.showY=false;tc.setTranslationSnap(.1);tc.setRotationSnap(THREE.MathUtils.degToRad(5));
+scene.add(tc.getHelper());
+tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)persist()});
+tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')o.position.y=heightAt(o.position.x,o.position.z);info()});
+let sel=null;
+function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind].n;info()}else{tc.detach();$('sel').style.display='none'}}
+function info(){if(!sel)return;const p=sel.position,b=new THREE.Box3().setFromObject(sel),s=b.getSize(new THREE.Vector3());
+ $('info').textContent=`${s.x.toFixed(1)} × ${s.z.toFixed(1)} m, ${s.y.toFixed(1)} m high. ${Math.abs(p.x).toFixed(1)} m ${p.x<0?'west':'east'}, ${Math.abs(p.z).toFixed(1)} m ${p.z<0?'north':'south'} of the shed centre. Facing ${Math.round(THREE.MathUtils.radToDeg(sel.rotation.y)%360)}°.`}
+const mode=m=>{tc.setMode(m);tc.showY=m!=='translate';if(m==='rotate'){tc.showX=false;tc.showZ=false;tc.showY=true}else{tc.showX=true;tc.showZ=true}
+ [['translate','mMove'],['rotate','mRot'],['scale','mScale']].forEach(([a,b])=>$(b).classList.toggle('on',a===m))};
+$('mMove').onclick=()=>mode('translate');$('mRot').onclick=()=>mode('rotate');$('mScale').onclick=()=>mode('scale');
+$('rot45').onclick=()=>{if(sel){sel.rotation.y+=Math.PI/4;info();persist()}};
+$('del').onclick=()=>{if(!sel)return;scene.remove(sel);objects.splice(objects.indexOf(sel),1);select(null);persist()};
+$('dup').onclick=()=>{if(!sel||!LIB[sel.userData.kind])return;const n=add(sel.userData.kind,{x:sel.position.x+1.5,z:sel.position.z+1.5,r:sel.rotation.y,s:sel.scale.toArray()});select(n);persist()};
+$('lib').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+ const t=orbit.target;const o=add(b.dataset.k,{x:+t.x.toFixed(1),z:+t.z.toFixed(1)});select(o);mode('translate');persist();$('lib').classList.remove('open')});
+$('libtoggle').onclick=()=>$('lib').classList.toggle('open');
+
+// tap to select, double tap ground to walk
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,lastTap=0;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||tc.dragging)return;
+ const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(ptr,camera);
+ const hit=ray.intersectObjects(objects,true)[0];
+ if(hit){let o=hit.object;while(o.parent&&!objects.includes(o))o=o.parent;select(o);return}
+ const now=performance.now();
+ if(walking&&now-lastTap<350){const g=ray.intersectObjects([ground,...siteMeshes],false)[0];if(g)walkTo(g.point.x,g.point.z)}
+ else if(!walking)select(null);
+ lastTap=now;
+});
+
+/* ---- Views ---- */
+let walking=false;const EYE=1.65;
+function walkTo(x,z){const d=new THREE.Vector3().subVectors(orbit.target,camera.position);d.y=0;d.normalize();
+ camera.position.set(x,heightAt(x,z)+EYE,z);orbit.target.set(x+d.x*.5,camera.position.y,z+d.z*.5)}
+function setView(v){walking=v==='walk';['orbit','walk','top'].forEach(b=>$(b).classList.toggle('on',b===v));
+ if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;camera.position.set(-6,EYE,18);orbit.target.set(-5.6,EYE,17.7);walkTo(-6,18)}
+ else{orbit.minDistance=2;orbit.maxDistance=300;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.44;orbit.rotateSpeed=1;
+  if(v==='top'){camera.position.set(0,140,0.01);orbit.target.set(0,0,0)}else{camera.position.set(-45,40,55);orbit.target.set(0,0,5)}}
+ orbit.update()}
+$('orbit').onclick=()=>setView('orbit');$('walk').onclick=()=>setView('walk');$('top').onclick=()=>setView('top');
+addEventListener('keydown',e=>{if(!walking||e.target.tagName==='TEXTAREA')return;const k={w:1,arrowup:1,s:-1,arrowdown:-1}[e.key.toLowerCase()];if(!k)return;
+ const d=new THREE.Vector3().subVectors(orbit.target,camera.position);d.y=0;d.normalize().multiplyScalar(k*.8);walkTo(camera.position.x+d.x,camera.position.z+d.z)});
+
+/* ---- Phases and save / load ---- */
+const KEY='sauna-site-layout-v2',OLD='sauna-site-layout-v1';
+const DEFAULTS={
+ current:[],
+ phase1:[['trailer',-4,11,.35],['trailer',3,9,.35],['plunge',9,4],['plunge',11,3.4],['deck',9.5,1],['chair',-10,4,.6],['chair',-8.8,5,.2],['firepit',-9,6.5],['bench',-1,6.5,.35],['lights',-12,2],['sign',-18,10,.5],['changing',-14,9,.35],['car',-48,-18,1.57],['car',-48,-24,1.57],['person',1,7]],
+ phase2:[['trailer',-6,12,.35],['trailer',1,14.5,.35],['barrel',8,12,.35],['barrel',13,10,.35],['deck',-3,6,.35],['deck',0,7,.35],['deck',3,8,.35],['deck',6,9,.35],['plunge',9,4],['plunge',11,3.4],['plunge',13,2.8],['hottub',15,6,.35],['shower',6,4,.35],['shower',7.5,4.5,.35],['changing',-14,9,.35],['changing',-16.5,8,.35],['table',-10,15,.35],['table',-6,18,.35],['chair',-11,3,.6],['chair',-9.6,3.8,.2],['chair',-8.2,4.4,0],['firepit',-9.5,6],['bench',-1,4,.35],['lights',-12,1],['lights',-4,2],['lights',4,3],['planter',-18,4,.35],['planter',-19,6,.35],['tree',-22,16],['tree',18,16],['tree',-2,22],['sign',-30,-2,.5],['sign',-46,-30,1.57],['marker',-48,-10],['car',-48,-18,1.57],['car',-48,-24,1.57],['car',-48,-30,1.57],['car',-48,-36,1.57],['van',-48,-44,1.57],['person',1,7],['person',-9,8]]
+};
+let phase='phase1';const layouts={};
+const snap=()=>objects.filter(o=>LIB[o.userData.kind]).map(o=>({id:o.userData.id,kind:o.userData.kind,x:+o.position.x.toFixed(2),z:+o.position.z.toFixed(2),r:+o.rotation.y.toFixed(3),s:o.scale.toArray().map(n=>+n.toFixed(3))}));
+const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()}});
+function persist(){layouts[phase]=snap();try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts}))}catch(e){}}
+function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
+ (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}))}
+const fromDefault=k=>DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
+function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
+ document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));persist()}
+$('phases').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!==phase)setPhase(b.dataset.p)});
+function restore(txt){const d=JSON.parse(txt);
+ if(d&&d.v===2&&d.layouts){for(const k in DEFAULTS)if(Array.isArray(d.layouts[k]))layouts[k]=d.layouts[k];const p=d.phase in DEFAULTS?d.phase:phase;phase=p;show(layouts[p]??fromDefault(p));document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));persist();return}
+ if(!d||!Array.isArray(d.objects))throw new Error('Not a layout');show(d.objects);persist()}
+const dlg=$('dlg');
+$('save').onclick=async()=>{const t=dump();$('dlgT').textContent='Copy layout';$('dlgTxt').value=t;$('dlgGo').style.display='none';$('file').style.display='none';
+ try{await navigator.clipboard.writeText(t);$('dlgP').textContent='All three phases are copied to your clipboard. Paste them into a note or email to keep or share them.'}catch(e){$('dlgP').textContent='Select all the text below and copy it to keep these layouts.'}
+ dlg.showModal()};
+$('load').onclick=()=>{$('dlgT').textContent='Load layout';$('dlgP').textContent='Paste layouts you copied earlier, or pick a saved .json file.';$('dlgTxt').value='';$('dlgGo').style.display='';$('file').style.display='';dlg.showModal()};
+$('dlgX').onclick=()=>dlg.close();
+$('dlgGo').onclick=()=>{try{restore($('dlgTxt').value);dlg.close()}catch(e){$('dlgP').textContent='That text is not a layout from this page.'}};
+$('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('dlgTxt').value=t})};
+$('glb').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);
+ new GLTFLoader().load(url,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});o.userData={kind:'custom',id:uid++};o.position.set(orbit.target.x,0,orbit.target.z);scene.add(o);objects.push(o);select(o)})};
+
+// Start where the viewer left off, or with the sample phases
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+try{if(saved)restore(saved);else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
+ if(old){layouts.phase1=JSON.parse(old).objects;}setPhase('phase1')}}catch(e){setPhase('phase1')}
+
+/* ---- Photoreal 3D map: Google Photorealistic 3D Tiles via Cesium ion (same set-up as the NextMove app) ---- */
+const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
+// Site boundary in local metres (x east, z south), anticlockwise from the north-west corner
+const BOUNDARY=[[-76.2,-116.2],[-74.9,35.8],[-16.8,63.2],[42.9,44.7],[26.4,-12.1],[-24.4,-116.7]];
+const clipPlanes=(()=>{const c=BOUNDARY.reduce((a,p)=>[a[0]+p[0]/BOUNDARY.length,a[1]+p[1]/BOUNDARY.length],[0,0]);
+ return BOUNDARY.map((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];let n=new THREE.Vector3(-(b[1]-a[1]),0,b[0]-a[0]).normalize();
+  const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,new THREE.Vector3(a[0],0,a[1]));if(pl.distanceToPoint(new THREE.Vector3(c[0],0,c[1]))<0)pl.negate();return pl})})();
+renderer.localClippingEnabled=true;
+const outline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(BOUNDARY.map(([x,z])=>new THREE.Vector3(x,.3,z))),new THREE.LineBasicMaterial({color:0xff7a1a}));
+outline.visible=false;scene.add(outline);
+let tiles=null,fixes=0;const TOKEN='sauna.cesiumToken';
+function setPhotoreal(on){photoreal=on;lidarParts.forEach(o=>o.visible=!on);outline.visible=on;if(tiles)tiles.group.visible=on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
+async function startTiles(token){
+ if(tiles){tiles.dispose();scene.remove(tiles.group);tiles=null}
+ $('mapmsg').textContent='Loading the 3D map…';
+ try{
+  const [{TilesRenderer},P,{DRACOLoader}]=await Promise.all([import('3d-tiles-renderer/three'),import('3d-tiles-renderer/three/plugins'),import('three/addons/loaders/DRACOLoader.js')]);
+  const t=new TilesRenderer();
+  t.registerPlugin(new P.CesiumIonAuthPlugin({apiToken:token,assetId:'2275207',autoRefreshToken:true}));
+  t.registerPlugin(new P.GLTFExtensionsPlugin({dracoLoader:new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/')}));
+  t.registerPlugin(new P.TileCompressionPlugin());t.registerPlugin(new P.UnloadTilesPlugin());t.registerPlugin(new P.TilesFadePlugin());
+  t.registerPlugin(new P.ReorientationPlugin({lat:SITE_LL.lat*Math.PI/180,lon:SITE_LL.lon*Math.PI/180,height:SITE_LL.h,up:'+y',recenter:true}));
+  t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
+  t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=clipPlanes;o.material.side=THREE.FrontSide}}));
+  t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.'});
+  scene.add(t.group);tiles=t;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
+ }catch(e){$('mapmsg').textContent='The 3D map could not start here. Open the website version of this page.';setPhotoreal(false)}
+}
+// Line the map's ground up with the LiDAR ground at an open point in the yard
+const groundRay=new THREE.Raycaster();
+setInterval(()=>{if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
+ const h=groundRay.intersectObject(tiles.group,true)[0];if(h){tiles.group.position.y-=h.point.y-heightAt(0,11);fixes++}
+ $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
+$('mapbtn').onclick=()=>{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
+$('mapx').onclick=()=>$('mapdlg').close();
+$('mapoff').onclick=()=>{setPhotoreal(false);$('mapdlg').close()};
+$('mapgo').onclick=()=>{const v=$('tok').value.trim();if(!v){$('mapmsg').textContent='Paste a token first.';return}try{localStorage.setItem(TOKEN,v)}catch(e){}startTiles(v).then(()=>{if(tiles)$('mapdlg').close()})};
+try{const v=localStorage.getItem(TOKEN);if(v)startTiles(v)}catch(e){}
+
+/* ---- Render ---- */
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+renderer.setAnimationLoop(()=>{orbit.update();if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
+}
+</script>
+</body>
+</html>
