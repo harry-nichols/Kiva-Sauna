@@ -19,43 +19,54 @@ const interior=[W('changing_area',-5.35,1.31,H),W('changing_area',-5.35,-1.31,H)
  ...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
 const canopyDeck=[-4.9,-1.9,1.1,4.1].map(x=>W('deck',x,4.4));
 const canopyLights=[-4.65,-1.55,1.55,4.65].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.4)]);
-// Under the canopy: seating at the west end, the open doorway in the middle, the two plunge tubs at the sauna (east) end.
-// The tubs' steps face the wall side, where a 1.2 m wide step-free route runs from the doorway to the toilet and the saunas.
-const seating=[W('rug',-4.6,5.0),W('lowtable',-4.6,5.0),W('chair',-5.85,5.0,H),W('chair',-3.35,5.0,-H)];
-const tubs=[W('plunge',2.6,5.5,PI),W('plunge',4.6,5.5,PI),W('bench',4.2,3.15),W('signpost',5.8,5.4,H)];
-// cycle parking on the yard slab by the west gable, where people arrive from the car park
+// How it is meant to work. Guests arrive over the yard slab at the west end, check in at the open doorway, change on the left inside, then walk along the
+// canopy (step-free) to rinse, sauna and plunge at the east end, and rest at the west end of the canopy or by the fire. East of LIMIT it is all bramble.
+// Canopy: seating at the west end leaves the corner open to come in from the yard; the plunge tubs face the sauna doors, with a 1.3 m route behind them.
+const seating=[W('rug',-3.6,5.1),W('lowtable',-3.6,5.1),W('chair',-4.85,5.1,H),W('chair',-2.35,5.1,-H)];
+const tubs=[W('plunge',2.6,4.7),W('plunge',4.6,4.7),W('signpost',5.95,4.9,H)];
+const arrive=[W('boardwalk',-7.1,4.6,H)];
+// The two hired Wildwood saunas stand side by side on the level slab in front of the canopy: doors to the tubs, windows to the open grass, 1.5 m apart.
+const saunas=[W('sauna_black',4.0,10.4,-H),W('sauna_blue',7.7,10.9,-H)];
+// Hot and cold showers at the canopy's east corner, beside the toilet's plumbing and the sauna doors; boardwalk on to the toilet door.
+const showers=[W('shower',7.6,4.85),W('shower',7.6,6.0)];
+const toiletWalk=[W('boardwalk',6.8,3.6),W('boardwalk',7.65,1.75,H)];
+// cycle parking on the yard slab by the west gable (Phase 1), or outside the willow wall (Phase 2)
 const bikes=[W('bikerack',-9.2,0.3),W('bike',-9.2,-0.2),W('bike',-9.2,0.8,PI)];
-// The two hired Wildwood saunas stand close to the shed's east (toilet) end, beyond a 2 m clear strip outside the toilet door.
-// This is the level slab: past x = 11.5 the ground climbs a 0.5 m bank, then drops away. Their ramps face each other; the boardwalk runs from the canopy deck to the toilet door and to both ramps.
-const saunas=[W('sauna_blue',9.5,-1.4,H),W('sauna_black',9.7,7.8,-H),W('boardwalk',6.8,3.6),W('boardwalk',9.2,3.6),W('boardwalk',7.7,1.8,H)];
+const bikesWest=[W('bikerack',-15.4,-11.2),W('bike',-15.4,-11.7),W('bike',-15.4,-10.7,PI)];
+// Phase 2: a second pair on the yard slab at the west (Avon sign) end, with their own cold tub and shower so nobody has to walk the length of the shed to cool off
+const saunasWest=[W('sauna_blue',-13.4,-3.6,H),W('sauna_black',-9.4,-3.2,H),W('plunge',-11.4,-0.9),W('shower',-7.4,-1.6),W('woodstore',-11.4,-6.6)];
+// Double willow wall packed with soil (4 m pieces) against the Portway noise. The Portway path arrives at about (-18.8,-5.8): people step
+// north round the end of the long run, then through the 1.5 m lane between the two overlapping runs. From the car park they come round the east end of the north run.
+const run=pts=>pts.slice(1).flatMap(([x1,z1],i)=>{const [x0,z0]=pts[i],n=Math.round(Math.hypot(x1-x0,z1-z0)/4),r=Math.atan2(z0-z1,x1-x0);return Array.from({length:n},(_,k)=>W('earthwall',x0+(x1-x0)*(k+.5)/n,z0+(z1-z0)*(k+.5)/n,r))});
+const wall=[...run([[-15.1,-3.5],[-15.1,-7.5],[-7.1,-7.5]]),...run([[-17.1,-5],[-17.1,3],[-12.3,9.4],[-7.8,16],[0.2,16.4]])];
 const signA=['sign',-22.5,-13.5,-2.36];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
-const p1=[...canopyDeck,...canopyLights,...seating,
- ...tubs,W('rug',3.6,8.2),W('lowtable',3.6,8.2),W('chair',2.35,8.2,H),W('chair',4.85,8.2,-H),
- ...saunas,W('woodstore',11.2,3.6,-H),
- signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),
- W('person',-1.2,6.7),...interior];
-const C=[-2.4,11.2],RR=2.4;
-const fire=[W('firepit',...C),...[0,1,2,3,4,5].map(i=>{const a=i*PI/3+.5;return W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)}),W('festoon',C[0],C[1]-3.7),W('festoon',C[0],C[1]+3.7),W('woodstore',C[0]-4.3,C[1],H)];
+const C=[-2.6,10.8],RR=2.3;
+const fire=[W('firepit',...C),...[0,1,2,3,4,5].map(i=>{const a=i*PI/3+.5;return W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)}),W('woodstore',C[0]-4.1,C[1],H)];
+const core=[...canopyDeck,...canopyLights,...seating,...tubs,...arrive,...saunas,...showers,...toiletWalk,...fire];
+// 15 people in each phase: arriving, at the check-in desk, having tea, by the tubs and saunas, round the fire and under the canopy
+const P=(x,z,r=0)=>W('person',x,z,r),round=i=>{const a=.5+PI/6+i*PI/3;return P(C[0]+2.4*Math.sin(a),C[1]+2.4*Math.cos(a),a+PI)};
+const everyone=[P(-18.8,-5.9,H),P(-19.9,-5.4,H),P(-2.8,-2.3),P(-2.6,-0.8,PI),P(1.8,-0.2,PI),P(3.6,3.6),P(5.8,6.9,PI),P(-3.4,4.0),round(1),round(3)];
+const people1=[...everyone,P(-10.6,0.4,H),P(2.6,0.4,H),P(2.2,7.0,PI),P(6.5,5.0,H),round(5)];
+const people2=[...everyone,P(-14.0,-10.6,-H),P(-11.4,0.9,PI),P(-7.6,0.4,-H),P(-12.0,-2.6,PI),P(-6.9,7.4,H)];
+const p1=[...core,signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior];
 const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
-// a hot tub and shower deck joins the canopy beside the saunas; the fire circle sits on the low rise in front
-const p2=[...canopyDeck,W('deck',4.1,7.4),W('deck',7.1,7.4),...canopyLights,...seating,...tubs,
- W('hottub',4.0,7.4),W('shower',6.6,6.95),W('shower',8.0,6.95),W('table',4,10.4),W('table',6.8,10.4),
- W('planter',1.6,6.8),
- ...saunas,W('boardwalk',11.6,3.6),W('woodstore',11.3,1.6,-H),W('barrel',9.4,12.8,H),
- ...fire,W('tree',3.6,21.6),W('tree',-6.5,22),
- signA,...bikes,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),
+const p2=[...core,W('festoon',C[0],C[1]-3.5),W('festoon',C[0],C[1]+3.5),W('planter',0.9,6.7),
+ ...saunasWest,...bikesWest,...wall,W('tree',3.6,21.6),W('tree',-6.5,22),
+ signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),
  ...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H,['car','car','car','car','van']),...bays([-44,-41.2,-38.4,-35.6],-24.6,-H),
- W('person',6.8,3.6),W('person',-1.2,6.7),W('person',7.2,8.2),...interior];
+ ...people2,...interior];
 // woodchip areas, shed-local
-// Kept close: only the ground people use in front of the canopy, round the saunas and (Phase 2) the fire circle
-const chip={phase1:[[-4.6,5.8],[-4.2,7.2],[0.6,7.8],[2,9.6],[6,9.9],[10.8,10.4],[11.2,5],[12.1,4.6],[12.1,2.6],[11.1,1.8],[11,-4.2],[8.2,-4.3],[6.7,-1.8],[6.7,3],[5.4,5.8]],
- phase2:[[-5.4,5.8],[-7.6,8.6],[-7.6,13.4],[-5.4,15.4],[0.4,15.2],[2.8,12.2],[7.6,11.8],[7.9,14.6],[10.9,14.6],[11.1,5],[13,4.6],[13,2.6],[12.1,1],[11,0.2],[11,-4.2],[8.2,-4.3],[6.7,-1.8],[6.7,3],[5.4,5.8]]};
+// Kept close: the strip between canopy and saunas, and the fire circle. The saunas stand on the slab itself.
+const front=[[-4.9,5.8],[-5.9,8.4],[-6,12.8],[-4.2,14.2],[-1,14.2],[1,12.2],[1.7,7.9],[9.1,7.7],[9.1,6.6],[8.2,6.5],[8.2,4.3],[6.6,4.3],[6.5,5.8]];
+const chip={phase1:front,phase2:front};
+// Harry, 21 Dec: nothing east of the old plunge tubs, it is bramble. Outside the toilet door only a 1.8 m strip is clear.
+const LIMIT=(x,z)=>z<-2.75?6.8:z<6.4?8.3:9.5;
 // ---------- checks ----------
 const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');return JSON.parse(t.slice(t.indexOf('[',t.indexOf('POPUP_MODELS')),t.lastIndexOf(']')+1))})();
 const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.4,.4,0,0]});
-SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
+SZ.earthwall=[4,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
 SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
 const rect=([k,x,z,r=0])=>{const [w,d,ox,oz]=SZ[k];const cr=Math.cos(r),sr=Math.sin(r);const cx=x+ox*cr+oz*sr,cz=z-ox*sr+oz*cr;
@@ -84,19 +95,21 @@ function check(name,L){const out=[];const PLAT=new Set(['deck','boardwalk']),FLA
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
  const tag=s=>`${s.k}@${toLocal(s.o[1],s.o[2]).map(v=>v.toFixed(1))}`;
  for(let a=0;a<plats.length;a++)for(let b=a+1;b<plats.length;b++)if(sat(plats[a].P,plats[b].P))out.push(`platforms overlap: ${tag(plats[a])} / ${tag(plats[b])}`);
- for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k!==things[b].k&&[things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
+ for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(things[a].k==='earthwall'&&things[b].k==='earthwall')&&!(things[a].k!==things[b].k&&[things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
  for(const t of things){const on=t.P.map(p=>plats.some(q=>inPoly(p,q.P)));const touching=plats.some(q=>sat(t.P,q.P));
   if(touching&&!on.every(Boolean)&&!['person','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
  const toilet=boxL(6.55,0.9,8.4,2.9);for(const s2 of solids)if(!PLAT.has(s2.k)&&sat(s2.P,toilet))out.push(`blocks the toilet door: ${tag(s2)}`);
- for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
+ items.forEach(it=>{if((it.P||[]).some(p=>{const [x,z]=toLocal(...p);return x>LIMIT(x,z)+.02}))out.push(`past the eastern limit: ${tag(it)}`)});
+ for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&s2.k!=='person'){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
   if(!PLAT.has(s2.k))posts.forEach(p=>{if(sat(s2.P,p))out.push(`hits a canopy post: ${tag(s2)}`)});
-  if(!PLAT.has(s2.k))doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
+  if(!PLAT.has(s2.k)&&s2.k!=='person')doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
   for(const [x,z] of [...pl.trees,...(pl.belt||[])]){const r=PLAT.has(s2.k)?.5:1.0;if(sat(s2.P,sq(x,z,r)))out.push(`within ${r} m of a tree at ${x},${z}: ${tag(s2)}`)}
-  for(const [m,x,z] of props){if(sat(s2.P,sq(x,z,m==='mural_wall'?3.7:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
+  for(const [m,x,z] of props){if(sat(s2.P,sq(x,z,m==='mural_wall'?3.7:m==='info_board'?.6:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
   if(BOUND&&!s2.P.every(p=>inPoly(p,BOUND)))out.push(`outside the boundary: ${tag(s2)}`);
   if(hard&&['car','van'].includes(s2.k)&&!s2.P.every(p=>hard(p[0],p[1])>.62))out.push(`not fully on hard standing: ${tag(s2)}`)}
  console.log(name,L.length,'objects;',out.length?out.join('\n  '):'no clashes');return out.length}
+for(const [k,p] of Object.entries(chip))if(p.some(([x,z])=>x>LIMIT(x,z)))console.log(k,'woodchip past the eastern limit');
 const bad=check('phase1',p1)+check('phase2',p2);
 const cw=p=>p.map(([x,z])=>W('',x,z).slice(1,3));
 fs.writeFileSync(path.join(__dirname,'defaults.txt'),' phase1:'+JSON.stringify(p1)+',\n phase2:'+JSON.stringify(p2));
