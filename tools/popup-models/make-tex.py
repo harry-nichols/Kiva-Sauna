@@ -25,5 +25,13 @@ def dents(name, asset, size, strength):   # sheet metal: broad soft dents, orang
     band = lambda lo, hi: (lambda v: v / v.std())(np.fft.ifft2(np.fft.fft2(rng.normal(size=(size, size))) * ((f >= lo) & (f <= hi))).real)
     g = np.asarray(load(asset + '_diff', size).convert('L'), np.float32) / 255
     write_normal(name, band(2, 7) * .16 + band(60, 110) * .006 + g * .25, strength)
-colour('oak-col', 'oak_wood_planks', 1024, .5, .72, 1.5, .5); grain('oak-nrm', 'oak_wood_planks', 768, 2.2)
+def weave(name, size, threads):   # plain woven cloth: over-and-under threads with slubs, as colour and bumps
+    y, x = np.mgrid[0:size, 0:size] / size * threads; rng = np.random.default_rng(8)
+    over = (np.floor(x) + np.floor(y)) % 2; prof = lambda t: np.sin((t % 1) * np.pi) ** .6
+    warp, weft = prof(x) * (.55 + .45 * np.sin((y % 1) * np.pi)), prof(y) * (.55 + .45 * np.sin((x % 1) * np.pi)); h = np.where(over > 0, warp, weft)
+    slub = np.where(over > 0, rng.uniform(.97, 1.02, threads)[x.astype(int)], rng.uniform(.97, 1.02, threads)[y.astype(int)])
+    c = np.clip((.55 + .45 * h) * slub * .92 + rng.normal(0, .03, h.shape), 0, 1); Image.fromarray((c * 255).astype('uint8')).convert('RGB').save(f'{out}/{name}-col.webp', quality=60, method=6)
+    write_normal(f'{name}-nrm', h, 1.5)
+weave('weave', 256, 16)
+colour('oak-col', 'oak_wood_planks', 1024, .5, .4, 1.5, .5); grain('oak-nrm', 'oak_wood_planks', 768, 2.2)
 colour('metal-col', 'green_metal_rust', 512, .72, .12, 1., .6); dents('metal-nrm', 'green_metal_rust', 512, 1.6)

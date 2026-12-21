@@ -3,17 +3,20 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather} from '../realism/realism.js?v=23';
+import {weather, standingPlant} from '../realism/realism.js?v=23';
 import {lamp} from '../realism/daylight.js?v=20';
-import {POPUP_MODELS} from './manifest.js?v=22';
+import {POPUP_MODELS} from './manifest.js?v=23';
 export {POPUP_MODELS};
 
-const BASE = new URL('./', import.meta.url), V = '?v=22'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=23'; // raise with the ?v= on this file in index.html
 
 // Photoreal models (tools/popup-models/real.mjs) name their materials skin_*. Each skin is a small scanned texture
 // (models/popup/tex, CC0) shared by every model that uses it, so it downloads once. UVs in the GLBs are metres / UV_SPAN.
 const UV_SPAN = 4, SKINS = {
   skin_oak: {tex: 'oak', tile: 1.2, bump: 1}, skin_lining: {tex: 'oak', tile: 1.2, bump: .6}, skin_paint: {tex: 'metal', tile: 1, bump: .7},
+  skin_timber: {tex: 'oak', tile: 1.2, bump: 1.4}, skin_furn: {tex: 'oak', tile: 1.2, bump: 1}, skin_stain: {tex: 'oak', tile: 1.2, bump: 1}, skin_galv: {tex: 'metal', tile: .8, bump: .5},
+  skin_bark: {tex: 'oak', tile: .6, bump: 2.5}, skin_endgrain: {tex: 'oak', tile: .6, bump: .4},
+  skin_linen: {tex: 'weave', tile: .1, bump: .5}, skin_canvas: {tex: 'weave', tile: .08, bump: .5}, skin_jute: {tex: 'weave', tile: .3, bump: 1}, skin_jute2: {tex: 'weave', tile: .3, bump: 1},
 };
 const maps = {};
 function skin(m, THREE) {
@@ -59,6 +62,7 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     loader.load(new URL(m.file + V, BASE).href, gltf => {
       tmpl = gltf.scene;
       tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
+      if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; tmpl.add(p); }
       for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(tmpl.clone(true))); }
       onLoaded(m.key);
     }, undefined, err => console.warn('Could not load', m.file, err));
