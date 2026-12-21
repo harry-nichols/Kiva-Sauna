@@ -37,7 +37,7 @@ const bikes=[W('bikerack',-9.4,-2.4),W('bike',-9.4,-2.9),W('bike',-9.4,-1.9,PI)]
 const bikesYard=[W('bikerack',-14.9,-1.6),W('bike',-14.9,-2.1),W('bike',-14.9,-1.1,PI)];
 // Phase 2: food and coffee on the level yard behind the shed (the graffiti side). Hatches face the shed, with 2.5 m kept clear for queues, then a row of tables.
 // The yard has no made-up vehicle way in yet: see the note in the pull request.
-const food=[W('coffee_truck',-10.6,-10.7),W('taco_trailer',-4.9,-10.6),W('menu_board',-7.6,-9.3),W('bin',-1.9,-9.4),
+const food=[W('coffee_truck',-10.6,-10.4),W('taco_trailer',-4.9,-10.6),W('menu_board',-7.6,-9.3),W('bin',-1.9,-9.4),
  ...[-13.2,-10.1,-7,-3.9,-0.8].flatMap((x,i)=>[W('table',x,-5.5),...(i%2?[]:[W('parasol',x,-5.5)])]),W('festoon',-8.5,-7.0),W('planter',-15.0,-5.5,H),W('planter',1.2,-5.8,H)];
 // Double willow wall packed with soil (4 m pieces) against the Portway noise: round the back of the yard to the gate path, then along the
 // south side of the path and round the fire, on the edge of the trees. The path comes in between the two runs, and the yard stays open at the gable.
