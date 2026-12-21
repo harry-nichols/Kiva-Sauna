@@ -1,11 +1,11 @@
-// Photoreal look for the site: overcast sky light, ground built from the LiDAR surveys, the shed's real walls and
+// Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
 // winter vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
+import {DAY, unlit} from './daylight.js?v=9';
 
 const url = f => new URL(f, import.meta.url).href;
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
-const HAZE = 0xcfd0d0;
 const loader = new THREE.TextureLoader();
 const tex = (f, srgb = true) => {
   const t = loader.load(url(f));
@@ -15,26 +15,12 @@ const tex = (f, srgb = true) => {
 };
 const image = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url(f); });
 
-/* ---- Sky, light and haze ---- */
-export function setupLook({renderer, scene, sun, hemi}) {
+/* ---- Tone mapping and shadows. The sky, sun and lamps are in daylight.js ---- */
+export function setupLook({renderer, sun}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
-  scene.background = new THREE.Color(HAZE);
-  scene.fog = new THREE.Fog(HAZE, 45, 750);
-  // An overcast sky lights from everywhere; the sun is only a soft brightening from the south, enough to ground things
-  hemi.intensity = .35;
-  sun.color.set(0xfff4e6); sun.intensity = 1.1;
-  sun.position.set(-26, 80, 34);
-  sun.shadow.radius = 7; sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
-  sun.shadow.intensity = .85;
+  renderer.toneMappingExposure = 1.3;
+  sun.shadow.bias = -.0004; sun.shadow.normalBias = .05;
   if (LIGHT) sun.shadow.mapSize.set(1024, 1024);
-  loader.load(url('sky.webp'), t => {
-    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
-    const p = new THREE.PMREMGenerator(renderer);
-    scene.environment = p.fromEquirectangular(t).texture; p.dispose();
-    scene.environmentIntensity = 1.55;
-    scene.background = t;
-  });
 }
 
 /* ---- Ground ---- */
@@ -102,10 +88,11 @@ void lay(float l,float scale,float w,float mixn,inout vec4 acc,inout vec4 nacc){
  // pale lichen spots on the slab
  vec2 lc=vW.xz*3.2,li=floor(lc); float lr=h21(li+3.); vec2 lo=vec2(h21(li),h21(li+17.))*.6+.2;
  float ls=.05+.15*h21(li+41.); float spot=step(.8,lr)*step(.42,n1)*smoothstep(ls,ls*.55,length(fract(lc)-lo)+.09*(n3-.5))*onhard*slab; gc=mix(gc,vec3(.36,.36,.31),spot*(.35+.4*h21(li+9.)));
- // rain: everything damp, hard surfaces darker and shinier, standing water in the hollows
+ // a dry day after rain: hard surfaces still a little damp, a few puddles left in the deepest hollows
  float damp=onhard*smoothstep(.35,.7,n1*.65+A.b*.8+.12+slab*.12); float pud=onhard*smoothstep(.62,.7,A.b*.62+fbm(vW.xz*.55+4.)*.72+slab*.1);
+ damp*=.35; pud*=smoothstep(.8,.95,A.b);
  gc*=mix(1.,.55,damp*.85); gc=mix(gc,gc*vec3(.55,.53,.5),pud);
- gRough=mix(.97,mix(.72,.4,damp),onhard); gRough=mix(gRough,.05,pud); gN*=mix(1.,.0,pud)*mix(1.,.6,onhard);
+ gRough=mix(.97,mix(.88,.66,damp),onhard); gRough=mix(gRough,.05,pud); gN*=mix(1.,.0,pud)*mix(1.,.6,onhard);
  float fade=1.-smoothstep(25.,90.,length(vViewPosition)); gN*=fade; gAO=B.g;
  diffuseColor.rgb=gc*mix(1.,B.g,.55);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')
@@ -182,7 +169,7 @@ export function roadMaterial(m, tint) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;' + NOISE)
       .replace('#include <color_fragment>', 'float a1=fbm(vW.xz*.4),a2=fbm(vW.xz*2.),a3=h21(floor(vW.xz*45.)); diffuseColor.rgb*=(.72+.4*a1+.2*a2)*(1.+(a3-.5)*.22*(1.-smoothstep(8.,40.,length(vViewPosition))));')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.38,.8,smoothstep(.3,.65,a1));');
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.68,.92,smoothstep(.3,.65,a1));');
   };
   m.color.set(tint);
   return m;
@@ -212,19 +199,36 @@ function spriteMaterial(map, cols, rows, tilt) {
   m.userData.keepWhole = true;   // plants are kept or dropped by where they are rooted, never sliced at the boundary
   if (!LIGHT) { m.alphaToCoverage = true; m.alphaTest = 0; }
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aSpr; varying float vShade; varying float vUp;')
+    Object.assign(s.uniforms, DAY);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aSpr; uniform vec3 uSunD; varying float vShade; varying float vUp; varying float vFace;')
       .replace('#include <uv_vertex>', `#include <uv_vertex>
  { float c=mod(aSpr.x,${cols}.),r=floor(aSpr.x/${cols}.); float u=aSpr.y>0.?uv.x:1.-uv.x; vMapUv=vec2((c+mix(.004,.996,u))/${cols}.,1.-(r+1.-mix(.003,.997,uv.y))/${rows}.); vShade=aSpr.z; vUp=uv.y; }`)
       .replace('#include <project_vertex>', `
  vec3 ip=instanceMatrix[3].xyz; vec3 to=cameraPosition-ip; vec3 rt=normalize(vec3(to.z,0.,-to.x)+vec3(1e-5,0.,0.)); vec3 vd=normalize(to);
  vec3 up=normalize(mix(vec3(0.,1.,0.),cross(vd,rt),${tilt.toFixed(2)})); if(up.y<0.)up=-up;
+ vFace=.5+.5*dot(normalize(to.xz+1e-5),normalize(uSunD.xz+1e-5));   // sunlit when the sun is behind the viewer, in shade against the light
  vec4 mvPosition=viewMatrix*vec4(ip+rt*position.x*instanceMatrix[0].x+up*position.y*instanceMatrix[1].y,1.); gl_Position=projectionMatrix*mvPosition;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShade; varying float vUp;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmb; uniform vec3 uSunC; varying float vShade; varying float vUp; varying float vFace;')
       .replace('#include <map_fragment>', `#include <map_fragment>
  { vec2 d=fwidth(vMapUv*vec2(textureSize(map,0))); float l=max(0.,log2(max(d.x,d.y))); diffuseColor.a=clamp(diffuseColor.a*(1.+l*.2),0.,1.); ${LIGHT ? '' : 'if(diffuseColor.a<.12)discard; diffuseColor.a=smoothstep(.12,.75,diffuseColor.a);'} }
- diffuseColor.rgb*=vShade*mix(.62,1.08,smoothstep(0.,.55,vUp));`);
+ diffuseColor.rgb*=vShade*mix(.62,1.08,smoothstep(0.,.55,vUp))*(uAmb+uSunC*mix(.35,1.35,vFace)*mix(.6,1.,vUp));`);
   };
   m.customProgramCacheKey = () => `sprite${cols}x${rows}`;
+  return m;
+}
+
+// The same sprite turned towards the sun, so plants throw a shadow of their own shape
+function shadowMaterial(map, cols, rows) {
+  const m = new THREE.MeshDepthMaterial({map, alphaTest: .4, side: THREE.DoubleSide});
+  m.onBeforeCompile = s => {
+    s.uniforms.uSunD = DAY.uSunD;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aSpr; uniform vec3 uSunD;')
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+ { float c=mod(aSpr.x,${cols}.),r=floor(aSpr.x/${cols}.); float u=aSpr.y>0.?uv.x:1.-uv.x; vMapUv=vec2((c+mix(.004,.996,u))/${cols}.,1.-(r+1.-mix(.003,.997,uv.y))/${rows}.); }`)
+      .replace('#include <project_vertex>', `
+ vec3 rt=normalize(vec3(uSunD.z,0.,-uSunD.x)+vec3(1e-5,0.,0.)); vec4 mvPosition=viewMatrix*vec4(instanceMatrix[3].xyz+rt*position.x*instanceMatrix[0].x+vec3(0.,position.y*instanceMatrix[1].y,0.),1.); gl_Position=projectionMatrix*mvPosition;`);
+  };
+  m.customProgramCacheKey = () => `spriteshadow${cols}x${rows}`;
   return m;
 }
 
@@ -233,7 +237,7 @@ const json = f => fetch(url(f)).then(r => r.json());
 // Rows of [x, z, height, sprite, y?] become instanced sprites, split into tiles so off-screen ones are skipped
 function planter(group, heightAt, TILE = 40) {
   const quad = new THREE.PlaneGeometry(1, 1), M = new THREE.Matrix4(); quad.translate(0, .5, 0);
-  return (rows, mat, aspect, top) => {
+  return (rows, mat, aspect, top, shadow) => {
     const tiles = new Map();
     rows.forEach(r => { const k = Math.floor(r[0] / TILE) + ',' + Math.floor(r[1] / TILE); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(r); });
     for (const list of tiles.values()) {
@@ -245,6 +249,7 @@ function planter(group, heightAt, TILE = 40) {
       });
       g.setAttribute('aSpr', new THREE.InstancedBufferAttribute(a, 3));
       im.computeBoundingSphere(); im.boundingSphere.radius += 6; im.raycast = () => {};
+      if (shadow) { im.castShadow = true; im.customDepthMaterial = shadow; }
       group.add(im);
     }
   };
@@ -256,8 +261,8 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   const batch = planter(group, heightAt), inside = within(boundary), rooted = l => l.filter(p => inside(p[0], p[1]));
   const trees = tex('trees.webp'), plants = tex('plants.webp');
   const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 2, .5); tm.color.setScalar(.95); pm.color.setScalar(1);
-  batch(rooted(plan.trees), tm, .5, tops.trees);
-  batch(rooted(plan.under).filter((_, i) => !LIGHT || i % 2), pm, 1, tops.plants);
+  batch(rooted(plan.trees), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
+  batch(rooted(plan.under).filter((_, i) => !LIGHT || i % 2), pm, 1, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 2));
   batch(rooted(await tufts(heightAt)), pm, 1, tops.plants);
   return group;
 }
@@ -288,7 +293,7 @@ export async function surroundings({group, heightAt, boundary, planes}) {
   const g = new THREE.RingGeometry(1, 900, 96, 70); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), k = (r / 900) ** .8; p.setXYZ(i, x * k, H(x * k, z * k), z * k); }
   g.computeVertexNormals();
-  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x403d2b, roughness: 1, clippingPlanes: planes, clipIntersection: true})));
+  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x5a5838, roughness: 1, clippingPlanes: planes, clipIntersection: true})));
   const rows = [], n = LIGHT ? 1100 : 3600;
   for (let i = 0; i < n; i++) {
     const a = R() * 6.283, r = 45 + R() ** 1.3 * 420, x = Math.cos(a) * r, z = Math.sin(a) * r;
@@ -302,7 +307,7 @@ export async function surroundings({group, heightAt, boundary, planes}) {
 const cards = {};
 export function standingPlant(kind, h, w) {
   const [file, cols, rows, cell, top] = kind === 'birch' ? ['trees.webp', 6, 1, 0, .984] : ['plants.webp', 4, 2, 0, .867];
-  cards[kind] ??= new THREE.MeshBasicMaterial({map: tex(file), alphaTest: .3, side: THREE.DoubleSide});
+  cards[kind] ??= unlit(new THREE.MeshBasicMaterial({map: tex(file), alphaTest: .3, side: THREE.DoubleSide}));
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
     const p = new THREE.PlaneGeometry(w, h / top), uv = p.attributes.uv; p.translate(0, h / top / 2, 0);
