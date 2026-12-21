@@ -20,7 +20,8 @@ real walls on the shed; and plants winter trees at their surveyed positions and 
 half-size ground textures, cheaper shading and half the undergrowth, and any device that runs slowly drops its render
 resolution a step. About 3.3 MB in all. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
 in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`,
-`make-plants.py`, `make-planting.py`.
+`make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `make-edge-belt.py`. The last one plants
+the belt of trees and scrub that hides the cut edge of the 3D map; run it again when the boundary or the layouts change.
 
 ## Time of day
 
