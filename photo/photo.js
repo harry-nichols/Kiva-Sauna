@@ -1,5 +1,6 @@
-// Photo view: saves a clean picture of the current view and copies a prompt that asks an image AI (Google's Gemini app)
-// to turn it into a realistic photo. Nothing is sent anywhere from here: the viewer adds both to Gemini themselves.
+// Photo view: takes a clean picture of the current view and writes a prompt that asks an image AI (Google's Gemini app)
+// to turn it into a realistic photo. A website can't fill in Gemini's box, so on a computer both go on the clipboard for one
+// paste, and on a phone both go to the share sheet. Nothing leaves this page until the viewer pastes or shares it.
 //
 // Google's terms do not allow its 3D map to be stored or read by a machine, so the picture must never contain it. `hide`
 // lists the map and everything made from it, along with the overlays, and our own scenery (`show`) stands in behind the model.
@@ -29,7 +30,7 @@ const WORDS = {
   bikerack: ['bike rack', 'bike racks'], bike: ['bicycle', 'bicycles'], bin: ['bin', 'bins'],
   checkin_desk: ['check-in desk', 'check-in desks'], changing_area: ['curtained changing area', 'curtained changing areas'],
   sign: ['sign', 'signs'], signpost: ['sign', 'signs'], menu_board: ['menu board', 'menu boards'], infoboard: ['information board', 'information boards'],
-  planter: ['planter', 'planters'], tree: ['young birch tree', 'young birch trees'], rug: ['woven rug', 'woven rugs'],
+  planter: ['planter', 'planters'], tree: ['young birch tree', 'young birch trees'], rug: null,   // asking for rugs by number made Gemini lay an extra one outside
   barrel_sauna: ['wooden barrel sauna', 'wooden barrel saunas'], hottub_wood: ['wood-fired hot tub', 'wood-fired hot tubs'], snug: ['small timber cabin', 'small timber cabins'],
   log_bench: ['log bench', 'log benches'], log_seat: ['group of log seats', 'groups of log seats'], habitat_pile: ['log pile for wildlife', 'log piles for wildlife'],
   changing3: ['row of three changing booths', 'rows of three changing booths'], compost_loo: ['timber composting toilet block', 'timber composting toilet blocks'],
@@ -50,16 +51,17 @@ export function thingsIn(kinds, nameOf = k => k) {
   return [...n.values()].map(({w, c}) => Array.isArray(w) ? `${c} ${w[c > 1 ? 1 : 0]}` : w);
 }
 
+const LAMPS = 'Lamps and bulbs that are lit in the picture glow warmly and light what is near them';
 const LIGHT = [   // up to this hour: what the light is like. The sky follows a spring equinox day (models/realism/daylight.js).
-  [5.9, 'Before dawn, with a dark blue sky. Any lamps and bulbs that are lit in the picture glow warmly'],
-  [7, 'Sunrise, with low, warm light and long soft shadows'],
-  [11.5, 'Bright morning sun with a few clouds'],
-  [13, 'Clear midday sun with a few clouds'],
-  [16.75, 'Bright afternoon sun with a few clouds'],
-  [17.6, 'Golden hour, with low, warm sun and long shadows'],
-  [18.6, 'Sunset, with an orange glow near the horizon. Any lamps and bulbs that are lit in the picture glow warmly'],
-  [19.2, 'Dusk, with a deep blue sky. Any lamps and bulbs that are lit in the picture glow warmly'],
-  [24, 'Night, lit mostly by the lamps and bulbs that are lit in the picture, with natural darkness elsewhere'],
+  [5.9, `before dawn, dark blue and dim. ${LAMPS}`],
+  [7, 'sunrise, with low, warm sun raking across the ground, long shadows and a little ground mist'],
+  [11.5, 'a cold, bright morning. Low winter sun from one side, crisp shadows, cool blue shade and a slight haze between the trees'],
+  [13, 'a cold, clear midday. Hard winter sun, crisp shadows and cool blue shade'],
+  [16.75, 'a cold, bright afternoon. Low winter sun from one side, warm on what it hits, with long crisp shadows, deep cool shade under the roofs and a slight haze between the trees'],
+  [17.6, 'golden hour, with very low, warm sun, long shadows, glowing edges and slight haze'],
+  [18.6, `sunset, with an orange glow near the horizon and cool, dim ground. ${LAMPS}`],
+  [19.2, `dusk, with a deep blue sky and little light left. ${LAMPS}`],
+  [24, `night. ${LAMPS}, and the rest falls away into natural darkness with some camera noise`],
 ];
 const PLACE = {
   current: 'an old yard and shed on a nature reserve as it is today, before any project starts. There is no sauna here yet, so do not add one',
@@ -67,22 +69,28 @@ const PLACE = {
   phase2: 'a small, permanent community sauna and food yard in an old yard on a nature reserve',
 };
 
-// view: {height above the ground in metres, down: degrees below level}
-export function writePrompt({phase, hours, ratio, view, things, shed, inside, cutaway}) {
-  const shot = view.down > 75 ? 'a drone photo looking straight down' : view.height > 6 ? `a drone photo from about ${Math.round(view.height)} metres up`
-    : inside ? 'an interior photo taken at eye level' : view.height > 2.6 ? 'a photo from a slightly raised viewpoint' : 'a photo taken at eye level';
-  const keep = things.length ? `The picture shows ${things.join(', ')}. Keep exactly these numbers. ` : '';
+// view: {height above the ground in metres, down: degrees below level, lens: full-frame focal length in mm}; kinds: what can be seen.
+// The first result from Gemini (21 Dec 2026) kept the layout well but looked rendered: flat light, everything equally sharp, stiff people and
+// uniform surfaces. So the prompt treats the picture as a guide to layout only, and asks for the things a real camera and a real place add.
+export function writePrompt({phase, hours, ratio, view, kinds = [], things, shed, inside, cutaway}) {
+  const drone = view.down > 75 || view.height > 6, has = re => kinds.some(k => re.test(k)), stoves = has(/sauna|trailer$|hottub_wood|snug/);
+  const shot = view.down > 75 ? 'taken by a drone looking straight down' : drone ? `taken by a drone about ${Math.round(view.height)} metres up`
+    : inside ? 'taken indoors at eye level' : view.height > 2.6 ? 'taken from a slightly raised spot' : 'taken at eye level';
   return [
-    `Turn the attached 3D model picture into a realistic photograph. It should look like ${shot} with a good full-frame camera, not like a computer render.`,
-    `The place is ${PLACE[phase] ?? PLACE.phase1}. It is in Bristol, England, beside woodland and scrub.`,
-    `Keep the layout exactly as it is: the same camera position, angle, lens and framing, and the same position, size, shape, colour and number of every object, building, path and person. Do not add, remove, move, merge or resize anything. ${keep}If something is unclear, keep it plain and do not invent details.`,
-    ...(shed ? ['The long, low building is an old timber shed with a corrugated metal roof and an open timber canopy along one side. Keep its proportions, posts and openings, and keep any graffiti or painted mural exactly where it is, with the same design.'] : []),
+    `Create a real photograph, ${shot}. It shows ${PLACE[phase] ?? PLACE.phase1}. The site is in Bristol, England, beside woodland and scrub.`,
+    'The first attached picture is only a rough 3D mock-up. Use it as a guide to layout and nothing else. Rebuild every surface, plant, object and person from scratch as they look in real life, so that no trace of a computer render is left. Do not just retouch it.',
+    'If a second picture is attached, it is a real photo of this site. Copy its real materials, weathering, ground, plants and natural colours. Do not copy its layout, viewpoint, weather or people. If there is no second picture, ignore this paragraph.',
+    `LAYOUT, keep exactly: the camera position, angle and framing, and the position, size, shape, main colour and number of all buildings, objects, paths and people. ${things.length ? `Easy to see in the mock-up: ${things.join(', ')}. ` : ''}Do not add, repeat, remove, move or resize anything. If something is small or unclear, leave it plain and in shadow.`,
+    ...(shed ? ['The long, low building is an old timber shed with a corrugated metal roof and an open timber canopy along one side. Keep its proportions, posts, doors and openings. Graffiti or a mural belongs only on outside walls that show it in the mock-up. Do not paint or hang anything new, inside or out.'] : []),
     ...(cutaway ? ['The shed roof and front wall have been lifted off on purpose to show the inside. Keep them off.'] : []),
-    'Change only the realism: natural materials such as weathered timber, galvanised steel, worn concrete, woodchip, mud and leaf litter, believable plants, natural skin and clothing, soft contact shadows and slight lens softness.',
-    ...(view.height > 6 ? ['Any plain, flat-coloured land around the edges is unfinished background. Show it as natural scrub and bare woodland, with no buildings or roads added.'] : []),
-    `Season: late winter. Trees and shrubs are bare, and the brambles and grass are more brown than green. Do not add summer leaves or flowers.`,
-    `Light: ${LIGHT.find(([h]) => hours < h)[1]}. Keep the direction of the light and shadows as in the picture.`,
-    `Do not add any text, logos, watermarks or borders, and leave existing signs as they are. Output one image in ${ratio[0]}:${ratio[1]}, the same shape as the attached picture.`,
+    `CAMERA: an unedited documentary photo from a ${drone ? 'DJI Mavic 3 drone' : 'Canon EOS R6, handheld'}, ${view.lens} mm lens${drone ? '' : ', f/4'}. ${drone ? 'Slight haze softens the distance.' : 'Focus is on the middle of the scene; the nearest foreground and the far trees are slightly soft.'} Natural contrast, some bright highlights and some shadows close to black, fine grain, muted true colours. No HDR look, no glow, no even studio light, no over-sharpening.`,
+    `LIGHT: ${LIGHT.find(([h]) => hours < h)[1]}. Shadows fall in the same direction as in the mock-up.`,
+    'SURFACES: nothing is brand new, spotless or evenly coloured. Silvered and split timber with knots, stains and green algae; rust streaks and dents in metal; cracked, damp, patchy concrete; trodden, muddy, uneven ground with scattered leaves and small puddles. No texture repeats.',
+    ...(has(/^person/) ? ['PEOPLE: ordinary people caught off guard, not models and not posing. Same places, seats and roughly the same clothes as in the mock-up, but relaxed and natural: leaning, talking, looking at each other, slouched, mid-step. Real faces, creased clothes, different ages and builds. Nobody looks at the camera.'] : []),
+    ...(stoves || has(/firepit/) ? [`AIR: ${[stoves && 'thin wood smoke drifting from the stove pipes', has(/firepit/) && 'a small real fire with a little smoke in the fire pit'].filter(Boolean).join(', and ')}.`] : []),
+    'SEASON: late winter. Bare, tangled trees and shrubs, brown bramble, dead leaves and pale flattened grass, all irregular. No summer leaves or flowers.',
+    ...(drone ? ['Any plain, flat-coloured land around the edges is unfinished background. Show it as natural scrub and bare woodland, with no buildings or roads added.'] : []),
+    `No added text, logos, watermarks or borders. One image, ${ratio[0]}:${ratio[1]}, the same shape as the mock-up.`,
   ].join('\n\n');
 }
 
@@ -123,62 +131,99 @@ export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, fo
       renderer.setRenderTarget(was); renderer.shadowMap.autoUpdate = shadows;
       swapped.forEach(([m, mat]) => { m.material = mat; }); made.forEach(m => m.dispose()); rt.dispose();
     }
+    // Only what is easy to see: naming a thing that is barely in view makes the AI put another one somewhere clearer
     for (let i = 0; i < px.length; i += 4) if (px[i + 2] === 165) { const id = px[i] + px[i + 1] * 256; if (id <= things.length) seen[id]++; }
-    return {shed: seen[1] > 150, objects: objects.filter((o, i) => seen[i + 2] > 14)};
+    return {shed: seen[1] > 150, objects: objects.filter((o, i) => seen[i + 2] > 60)};
   }
 
-  function take() {
+  function take(wantPng) {
     const ratio = nearestRatio(camera.aspect), cam = shotCamera(ratio), wide = ratio[0] >= ratio[1];
     const w = wide ? LONG : Math.round(LONG * ratio[0] / ratio[1]), h = wide ? Math.round(LONG * ratio[1] / ratio[0]) : LONG;
     const size = renderer.getSize(new THREE.Vector2()), dpr = renderer.getPixelRatio(), canvas = renderer.domElement;
-    let blob, seen;
+    let jpg, png, seen;
     clean(() => {
       seen = visibleIn(cam);
       try {
         renderer.setPixelRatio(1); renderer.setSize(w, h, false); day.frame(focus(), frame()); renderer.render(scene, cam);
         // toBlob copies the canvas before it returns, so the page can go back to its own size straight away
-        blob = new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('No picture')), 'image/jpeg', .93));
+        const file = (type, q) => new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('No picture')), type, q));
+        jpg = file('image/jpeg', .93); if (wantPng) png = file('image/png');   // clipboards only take PNG
       } finally { renderer.setPixelRatio(dpr); renderer.setSize(size.x, size.y, false); }
     });
     renderer.render(scene, camera);
     const p = cam.position, down = -THREE.MathUtils.radToDeg(Math.asin(cam.getWorldDirection(new THREE.Vector3()).y));
-    const prompt = writePrompt({phase: getPhase(), hours: day.hours, ratio, view: {height: p.y - heightAt(p.x, p.z), down}, shed: seen.shed, inside: insideShed(), cutaway: seen.shed && isCutaway(),
-      things: thingsIn(seen.objects.map(o => o.userData.kind), k => LIB[k]?.n.toLowerCase() ?? 'other object')});
-    return {blob, prompt};
+    const half = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), lens = Math.round((wide ? 18 / (half * cam.aspect) : 18 / half));
+    const kinds = seen.objects.map(o => o.userData.kind), prompt = writePrompt({kinds, phase: getPhase(), hours: day.hours, ratio, view: {height: p.y - heightAt(p.x, p.z), down, lens}, shed: seen.shed, inside: insideShed(), cutaway: seen.shed && isCutaway(),
+      things: thingsIn(kinds, k => LIB[k]?.n.toLowerCase() ?? 'other object')});
+    return {jpg, png, prompt};
   }
 
   /* ---- The button and what comes after it ---- */
   document.body.insertAdjacentHTML('beforeend', `<dialog id="photo" aria-labelledby="phototitle">
- <h2 id="phototitle">Photo view</h2>
+ <div class="photohead"><h2 id="phototitle">Photo view</h2><button id="photoclose" class="ghost icon" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
  <img id="photoimg" alt="The clean picture of your current view">
  <p id="photosay" role="status"></p>
- <ol><li>Open Gemini and add the picture you just saved.</li><li>Paste the prompt and send it.</li></ol>
+ <ol id="photosteps"></ol>
  <p class="photonote">AI pictures are artist's impressions. They can move or invent details, so say so whenever you share one.</p>
  <details><summary>See or change the prompt</summary><textarea id="phototext" spellcheck="false" aria-label="Prompt"></textarea></details>
- <div class="dlgrow"><button id="photoclose" class="ghost">Close</button><button id="photosave">Save picture</button><button id="photocopy">Copy prompt</button><a id="photogo" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a></div>
+ <div class="dlgrow"><button id="photosave">Save picture</button><button id="photocopyimg">Copy picture</button><button id="photocopy">Copy prompt</button><button id="photogo">Open Gemini</button></div>
 </dialog>`);
-  const dlg = $('photo'), say = t => { $('photosay').textContent = t; }; let url = '', name = '';
+  const GEMINI = 'https://gemini.google.com/app', PASTE = /Mac|iPhone|iPad/.test(navigator.platform) ? 'Cmd + V' : 'Ctrl + V';
+  const dlg = $('photo'), say = t => { $('photosay').textContent = t; }, steps = list => { $('photosteps').replaceChildren(...list.map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); };
+  const canCopyPicture = !!(navigator.clipboard?.write && window.ClipboardItem);
+  // Phones hand the picture to the Gemini app through the share sheet
+  const canShare = (() => { try { return matchMedia('(pointer: coarse)').matches && navigator.canShare({files: [new File(['x'], 'x.jpg', {type: 'image/jpeg'})], text: 'x'}); } catch (e) { return false; } })();
+  let url = '', name = '', jpg = null, png = null, edited = false;
   const save = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
-  const copy = async () => { try { await navigator.clipboard.writeText($('phototext').value); return true; } catch (e) { dlg.querySelector('details').open = true; return false; } };
-  const BY_HAND = 'The prompt could not be copied. Select it below and copy it.';
+  const tried = p => p.then(() => true, e => { console.info('Could not copy', e); return false; });
+  const copyPrompt = async () => tried(navigator.clipboard.writeText($('phototext').value));
+  const copyPicture = async withPrompt => tried(navigator.clipboard.write([new ClipboardItem({'image/png': png, ...(withPrompt ? {'text/plain': new Blob([$('phototext').value], {type: 'text/plain'})} : {})})]));
+  const EXTRA = 'Best results: also add one real photo of the site, after this picture. Then send.';
+  const BY_HAND = 'The prompt could not be copied. Select it below and copy it.', showPrompt = () => { dlg.querySelector('details').open = true; };
+  // Without a picture on the clipboard or a share sheet: the picture as a file, the prompt to paste
+  async function byFile(copied) {
+    save(); const ok = await copied; if (!ok) showPrompt();
+    say(ok ? 'The picture is in your downloads and the prompt is copied.' : 'The picture is in your downloads. ' + BY_HAND);
+    steps(['Open Gemini and add the picture you just saved.', 'Paste the prompt.', EXTRA]);
+  }
   const btn = $('photobtn'); let busy = false;
   btn.onclick = async () => {
     if (busy) return; busy = true;
     try {
-      const {blob, prompt} = take();
-      $('phototext').value = prompt; dlg.querySelector('details').open = false;
-      const copied = copy(), b = await blob;   // the copy starts first, while the browser still counts it as part of the tap
+      const shot = take(canCopyPicture && !canShare); png = shot.png;
+      $('phototext').value = shot.prompt; edited = false; dlg.querySelector('details').open = false;
+      // The copy starts first, while the browser still counts it as part of the tap
+      const copied = png ? copyPicture(true) : copyPrompt(); jpg = await shot.jpg;
       if (url) URL.revokeObjectURL(url);
       const d = new Date(), two = n => String(n).padStart(2, '0');
-      url = URL.createObjectURL(b); name = `kiva-${{current: 'today', phase1: 'pop-up', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
-      $('photoimg').src = url; save();
-      const ok = await copied; say(ok ? 'The picture is in your downloads and the prompt is copied.' : 'The picture is in your downloads. ' + BY_HAND);
+      url = URL.createObjectURL(jpg); name = `kiva-${{current: 'today', phase1: 'pop-up', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
+      $('photoimg').src = url; $('photogo').textContent = canShare ? 'Send to Gemini' : 'Open Gemini'; $('photocopyimg').hidden = !png;
+      if (canShare) {
+        say(await copied ? 'Your picture is ready and the prompt is copied.' : 'Your picture is ready.');
+        steps(['Press Send to Gemini and choose Gemini.', 'If the prompt is not in the box, hold your finger on it and paste.', EXTRA]);
+      } else if (png && await copied) {
+        say('The picture and prompt are both copied.');
+        steps([`Press Open Gemini, click in its box and press ${PASTE}.`, 'If only one arrives, come back, copy the other with a button below and paste again.', EXTRA]);
+      } else await byFile(png ? copyPrompt() : copied);
       if (!dlg.open) dlg.showModal();
     } catch (e) { console.warn('Photo view did not work', e); btn.querySelector('span').textContent = 'Try again'; setTimeout(() => { btn.querySelector('span').textContent = 'Photo view'; }, 4000); }
     busy = false;
   };
-  $('photosave').onclick = () => { save(); say('The picture is saved again in your downloads.'); };
-  $('photocopy').onclick = async () => say(await copy() ? 'The prompt is copied.' : BY_HAND);
+  // Any change to the prompt goes along too, so copy again just before leaving
+  $('phototext').oninput = () => { edited = true; };
+  $('photogo').onclick = async () => {
+    if (canShare) {
+      await copyPrompt();
+      try { await navigator.share({files: [new File([jpg], name, {type: 'image/jpeg'})], text: $('phototext').value}); }
+      catch (e) { if (e.name !== 'AbortError') { console.info('Could not share', e); await byFile(copyPrompt()); } }
+      return;
+    }
+    if (edited) { await (png ? copyPicture(true) : copyPrompt()); edited = false; }
+    window.open(GEMINI, '_blank', 'noopener');
+  };
+  $('photosave').onclick = () => { save(); say('The picture is in your downloads.'); };
+  $('photocopyimg').onclick = async () => say(await copyPicture(false) ? 'The picture is copied.' : 'The picture could not be copied. Press Save picture instead.');
+  $('photocopy').onclick = async () => { const ok = await copyPrompt(); if (!ok) showPrompt(); say(ok ? 'The prompt is copied.' : BY_HAND); };
   $('photoclose').onclick = () => dlg.close();
   btn.hidden = false;
 }

@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="ui.css?v=13">
 <link rel="stylesheet" href="noise/noise.css?v=4">
 <link rel="stylesheet" href="finance/finance.css?v=3">
-<link rel="stylesheet" href="photo/photo.css?v=1">
+<link rel="stylesheet" href="photo/photo.css?v=2">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -76,7 +76,7 @@
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
  <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
  <button id="financebtn" class="glass" aria-pressed="false" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
- <button id="photobtn" class="glass" hidden title="Save a clean picture of this view and copy a prompt that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
+ <button id="photobtn" class="glass" hidden title="Take a clean picture of this view, with a prompt for Gemini that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
 </header>
 
 <div id="menu" class="glass" popover>
@@ -767,7 +767,7 @@ window.kivaDebug={day,objects,orbit,scene,camera,renderer,get tiles(){return til
  let h=NaN;try{h=parseFloat(localStorage.getItem(TK))}catch(e){}setTime(h>=5&&h<=22?h:14,false)}
 
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
-import('./photo/photo.js?v=1').then(m=>m.initPhoto({THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
+import('./photo/photo.js?v=2').then(m=>m.initPhoto({THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
  isCutaway:()=>!roofG.visible,insideShed:()=>{const v=shed.worldToLocal(camera.position.clone());return roofG.visible&&Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave},
  hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise')],show:()=>[plainOutside]})).catch(e=>console.warn('Photo view did not load',e));
 
