@@ -324,8 +324,14 @@ renderer.localClippingEnabled=true;
 const outline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(BOUNDARY.map(([x,z])=>new THREE.Vector3(x,.3,z))),new THREE.LineBasicMaterial({color:0xff7a1a}));
 outline.visible=false;scene.add(outline);
 let tiles=null,fixes=0;const TOKEN='sauna.cesiumToken';
-// The map's own frame has x to the west and z to the north; turn it half a circle so it matches this page (x east, z south)
-const mapRoot=new THREE.Group();mapRoot.rotation.y=Math.PI;scene.add(mapRoot);
+// mapRoot only carries the small height correction; the map itself is placed by placeMap() below
+const mapRoot=new THREE.Group();scene.add(mapRoot);
+// Put the globe's tiles into this page's frame: x east, y up, z south, origin at the shed centre
+function placeMap(t){
+ const enu=new THREE.Matrix4();t.ellipsoid.getEastNorthUpFrame(SITE_LL.lat*Math.PI/180,SITE_LL.lon*Math.PI/180,SITE_LL.h,enu);
+ const pageToEnu=new THREE.Matrix4().set(1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1);
+ const m=enu.multiply(pageToEnu).invert();
+ m.decompose(t.group.position,t.group.quaternion,t.group.scale);t.group.updateMatrixWorld(true)}
 function setPhotoreal(on){photoreal=on;lidarParts.forEach(o=>o.visible=!on);outline.visible=on;mapRoot.visible=on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
 async function startTiles(token){
  if(tiles){tiles.dispose();mapRoot.remove(tiles.group);tiles=null}mapRoot.position.y=0;
@@ -336,7 +342,7 @@ async function startTiles(token){
   t.registerPlugin(new P.CesiumIonAuthPlugin({apiToken:token,assetId:'2275207',autoRefreshToken:true}));
   t.registerPlugin(new P.GLTFExtensionsPlugin({dracoLoader:new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/')}));
   t.registerPlugin(new P.TileCompressionPlugin());t.registerPlugin(new P.UnloadTilesPlugin());t.registerPlugin(new P.TilesFadePlugin());
-  t.registerPlugin(new P.ReorientationPlugin({lat:SITE_LL.lat*Math.PI/180,lon:SITE_LL.lon*Math.PI/180,height:SITE_LL.h,up:'+y',recenter:true}));
+  placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
   t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=clipPlanes;o.material.side=THREE.FrontSide}}));
   t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.'});
