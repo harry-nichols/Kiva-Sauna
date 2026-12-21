@@ -12,10 +12,11 @@ const toLocal=(x,z)=>[x*c-z*s,x*s+z*c];
 // Inside the shed. Left as you walk in from the canopy (the west end): two curtained changing areas side by side.
 // Their boarded ends face the canopy and the curtains face along the shed, so nobody outside looks straight in through the wide doorway.
 // Kept clear: the way in from both doors, a check-in spot on the north wall opposite them, the kitchen (south-east) and the east gable door.
-// The cosy corner (rug, low table, beanbags) is at the east end, by the kitchen, which serves water and tea.
+// The east end is the toilet room, entered from outside, with the kitchen in front of it. The cosy corner (rug, low table, beanbags)
+// is on the north wall between check-in and the kitchen, which serves water and tea.
 const interior=[W('changing_area',-5.35,1.31,H),W('changing_area',-5.35,-1.31,H),
- W('rug',2.4,-1.0),W('lowtable',2.4,-1.0),W('beanbag',1.2,-1.7),W('beanbag',2.4,-2.0),W('beanbag',3.6,-1.7),W('beanbag',3.7,-0.3),
- W('bench',5.1,-2.35),...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
+ W('rug',0.9,-1.35),W('lowtable',0.9,-1.2),W('beanbag',-0.75,-1.1),W('beanbag',0.35,-2.1),W('beanbag',1.45,-2.1),W('beanbag',2.5,-1.1),
+ ...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
 const canopyDeck=[-4.9,-1.9,1.1,4.1].map(x=>W('deck',x,4.4));
 const canopyLights=[-4.65,-1.55,1.55,4.65].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.4)]);
 // Under the canopy: seating at the west end, the open doorway in the middle, the two plunge tubs at the sauna (east) end.
@@ -73,7 +74,7 @@ const shed=boxL(-6.5,-2.75,6.5,2.75),inner=boxL(-6.4,-2.65,6.4,2.65),posts=[-6.2
 // flat against the wall, or straight out where there is no wall left beside the opening
 const [L,Rt]=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const DOORWAY=\{x:([-\d.]+),w:([\d.]+)/);return[+m[1]-m[2]/2,+m[1]+m[2]/2]})();
 const doors=[boxL(L,2.75,Rt,4.5),L-(Rt-L)/4<-6.5?boxL(-6.47,2.75,-6.33,4.4):boxL(L-(Rt-L)/4,2.75,L,2.95),boxL(Rt,2.75,Rt+(Rt-L)/4+.1,2.95)];
-const keepClear={'the way in':[[Math.max(L,-4.4),-0.5,Rt,2.65]],'the check-in spot':[[-4.2,-2.65,-1.4,-0.6]],'the kitchen':[[4.8,-0.1,6.4,2.6]],'the east shelves or door':[[6.05,-2.6,6.4,-1.15],[5.4,-1.1,6.4,-0.1]]};
+const keepClear={'the way in':[[Math.max(L,-4.4),-0.5,Rt,2.65]],'the check-in spot':[[-4.2,-2.65,-1.4,-0.6]],'the kitchen or toilet room':[[3.0,-2.6,6.4,2.6]]};
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
 const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
