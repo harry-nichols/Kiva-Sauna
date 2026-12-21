@@ -1,0 +1,107 @@
+/* Finances button and panel. Uses the colours from ui.css. */
+:root{--trust:light-dark(#1f7a4d,#5cc48d)}
+#financebtn{position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 248px);top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 20px 0 16px;font:600 14px/1 var(--sans)}
+#finance{width:min(1080px,calc(100vw - 40px));max-width:none;height:min(860px,calc(100dvh - 40px));max-height:none;padding:0;overflow:hidden}
+#finance[open]{display:flex;flex-direction:column}
+.fin-top{display:flex;align-items:center;gap:14px;padding:14px 16px 12px 26px;border-bottom:1px solid var(--line);flex:none}
+.fin-top h2{flex:1;outline:0}
+#finance b,#finance strong{white-space:nowrap}
+#finance button{background:none}
+#finance button.on{background:var(--on);color:var(--on-ink)}
+#finphase,#finbuy{background:var(--fill);border-radius:999px;padding:3px}
+#finphase button{height:36px;font-size:13.5px}
+.fin-mini{display:none}
+.fin-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 348px;overflow:hidden}
+.fin-main,.fin-side{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:22px 26px 28px}
+.fin-side{border-left:1px solid var(--line);padding:20px 22px 28px}
+#finance h3{margin:0;font:600 15px/1.3 var(--sans);letter-spacing:-.01em}
+.fin-main>section{margin-top:28px}
+.fin-main>.fin-hero{margin-top:0}
+.fin-hero h3{color:var(--mute);font-weight:500!important}
+.fin-hero strong{display:block;font:600 clamp(56px,9vw,84px)/1.05 var(--sans);letter-spacing:-.045em;color:var(--trust);margin:6px 0 4px}
+.fin-hero.none strong{color:var(--ink)}
+#finance .fin-hero p{color:var(--ink);font-size:15px;margin:0;max-width:56ch}
+.fin-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+#finance .fin-cases button{flex-direction:column;align-items:flex-start;gap:6px;height:auto;padding:12px 14px;border-radius:16px;background:var(--fill)}
+#finance .fin-cases button.on{background:var(--on)}
+.fin-cases small{font:500 12px/1 var(--sans);opacity:.75}
+.fin-cases b{font:600 17px/1.1 var(--sans);letter-spacing:-.015em}
+#finance .fin-warn{font-size:12.5px;margin-top:12px}
+.fin-tiles{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 0;border-block:1px solid var(--line);padding:14px 0}
+.fin-tiles div+div{border-left:1px solid var(--line);padding-left:14px}
+.fin-tiles dt{font-size:12.5px;color:var(--mute)}
+.fin-tiles dd{margin:4px 0 0;font:600 20px/1.15 var(--sans);letter-spacing:-.02em}
+.fin-tiles small{display:block;font:400 12px/1.35 var(--sans);letter-spacing:0;color:var(--mute);margin-top:4px;padding-right:8px}
+#finance .fin-cap{font-size:12.5px;margin:3px 0 0}
+#finbars{margin-top:10px}
+.fin-bar{display:grid;grid-template-columns:200px minmax(0,1fr) 72px;align-items:center;gap:12px;height:30px;font-size:13px}
+.fin-bar i{height:14px}
+.fin-bar em{display:block;height:100%;border-radius:0 4px 4px 0;background:light-dark(#b5b2ab,#66696c)}
+.fin-bar.in em{background:var(--ink)}.fin-bar.good em{background:var(--trust)}.fin-bar.bad em{background:var(--danger)}
+.fin-bar b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.fin-bar.in,.fin-bar.good,.fin-bar.bad{font-weight:600}.fin-bar.good b,.fin-bar.in b,.fin-bar.bad b{font-weight:600}
+#finline svg{display:block;width:100%;margin-top:10px;touch-action:pan-y;cursor:crosshair}
+#finline line{stroke:var(--line);stroke-width:1}#finline line.zero{stroke:var(--mute)}
+#finline text{font:12px var(--sans);fill:var(--mute);font-variant-numeric:tabular-nums}
+#finline polyline{fill:none;stroke:var(--trust);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#finline polygon{fill:var(--trust);opacity:.1}
+#finline circle{fill:var(--trust);stroke:var(--solid);stroke-width:2}
+#finline .cur line{stroke:var(--mute)}
+#finance .fin-read{color:var(--ink);font-size:13.5px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+#finmoves{list-style:none;margin:8px 0 0;padding:0}
+#finmoves li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+#finmoves li:first-child{border:0}
+#finmoves small{display:block;color:var(--mute);font-size:12px}
+#finmoves b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#finance details{border-top:1px solid var(--line);margin-top:16px}
+.fin-main details+details{margin-top:0!important}
+#finance summary{cursor:pointer;padding:14px 0;font:600 14px/1.3 var(--sans)}
+#finance summary:focus-visible,#finance a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.fin-notes{padding-bottom:14px}#finance .fin-notes p{font-size:13px;margin:0 0 10px;max-width:68ch}
+#finance a{color:inherit;text-underline-offset:2px}
+#finance table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin-bottom:14px}
+#finance th,#finance td{padding:7px 0 7px 10px;text-align:right;border-top:1px solid var(--line);font-weight:400;white-space:nowrap}
+#finance th:first-child{text-align:left;padding-left:0;white-space:normal}
+#finance thead th{border:0;color:var(--mute)}
+.fin-scroll{overflow-x:auto}
+.fin-sidehead{display:flex;align-items:center;justify-content:space-between;min-height:36px;margin-bottom:10px}
+#finreset[hidden]{display:none}
+#finance #finreset{height:36px;background:var(--fill)}
+#finbuy{margin-bottom:6px}#finbuy button{flex:1;height:36px;padding:0 6px}
+.fin-in{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:14px 0 2px}
+.fin-in[hidden]{display:none}
+.fin-in label{font-weight:500}.fin-in output{font-weight:600;font-variant-numeric:tabular-nums}
+.fin-in input{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.fin-in input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--acc),var(--acc)) 0/calc(var(--p,0)*100%) 100% no-repeat,var(--fill2)}
+.fin-in input::-moz-range-track{height:6px;border-radius:3px;background:var(--fill2)}
+.fin-in input::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
+.fin-in input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.fin-in input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--acc)}
+#finance .fin-in p{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45}
+.fin-in p b{font-weight:600;color:var(--ink)}.fin-in p b.src{color:var(--trust)}
+
+@media(max-width:860px){
+ .fin-body{display:block;overflow:auto;overscroll-behavior:contain}
+ .fin-main,.fin-side{overflow:visible}
+ .fin-side{border-left:0;border-top:8px solid var(--fill)}
+ .fin-mini{display:block;text-align:right;line-height:1.1}
+ .fin-mini small{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}.fin-mini b{font-size:16px;font-weight:600;color:var(--trust);font-variant-numeric:tabular-nums}
+}
+@media(max-width:720px){
+ #financebtn{left:calc(var(--sl) + var(--gap) + 140px);top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px;padding:0 16px 0 13px}
+ #finance{width:100vw;height:100dvh;margin:0;border-radius:0}
+ .fin-top{padding:calc(var(--st) + 8px) 6px 8px 16px;gap:8px}
+ .fin-top h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #finphase{margin-right:auto}#finphase button{height:40px}
+ #finance .icon{height:44px;width:44px}
+ .fin-main{padding:18px 16px 24px}.fin-side{padding:18px 16px calc(var(--sb) + 32px)}
+ #finance .fin-cases button{padding:12px 10px}.fin-cases b{font-size:15px}
+ .fin-tiles{grid-template-columns:1fr 1fr;row-gap:14px}
+ .fin-tiles div:nth-child(3){border-left:0;padding-left:0}
+ .fin-bar{grid-template-columns:118px minmax(0,1fr) 66px;gap:10px;min-height:34px;height:auto;line-height:1.2}
+ #finline text{font-size:19px}
+ #finbuy button{height:42px}
+ /* Room for Reset view beside this button */
+ #resetview{width:44px;padding:0!important}#resetview span{display:none}
+}
+@media(max-width:380px){#finance .fin-cases button{padding:12px 8px}.fin-cases b{font-size:13.5px}#finmoves li{font-size:13px;gap:8px}}

@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=13">
 <link rel="stylesheet" href="noise/noise.css?v=3">
+<link rel="stylesheet" href="finance/finance.css?v=1">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -26,6 +27,7 @@
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></symbol>
  <symbol id="i-noise" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></symbol>
+ <symbol id="i-money" viewBox="0 0 24 24"><path d="M5 20V13M10 20V9M15 20v-5M20 20V5"/></symbol>
  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.3a1.5 1.5 0 0 1 1.1.45l6.6 6.6a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0l-6.65-6.6A1.5 1.5 0 0 1 4 11.8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5s9.5 6.5 9.5 6.5S18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
@@ -71,6 +73,7 @@
  </div>
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
  <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
+ <button id="financebtn" class="glass" aria-haspopup="dialog" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
 </header>
 
 <div id="menu" class="glass" popover>
@@ -129,7 +132,7 @@
  </div>
 </section>
 <div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
-<button id="resetview" class="glass" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
+<button id="resetview" class="glass" aria-label="Reset view" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
 <div id="attr"></div>
 <div id="newer" class="glass" role="status" hidden><span>You are seeing your own saved version. The site has a newer layout.</span><button id="newerGo" class="go">Show the new layout</button><button id="newerNo">Keep mine</button></div>
 <div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there. The white dots are labels: point at one, or tap it on a phone.</div>
@@ -145,6 +148,7 @@
 </dialog>
 <script src="ui.js?v=23"></script>
 <script src="config.js?v=2"></script>
+<script type="module">import('./finance/finance.js?v=1').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
