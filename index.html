@@ -20,6 +20,7 @@
  <symbol id="i-top" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/></symbol>
  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5l-6-2zM9 4.5v13M15 6.5v13"/></symbol>
  <symbol id="i-inside" viewBox="0 0 24 24"><path d="M3.5 11L12 4.5l8.5 6.5M5.5 9.5V19.5h13V9.5M9.5 19.5v-5.5h5v5.5" stroke-dasharray="none"/></symbol>
+ <symbol id="i-noise" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -55,12 +56,14 @@
   <i class="rule"></i>
   <button id="inside" class="ghost" title="Lift the shed roof and front wall to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
   <button id="mapbtn" class="ghost" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
+  <button id="noisebtn" class="ghost" aria-pressed="false" title="Road noise heatmap and screens"><svg><use href="#i-noise"/></svg><span>Noise</span></button>
   <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
  </div>
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
 </header>
 
 <div id="menu" class="glass" popover>
+ <button id="noisemenu" aria-pressed="false"><svg><use href="#i-noise"/></svg>Road noise</button>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
  <hr>
@@ -112,7 +115,7 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="ui.js?v=4"></script>
+<script src="ui.js?v=5"></script>
 <script src="config.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
@@ -121,6 +124,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {registerPopupModels} from './models/popup/library.js';
+import {registerScreens} from './noise/screens.js';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -169,6 +173,8 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  };
  settleAll();
  buildSurfaces();buildFence();
+ // Road noise heatmap and before/after panel
+ import('./noise/noise.js').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Existing trees, scrub and site props as they are today (models/site)
  import('./models/site/dressing.js').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
@@ -305,6 +311,8 @@ const LIB={
 };
 // Real-size GLB models of the pop-up elements (models/popup): replaces the box versions above and adds more
 registerPopupModels(LIB,THREE,()=>{settleAll();if(sel)info()});
+// Fences, banks and other noise screens (noise/)
+registerScreens(LIB,THREE);
 $('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
  '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
