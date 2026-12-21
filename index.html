@@ -101,7 +101,7 @@ const $=id=>document.getElementById(id);
 const view=$('view');
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xbcd3e6);
@@ -143,6 +143,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
   return (H(i,j)*(1-u)+H(i+1,j)*u)*(1-v)+(H(i,j+1)*(1-u)+H(i+1,j+1)*u)*v;
  };
  objects.forEach(o=>o.position.y=heightAt(o.position.x,o.position.z));
+ buildSurfaces();
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -163,8 +164,24 @@ site.add(box(SHED.L,.14,3.5,post,0,2.4,cz));
 for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)site.add(box(.2,2.4,.2,post,x,0,cz+1.6));
 // yard hardstanding around the shed
 const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;site.add(yard);
+// Hard surfaces traced from the Environment Agency LiDAR hillshade (local metres, x east, z south)
+const SURFACES=[
+ {n:'Portway',c:0x3a3d40,p:[[-99,-125],[-77,-125],[-72,-60],[-66,0],[-56,50],[-40,100],[-58,100],[-74,50],[-85,0],[-92,-60]]},
+ {n:'Hardstanding strip',c:0x55595c,p:[[-67,-112],[-62,-116],[-53,-115],[-49,-108],[-48,-32],[-67,-30]]},
+ {n:'Hardstanding pad',c:0x55595c,p:[[-72,-32],[-12,-32],[-8,-14],[-30,-14],[-40,14],[-70,14]]},
+ {n:'Track to the yard',c:0x5d6062,p:[[-45,8],[-18,10],[-10,16],[-14,22],[-44,16]]}
+];
+const surfaceGroup=new THREE.Group();scene.add(surfaceGroup);
+const drape=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,heightAt(p.getX(i),p.getZ(i))+.06);p.needsUpdate=true;g.computeVertexNormals()};
+function buildSurfaces(){surfaceGroup.clear();SURFACES.forEach(f=>{
+ const sh=new THREE.Shape(f.p.map(([x,z])=>new THREE.Vector2(x,-z)));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);drape(g);
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:f.c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;m.name=f.n;surfaceGroup.add(m)});
+ // centre line of the Portway
+ const pts=[[-88,-125],[-82,-60],[-75.5,0],[-65,50],[-49,100]].map(([x,z])=>new THREE.Vector3(x,heightAt(x,z)+.12,z));
+ surfaceGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(60)),new THREE.LineBasicMaterial({color:0xf2f2ee})))}
+buildSurfaces();
 const siteMeshes=[];site.traverse(o=>o.isMesh&&siteMeshes.push(o));
-const lidarParts=[ground,grid,site];let photoreal=false;
+const lidarParts=[ground,grid,site,surfaceGroup];let photoreal=false;
 // Trees and scrub from the LiDAR surface model (height above ground)
 fetch('trees.json').then(r=>r.ok?r.json():[]).then(list=>{
  const crown=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),M(0x3d5a2e),list.length),trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.18,1,6),M(0x5a4632),list.length);
