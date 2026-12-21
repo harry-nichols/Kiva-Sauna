@@ -67,7 +67,7 @@ export function initFinance() {
       `Booking more weekends takes off 5% for each extra one, up to 20%${off ? ` (${off}% here)` : ''}. The size of the discount is a guess.`,
       'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge and some firewood.',
       `One paid host at the ${WAGE} of £14.10 an hour plus 15%. A second host would add about ${gbp(run.weekends * 2 * (run.sessions * 1.25 + 2.5) * HOST)}.`,
-      'Organising is 5 hours a weekend at £23. If Harry does it unpaid, take that off.',
+      'Organising is 5 hours a weekend at £23. If it is done unpaid, take that off.',
       `One-off set-up of ${gbp(ONCE.reduce((t, [, v]) => t + v, 0))}: ${ONCE.map(([n, v]) => `${n.toLowerCase()} £${v}`).join(', ')}.`,
       `A typical UK sauna fills ${TYPICAL} of its places over a year, so 60% is hopeful, though weekends do better.`,
       'Not included: business rates, parking changes, the road noise wall, or any planning or ecology work.'
