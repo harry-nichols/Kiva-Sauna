@@ -64,12 +64,23 @@ screens in the layout. Everything is in `noise/`:
   and leaves out the railway.
 - `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
   along the road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it.
+  `node tools/noise/line.mjs` prints the drops, length and cost of Phase 2's wall, or of a line you pass it.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
 - `noise.js`, `noise.css`: the heatmap and the panel. The slider's options are in `STOPS`, in order of what the model says
   they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
   wildlife notes. Everything on the slider is a preview until it is kept. If the layout has its own
   solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
+
+## Finances
+
+**Finances** (beside Road noise) shows what each phase could make for Avon Wildlife Trust, in a cautious, a middle and a
+strong case, with sliders for the assumptions. Everything is in `finance/`:
+
+- `model.js`: the sums, with each case's starting figures in `CASES` and the setup items in `SETUP`.
+- `finance.js`, `finance.css`: the button and panel. `INPUTS` holds each slider's range, its note and its source.
+
+`node tools/finance/check.mjs` tests the sums and prints every case. The site is public, so don't put private quotes in here.
 
 ## Labels
 

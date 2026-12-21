@@ -5,16 +5,19 @@
 // and writes defaults.txt and chip.txt beside this file, to paste into DEFAULTS and CHIP in index.html.
 const fs=require('fs'),path=require('path');const PI=Math.PI,H=PI/2;
 const R=path.join(__dirname,'..','..')+path.sep;
-const A=20*PI/180,c=Math.cos(A),s=Math.sin(A);
-const W=(k,x,z,r=0)=>[k,+(x*c+z*s).toFixed(2),+(-x*s+z*c).toFixed(2),+((r+A)%(2*PI)).toFixed(3)];
-const toLocal=(x,z)=>[x*c-z*s,x*s+z*c];
+// the shed's place, turn and size, the veranda and its posts, all from index.html
+const HTML=fs.readFileSync(R+'index.html','utf8'),num=(o,k)=>+HTML.match(new RegExp('const '+o+'=\\{[^}]*\\b'+k+':(-?[\\d.]+)'))[1];
+const SX=num('SHED','x'),SZ0=num('SHED','z'),HL=num('SHED','L')/2,VW=num('VERANDA','west'),VD=num('VERANDA','depth'),NP=num('VERANDA','posts');
+const A=num('SHED','turn')*PI/180,c=Math.cos(A),s=Math.sin(A);
+const W=(k,x,z,r=0)=>[k,+(SX+x*c+z*s).toFixed(2),+(SZ0-x*s+z*c).toFixed(2),+((r+A)%(2*PI)).toFixed(3)];
+const toLocal=(x,z)=>[(x-SX)*c-(z-SZ0)*s,(x-SX)*s+(z-SZ0)*c];
 // ---------- layouts (shed-local unless written as plain arrays) ----------
 // Inside the shed. Left as you walk in from the canopy (the west end): two curtained changing areas side by side.
 // Their boarded ends face the canopy and the curtains face along the shed, so nobody outside looks straight in through the wide doorway.
 // Kept clear: the way in from both doors, a check-in spot on the north wall opposite them, the kitchen (south-east) and the east gable door.
 // The room stops at the toilet's inner wall (TOILET in index.html), with the kitchen in front of it. The cosy corner (rug, low table, beanbags)
 // is on the north wall between check-in and the kitchen, which serves water and tea.
-const interior=[W('changing_area',-5.35,1.31,H),W('changing_area',-5.35,-1.31,H),
+const interior=[W('changing_area',-5.85,1.31,H),W('changing_area',-5.85,-1.31,H),
  W('rug',0.9,-1.35),W('lowtable',0.9,-1.2),W('beanbag',-0.75,-1.1),W('beanbag',0.35,-2.1),W('beanbag',1.45,-2.1),W('beanbag',2.5,-1.1),
  ...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
 const canopyDeck=[-4.9,-1.9,1.1,4.1].map(x=>W('deck',x,4.4));
@@ -83,12 +86,12 @@ const inPoly=(p,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=
 const pl=JSON.parse(fs.readFileSync(R+'models/realism/planting.json'));
 const PLANT=new Set(['birch_a','birch_b','birch_c','scrub_a','scrub_b','bramble_a','bramble_b','shrub_02','ivy_trunk','fence_mesh','ring_marking']);
 const props=JSON.parse(fs.readFileSync(R+'models/site/layout.json')).items.filter(i=>!PLANT.has(i[0]));
-const E=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const TOILET=\{depth:([\d.]+)/);return 6.5-m[1]-.1})();// face of the toilet's inner wall
-const shed=boxL(-6.5,-2.75,6.5,2.75),inner=boxL(-6.4,-2.65,E,2.65),posts=[-6.2,-3.1,0,3.1,6.2].map(x=>{const p=W('',x,6.1);return sq(p[1],p[2],.13,A)});
+const E=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const TOILET=\{depth:([\d.]+)/);return HL-m[1]-.1})();// face of the toilet's inner wall
+const shed=boxL(-HL,-2.75,HL,2.75),inner=boxL(.1-HL,-2.65,E,2.65),x0=-HL-VW+.15,posts=[[x0,2.87],...Array.from({length:NP},(_,i)=>[x0+i*(HL+.1-.15-x0)/(NP-1),2.6+VD])].map(([x,z])=>{const p=W('',x,z);return sq(p[1],p[2],.13,A)});
 // the open doorway (DOORWAY in index.html): keep its whole width clear outside, and the leaves folded back:
 // flat against the wall, or straight out where there is no wall left beside the opening
 const [L,Rt]=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const DOORWAY=\{x:([-\d.]+),w:([\d.]+)/);return[+m[1]-m[2]/2,+m[1]+m[2]/2]})();
-const doors=[boxL(L,2.75,Rt,4.5),L-(Rt-L)/4<-6.5?boxL(-6.47,2.75,-6.33,4.4):boxL(L-(Rt-L)/4,2.75,L,2.95),boxL(Rt,2.75,Rt+(Rt-L)/4+.1,2.95)];
+const doors=[boxL(L,2.75,Rt,4.5),L-(Rt-L)/4<-HL?boxL(L-.15,2.75,L-.01,2.8+(Rt-L)/4):boxL(L-(Rt-L)/4,2.75,L,2.95),boxL(Rt,2.75,Rt+(Rt-L)/4+.1,2.95)];
 const keepClear={'the way in':[[Math.max(L,-4.4),-0.5,Rt,2.65]],'the check-in spot':[[-4.2,-2.65,-1.4,-0.6]],'the kitchen':[[E-1.6,0.8,E,2.6],[E-1,-0.1,E,0.8]],'the shelves or pale door':[[E-.35,-2.6,E,-1.15],[E-1,-1.1,E,-0.1]]};
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
