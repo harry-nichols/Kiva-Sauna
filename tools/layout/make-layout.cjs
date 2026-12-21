@@ -56,9 +56,9 @@ const people1=[...everyone,P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(2.8,0.3,H),P(-10
 // Four saunas face one another across a small court, COURT, 3.6 m across: the hired Black (5) on the level slab to the north, the Blue (10) on the
 // level strip to the south, and two 8-seat barrel saunas east and west on timber cradles and ground screws, which cope with the gentle bank there.
 // 5 + 10 + 8 + 8 = 31 seats. It only fits here: the trees and willow wall are to the west and the bramble LIMIT to the east, 13.3 m apart.
-const COURT=[2.2,14.2],CR=1.8;
-const saunas2=[W('sauna_black',2.6,COURT[1]-CR-3.365,H),W('sauna_blue',1.45,COURT[1]+CR+3.865,-H),
- W('barrel_sauna',COURT[0]+CR+2.0,14.25,-.12),W('barrel_sauna',COURT[0]-CR-2.0,14.0,PI+.12)];
+const COURT=[2.2,12.7],CR=1.6;
+const saunas2=[W('barrel_sauna',COURT[0]+.25,COURT[1]-CR-2.0,H),W('barrel_sauna',COURT[0]-.25,COURT[1]+CR+2.0,-H),
+ W('barrel_sauna',COURT[0]+CR+2.0,COURT[1]+.25,-.12),W('barrel_sauna',COURT[0]-CR-2.0,COURT[1]-.25,PI+.12)];
 // A third plunge tub under the veranda (all three moved up to clear the doorway), and the wood-fired hot tub (5) in the pocket between the Black sauna,
 // the east barrel and the showers: open sky for the flue, logs beside it. The fire circle keeps four chairs; the fifth would sit against the Black sauna.
 const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',6.7,9.4,.25),W('woodstore',6.1,6.95),W('log_bench',5.9,11.5,.3)];
