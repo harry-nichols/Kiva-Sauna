@@ -64,7 +64,10 @@ screens in the layout. Everything is in `noise/`:
 - `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
   along the road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
-- `noise.js`, `noise.css`: the heatmap and the panel, including the ready-made screens to try.
+- `noise.js`, `noise.css`: the heatmap and the panel. The slider's options are in `STOPS`, in order of what the model says
+  they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
+  wildlife notes. Everything on the slider is a preview until it is kept. Trickling water only covers noise, so it has no
+  `screen` and never changes the figures.
 
 ## Labels
 

@@ -14,7 +14,7 @@
     ['Seating', ['bench', 'chair', 'table', 'lowtable', 'beanbag'], /bench|chair|table|seat|bean|stool|lounger/i],
     ['Lighting & signs', ['lights', 'festoon', 'festoon_bay', 'sign', 'signpost', 'infoboard'], /light|festoon|lamp|sign|board/i],
     ['Structures', ['changing', 'changing3', 'woodstore'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
-    ['Noise screens', ['fence2', 'fence3', 'willowwall', 'bund', 'strawwall', 'gabion', 'hurdle', 'hedgerow'], /noise|gabion/i],
+    ['Noise screens', ['fence2', 'fence3', 'reclaimed', 'logwall', 'earthwall', 'willowwall', 'gabion', 'strawwall', 'bund', 'hurdle', 'hedgerow', 'trickle'], /noise|gabion/i],
     ['Vehicles', ['car', 'van'], /car|van|bike|bus|truck/i],
     ['Nature', ['planter', 'tree'], /tree|plant|shrub|hedge|grass|log/i],
     ['Scale & zones', ['person', 'marker'], /person|marker|zone/i]

@@ -1,4 +1,4 @@
-// Noise screens for the Add library: timber, willow, earth, straw and stone, at real sizes in metres.
+// Noise screens for the Add library: timber, logs, willow, earth, straw and rubble, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
 import {standingPlant} from '../models/realism/realism.js?v=13';
 
@@ -42,12 +42,55 @@ export function registerScreens(LIB, THREE) {
     g.fillStyle = '#b3944f'; g.fillRect(0, 0, w, h);
     for (let k = 0; k < 2600; k++) { const v = rnd() * 80 | 0; g.strokeStyle = `rgba(${150 + v},${120 + v},${55 + v * .7},.7)`; const x = rnd() * w, y = rnd() * h, a = rnd() * .7 - .35; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 26 * Math.cos(a), y + 26 * Math.sin(a)); g.stroke(); }
   }));
-  const stone = () => once('stone', () => texture(512, 512, (g, w, h) => {
-    g.fillStyle = '#35342f'; g.fillRect(0, 0, w, h);
-    for (let k = 0; k < 420; k++) { const v = rnd() * 60 | 0; g.fillStyle = `rgb(${122 + v},${116 + v},${104 + v})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 14 + rnd() * 18, 10 + rnd() * 12, rnd() * 3, 0, 7); g.fill(); }
-    g.strokeStyle = 'rgba(205,210,212,.8)'; g.lineWidth = 2;
-    for (let i = 0; i <= 10; i++) { g.beginPath(); g.moveTo(i * w / 10, 0); g.lineTo(i * w / 10, h); g.moveTo(0, i * h / 10); g.lineTo(w, i * h / 10); g.stroke(); }
-  }, 2, 2));
+  // Broken brick and stone behind galvanised mesh
+  const rubble = () => once('rubble', () => texture(512, 512, (g, w, h) => {
+    g.fillStyle = '#2c2822'; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 190; k++) {
+      const v = rnd() * 46 | 0, r = rnd(); g.fillStyle = r < .38 ? `rgb(${100 + v},${54 + v * .5 | 0},${40 + v * .4 | 0})` : r < .5 ? `rgb(${124 + v},${112 + v},${92 + v})` : `rgb(${80 + v},${74 + v},${64 + v})`;
+      g.save(); g.translate(rnd() * w, rnd() * h); g.rotate(rnd() * 3); g.beginPath();
+      if (r < .38) g.rect(-36, -17, 44 + rnd() * 30, 34); else g.ellipse(0, 0, 22 + rnd() * 26, 17 + rnd() * 18, 0, 0, 7);
+      g.fill(); g.strokeStyle = 'rgba(25,20,15,.55)'; g.lineWidth = 2.5; g.stroke(); g.restore();
+    }
+    g.strokeStyle = 'rgba(178,184,186,.75)'; g.lineWidth = 1.6;
+    for (let i = 0; i <= 13; i++) { g.beginPath(); g.moveTo(i * w / 13, 0); g.lineTo(i * w / 13, h); g.moveTo(0, i * h / 13); g.lineTo(w, i * h / 13); g.stroke(); }
+  }));
+  const logEnd = () => once('logEnd', () => texture(128, 128, (g, w) => {
+    g.fillStyle = '#a58a66'; g.fillRect(0, 0, w, w);
+    for (let r = 58; r > 3; r -= 5) { g.strokeStyle = `rgba(88,62,38,${.25 + rnd() * .3})`; g.lineWidth = 1.5 + rnd(); g.beginPath(); g.ellipse(64, 64, r, r * (.94 + rnd() * .06), 0, 0, 7); g.stroke(); }
+    g.strokeStyle = 'rgba(50,34,22,.7)'; for (let k = 0; k < 4; k++) { const a = rnd() * 6.3; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 46 * Math.cos(a), 64 + 46 * Math.sin(a)); g.stroke(); }
+    g.strokeStyle = '#43321f'; g.lineWidth = 9; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.stroke();
+  }));
+  // Weathered board with grain and nail marks
+  const oldBoard = () => once('oldBoard', () => texture(512, 64, (g, w, h) => {
+    g.fillStyle = '#a99c88'; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 150; k++) { g.fillStyle = `rgba(${rnd() < .5 ? '60,48,36' : '205,194,174'},${.05 + rnd() * .16})`; g.fillRect(rnd() * w - 60, rnd() * h, 60 + rnd() * 260, 1 + rnd() * 1.5); }
+    g.fillStyle = 'rgba(45,34,26,.8)'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(rnd() * w, 8 + rnd() * 48, 1.5 + rnd() * 2.5, 0, 7); g.fill(); }
+  }));
+  // Ivy: evergreen, so it stays green in winter. Ferns turn half brown.
+  const ivy = () => once('ivy', () => mat({alphaTest: .4, side: THREE.DoubleSide, map: texture(512, 512, (g, w, h) => {
+    for (let s = 0; s < 9; s++) {
+      let x = w * (.08 + s * .105), y = h; const top = h * (.05 + rnd() * .5);
+      while (y > top) {
+        y -= 7; x += rnd() * 14 - 7;
+        for (let k = 0; k < 3; k++) { const v = rnd() * 34 | 0; g.fillStyle = `rgb(${34 + v},${42 + v * .8 | 0},${20 + v * .4 | 0})`; g.beginPath(); g.ellipse(x + rnd() * 52 - 26, y + rnd() * 16 - 8, 6 + rnd() * 5, 5 + rnd() * 4, rnd() * 3, 0, 7); g.fill(); }
+      }
+    }
+  })}));
+  const fern = () => once('fern', () => mat({alphaTest: .35, side: THREE.DoubleSide, map: texture(256, 256, (g, w, h) => {
+    for (let f = 0; f < 11; f++) {
+      const a = -2.75 + f * .235, L = 105 + rnd() * 35, brown = rnd() < .4; g.strokeStyle = brown ? '#6d5230' : `rgb(${58 + rnd() * 24 | 0},${78 + rnd() * 20 | 0},38)`; g.lineWidth = 3;
+      for (let t = .1; t < 1; t += .045) { const x = w / 2 + Math.cos(a) * L * t, y = h - 6 + Math.sin(a) * L * 1.5 * t + 60 * t * t, l = 20 * (1 - t) + 3; g.beginPath(); g.moveTo(x - l * .7, y - l * .4); g.lineTo(x, y); g.lineTo(x + l * .7, y - l * .4); g.stroke(); }
+    }
+  })}));
+  const sheet = (w, h, m, x, y, z, r = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y + h / 2, z); p.rotation.y = r; p.receiveShadow = true; return p; };
+  const ferns = (g, spots) => spots.forEach(([x, y, z, s], i) => { for (let k = 0; k < 2; k++) g.add(sheet(s, s, fern(), x, y, z, i + k * Math.PI / 2)); });
+  // Many copies of one part in a single draw. list: [x, y, z, sx, sy, sz, shade]
+  const many = (geo, m, list) => {
+    const im = new THREE.InstancedMesh(geo, m, list.length), o = new THREE.Object3D(), c = new THREE.Color();
+    list.forEach(([x, y, z, sx, sy, sz, v], i) => { o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setScalar(v)); });
+    im.castShadow = im.receiveShadow = true; return im;
+  };
+  const earth = () => once('earth', () => mat({color: 0x3d3023}));
   const timber = () => once('timber', () => mat({color: 0x6f5a41}));
 
   // The same photo plants as the rest of the site. spots: [x, y, z, height]
@@ -92,8 +135,34 @@ export function registerScreens(LIB, THREE) {
       const g = new THREE.Group(), m = once('strawM', () => mat({map: straw()}));
       for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { const w = i === 4 && r % 2 ? .43 : .88, x = -2.25 + (r % 2 ? .45 : 0) + i * .9 + w / 2; if (x + w / 2 <= 2.27) g.add(box(w, .48, .46, m, x, r * .5, 0)); if (r % 2 && !i) g.add(box(.43, .48, .46, m, -2.03, r * .5, 0)); }
       return g; }},
-    gabion: {n: 'Gabion wall', s: '3 × 2 m, 1 m deep', spec: 'Stone-filled cages. Good for lizards and insects', screen: {L: 3, h: 2, tl: 22}, make() {
-      const g = new THREE.Group(), m = once('stoneM', () => mat({map: stone()})); for (const x of [-.75, .75]) for (const y of [0, 1]) g.add(box(1.48, .98, .98, m, x, y)); return g; }},
+    logwall: {n: 'Stacked log wall', s: '3 × 2 m, 0.45 m deep', spec: 'Logs stacked end-out, every gap packed with clay and earth', screen: {L: 3, h: 2, tl: 18}, make() {
+      const g = new THREE.Group(), geo = once('logGeo', () => new THREE.CylinderGeometry(.5, .5, 1, 9).rotateX(Math.PI / 2)), list = [];
+      for (let r = 0; r < 10; r++) for (let i = 0; i < 14; i++) { const d = .2 + rnd() * .035, x = -1.39 + i * .214 - (r % 2 ? .04 : -.04); list.push([x, .1 + r * .2, rnd() * .04 - .02, d, d, .45 + rnd() * .06, .62 + rnd() * .45]); }
+      g.add(many(geo, once('logM', () => [mat({color: 0x4a3a29}), mat({map: logEnd()}), mat({map: logEnd()})]), list), box(3, 1.96, .36, earth()));
+      for (const x of [-1.47, 1.47]) g.add(box(.1, 2.1, .5, timber(), x));
+      ferns(g, [[-.9, 1.97, 0, .45], [.7, 1.97, .05, .5]]); return g; }},
+    earthwall: {n: 'Planted earth wall', s: '4 × 2 m, 0.6 m deep', spec: 'Two woven willow faces with soil packed between, planted with ferns and ivy', screen: {L: 4, h: 2, tl: 30}, make() {
+      const g = new THREE.Group(), w = once('weaveM', () => mat({map: weave()}));
+      g.add(box(4, 1.9, .5, earth())); for (const z of [-.28, .28]) g.add(box(4, 1.98, .05, w, 0, 0, z));
+      for (let x = -1.9; x <= 1.91; x += .95) for (const z of [-.31, .31]) g.add(box(.06, 2.1, .06, timber(), x, 0, z));
+      g.add(sheet(1.7, 1.75, ivy(), -.95, .02, .35), sheet(1.7, 1.6, ivy(), 1.05, .02, -.35, Math.PI), sheet(1.2, 1.3, ivy(), 1.3, .02, .35));
+      ferns(g, [[-1.5, 1.88, .08, .6], [-.7, 1.88, -.1, .7], [.2, 1.88, .1, .6], [1.6, 1.88, 0, .65]]); addPlants(g, [[.95, 1.75, 0, .7]]); return g; }},
+    gabion: {n: 'Rubble gabion wall', s: '3 × 2 m, 1 m deep', spec: 'Cages of reclaimed brick and stone round a solid core, planted on top', screen: {L: 3, h: 2, tl: 25}, make() {
+      const g = new THREE.Group(), m = once('rubbleM', () => mat({map: rubble()}));
+      for (const x of [-.75, .75]) for (const y of [0, 1]) g.add(box(1.48, .98, .98, m, x, y)); g.add(box(2.9, .05, .85, earth(), 0, 1.98));
+      ferns(g, [[-1.1, 2, .2, .55], [.3, 2, -.2, .6], [1.15, 2, .15, .5]]); addPlants(g, [[-.4, 1.9, 0, .75]]); g.add(sheet(1.2, 1.5, ivy(), .7, .02, .5)); return g; }},
+    reclaimed: {n: 'Reclaimed board wall', s: '3.9 × 2 m', spec: 'Two layers of old scaffold boards with the joints overlapped, and climbers', screen: {L: 3.9, h: 2, tl: 22}, make() {
+      const g = new THREE.Group(), geo = once('unit', () => new THREE.BoxGeometry(1, 1, 1)), list = [];
+      for (let r = 0; r < 9; r++) list.push([0, .112 + r * .222, .03 + rnd() * .01, 3.9, .218, .035, .55 + rnd() * .5], [0, Math.min(.225 + r * .222, 1.89), -.012, 3.9, .218, .035, .5 + rnd() * .4]);
+      g.add(many(geo, once('oldM', () => mat({map: oldBoard()})), list)); for (const x of [-1.9, 0, 1.9]) g.add(box(.12, 2.08, .12, timber(), x, 0, -.09));
+      g.add(sheet(1.6, 1.8, ivy(), -.8, 0, .07), sheet(1.1, 1.2, ivy(), 1.2, 0, .07), sheet(1.5, 1.7, ivy(), .7, 0, -.17, Math.PI)); return g; }},
+    trickle: {n: 'Trickling water', s: '1.5 × 0.7 m', spec: 'A spout into a reclaimed trough. Covers road noise near the seats, does not reduce it', make() {
+      const g = new THREE.Group(), z = once('zinc', () => mat({color: 0x8d9494, metalness: .55, roughness: .5})), water = once('water', () => mat({color: 0x31474a, roughness: .08, metalness: .2}));
+      for (const s of [-.33, .33]) g.add(box(1.5, .5, .04, z, 0, 0, s)); for (const s of [-.73, .73]) g.add(box(.04, .5, .7, z, s)); g.add(box(1.44, .43, .64, water));
+      g.add(box(.2, 1.05, .2, timber(), -.55), box(.42, .05, .1, timber(), -.32, .86));
+      g.add(box(.05, .43, .02, once('fall', () => mat({color: 0xcfe0e2, transparent: true, opacity: .6, roughness: .1})), -.13, .43));
+      for (const [x, s, h] of [[-.8, .42, .22], [.86, -.3, .18], [.2, .48, .16]]) g.add(box(.34, h, .26, once('rubbleM', () => mat({map: rubble()})), x, 0, s));
+      ferns(g, [[-.95, 0, -.3, .6], [.95, 0, .25, .5]]); return g; }},
     hurdle: {n: 'Woven willow hurdle', s: '1.8 × 1.8 m', spec: 'Looks right but is full of gaps: hides the road, barely quietens it', screen: {L: 1.8, h: 1.8, tl: 2}, make() {
       const g = new THREE.Group(), m = once('hurdleM', () => { const t = weave().clone(); t.repeat.set(1.4, 1); return mat({map: t}); });
       g.add(box(1.8, 1.75, .04, m)); for (const x of [-.88, 0, .88]) g.add(box(.05, 1.9, .06, timber(), x)); return g; }},
