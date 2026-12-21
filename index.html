@@ -72,8 +72,6 @@
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
  <button id="earlier" style="display:none" title="Swap back to the layout this browser had saved before the site's layouts were updated"><svg><use href="#i-load"/></svg>Restore my earlier layout</button>
- <hr>
- <button id="mapset"><svg><use href="#i-key"/></svg>Map settings</button>
 </div>
 
 <div id="time" class="glass" popover>
@@ -113,13 +111,6 @@
 <div id="attr"></div>
 <div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there.</div>
 
-<dialog id="mapdlg">
- <h2>Photoreal 3D map</h2>
- <p>Shows Google's photorealistic 3D map, cut to the site boundary, under your layout. Paste a Cesium ion access token. It is kept only in this browser. The map can't load inside Claude's own viewer, so use the website version of this page.</p>
- <input id="tok" type="password" autocomplete="off" placeholder="Cesium ion token">
- <p id="mapmsg" class="msg"></p>
- <div class="dlgrow"><button id="mapx" class="ghost">Close</button><button id="mapoff">Use LiDAR model</button><button id="mapgo" class="on">Show 3D map</button></div>
-</dialog>
 <dialog id="dlg">
  <h2 id="dlgT">Layout</h2>
  <p id="dlgP"></p>
@@ -129,7 +120,7 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="ui.js?v=6"></script>
+<script src="ui.js?v=20"></script>
 <script src="config.js?v=2"></script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
@@ -546,10 +537,10 @@ function placeMap(t){
 function setPhotoreal(on){photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
 // Our model only ever shows inside the boundary. With the 3D map off, hazy winter woodland (not survey data) fills the outside: see surroundings() below.
 const plainOutside=new THREE.Group();plainOutside.visible=!photoreal;scene.add(plainOutside);
-let tokenRetry=false;
+let tokenRetry=false,mapNote='';
 async function startTiles(token){
  if(tiles){tiles.dispose();mapRoot.remove(tiles.group);tiles=null}mapRoot.position.y=0;
- $('mapmsg').textContent='Loading the 3D map…';
+ mapNote='Loading the 3D map…';
  try{
   const [{TilesRenderer},P,{DRACOLoader}]=await Promise.all([import('3d-tiles-renderer/three'),import('3d-tiles-renderer/three/plugins'),import('three/addons/loaders/DRACOLoader.js')]);
   const t=new TilesRenderer();
@@ -559,11 +550,11 @@ async function startTiles(token){
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
   t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.FrontSide;o.material.toneMapped=false}}));
-  t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.';
+  t.addEventListener('load-error',()=>{mapNote='Some map tiles did not load. Check the token, or open the website version of this page.';
    // A token pasted into this browser earlier may be out of date: fall back once to the site's own token
    const site=String(window.KIVA_ION_TOKEN||'');if(!t.root){if(!tokenRetry&&site&&token!==site){tokenRetry=true;try{localStorage.removeItem(TOKEN)}catch(e){}startTiles(site)}else setPhotoreal(false)}});
-  mapRoot.add(t.group);tiles=t;day.tiles=t.group;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
- }catch(e){$('mapmsg').textContent='The 3D map could not start here. Open the website version of this page.';setPhotoreal(false)}
+  mapRoot.add(t.group);tiles=t;day.tiles=t.group;fixes=0;setPhotoreal(true);mapNote='';
+ }catch(e){mapNote='The 3D map could not start here. Open the website version of this page.';setPhotoreal(false)}
 }
 // Line the map's ground up with the LiDAR ground at an open point in the yard
 const groundRay=new THREE.Raycaster();
@@ -572,12 +563,10 @@ setInterval(()=>{clipOurs(true);if(!tiles||!photoreal||fixes>20)return;groundRay
   // Until the detailed tiles arrive the ray can hit a coarse globe tile kilometres out; correcting to that would throw the map out of sight
   if(Math.abs(off)<80){mapRoot.position.y-=off;fixes++}}
  $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
-$('mapbtn').onclick=()=>{if(tiles){setPhotoreal(!photoreal);return}if(savedToken()){startTiles(savedToken());return}let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
-$('mapx').onclick=()=>$('mapdlg').close();
-$('mapoff').onclick=()=>{setPhotoreal(false);$('mapdlg').close()};
-$('mapgo').onclick=()=>{const v=$('tok').value.trim();if(!v){$('mapmsg').textContent='Paste a token first.';return}try{localStorage.setItem(TOKEN,v)}catch(e){}startTiles(v).then(()=>{if(tiles)$('mapdlg').close()})};
 // The site opens on our own model. The 3D map is a reference view only, started from its button.
-const savedToken=()=>{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}return v||String(window.KIVA_ION_TOKEN||'')};
+// Always the site's own token (config.js); any token an older version saved in this browser is cleared
+try{localStorage.removeItem(TOKEN)}catch(e){}
+const savedToken=()=>String(window.KIVA_ION_TOKEN||'');
 // Show the surrounding 3D map as context from the start when the site has a token
 if(savedToken())startTiles(savedToken());
 

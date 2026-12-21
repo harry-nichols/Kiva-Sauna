@@ -88,10 +88,6 @@
   // Menu
   const menu = $('menu');
   menu.addEventListener('click', e => { if (e.target.closest('button') && menu.hidePopover) menu.hidePopover(); });
-  $('mapset').addEventListener('click', () => {
-    let v = ''; try { v = localStorage.getItem('sauna.cesiumToken') || ''; } catch (e) {}
-    $('tok').value = v; $('mapmsg').textContent = ''; $('mapdlg').showModal();
-  });
 
   // Tell screen readers which toggles are on (the scene script only switches the "on" class)
   const toggles = document.querySelectorAll('.seg button, #mapbtn, #inside');
