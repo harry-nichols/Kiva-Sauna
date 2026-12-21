@@ -6,8 +6,8 @@ import numpy as np
 from PIL import Image
 SRC, OUT = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models', 'realism')
 # asset, target mean colour (sRGB), contrast, saturation
-LAYERS = [('asphalt_04', (72, 75, 80), 1.3, .5), ('asphalt_02', (78, 75, 71), 1.15, .6), ('leafy_grass', (92, 94, 54), 1.3, 1.1),
-          ('concrete_moss', (80, 86, 40), 1.35, .85), ('forest_leaves_03', (84, 68, 48), 1.25, 1), ('gravel_floor', (112, 104, 98), 1.5, .5)]
+LAYERS = [('asphalt_04', (72, 75, 80), 1.3, .5), ('asphalt_02', (78, 75, 71), 1.15, .6), ('leafy_grass', (100, 86, 58), 1.3, .8),
+          ('concrete_moss', (92, 91, 42), 1.35, .85), ('forest_leaves_03', (82, 66, 50), 1.3, .85), ('gravel_floor', (112, 104, 98), 1.5, .5)]
 col, nrm = [], []
 for a, mean, con, sat in LAYERS:
     d = np.asarray(Image.open(f'{SRC}/{a}_diff.jpg').convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype('float32')
