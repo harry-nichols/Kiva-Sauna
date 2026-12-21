@@ -1,0 +1,80 @@
+// Existing-site scenery: trees, scrub, bramble, boulders, the Portway fence, gate and lamps, the mural, timber stacks
+// and the info board, as they are today. Positions are in layout.json (made by tools/site-dressing/make-layout.py).
+// Each model is loaded once and drawn as one InstancedMesh per part, so a few hundred plants stay light on a phone.
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const BASE = new URL('./', import.meta.url);
+
+// Which models cast shadows. Low ground cover only receives them, which keeps the shadow pass cheap.
+const NO_SHADOW = new Set(['bramble_a', 'bramble_b', 'shrub_02', 'ring_marking', 'scrub_a', 'scrub_b']);
+// Instances are split into 40 m tiles so the camera and the sun's shadow pass skip the tiles they can't see
+const TILE = 40;
+
+export async function dressSite({scene, THREE, heightAt, lidarParts}) {
+  const layout = await fetch(new URL('layout.json', BASE)).then(r => r.json());
+  const byModel = new Map();
+  // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
+  const light = matchMedia('(pointer: coarse)').matches;
+  let skip = 0;
+  for (const [m, x, z, r, s, fill] of layout.items) {
+    if (light && fill && (skip++ % 2)) continue;
+    if (!byModel.has(m)) byModel.set(m, new Map());
+    const tiles = byModel.get(m), key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE);
+    if (!tiles.has(key)) tiles.set(key, []);
+    tiles.get(key).push({x, z, r, s});
+  }
+  const group = new THREE.Group();
+  group.name = 'Existing site scenery';
+  // Follow the 3D map switch like the rest of the LiDAR model
+  group.visible = lidarParts[0] ? lidarParts[0].visible : true;
+  scene.add(group);
+  lidarParts.push(group);
+
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const M = new THREE.Matrix4(), P = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+
+  await Promise.all([...byModel].map(([name, tiles]) => loader.loadAsync(new URL(name + '.glb', BASE).href).then(gltf => {
+    gltf.scene.updateMatrixWorld(true);
+    const shadow = !NO_SHADOW.has(name) && !(light && name === 'birch_a');
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      for (const list of tiles.values()) {
+        const inst = new THREE.InstancedMesh(o.geometry, o.material, list.length);
+        inst.name = name;
+        list.forEach((it, i) => {
+          const s = Array.isArray(it.s) ? it.s : [it.s, it.s, it.s];
+          // sink a little so stems and stones sit in the ground on slopes
+          const y = heightAt(it.x, it.z) - (name === 'ring_marking' ? -0.05 : 0.05 * s[1]);
+          M.compose(v.set(it.x, y, it.z), q.setFromAxisAngle(up, it.r), sc.set(...s));
+          P.multiplyMatrices(M, o.matrixWorld);
+          inst.setMatrixAt(i, P);
+        });
+        inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingSphere();
+        inst.castShadow = shadow;
+        inst.receiveShadow = true;
+        group.add(inst);
+      }
+    });
+  }).catch(err => console.warn('Could not load scenery model', name, err))));
+
+  // The real trees replace the LiDAR blob trees (green spheres on sticks)
+  const dropBlobs = () => {
+    for (let i = lidarParts.length - 1; i >= 0; i--) {
+      const o = lidarParts[i];
+      if (o.isInstancedMesh && o !== group && !group.children.includes(o) &&
+          (o.geometry.type === 'IcosahedronGeometry' || o.geometry.type === 'CylinderGeometry')) {
+        o.removeFromParent(); lidarParts.splice(i, 1);
+      }
+    }
+  };
+  dropBlobs(); setTimeout(dropBlobs, 1500); setTimeout(dropBlobs, 5000);
+
+  // Credit line for the free models
+  const small = document.querySelector('h1 small');
+  if (small && !document.getElementById('sceneryCredits')) {
+    small.insertAdjacentHTML('beforeend', ' · <a id="sceneryCredits" href="models/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">model credits</a>');
+  }
+  return group;
+}
