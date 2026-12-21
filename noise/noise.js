@@ -1,11 +1,11 @@
 // Road noise layer: a heatmap over the ground, and a panel comparing today with the screens in the current layout.
 // The estimate itself is in model.js; the starting levels are Defra's 2022 road noise map (defra-laeq16h.json).
-import {EAR, roadSources, change, levelToday, screenLine} from './model.js?v=1';
+import {EAR, roadSources, arrivals, change, levelToday, screenLine} from './model.js?v=2';
 
 const BASE = new URL('./', import.meta.url);
 // One warm hue, pale (quiet) to dark (loud), in 3 dB steps
 const STEPS = [[0, '#fff3d6'], [51, '#fee3ae'], [54, '#fcc982'], [57, '#f8a75c'], [60, '#ec8040'], [63, '#d6592e'], [66, '#b43823'], [69, '#8a1f1d'], [72, '#5c1018']];
-const SEATS = ['Canopy seating', 0, 5], TUBS = new Set(['plunge', 'plunge_round']);
+const SEAT = [-3.6, 5.1], TUBS = new Set(['plunge', 'plunge_round']);
 const AREA = {x0: -104, x1: 44, z0: -108, z1: 64, step: 2};
 // The slider's options, quietest result last (order checked with the model). Each line is [x, z] points on plan; the overlapped gap
 // on the west side is the way in from the track. Costs are rough, for the lengths drawn here; sources are in the options write-up.
@@ -15,8 +15,8 @@ const LOW = 'Usually not needed, but check reserve rules';
 const STOPS = [
   {n: 'Nothing added'},
   {k: 'hurdle', n: 'Woven willow hurdles', run: WRAP, cost: 'About £2,400', plan: LOW, wild: 'Neutral. Hides the road, but sound goes straight through.'},
-  {k: 'shield', n: 'Saunas parked as a shield', cost: 'Free, if the saunas are coming anyway', plan: 'Nothing extra for moving them', wild: 'No digging. Board the gap underneath, or sound leaks through.'},
   {k: 'hedgerow', n: 'Native hedge', run: WRAP, cost: 'About £1,100', plan: 'Not needed', wild: 'The best for wildlife. Takes years to fill out.'},
+  {k: 'shield', n: 'Saunas parked as a shield', cost: 'Free, if the saunas are coming anyway', plan: 'Nothing extra for moving them', wild: 'No digging. Board the gap underneath, or sound leaks through.'},
   {k: 'willowchip', n: 'Double willow wall, packed with woodchip', run: WRAP, cost: 'About £4,800 in hurdles, plus posts and 38 m³ of chip', plan: LOW, wild: 'Good for insects. Chip lets sound through and rots down, so it needs topping up.'},
   {k: 'bund', n: 'Planted earth bank', run: BANK, cost: 'Get a quote: about 570 m³ of soil', plan: 'Normally needs permission', wild: 'Very good once grown. Needs an ecologist first, as badgers and slow worms live here.'},
   {k: 'logwall', n: 'Stacked log wall', run: WRAP, cost: 'About £3,000 of logs, less from tree surgeons', plan: LOW, wild: 'Very good for insects. Keep it well away from stoves.'},
@@ -34,9 +34,10 @@ const SAUNAS = {sauna_blue: 6.4, sauna_black: 5.6, trailer: 3.6}, SHIELD = {x: -
 const SCREENS = new Set(STOPS.filter(s => s.run && !['hurdle', 'hedgerow'].includes(s.k)).map(s => s.k));
 const WATER = {x: -5.9, z: 4.9, r: 1.92};
 
-export async function initNoise({THREE, scene, LIB, objects, heightAt, road, shed, shedAngle, lidarParts, add, select, persist}) {
+export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, shedAngle, lidarParts, add, select, persist}) {
   const $ = id => document.getElementById(id), btn = $('noisebtn');
   const cache = {};
+  const SEATS = ['Canopy seating', shed.x + SEAT[0] * Math.cos(shedAngle) + SEAT[1] * Math.sin(shedAngle), shed.z - SEAT[0] * Math.sin(shedAngle) + SEAT[1] * Math.cos(shedAngle)]; // SEAT is along and out from the shed centre
   let grid = null, sources = null, mesh = null, tex = null, on = false, view = 'after', trial = null, water = null, stop = 0, hidden = [], first, job = 0, last = '';
 
   const panel = document.createElement('section');
@@ -53,7 +54,9 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
    <table><thead><tr><th scope="col">Seated ear height</th><th scope="col">Today</th><th scope="col">With screens</th></tr></thead><tbody></tbody></table>
    <div class="nscale" aria-hidden="true">${STEPS.map(([, c]) => `<i style="background:${c}"></i>`).join('')}</div>
    <div class="nticks" aria-hidden="true"><span>under 51 dB</span><span>60</span><span>over 72 dB</span></div>
-   <details><summary>How this is worked out</summary><p>Today's levels are Defra's 2022 road noise map: a daytime average (7am to 11pm), modelled on a 10 m grid at 4 m height, not measured here. It leaves out the railway. The change from screens uses the UK road noise method and is an estimate, good to about 3 dB. Contains Defra data under the Open Government Licence v3.0.</p></details>`;
+   <figure class="nmap"><svg id="nmap" viewBox="-1500 -1650 3000 3750" role="img" aria-label="Map of the Portway round the site"></svg>
+    <figcaption><b>Where the road sound comes from</b><span id="nshare"></span><small>Darker road is louder there. North is up.</small></figcaption></figure>
+   <details><summary>How this is worked out</summary><p>Today's levels are Defra's 2022 road noise map: a daytime average (7am to 11pm), modelled on a 10 m grid at 4 m height, not measured here. It leaves out the railway. The change from screens adds up the whole Portway, from Hotwells to Avonmouth, with its real bends and heights and the hills in the way. It uses the UK road noise method and is an estimate, good to about 3 dB. Contains Defra and Environment Agency data under the Open Government Licence v3.0. Road route © OpenStreetMap contributors.</p></details>`;
   document.body.append(panel);
   const body = panel.querySelector('tbody');
 
@@ -84,6 +87,25 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
     tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
     mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map: tex, transparent: true, opacity: .72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, toneMapped: false, fog: false}));
     mesh.name = 'Road noise'; mesh.renderOrder = 1; scene.add(mesh); lidarParts.push(mesh);
+  }
+  // The small map: the real road, coloured by how much of the sound at the canopy seating comes from each length of it
+  let stretches = [];
+  function buildMap(route) {
+    const NS = 'http://www.w3.org/2000/svg', el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const svg = $('nmap'), route2 = el('g', {class: 'nroute'}), dots = el('g', {});
+    for (const l of route.lines) route2.append(el('polyline', {points: l.join(' ')}));
+    // Quietest first, so the loud lengths are drawn on top
+    stretches = sources.map(s => el('circle', {cx: s.x, cy: s.z, r: 34}));
+    [...stretches].sort((a, b) => Math.hypot(b.getAttribute('cx'), b.getAttribute('cy')) - Math.hypot(a.getAttribute('cx'), a.getAttribute('cy'))).forEach(c => dots.append(c));
+    const name = (x, y, t, a = 'start') => { const e = el('text', {x, y, 'text-anchor': a}); e.textContent = t; return e; };
+    svg.replaceChildren(route2, dots, el('circle', {class: 'nsite', cx: 0, cy: 0, r: 52}), name(110, 40, 'Sauna site'), name(-1440, -1010, 'to Avonmouth'), name(1130, 2040, 'to Hotwells', 'end'));
+  }
+  function paintMap(list, ex) {
+    const [, x, z] = SEATS, part = []; let sum = 0, near = 0;
+    arrivals({x, z, y: heightAt(x, z) + EAR}, sources, view === 'after' ? list : [], ex, (i, a, b) => { part[i] = b; sum += b; if (Math.hypot(sources[i].x - x, sources[i].z - z) < 250) near += b; });
+    const per = part.map((p, i) => p / sources[i].len), top = Math.max(...per);
+    stretches.forEach((c, i) => { const q = 10 * Math.log10(per[i] / top); c.setAttribute('fill', STEPS[Math.max(1, 8 - Math.floor(-q / 4))][1]); });
+    $('nshare').textContent = `About ${Math.round(near / sum * 100)}% of what reaches the canopy seating comes from within 250 m, where the road curves round the site.`;
   }
   const rgb = STEPS.map(([, c]) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
   const colour = db => { let k = 0; while (k < STEPS.length - 1 && db >= STEPS[k + 1][0]) k++; return rgb[k]; };
@@ -119,7 +141,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
       : d < 1 ? `${stop ? 'Takes' : 'What is already here takes'} less than 1 dB off at the canopy seating: no real difference.`
       : `${stop ? 'Takes' : 'What is already here takes'} about ${d} dB off at the canopy seating: ${words(d)}.${['logwall', 'reclaimed', 'gabion', 'strawwall', 'willowwall', 'fence2', 'earthwall'].includes(STOPS[stop].k) ? ' All the solid 2 m walls score about the same.' : ''}`;
     describe(); panel.dataset.spots = vals.map(([n, a, b]) => `${n} ${(b - a).toFixed(1)}`).join(', ');
-    panel.dataset.db = (vals[0][1] - vals[0][2]).toFixed(2); panel.dataset.ready = ''; paint(list);
+    panel.dataset.db = (vals[0][1] - vals[0][2]).toFixed(2); panel.dataset.ready = ''; paintMap(list, ex); paint(list);
   }
   const sig = () => view + (trial?.name || '') + inPlay().filter(o => LIB[o.userData.kind]?.screen || TUBS.has(o.userData.kind))
     .map(o => [o.userData.kind, ...o.position.toArray(), o.rotation.y, ...o.scale.toArray()].map(v => typeof v === 'number' ? v.toFixed(2) : v).join()).join(';');
@@ -209,9 +231,11 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
     btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
     if (!on) { setStop(0); setWater(false); job++; if (mesh) mesh.visible = false; return; }
     if (!grid) {
-      try { grid = await fetch(new URL('defra-laeq16h.json', BASE)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+      let route;
+      const get = f => fetch(new URL(f, BASE)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      try { [grid, route] = await Promise.all([get('defra-laeq16h.json'), get('portway.json?v=1')]); }
       catch (e) { $('nsum').textContent = 'The noise map did not load. Close this and try again.'; return; }
-      sources = roadSources(road, heightAt); buildMesh();
+      sources = roadSources(route); buildMap(route); buildMesh();
     }
     mesh.visible = on; last = ''; check();
   }

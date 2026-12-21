@@ -11,7 +11,7 @@ const heightAt = (x, z) => {
   const i = Math.max(0, Math.min(t.nx - 1, Math.round((x - t.ox + t.w / 2) / t.w * (t.nx - 1)))), j = Math.max(0, Math.min(t.nz - 1, Math.round((z - t.oz + t.d / 2) / t.d * (t.nz - 1))));
   return t.h[j * t.nx + i] - t.base;
 };
-const sources = roadSources(JSON.parse(html.match(/const PORTWAY=(\[\[.*?\]\]);/)[1]), heightAt);
+const sources = roadSources(JSON.parse(read('noise/portway.json')));
 const num = (o, k) => +html.match(new RegExp('const ' + o + '=\\{[^}]*\\b' + k + ':(-?[\\d.]+)'))[1];
 const SX = num('SHED', 'x'), SZ = num('SHED', 'z'), A = num('SHED', 'turn') * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
 const world = ([x, z]) => [SX + x * c + z * s, SZ - x * s + z * c], local = (x, z) => [(x - SX) * c - (z - SZ) * s, (x - SX) * s + (z - SZ) * c];
