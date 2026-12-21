@@ -3,12 +3,12 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather} from '../realism/realism.js?v=9';
-import {lamp} from '../realism/daylight.js?v=9';
-import {POPUP_MODELS} from './manifest.js';
+import {weather} from '../realism/realism.js?v=10';
+import {lamp} from '../realism/daylight.js?v=10';
+import {POPUP_MODELS} from './manifest.js?v=9';
 export {POPUP_MODELS};
 
-const BASE = new URL('./', import.meta.url);
+const BASE = new URL('./', import.meta.url), V = '?v=9'; // raise with the ?v= on this file in index.html
 
 // Adds every model to LIB (replacing the simple box versions that share a key) and loads the GLBs.
 // Objects placed before a GLB arrives show the old shape, or a faint box, and swap over when it loads.
@@ -17,10 +17,21 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
   const ghost = new THREE.MeshStandardMaterial({color: 0xb58a5c, transparent: true, opacity: .35});
   for (const m of POPUP_MODELS) {
     const old = LIB[m.key], waiting = [];
-    let tmpl = null;
+    let tmpl = null, nth = 0;
+    // Colour variants (cars, vans): each new copy takes the next paint colour in turn
+    const paints = [];
+    const dress = o => {
+      if (!m.variants) return o;
+      const i = nth++ % m.variants.length;
+      o.traverse(c => { if (c.isMesh && c.material.name === 'paint') {
+        if (!paints[i]) { paints[i] = c.material.clone(); paints[i].color.set(m.variants[i].color); paints[i].userData.weathered = false; weather(paints[i]); }
+        c.material = paints[i];
+      } });
+      return o;
+    };
     LIB[m.key] = {n: m.n, s: m.s, spec: m.spec, glb: true, make() {
       const g = new THREE.Group();
-      if (tmpl) g.add(tmpl.clone(true));
+      if (tmpl) g.add(dress(tmpl.clone(true)));
       else {
         let f;
         if (old) f = old.make();
@@ -29,10 +40,10 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
       }
       return g;
     }};
-    loader.load(new URL(m.file, BASE).href, gltf => {
+    loader.load(new URL(m.file + V, BASE).href, gltf => {
       tmpl = gltf.scene;
       tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
-      for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(tmpl.clone(true)); }
+      for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(tmpl.clone(true))); }
       onLoaded(m.key);
     }, undefined, err => console.warn('Could not load', m.file, err));
   }

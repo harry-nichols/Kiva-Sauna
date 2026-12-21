@@ -12,6 +12,7 @@ const NO_SHADOW = new Set(['bramble_a', 'bramble_b', 'shrub_02', 'ring_marking',
 const PLANTS = new Set(['birch_a', 'birch_b', 'birch_c', 'scrub_a', 'scrub_b', 'bramble_a', 'bramble_b', 'shrub_02', 'ivy_trunk']);
 // Instances are split into 40 m tiles so the camera and the sun's shadow pass skip the tiles they can't see
 const TILE = 40;
+const SINK = new Set(['boulder_01', 'rock_07']);
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   const layout = await fetch(new URL('layout.json?v=8', BASE)).then(r => r.json());
@@ -36,6 +37,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   lidarParts.push(group);
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const box = new THREE.Box3(), lift = new THREE.Matrix4();
   const M = new THREE.Matrix4(), P = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
 
   await Promise.all([...byModel].map(([name, tiles]) => loader.loadAsync(new URL(name + '.glb', BASE).href).then(gltf => {
@@ -53,6 +55,14 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
           const y = heightAt(it.x, it.z) - (name === 'ring_marking' ? -0.05 : 0.05 * s[1]);
           M.compose(v.set(it.x, y, it.z), q.setFromAxisAngle(up, it.r), sc.set(...s));
           P.multiplyMatrices(M, o.matrixWorld);
+          if (SINK.has(name)) {
+            // Stones bed into the ground by about a third of their height, below the lowest ground under them, so none look like they float
+            if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+            const b = box.copy(o.geometry.boundingBox).applyMatrix4(P);
+            let g = Infinity;
+            for (const [gx, gz] of [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.max.z], [it.x, it.z]]) g = Math.min(g, heightAt(gx, gz));
+            P.premultiply(lift.makeTranslation(0, g - 0.33 * (b.max.y - b.min.y) - b.min.y, 0));
+          }
           inst.setMatrixAt(i, P);
         });
         inst.instanceMatrix.needsUpdate = true;

@@ -52,3 +52,16 @@ Sources and how things were placed are in `models/CREDITS.md`. To move things, e
 ## Interface
 
 The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, menu). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.
+
+## Road noise
+
+**Noise** (in the More menu on phones) lays a heatmap of the Portway's noise over the ground and compares today with the
+screens in the layout. Everything is in `noise/`:
+
+- `defra-laeq16h.json`: starting levels, from Defra's strategic noise mapping, Round 4 (2022), road noise LAeq,16h,
+  all roads, 10 m grid at 4 m height. Contains Defra data, Open Government Licence v3.0. It is modelled, not measured,
+  and leaves out the railway.
+- `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
+  along the road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it.
+- `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
+- `noise.js`, `noise.css`: the heatmap and the panel, including the ready-made screens to try.

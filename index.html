@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=5">
+<link rel="stylesheet" href="ui.css?v=6">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -24,6 +24,7 @@
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></symbol>
+ <symbol id="i-noise" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -58,14 +59,16 @@
   </div>
   <i class="rule"></i>
   <button id="inside" class="ghost" title="Lift the shed roof and front wall to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
-  <button id="mapbtn" class="ghost" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
+  <button id="mapbtn" class="ghost" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
   <button id="timebtn" class="ghost" popovertarget="time" title="Time of day"><svg><use href="#i-sun"/></svg><span id="timelabel">14:00</span></button>
+  <button id="noisebtn" class="ghost" aria-pressed="false" title="Road noise heatmap and screens"><svg><use href="#i-noise"/></svg><span>Noise</span></button>
   <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
  </div>
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
 </header>
 
 <div id="menu" class="glass" popover>
+ <button id="noisemenu" aria-pressed="false"><svg><use href="#i-noise"/></svg>Road noise</button>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
  <hr>
@@ -125,18 +128,19 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="ui.js?v=5"></script>
+<script src="ui.js?v=6"></script>
 <script src="config.js?v=2"></script>
-<!-- Browsers keep these files for 10 minutes: raise ?v= here, in library.js and in dressing.js when a module changes, or old and new files mix -->
+<!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=9';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=9';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=9';
+import {registerPopupModels} from './models/popup/library.js?v=10';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=10';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=10';
+import {registerScreens} from './noise/screens.js?v=2';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -188,10 +192,12 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  };
  settleAll();
  buildSurfaces();buildFence();
+ // Road noise heatmap and before/after panel
+ import('./noise/noise.js?v=1').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,road:PORTWAY,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,persist})).catch(e=>console.warn('Noise layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=9').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>clipPlanes.every(p=>p.distanceToPoint(new THREE.Vector3(x,0,z))>0)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=10').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -316,6 +322,8 @@ const LIB={
 };
 // Real-size GLB models of the pop-up elements (models/popup): replaces the box versions above and adds more
 registerPopupModels(LIB,THREE,()=>{settleAll();if(sel)info()});
+// Fences, banks and other noise screens (noise/)
+registerScreens(LIB,THREE);
 $('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
  '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
@@ -442,15 +450,36 @@ try{if(saved)restore(saved);else{let old=null;try{old=localStorage.getItem(OLD)}
 
 /* ---- Photoreal 3D map: Google Photorealistic 3D Tiles via Cesium ion (same set-up as the NextMove app) ---- */
 const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
-// Site boundary in local metres (x east, z south), anticlockwise from the north-west corner
-// Takes in the Portway, the T-shaped hardstanding, the shed and yard, out to the railway
-const BOUNDARY=[[-105,-125],[-100,40],[-16.8,63.2],[42.9,44.7],[26.4,-12.1],[-24.4,-125]];
-const clipPlanes=(()=>{const c=BOUNDARY.reduce((a,p)=>[a[0]+p[0]/BOUNDARY.length,a[1]+p[1]/BOUNDARY.length],[0,0]);
- return BOUNDARY.map((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];let n=new THREE.Vector3(-(b[1]-a[1]),0,b[0]-a[0]).normalize();
-  const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,new THREE.Vector3(a[0],0,a[1]));if(pl.distanceToPoint(new THREE.Vector3(c[0],0,c[1]))<0)pl.negate();return pl})})();
+// Site boundary in local metres (x east, z south), from Harry's pink line (21 Dec): the parking strip from the Portway verge,
+// round the T arm and the shed yard, back along the south edge. The road, woodland and railway are left to the Google map.
+const BOUNDARY=[[-76.9,-108],[-50.5,-108],[-49,-80],[-47,-50],[-46,-41],[-33,-41],[-20,-28],[2,-18],[24,-9],[32,4],[34,22],[22,27],[-21,35],[-59.1,33],[-66,0],[-72.5,-60]];
+const insideSite=(x,z)=>{let c=false;for(let i=0,j=BOUNDARY.length-1;i<BOUNDARY.length;j=i++){const [a,b]=BOUNDARY[i],[d,e]=BOUNDARY[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
+// The boundary is not convex, so clipping planes can't trace it. Every clipped material keeps one dummy plane (to get vClipPosition)
+// and this shader test does the work: tiles (clipIntersection) drop what is inside, our model drops what is outside.
+THREE.ShaderChunk.clipping_planes_pars_fragment+=`
+#if NUM_CLIPPING_PLANES > 0
+const int KIVA_N=${BOUNDARY.length};
+const vec2 KIVA_B[${BOUNDARY.length}]=vec2[${BOUNDARY.length}](${BOUNDARY.map(([x,z])=>`vec2(${x.toFixed(2)},${z.toFixed(2)})`).join(',')});
+bool kivaInside(vec2 p){bool c=false;for(int i=0,j=KIVA_N-1;i<KIVA_N;j=i++){vec2 a=KIVA_B[i],b=KIVA_B[j];
+ if(((a.y>p.y)!=(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))c=!c;}return c;}
+#endif
+`;
+THREE.ShaderChunk.clipping_planes_fragment=`
+#if NUM_CLIPPING_PLANES > 0
+ {vec3 kv=-vClipPosition;vec3 kw=transpose(mat3(viewMatrix))*(kv-viewMatrix[3].xyz);bool kin=kivaInside(kw.xz);
+ #if UNION_CLIPPING_PLANES == 0
+  if(kin)discard;
+ #else
+  if(!kin)discard;
+ #endif
+ }
+#endif
+`;
+// One plane that never cuts anything: it only switches clipping on for the shader test above
+const clipPlanes=[new THREE.Plane(new THREE.Vector3(0,1,0),1e6)];
 renderer.localClippingEnabled=true;
 // The 3D map shows only outside the boundary, as context; our own model fills the inside
-const outsidePlanes=clipPlanes.map(p=>p.clone().negate());
+const outsidePlanes=[new THREE.Plane(new THREE.Vector3(0,1,0),1e6)];
 const clipOurs=on=>lidarParts.forEach(part=>part.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.userData.keepWhole)return;const want=on?clipPlanes:null;if(m.clippingPlanes!==want){m.clippingPlanes=want;m.needsUpdate=true}})}));
 // Site boundary drawn the way the property search app draws its area: a low translucent teal band, fading upwards, with a lime edge on the ground
 const outline=new THREE.Group();outline.renderOrder=2;scene.add(outline);
@@ -458,9 +487,9 @@ const fenceMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:
  vertexShader:'attribute float alpha; varying float vA; void main(){ vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
  fragmentShader:'uniform vec3 color; varying float vA; void main(){ gl_FragColor = vec4(color, vA); }'});
 const edgeMat=new THREE.LineBasicMaterial({color:0x9be15d,transparent:true,opacity:.95});
-function buildFence(){outline.clear();const BAND=4,pts=[];
+function buildFence(){outline.clear();const BAND=2,pts=[];
  BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;pts.push(new THREE.Vector3(x,heightAt(x,z),z))}});
- const pos=[],al=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length];pos.push(a.x,a.y-.5,a.z,b.x,b.y-.5,b.z,b.x,b.y+BAND,b.z,a.x,a.y-.5,a.z,b.x,b.y+BAND,b.z,a.x,a.y+BAND,a.z);al.push(.8,.8,.08,.8,.08,.08)});
+ const pos=[],al=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length];pos.push(a.x,a.y-.5,a.z,b.x,b.y-.5,b.z,b.x,b.y+BAND,b.z,a.x,a.y-.5,a.z,b.x,b.y+BAND,b.z,a.x,a.y+BAND,a.z);al.push(.3,.3,0,.3,0,0)});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('alpha',new THREE.Float32BufferAttribute(al,1));outline.add(new THREE.Mesh(g,fenceMat));
  outline.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(p=>p.clone().setY(p.y+.25))),edgeMat))}
 buildFence();setTimeout(buildFence,3000);
