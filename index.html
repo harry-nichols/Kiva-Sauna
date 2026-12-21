@@ -61,6 +61,7 @@ textarea{width:100%;height:220px;font:13px ui-monospace,monospace;border-radius:
  <button id="top">Top</button>
  <button id="save">Copy layout</button>
  <button id="load">Load layout</button>
+ <button id="inside">Look inside</button>
  <button id="mapbtn">3D map</button>
 </header>
 <div id="view"></div>
@@ -143,7 +144,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
   const H=(a,b)=>t.h[b*t.nx+a]-t.base;
   return (H(i,j)*(1-u)+H(i+1,j)*u)*(1-v)+(H(i,j+1)*(1-u)+H(i+1,j+1)*u)*v;
  };
- objects.forEach(o=>o.position.y=heightAt(o.position.x,o.position.z));
+ settleAll();
  buildSurfaces();
 }).catch(()=>{});
 
@@ -170,16 +171,20 @@ const wallMat=(w,h)=>{const t=boardTex.clone();t.needsUpdate=true;t.repeat.set(w
 const plane=(w,h,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;return m};
 const shed=new THREE.Group();site.add(shed);
 const P=.3,Hc=SHED.eave-P;// plinth, cladding height
-shed.add(box(SHED.L-.05,P,SHED.W-.05,M(0x2a2826)));
-shed.add(plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,SHED.W/2,0));
+const plinth=box(SHED.L-.05,P,SHED.W-.05,M(0x2a2826));shed.add(plinth);
+// pale concrete floor inside, seen when the roof is lifted
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(SHED.L-.1,SHED.W-.1),M(0xb9b6ae,.95));f.rotation.x=-Math.PI/2;f.position.y=P+.005;f.receiveShadow=true;shed.add(f)}
+const southWall=plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,SHED.W/2,0);shed.add(southWall);
+// inner faces so the walls read from inside too
+[[SHED.L,0,SHED.W/2-.03,Math.PI],[SHED.L,0,-SHED.W/2+.03,0],[SHED.W,SHED.L/2-.03,0,-Math.PI/2],[SHED.W,-SHED.L/2+.03,0,Math.PI/2]].forEach(([w,x,z,r])=>shed.add(plane(w,Hc,M(0x9a7b58),x,P+Hc/2,z,r)));
 shed.add(plane(SHED.L,Hc,wallMat(SHED.L,Hc),0,P+Hc/2,-SHED.W/2,Math.PI));
 shed.add(plane(SHED.W,Hc,wallMat(SHED.W,Hc),SHED.L/2,P+Hc/2,0,Math.PI/2));
 shed.add(plane(SHED.W,Hc,wallMat(SHED.W,Hc),-SHED.L/2,P+Hc/2,0,-Math.PI/2));
 // gable ends
 const rise=.5,gab=new THREE.Shape([new THREE.Vector2(-SHED.W/2,0),new THREE.Vector2(SHED.W/2,0),new THREE.Vector2(0,rise)]);
-[-1,1].forEach(sd=>{const g=new THREE.ShapeGeometry(gab);const m=new THREE.Mesh(g,wallMat(SHED.W,rise));m.rotation.y=sd*Math.PI/2;m.position.set(sd*SHED.L/2,SHED.eave,0);m.castShadow=true;shed.add(m)});
+const gables=[-1,1].map(sd=>{const g=new THREE.ShapeGeometry(gab);const m=new THREE.Mesh(g,wallMat(SHED.W,rise));m.rotation.y=sd*Math.PI/2;m.position.set(sd*SHED.L/2,SHED.eave,0);m.castShadow=true;shed.add(m);return m});
 // sliding door panels on the canopy side
-const doorM=M(0xd9dcd6,.7);[-3.2,0.4].forEach(x=>shed.add(plane(2.6,2.2,doorM,x,P+1.1,SHED.W/2+.02)));
+const doorM=M(0xd9dcd6,.7);const doors=[-3.2,0.4].map(x=>{const d=plane(2.6,2.2,doorM,x,P+1.1,SHED.W/2+.02);shed.add(d);return d});
 // roof: two low-pitch corrugated slopes with clear rooflights
 const roofG=new THREE.Group();const slope=Math.atan2(rise,SHED.W/2),rl=Math.hypot(rise,SHED.W/2)+.35;
 const roofM=new THREE.MeshStandardMaterial({map:(()=>{const t=roofTex.clone();t.needsUpdate=true;t.repeat.set((SHED.L+.4)/1.2,1);return t})(),roughness:.5,metalness:.3,side:THREE.DoubleSide});
@@ -188,6 +193,7 @@ const lightM=new THREE.MeshStandardMaterial({color:0xe8f0ee,roughness:.3,transpa
  const r=new THREE.Mesh(new THREE.PlaneGeometry(SHED.L+.4,rl),roofM);r.rotation.x=-Math.PI/2;r.castShadow=r.receiveShadow=true;g.add(r);
  [-4,0,4].forEach(x=>{const l=new THREE.Mesh(new THREE.PlaneGeometry(.9,rl*.6),lightM);l.rotation.x=-Math.PI/2;l.position.set(x,.01,0);g.add(l)});roofG.add(g)});
 shed.add(roofG);
+const cutaway=[roofG,...gables,southWall,...doors];// hidden by the Look inside button
 // canopy along the south side
 const cz=SHED.W/2+1.75;
 site.add(box(SHED.L,.14,3.5,post,0,2.4,cz));
@@ -245,17 +251,25 @@ const LIB={
  marker:{n:'Zone marker',s:'5 × 5 m',make(){const m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.05;const g=new THREE.Group();g.add(m);return g}}
 };
 // Real-size GLB models of the pop-up elements (models/popup): replaces the box versions above and adds more
-registerPopupModels(LIB,THREE,()=>{if(sel)info()});
+registerPopupModels(LIB,THREE,()=>{settleAll();if(sel)info()});
 $('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
  '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
 const objects=[];let uid=1;
+// Objects sit on whatever is under them: the ground, a deck or boardwalk, or the shed floor
+const PLATFORMS=new Set(['deck','boardwalk']);const platRay=new THREE.Raycaster();
+function groundY(o){const x=o.position.x,z=o.position.z,g=heightAt(x,z);
+ const under=[plinth,...objects.filter(p=>p!==o&&PLATFORMS.has(p.userData.kind))];under.forEach(u=>u.updateMatrixWorld(true));
+ platRay.set(new THREE.Vector3(x,g+6,z),new THREE.Vector3(0,-1,0));platRay.far=7;
+ const h=platRay.intersectObjects(under,true).find(i=>i.point.y<g+1.5);return h?Math.max(g,h.point.y):g}
+const settle=o=>{o.position.y=groundY(o)};
+function settleAll(){objects.filter(o=>PLATFORMS.has(o.userData.kind)).forEach(settle);objects.filter(o=>!PLATFORMS.has(o.userData.kind)).forEach(settle)}
 function add(kind,o={}){
  const def=LIB[kind];if(!def)return;
  const g=def.make();g.userData={kind,id:o.id||uid++};uid=Math.max(uid,g.userData.id+1);
  g.position.set(o.x??0,0,o.z??14);g.position.y=heightAt(g.position.x,g.position.z);
  g.rotation.y=o.r??0;if(o.s)g.scale.set(...o.s);
- scene.add(g);objects.push(g);return g;
+ scene.add(g);objects.push(g);settle(g);return g;
 }
 
 /* ---- Controls ---- */
@@ -265,7 +279,7 @@ const tc=new TransformControls(camera,renderer.domElement);
 tc.setSpace('local');tc.showY=false;tc.setTranslationSnap(.1);tc.setRotationSnap(THREE.MathUtils.degToRad(5));
 scene.add(tc.getHelper());
 tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)persist()});
-tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')o.position.y=heightAt(o.position.x,o.position.z);info()});
+tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')settle(o);info()});
 let sel=null;
 function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind].n;info()}else{tc.detach();$('sel').style.display='none'}}
 function info(){if(!sel)return;const p=sel.position,b=new THREE.Box3().setFromObject(sel),s=b.getSize(new THREE.Vector3());
@@ -304,6 +318,7 @@ function setView(v){walking=v==='walk';['orbit','walk','top'].forEach(b=>$(b).cl
  else{orbit.minDistance=2;orbit.maxDistance=300;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.44;orbit.rotateSpeed=1;
   if(v==='top'){camera.position.set(0,140,0.01);orbit.target.set(0,0,0)}else{camera.position.set(-45,40,55);orbit.target.set(0,0,5)}}
  orbit.update()}
+$('inside').onclick=()=>{const open=!$('inside').classList.contains('on');$('inside').classList.toggle('on',open);cutaway.forEach(m=>m.visible=!open)};
 $('orbit').onclick=()=>setView('orbit');$('walk').onclick=()=>setView('walk');$('top').onclick=()=>setView('top');
 addEventListener('keydown',e=>{if(!walking||e.target.tagName==='TEXTAREA')return;const k={w:1,arrowup:1,s:-1,arrowdown:-1}[e.key.toLowerCase()];if(!k)return;
  const d=new THREE.Vector3().subVectors(orbit.target,camera.position);d.y=0;d.normalize().multiplyScalar(k*.8);walkTo(camera.position.x+d.x,camera.position.z+d.z)});
@@ -321,7 +336,7 @@ const snap=()=>objects.filter(o=>LIB[o.userData.kind]).map(o=>({id:o.userData.id
 const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()}});
 function persist(){layouts[phase]=snap();try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts}))}catch(e){}}
 function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
- (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}))}
+ (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll()}
 const fromDefault=k=>DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
 function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
  document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));persist()}
