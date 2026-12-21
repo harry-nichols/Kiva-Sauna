@@ -21,19 +21,19 @@ const boardTexture = () => canvas(1024, 1024, (g, w, h) => {   // 2.4 m square o
   }
 });
 const concreteTexture = () => canvas(1024, 1024, (g, w, h) => {
-  g.fillStyle = '#c3bfb5'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#d6cebf'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 260; i++) { const x = R() * w, y = R() * h, r = 20 + R() * 110, k = g.createRadialGradient(x, y, 0, x, y, r); const c = R() < .5 ? '205,201,190' : '112,106,96'; k.addColorStop(0, `rgba(${c},.22)`); k.addColorStop(1, `rgba(${c},0)`); g.fillStyle = k; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(70,64,56,${R() * .3})`; g.fillRect(R() * w, R() * h, 4 + R() * 46, 1 + R() * 2.5); }   // tamping ridges
   for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${R() < .5 ? '60,55,48' : '225,222,212'},${R() * .4})`; g.fillRect(R() * w, R() * h, 1 + R() * 3, 1 + R() * 3); }
 });
 
 // Rooflight centres along the shed, as a share of its length from the middle; read from the video, so check on site
-const ROOFLIGHTS = [-.36, -.17, .07, .18, .38];
+const ROOFLIGHTS = [-.36, -.17, .07, .18, .325];
 
-export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}) {
+export function openShed({SHED, DOORWAY, TOILET, P, shed, southWall, doors, roofG, rise}) {
   const {L, W, eave} = SHED, H = eave - P, x0 = DOORWAY.x - DOORWAY.w / 2, x1 = DOORWAY.x + DOORWAY.w / 2, top = P + DOORWAY.h;
   const std = o => new THREE.MeshStandardMaterial({roughness: .9, ...o});
-  const boards = boardTexture(), wall = std({map: boards}), beamM = std({color: 0xb98a55}), red = std({color: 0xa8161a, roughness: .7}), ply = std({color: 0x7a4524, roughness: .65});
+  const boards = boardTexture(), wall = std({map: boards}), beamM = std({color: 0xb98a55}), red = std({color: 0xb51f1a, roughness: .7}), ply = std({color: 0x8d5230, roughness: .65});
   const galv = std({color: 0x8e979b, roughness: .5, metalness: .45}), pale = std({color: 0xd9dbd6, roughness: .6}), dark = std({color: 0x24272a, roughness: .6});
   const lifts = [];   // parts that lift away with the roof and front wall in the Inside view
   const part = (w, h, d, m, x, y, z, front) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; shed.add(b); if (front) lifts.push(b); return b; };
@@ -89,7 +89,7 @@ export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}
   const slope = Math.atan2(rise, W / 2), raf = Math.hypot(rise, W / 2), at = z => eave + rise * (1 - Math.abs(z) / (W / 2));
   const bar = (a, b, w, h, m, front = true) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), o = part(w, h, A.distanceTo(B), m, 0, 0, 0, front); o.position.copy(A).add(B).multiplyScalar(.5); o.lookAt(shed.localToWorld(B.clone())); return o; };
   shed.updateWorldMatrix(true, false);
-  const bay = DOORWAY.w / 2, frames = [Math.max(x0 - .05, -L / 2 + .15), DOORWAY.x, x1 + .12, Math.min(x1 + .12 + bay, L / 2 - 1.2)], gus = .95;
+  const bay = DOORWAY.w / 2, frames = [Math.max(x0 - .05, -L / 2 + .15), DOORWAY.x, x1 + .12, Math.min(x1 + .12 + bay, L / 2 - TOILET.depth - .8)], gus = .95;
   frames.forEach(x => {
     [-1, 1].forEach(s => {
       const r = part(.1, .2, raf - .06, beamM, x, at(W / 4) - .24, s * W / 4, true); r.rotation.x = s * slope;
@@ -111,7 +111,8 @@ export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}
   const N = -W / 2, Wx = -L / 2;
   part(L - .5, .05, .22, beamM, -.2, P + .95, N + .14); part(L - .1, .09, .05, beamM, 0, P + 1.65, N + .06);
   part(.05, .09, W - .1, beamM, Wx + .06, P + 1.65, 0); part(.2, .05, W - .1, beamM, Wx + .13, P + .7, 0);
-  [0, 1, 2, 3].forEach(k => part(L - .5, .19, .03, beamM, -.2, P + .26 + k * .2, N + .05)); [0, 1].forEach(k => part(.03, .24, W - .1, beamM, Wx + .05, P + .28 + k * .26, 0));
+  const low = [0xa77a49, 0xb58857, 0x9c7142, 0xae8250].map(c => std({color: c}));
+  [0, 1, 2, 3].forEach(k => part(L - .5, .19, .03, low[k], -.2, P + .26 + k * .2, N + .05)); [0, 1].forEach(k => part(.03, .24, W - .1, beamM, Wx + .05, P + .28 + k * .26, 0));
   part(L - .1, .16, .06, std({color: 0x9b978d}), 0, P + .08, N + .06);
   // the black and white Trust board on the north wall, as a plain board
   part(.62, .84, .03, pale, (frames[2] + frames[3]) / 2 - .5, P + 1.72, N + .1); part(.54, .76, .034, dark, (frames[2] + frames[3]) / 2 - .5, P + 1.72, N + .102);
@@ -129,8 +130,18 @@ export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}
     });
   });
 
-  /* End wall, north to south: pigeonholes, switch, door, ply cupboard, kitchen */
-  const E = L / 2 - .05, S = W / 2 - .06, z0 = -2.6, uw = 1.45, base = .72, uh = 2.0;
+  /* The toilet has its own room at the east end, entered only from outside (Harry, 21 Dec). The wall in the photos with the pale door
+     and the kitchen is taken to be this room's inner wall. Its depth is a guess: change TOILET in index.html after the tape survey. */
+  const inner = new THREE.Shape([[-W / 2 + .03, P], [W / 2 - .03, P], [W / 2 - .03, eave], [0, eave + rise - .02], [-W / 2 + .03, eave]].map(p => new THREE.Vector2(...p)));
+  const wallG = new THREE.ExtrudeGeometry(inner, {depth: .1, bevelEnabled: false}), wuv = wallG.attributes.uv; for (let i = 0; i < wuv.count; i++) wuv.setXY(i, wuv.getX(i) / 2.4, wuv.getY(i) / 2.4);
+  const tw = new THREE.Mesh(wallG, wall); tw.rotation.y = -Math.PI / 2; tw.position.x = L / 2 - TOILET.depth; tw.castShadow = tw.receiveShadow = true; tw.name = 'Toilet inner wall'; shed.add(tw);
+  const tx = L / 2 - TOILET.depth, side = TOILET.from, white = std({color: 0xeceae4, roughness: .3});
+  part(TOILET.depth - .05, H - .1, .08, wall, tx + TOILET.depth / 2, P + (H - .1) / 2, side);
+  part(.2, .36, .42, white, tx + .1, P + .62, side + .55); part(.44, .4, .36, white, tx + .4, P + .2, side + .55); part(.46, .04, .38, white, tx + .41, P + .42, side + .55);
+  part(.34, .14, .44, white, tx + .18, P + .8, W / 2 - .5);
+
+  /* Inner end wall, north to south: pigeonholes, switch, door, ply cupboard, kitchen */
+  const E = L / 2 - TOILET.depth - .1, S = W / 2 - .06, z0 = -2.6, uw = 1.45, base = .72, uh = 2.0;
   part(.35, base, uw, ply, E - .18, P + base / 2, z0 + uw / 2); part(.02, uh - base, uw, ply, E - .02, P + (uh + base) / 2, z0 + uw / 2);
   for (let k = 0; k <= 4; k++) part(.35, uh - base, .025, ply, E - .18, P + (uh + base) / 2, z0 + k * uw / 4);
   for (let k = 0; k <= 5; k++) part(.35, .025, uw, ply, E - .18, P + base + k * (uh - base) / 5, z0 + uw / 2);
@@ -146,6 +157,6 @@ export function openShed({SHED, DOORWAY, P, shed, southWall, doors, roofG, rise}
   const tube = lamp(new THREE.MeshStandardMaterial({color: 0xf2efe6, emissive: 0xffe2b8, emissiveIntensity: 1.3}));
   const lights = new THREE.Group(); lights.userData.kind = 'shed'; shed.add(lights);
   const hang = (x, z, w, d) => { part(w, .05, d, tube, x, eave - .1, z, true); [-1, 1].forEach(k => { const px = x + (w > d ? k * w * .4 : 0), pz = z + (d > w ? k * d * .4 : 0), h = at(pz) - eave - .02; part(.012, h, .012, galv, px, eave - .08 + h / 2, pz, true); }); };
-  [-.36, -.12, .1, .33].forEach(f => hang(f * L, -.6, 1.25, .07)); hang(E - 1.1, 1.7, .07, 1.1);
+  [-.36, -.14, .06, .23].forEach(f => hang(f * L, -.6, 1.25, .07)); hang(E - 1.1, 1.7, .07, 1.1);
   return {cutaway: lifts, lights, floor: [floor, ramp]};
 }

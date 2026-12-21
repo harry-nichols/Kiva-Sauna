@@ -225,6 +225,8 @@ const timber=M(0x8b7a66),roof=M(0x8f9599,.6),post=M(0x6b4f35),tarmac=M(0x4b4f52,
 const SHED={L:13,W:5.5,eave:2.9};
 // The open doorway on the canopy side: middle (metres east of the shed's centre), clear width and height. Move or resize it here.
 const DOORWAY={x:-3.15,w:6.3,h:2.05};
+// The toilet room at the east end, entered from outside: depth along the shed, and where it starts across the shed (it runs from there to the canopy side). Both are guesses.
+const TOILET={depth:1.6,from:.3};
 site.rotation.y=THREE.MathUtils.degToRad(20);
 // Shed detail from Harry's site photos: weathered vertical timber boards, dark plinth, low-pitch corrugated roof with rooflights,
 // pale sliding door panels under the canopy
@@ -269,7 +271,7 @@ for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)canopy.push(box(.2,2.4,.2,post,x,0,cz+
 // Real wall photos, corrugated roof and timber canopy over the plain shapes above
 cutaway.push(...dressShed({SHED,shed,southWall,walls,gables,doors,roofG,plinth,canopy}));
 // Doors folded back and the inside, from the interior photos
-const inShed=openShed({SHED,DOORWAY,P,shed,southWall,doors,roofG,rise});cutaway.push(...inShed.cutaway);
+const inShed=openShed({SHED,DOORWAY,TOILET,P,shed,southWall,doors,roofG,rise});cutaway.push(...inShed.cutaway);
 // yard hardstanding around the shed
 const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;yard.visible=false;site.add(yard);// shape only: the ground material now shows the real slab
 // The parking strip, yard slab and path are part of the ground material (outlines in tools/realism/make-ground-masks.py)
