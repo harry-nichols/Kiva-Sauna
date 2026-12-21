@@ -44,7 +44,9 @@ const food=[W('coffee_truck',-10.6,-10.4),W('taco_trailer',-4.9,-10.6),W('menu_b
 // Double willow wall packed with soil (4 m pieces) against the Portway noise: round the back of the yard to the gate path, then along the
 // south side of the path and round the fire, on the edge of the trees. The path comes in between the two runs, and the yard stays open at the gable.
 const run=pts=>pts.slice(1).flatMap(([x1,z1],i)=>{const [x0,z0]=pts[i],n=Math.round(Math.hypot(x1-x0,z1-z0)/4),r=Math.atan2(z0-z1,x1-x0);return Array.from({length:n},(_,k)=>W('earthwall',x0+(x1-x0)*(k+.5)/n,z0+(z1-z0)*(k+.5)/n,r))});
-const wall=[...run([[-8.4,-12.5],[-16.4,-12.5],[-16.4,-.4],[-12.7,1.35]]),...run([[-8.8,6.45],[-4.95,7.4],[-4.2,11.3],[-3.55,15.25]])];
+const wall=[...run([[-8.4,-12.5],[-16.4,-12.5],[-16.4,-.4],[-12.7,1.35]]),...run([[-8.8,6.45],[-4.95,7.4],[-4.2,11.3],[-3.55,15.25]]),
+ // Three single pieces where sound still came in (Harry agreed, 21 Dec): beside the path further out, angled at the end of the yard run, and across the south end past the fire
+ W('earthwall',-24,3,75*PI/180),W('earthwall',-10.5,2,120*PI/180),W('earthwall',-1.5,16)];
 const signA=['sign',-22.5,-13.5,-2.36];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
 const C=[-1.65,9.2],RR=1.8;
