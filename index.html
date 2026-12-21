@@ -463,12 +463,14 @@ function buildChip(){chipGroup.children.forEach(m=>m.geometry.dispose());chipGro
  const m=new THREE.Mesh(g,chipMat);m.receiveShadow=true;m.raycast=()=>{};chipGroup.add(m)}
 // Hide the small plants (not the trees) that stand under woodchip or under any placed object; they come back when the object moves away
 let plantGroup=null;const plantHome=new WeakMap(),pM=new THREE.Matrix4(),pZero=new THREE.Matrix4().makeScale(0,0,0),pBox=new THREE.Box3();
-function clearPlants(){if(!plantGroup)return;const poly=CHIP[phase],boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.35,pBox.max.x+.35,pBox.min.z-.35,pBox.max.z+.35]});
+function clearPlants(){if(!plantGroup)return;const poly=CHIP[phase],boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.1,pBox.max.x+.1,pBox.min.z-.1,pBox.max.z+.1]});
  const trees=plantGroup.children[0]&&plantGroup.children[0].material;
  plantGroup.children.forEach(im=>{if(!im.isInstancedMesh||im.material===trees)return;
   if(!plantHome.has(im))plantHome.set(im,im.instanceMatrix.array.slice());const home=plantHome.get(im);
   for(let i=0;i<im.count;i++){const x=home[i*16+12],z=home[i*16+14];
-   const gone=(poly&&inPoly(x,z,poly))||boxes.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]);
+   // a wide bramble clump goes when its spread, not just its stem, reaches the woodchip or an object
+   const w=Math.max(.25,Math.hypot(home[i*16],home[i*16+2])*.36);
+   const gone=(poly&&(inPoly(x,z,poly)||(w>.4&&[[w,0],[-w,0],[0,w],[0,-w]].some(([a,b])=>inPoly(x+a,z+b,poly)))))||boxes.some(b=>x>b[0]-w&&x<b[1]+w&&z>b[2]-w&&z<b[3]+w);
    if(gone)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
   im.instanceMatrix.needsUpdate=true})}
 const fromDefault=k=>DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
