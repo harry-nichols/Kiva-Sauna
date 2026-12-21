@@ -2,6 +2,7 @@
 // centre of the footprint. Long axis along X; the "front" faces +X (vehicles, trailer) or +Z (seats, signs).
 import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';
+import {foodModels} from './food.mjs';
 import {RealModel} from './real.mjs';
 import {Model, THREE, rand, roundedRect} from './kit.mjs';
 import fs from 'node:fs';
@@ -80,15 +81,25 @@ const FACING = {
  "steps": "Climb from +Z towards -Z (taller tread at -Z). Origin: ground, centre.",
  "beanbag": "Round. Origin: ground, centre.",
  "rug": "2.3 m along X, 1.6 m along Z. Origin: ground, centre.",
+ "checkin_desk": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
+ "coffee_truck": "Long side along X, cab at +X. Serving hatch faces +Z. Origin: ground, centre of the truck without the open flap.",
+ "taco_trailer": "Long side along X, drawbar at +X, door at -X. Serving hatch faces +Z. Origin: ground, middle of body + drawbar.",
+ "parasol": "Round. Origin: ground, at the pole.",
+ "menu_board": "Readable from +Z and -Z. Origin: ground, centre.",
+ "bin": "Label faces +Z. Origin: ground, centre.",
+ "cafe_set": "Round. Origin: ground, centre of the table.",
  "car": "Long side along X, bonnet +X. Origin: ground, centre.",
  "van": "Long side along X, bonnet +X. Origin: ground, centre."
 };
-const R = [];
+const R = [], ONLY = process.argv[3]?.split(',');   // optional: rebuild just these keys, leaving the manifest alone
 async function save(m, meta) {
-  if (m.real) m.bake({skip: ['pane', 'sky', 'glow', 'water', 'face']});
+  if (ONLY && !ONLY.includes(m.name)) return;
+  if (m.real) m.bake({skip: [...m.parts.keys()].filter(k => /^(pane|sky|glow|water|face)|\.flat$/.test(k))});
   const b = m.bounds(), s = b.getSize(new THREE.Vector3());
   const bytes = await m.write(`${OUT}/${m.name}.glb`);
-  R.push({key: m.name, file: `${m.name}.glb`, n: meta.n, s: meta.s, size: [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)], spec: meta.spec, facing: FACING[m.name], replaces: meta.replaces || null, variants: meta.variants ? meta.variants.map(([n, c]) => ({n, color: '#' + c.toString(16).padStart(6, '0')})) : undefined, tris: m.stats(), kb: +(bytes / 1024).toFixed(1)});
+  if (meta.into) { // another shape for an item that is already in the list
+    const r = R.find(x => x.key === meta.into); r.files ??= [r.file]; r.files.push(`${m.name}.glb`); r.kb = +(r.kb + bytes / 1024).toFixed(1);
+  } else R.push({key: m.name, file: `${m.name}.glb`, n: meta.n, s: meta.s, size: [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)], spec: meta.spec, facing: FACING[m.name], replaces: meta.replaces || null, variants: meta.variants ? meta.variants.map(([n, c]) => ({n, color: '#' + c.toString(16).padStart(6, '0')})) : undefined, tris: m.stats(), kb: +(bytes / 1024).toFixed(1)});
   console.log(m.name, s.toArray().map(v => v.toFixed(2)).join(' x '), m.stats(), 'tris', (bytes / 1024).toFixed(1), 'KB');
 }
 
@@ -595,6 +606,9 @@ function booths(m, n) {
   await save(m, {n: 'Planter', s: '1.2 × 0.5 m', spec: 'Timber planter, 1.2 x 0.5 x 0.5 m', replaces: 'planter'});
 }
 
+/* ---------- 8d. Check-in desk and food area ---------- */
+await foodModels(real, save);
+
 /* ---------- 9. Vehicles ---------- */
 // Bodies are lofted from cross-sections every 5 cm along the length, so they taper in plan, have a narrower
 // glass cabin on top (tumblehome), a sloped bonnet and windscreen, and wheel arches cut out of the sills.
@@ -716,37 +730,52 @@ function bicycle(m, x, z, ry = 0) {
   await save(m, {n: 'Bike rack, 3 Sheffield stands', s: '1.0 × 2.0 m, 6 bikes', spec: 'Three galvanised Sheffield stands, 48 mm tube, 0.75 m high x 1.0 m long, at 1.0 m centres. 2 bikes each; allow about 2.0 m along the bikes and a 1.0 m aisle.'});
 }
 {
-  const m = palette(new Model('bike'));
+  const m = real('bike');
   m.mat('frame', {color: 0x2f5d50, roughness: .4, metalness: .4});
   vehicleMats(m, 0x000000);
   bicycle(m, 0, 0);
   await save(m, {n: 'Bicycle', s: '1.75 m', spec: 'Typical 700c hybrid bike, about 1.75 m long, 0.6 m across the bars, 1.0 m high'});
 }
 
-// Family hatchback: VW Golf Mk8 published size 4.284 x 1.789 x 1.456 m, wheelbase 2.636 m, 205/55 R16.
-{
-  const m = palette(new Model('car')); vehicleMats(m, VARIANTS_CAR[0][1]);
-  const L = 4.284, W = 1.789, fx = 1.31, rx = fx - 2.636, wr = .316;
-  loftBody(m, {L, W, sill: .3, tumble: .13, arches: [[fx, .375, wr], [rx, .375, wr]],
+// Everyday cars. All share the key 'car': each copy placed on the site takes the next shape and the next colour.
+// belt = waistline, top = roofline, both as [x, y] from the nose backwards; wr = wheel radius; f = front wheel x; wb = wheelbase.
+const CARS = [
+  {key: 'car', n: 'hatchback', L: 4.284, W: 1.789, f: 1.31, wb: 2.636, wr: .316, sill: .3, spec: 'hatchback (VW Golf size) 4.28 x 1.79 x 1.46 m',
     belt: [[2.142, .62], [2.0, .74], [1.3, .9], [0, .96], [-1.7, 1.0], [-2.05, .98], [-2.142, .86]],
-    top: [[2.142, .62], [2.0, .74], [1.3, .91], [.35, 1.40], [0, 1.44], [-1.35, 1.456], [-1.8, 1.38], [-2.08, 1.0], [-2.142, .86]],
-    pillars: [[-.12, -.02], [-1.52, -1.3]], sideGlass: x => x < 1.18 && x > -1.98});
-  // lights, grille, plates, bumpers
-  [-1, 1].forEach(k => {
-    m.box('lightW', [.06, .07, .34], [2.105, .7, k * .56], [0, -k * 12, 0]);
-    m.box('lightR', [.05, .09, .3], [-2.12, .9, k * .62], [0, k * 8, 0]);
-    m.box('amber', [.04, .03, .06], [1.98, .62, k * .82]);
-  });
-  m.box('black', [.05, .12, .9], [2.13, .52, 0]); m.box('black', [.05, .13, 1.6], [2.11, .34, 0]); m.box('black', [.05, .12, 1.6], [-2.12, .36, 0]);
-  m.box('plateW', [.02, .11, .52], [2.155, .45, 0]); m.box('plateY', [.02, .11, .52], [-2.155, .62, 0]);
-  mirrors(m, 1.05, 1.0, .85);
-  m.box('black', [.03, .02, 1.0], [-1.0, 1.47, .45]); m.box('black', [.03, .02, 1.0], [-1.0, 1.47, -.45]);
+    top: [[2.142, .62], [2.0, .74], [1.3, .91], [.35, 1.40], [0, 1.45], [-1.0, 1.445], [-1.58, 1.33], [-2.06, 1.0], [-2.142, .86]],
+    pillars: [[-.12, -.02], [-1.52, -1.3]], glass: [-1.98, 1.18], tail: .9, mirror: [1.05, 1.0]},
+  {key: 'car_city', n: 'city car', L: 3.6, W: 1.65, f: 1.2, wb: 2.42, wr: .285, sill: .28, spec: 'city car 3.6 x 1.65 x 1.5 m',
+    belt: [[1.8, .62], [1.68, .78], [1.15, .93], [0, .97], [-1.4, 1.02], [-1.72, 1.0], [-1.8, .82]],
+    top: [[1.8, .62], [1.68, .78], [1.15, .94], [.38, 1.42], [.05, 1.485], [-1.2, 1.49], [-1.56, 1.42], [-1.74, 1.02], [-1.8, .82]],
+    pillars: [[-.32, -.22], [-1.34, -1.12]], glass: [-1.66, 1.06], tail: .92, mirror: [.92, 1.02]},
+  {key: 'car_estate', n: 'estate', L: 4.69, W: 1.83, f: 1.45, wb: 2.69, wr: .325, sill: .29, rails: 1, spec: 'estate 4.69 x 1.83 x 1.5 m',
+    belt: [[2.345, .6], [2.2, .74], [1.45, .92], [0, .96], [-2.0, 1.0], [-2.28, .97], [-2.345, .84]],
+    top: [[2.345, .6], [2.2, .74], [1.45, .93], [.45, 1.40], [.05, 1.45], [-1.75, 1.455], [-2.05, 1.38], [-2.3, .99], [-2.345, .84]],
+    pillars: [[-.1, 0], [-1.28, -1.16], [-2.02, -1.9]], glass: [-2.18, 1.3], tail: .92, mirror: [1.18, 1.0]},
+  {key: 'car_suv', n: 'SUV', L: 4.45, W: 1.85, f: 1.38, wb: 2.68, wr: .355, sill: .37, rails: 1, clad: 1, spec: 'SUV 4.45 x 1.85 x 1.7 m',
+    belt: [[2.225, .76], [2.1, .94], [1.35, 1.08], [0, 1.12], [-1.8, 1.17], [-2.15, 1.14], [-2.225, .98]],
+    top: [[2.225, .76], [2.1, .94], [1.35, 1.09], [.5, 1.57], [.1, 1.63], [-1.5, 1.64], [-1.9, 1.56], [-2.17, 1.16], [-2.225, .98]],
+    pillars: [[-.12, 0], [-1.48, -1.3]], glass: [-2.05, 1.22], tail: 1.06, mirror: [1.1, 1.17]},
+];
+for (const c of CARS) {
+  const m = real(c.key), {L, W, wr, f: fx} = c, rx = fx - c.wb, nose = L / 2, lx = c.belt[1][0], ly = c.belt[1][1], E = W / 2 * .74; vehicleMats(m, VARIANTS_CAR[0][1]);
+  loftBody(m, {L, W, sill: c.sill, tumble: .13, arches: [[fx, wr + .06, wr], [rx, wr + .06, wr]], belt: c.belt, top: c.top, pillars: c.pillars, sideGlass: x => x < c.glass[1] && x > c.glass[0]});
+  for (const k of [-1, 1]) { // lights, bumper corners, door seams, handles
+    m.box('lightW', [.06, .075, .36], [lx + .09, ly - .05, k * (E - .15)], [0, -k * 14, 0]); m.box('lightR', [.05, .12, .26], [-nose + .015, c.tail, k * (E - .13)], [0, k * 10, 0]); m.box('lightW', [.03, .03, .14], [nose + .004, c.sill + .14, k * (E - .14)], [0, -k * 14, 0]);
+    const door = [fx - wr - .16, c.pillars[0][0] + .05, rx + wr + .1]; for (const x of door) m.box('black', [.006, .5, .004], [x, c.sill + .36, k * (W / 2 - .0015)]); for (const x of door.slice(1)) m.box('paint', [.17, .028, .03], [x + .13, lerpTable(c.belt, x) - .1, k * (W / 2 + .006)]);
+    m.box('black', [rx + c.wb - rx - .8, .07, .02], [(fx + rx) / 2, c.sill + .07, k * (W / 2 - .012)]);
+    if (c.clad) for (const x of [fx, rx]) m.add('black', new THREE.TorusGeometry(wr + .075, .03, 6, 18, Math.PI), [x, wr, k * (W / 2 - .012)], [0, 0, 0], [1, 1, .7]);
+    if (c.rails) { m.box('alloy', [1.7, .025, .03], [-.75, c.top[5][1] + .035, k * (W / 2 - .3)]); for (const x of [-1.55, -.75, .05]) m.box('black', [.06, .04, .025], [x, c.top[5][1] + .012, k * (W / 2 - .3)]); }
+  }
+  m.box('black', [.05, .12, W - .85], [nose - .02, c.belt[0][1] - .06, 0]); m.box('black', [.05, .14, E * 2 - .06], [nose - .012, c.sill + .05, 0]); m.box('black', [.05, .14, E * 2 - .06], [-nose + .012, c.sill + .06, 0]);
+  m.box('plateW', [.02, .11, .52], [nose + .012, c.belt[0][1] - .17, 0]); m.box('plateY', [.02, .11, .52], [-nose - .012, c.tail - .22, 0]); m.rod('black', .007, [c.top[4][0] - .3, c.top[5][1] - .01, 0], [c.top[4][0] - .5, c.top[5][1] + .1, 0], 6);
+  mirrors(m, c.mirror[0], c.mirror[1], W / 2 - .045);
   [[fx, 1], [fx, -1], [rx, 1], [rx, -1]].forEach(([x, k]) => tyre(m, x, k * (W / 2 - .115), wr, .205));
-  await save(m, {n: 'Car (hatchback)', s: '4.3 × 1.8 m', spec: 'VW Golf Mk8: 4.284 L x 1.789 W x 1.456 H m, wheelbase 2.636 m, 205/55 R16', replaces: 'car', variants: VARIANTS_CAR});
+  await save(m, c.key === 'car' ? {n: 'Car', s: 'about 4.3 × 1.8 m', spec: 'Four shapes in turn: ' + CARS.map(x => x.spec).join('; '), replaces: 'car', variants: VARIANTS_CAR} : {into: 'car'});
 }
 // Medium panel van: Ford Transit Custom L1H1: about 4.97 x 1.99 x 1.97 m, wheelbase 2.93 m, 215/65 R16.
 {
-  const m = palette(new Model('van')); vehicleMats(m, VARIANTS_VAN[0][1]);
+  const m = real('van'); vehicleMats(m, VARIANTS_VAN[0][1]);
   const L = 4.973, W = 1.986, fx = 1.62, rx = fx - 2.933, wr = .345;
   loftBody(m, {L, W, sill: .34, tumble: .05, cornerK: .12, arches: [[fx, .41, wr], [rx, .41, wr]],
     belt: [[2.487, .74], [2.35, .92], [1.8, 1.1], [1.0, 1.15], [-2.487, 1.15]],
@@ -757,7 +786,7 @@ function bicycle(m, x, z, ry = 0) {
     m.box('lightR', [.04, .4, .1], [-2.495, 1.25, k * .9]);
     m.box('amber', [.05, .04, .08], [2.3, .78, k * .9]);
   });
-  m.box('black', [.06, .2, 1.1], [2.45, .66, 0]); m.box('black', [.08, .18, 1.94], [2.46, .42, 0]); m.box('black', [.08, .16, 1.94], [-2.49, .42, 0]);
+  m.box('black', [.06, .2, 1.1], [2.45, .66, 0]); m.box('black', [.08, .18, 1.76], [2.46, .42, 0]); m.box('black', [.08, .16, 1.76], [-2.49, .42, 0]);
   m.box('plateW', [.02, .11, .52], [2.505, .44, 0]); m.box('plateY', [.02, .11, .52], [-2.535, .62, 0]);
   m.box('black', [.02, 1.45, .015], [-2.492, 1.2, 0]);                         // rear door split
   [-1, 1].forEach(k => { m.box('black', [.012, 1.2, .01], [.3, 1.15, k * (W / 2 + .004)]); m.box('black', [.012, 1.25, .01], [-.75, 1.15, k * (W / 2 + .004)]); m.box('black', [1.0, .02, .015], [-.2, 1.72, k * (W / 2 + .004)]); });
@@ -767,6 +796,6 @@ function bicycle(m, x, z, ry = 0) {
   await save(m, {n: 'Van (Transit Custom size)', s: '5.0 × 2.0 m', spec: 'Ford Transit Custom L1H1: about 4.97 L x 1.99 W (excl. mirrors) x 1.97 H m, wheelbase 2.93 m', replaces: 'van', variants: VARIANTS_VAN});
 }
 
-fs.writeFileSync(`${OUT}/manifest.js`, '// Generated by tools/popup-models/models.mjs. Do not edit by hand.\n' +
+if (!ONLY) fs.writeFileSync(`${OUT}/manifest.js`, '// Generated by tools/popup-models/models.mjs. Do not edit by hand.\n' +
   '// size = [x, y, z] in metres at rotation 0; tris and kb are for checking phone cost.\n' +
   'export const POPUP_MODELS = ' + JSON.stringify(R, null, 1) + ';\n');
