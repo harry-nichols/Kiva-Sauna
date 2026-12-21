@@ -105,6 +105,16 @@ void lay(float l,float scale,float w,float mixn,inout vec4 acc,inout vec4 nacc){
   return m;
 }
 
+/* ---- The Vision's wildlife mural, painted over the graffiti (artwork: tools/mural). Its two images load the first time the Vision is shown ---- */
+const mural = {on: false, walls: []};
+export function showMural(on) {
+  mural.on = on;
+  for (const w of mural.walls) {
+    if (on && !w.paint) loader.load(url(w.file), t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; w.paint = t; if (mural.on) w.mat.map = t; }, undefined, () => console.warn('Mural image did not load', w.file));
+    w.mat.map = on && w.paint ? w.paint : w.today;
+  }
+}
+
 /* ---- Shed: Harry's photos of the real walls, a corrugated roof and the open timber canopy ---- */
 export function dressShed({SHED, VERANDA, shed, southWall, walls, gables, doors, roofG, plinth}) {
   const {L, W, eave, rise} = SHED, std = o => new THREE.MeshStandardMaterial({roughness: .9, ...o});
@@ -118,12 +128,14 @@ export function dressShed({SHED, VERANDA, shed, southWall, walls, gables, doors,
   };
   const put = (m, x, y, z, r) => { m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; shed.add(m); return m; };
   walls.forEach(w => w.removeFromParent());
-  put(new THREE.Mesh(new THREE.PlaneGeometry(L, eave), std({map: north})), 0, eave / 2, -W / 2, Math.PI);
+  const northWall = std({map: north}), westWall = std({map: west});
+  mural.walls = [{mat: northWall, today: north, file: 'mural-north.webp'}, {mat: westWall, today: west, file: 'mural-west.webp'}];
+  put(new THREE.Mesh(new THREE.PlaneGeometry(L, eave), northWall), 0, eave / 2, -W / 2, Math.PI);
   // west gable, one piece up to the ridge, trimmed to the roof line
   const shape = new THREE.Shape([[-W / 2, 0], [W / 2, 0], [W / 2, eave], [0, eave + rise], [-W / 2, eave]].map(p => new THREE.Vector2(...p)));
   const wg = new THREE.ShapeGeometry(shape), wu = wg.attributes.uv, wp = wg.attributes.position;
   for (let i = 0; i < wu.count; i++) wu.setXY(i, wp.getX(i) / W + .5, Math.min(.94, wp.getY(i) / eave * .81));
-  put(new THREE.Mesh(wg, std({map: west})), -L / 2, 0, 0, -Math.PI / 2);
+  put(new THREE.Mesh(wg, westWall), -L / 2, 0, 0, -Math.PI / 2);
   put(strip(W, eave, boards(), 3), L / 2, eave / 2, 0, Math.PI / 2);
   southWall.geometry.dispose(); southWall.geometry = strip(L, eave, null, 7).geometry; southWall.material = boards(); southWall.position.y = eave / 2;
   gables.forEach((g, i) => { const m = boards(); m.map.repeat.set(.05, .1); m.map.offset.set(.38, .55); g.material = m; g.visible = i === 1; if (i === 0) g.scale.setScalar(0); });

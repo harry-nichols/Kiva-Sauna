@@ -23,6 +23,13 @@ in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py
 `make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `../site-dressing/make-gate-path.py`, `make-edge-belt.py`. The last one plants
 the belt of trees and scrub that hides the cut edge of the 3D map; run it again when the boundary or the layouts change.
 
+## The Vision's wildlife mural
+
+In the Vision only, a painted mural covers the graffiti on the shed's north side, with a strip of meadow along the Avon gable.
+`showMural()` in `models/realism/realism.js` swaps it in, and its two images (about 290 KB) load the first time the Vision is shown.
+The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node tools/mural/make-mural.mjs /tmp` and
+`python3 tools/mural/paint.py /tmp`, and raise the `?v=` numbers on `realism.js`. It is a proposal that Avon Wildlife Trust has not agreed to.
+
 ## Time of day
 
 The clock button in the toolbar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
