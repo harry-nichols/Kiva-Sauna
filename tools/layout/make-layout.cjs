@@ -68,7 +68,8 @@ const pl=JSON.parse(fs.readFileSync(R+'models/realism/planting.json'));
 const PLANT=new Set(['birch_a','birch_b','birch_c','scrub_a','scrub_b','bramble_a','bramble_b','shrub_02','ivy_trunk','fence_mesh','ring_marking']);
 const props=JSON.parse(fs.readFileSync(R+'models/site/layout.json')).items.filter(i=>!PLANT.has(i[0]));
 const shed=boxL(-6.5,-2.75,6.5,2.75),inner=boxL(-6.4,-2.65,6.4,2.65),posts=[-6.2,-3.1,0,3.1,6.2].map(x=>{const p=W('',x,6.1);return sq(p[1],p[2],.13,A)});
-const doors=[-3.2,0.4].map(x=>boxL(x-1,2.75,x+1,4.0));
+// the open doorway (DOORWAY in index.html): keep its whole width clear outside
+const DW=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const DOORWAY=\{x:([-\d.]+),w:([\d.]+)/);return[+m[1],+m[2]]})();const doors=[boxL(DW[0]-DW[1]/2,2.75,DW[0]+DW[1]/2,4.0)];
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
 const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
