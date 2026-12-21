@@ -15,8 +15,7 @@ const TRY = {
 };
 
 export async function initNoise({THREE, scene, LIB, objects, heightAt, road, shed, shedAngle, lidarParts, add, persist}) {
-  const $ = id => document.getElementById(id), btns = [$('noisebtn'), $('noisemenu')];
-  document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${new URL('noise.css?v=1', BASE).href}">`);
+  const $ = id => document.getElementById(id), btn = $('noisebtn');
   let grid = null, sources = null, mesh = null, tex = null, on = false, view = 'after', trial = null, job = 0, last = '';
 
   const panel = document.createElement('section');
@@ -105,7 +104,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
   }
   async function toggle(v = !on) {
     on = v; panel.hidden = !on; document.body.classList.toggle('noise-open', on);
-    btns.forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
     if (!on) { setTrial(null); job++; if (mesh) mesh.visible = false; return; }
     if (!grid) {
       try { grid = await fetch(new URL('defra-laeq16h.json', BASE)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -114,7 +113,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
     }
     mesh.visible = on; last = ''; check();
   }
-  btns.forEach(b => b.addEventListener('click', () => toggle()));
+  btn.addEventListener('click', () => toggle());
   $('nx').addEventListener('click', () => toggle(false));
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !grid) return;
