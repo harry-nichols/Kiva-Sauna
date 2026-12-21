@@ -18,6 +18,38 @@ export const POPUP_MODELS = [
   "kb": 39.6
  },
  {
+  "key": "sauna_blue",
+  "file": "sauna_blue.glb",
+  "n": "Wildwood Blue Sauna (10)",
+  "s": "6.300000000000001 × 1.95 m est.",
+  "size": [
+   6.34,
+   3.44,
+   2.01
+  ],
+  "spec": "ESTIMATE from supplier photos: round-topped double horsebox, body 3.7 x 1.95 x 2.55 m high, 4.95 m with drawbar, 1.35 m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.",
+  "facing": "Long side along X. Drawbar and hitch point +X; door, round windows and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
+  "replaces": null,
+  "tris": 5746,
+  "kb": 58.7
+ },
+ {
+  "key": "sauna_black",
+  "file": "sauna_black.glb",
+  "n": "Wildwood Black Sauna (5)",
+  "s": "5.45 × 1.75 m est.",
+  "size": [
+   5.49,
+   3.39,
+   1.81
+  ],
+  "spec": "ESTIMATE from supplier photos: smaller round-topped horsebox, body 3.1 x 1.75 x 2.5 m high, 4.25 m with drawbar, 1.2 m ramp/deck at the door end. Seats 5. Needs 6.5 x 2.5 m level ground.",
+  "facing": "Long side along X. Drawbar and hitch point +X; sliding door and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
+  "replaces": null,
+  "tris": 2042,
+  "kb": 31.1
+ },
+ {
   "key": "plunge",
   "file": "plunge.glb",
   "n": "Plunge tub, oval + steps",

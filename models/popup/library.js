@@ -5,10 +5,10 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 import {weather} from '../realism/realism.js?v=13';
 import {lamp} from '../realism/daylight.js?v=13';
-import {POPUP_MODELS} from './manifest.js?v=9';
+import {POPUP_MODELS} from './manifest.js?v=14';
 export {POPUP_MODELS};
 
-const BASE = new URL('./', import.meta.url), V = '?v=9'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=14'; // raise with the ?v= on this file in index.html
 
 // Adds every model to LIB (replacing the simple box versions that share a key) and loads the GLBs.
 // Objects placed before a GLB arrives show the old shape, or a faint box, and swap over when it loads.
