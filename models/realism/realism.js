@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=20';
 
-const url = f => new URL(f + '?v=23', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=24', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
 const loader = new THREE.TextureLoader();
@@ -149,8 +149,8 @@ export function dressShed({SHED, VERANDA, shed, southWall, walls, gables, doors,
   const G = new THREE.Group(), D = VERANDA.depth, z0 = W / 2, out = z0 + D - .15, xw = -L / 2 - VERANDA.west, xe = L / 2 + .1, V = xe - xw, xm = (xe + xw) / 2, wood = std({map: timberTexture(), color: 0xc9b8a4}), rust = std({color: 0x4a2a22});
   const beam = (w, h, d, x, y, z) => part(w, h, d, wood, x, y, z, G);
   const bay = (V - .3) / (VERANDA.posts - 1), xs = Array.from({length: VERANDA.posts}, (_, i) => xw + .15 + i * bay);
-  xs.forEach(x => { beam(.075, 2.5, .15, x - .06, 1.25, out); beam(.075, 2.5, .15, x + .06, 1.25, out); part(.14, .22, .05, rust, x, 2.2, out + .16, G); });
-  beam(.15, 2.5, .15, xs[0], 1.25, z0 + .12);
+  xs.forEach(x => { beam(.09, 2.5, .2, x - .075, 1.25, out); beam(.09, 2.5, .2, x + .075, 1.25, out); part(.14, .22, .05, rust, x, 2.2, out + .16, G); });
+  beam(.18, 2.5, .2, xs[0], 1.25, z0 + .14);
   beam(V, .15, .07, xm, 2.12, out + .1); beam(V, .17, .07, xm, 2.46, out + .1); beam(V, .17, .07, xm, 2.46, z0 + .06);
   [2.12, 2.46].forEach(y => beam(.07, .16, D - .2, xw + .05, y, z0 + D / 2));
   xs.slice(0, -1).forEach(x => [1, 2].forEach(k => beam(.07, .26, .07, x + k * bay / 3, 2.29, out + .1)));

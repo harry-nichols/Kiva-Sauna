@@ -17,7 +17,7 @@ const toLocal=(x,z)=>[(x-SX)*c-(z-SZ0)*s,(x-SX)*s+(z-SZ0)*c];
 // Kept clear: the way in from both doors, a check-in spot on the north wall opposite them, the kitchen (south-east) and the east gable door.
 // The room stops at the toilet's inner wall (TOILET in index.html), with the kitchen in front of it. The cosy corner (rug, low table, beanbags)
 // is on the north wall between check-in and the kitchen, which serves water and tea.
-const interior=[W('changing_area',-5.35,1.31,H),W('changing_area',-5.35,-1.31,H),
+const interior=[W('changing_area',-5.85,1.31,H),W('changing_area',-5.85,-1.31,H),
  W('rug',0.9,-1.35),W('lowtable',0.9,-1.2),W('beanbag',-0.75,-1.1),W('beanbag',0.35,-2.1),W('beanbag',1.45,-2.1),W('beanbag',2.5,-1.1),
  ...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
 const canopyDeck=[-4.9,-1.9,1.1,4.1].map(x=>W('deck',x,4.4));

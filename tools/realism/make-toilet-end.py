@@ -9,9 +9,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); OUT = ROOT + '/models/realism'
 rng = np.random.default_rng(21)
-C, S = np.cos(np.pi / 9), np.sin(np.pi / 9)
-world = lambda x, z: (x * C + z * S, -x * S + z * C)            # shed-local metres (x east along the shed, z towards the canopy)
-LINE = [(6.8, -4.8), (6.9, -1.9), (8.3, -1.8), (8.3, 5.8), (10.2, 6.3), (10.2, 34)]
+HTML = open(ROOT + '/index.html', encoding='utf8').read()
+SX, SZ, HL, TURN = (float(re.search(r'const SHED=\{[^}]*\b' + k + r':(-?[\d.]+)', HTML)[1]) for k in ('x', 'z', 'L', 'turn')); HL /= 2
+C, S = np.cos(np.radians(TURN)), np.sin(np.radians(TURN))
+world = lambda x, z: (SX + x * C + z * S, SZ - x * S + z * C)            # shed-local metres (x east along the shed, z towards the canopy)
+# round the toilet end it follows the gable; from the canopy outwards it is the plunge-tub line in site metres
+site_line = lambda x, z: tuple(float(v) for v in ((x - SX) * C - (z - SZ) * S, (x - SX) * S + (z - SZ) * C))
+LINE = [(HL + .3, -4.8), (HL + .4, -1.9), (HL + 1.8, -1.8), (HL + 1.8, 3.3), site_line(11.74, 2.43), site_line(21.21, 28.46)]
 bramble = LINE + [(36, 34), (36, -4.8)]
 site = json.loads(re.search(r'const BOUNDARY=(\[\[.*?\]\]);', open(ROOT + '/index.html', encoding='utf8').read())[1])
 
@@ -34,7 +38,7 @@ def depth(x, z):
 
 bank, deep = [], []
 for near, step in ((True, .72), (False, 1.05)):
-    for gx in np.arange(6.6, 36, step):
+    for gx in np.arange(HL + .1, 36, step):
         for gz in np.arange(-4.8, 34, step):
             x, z = gx + rng.uniform(-.42, .42) * step, gz + rng.uniform(-.42, .42) * step
             if not inside(bramble, x, z) or not inside(site, *world(x, z)): continue
