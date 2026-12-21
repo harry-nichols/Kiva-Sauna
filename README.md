@@ -8,3 +8,5 @@ A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trus
 - **3D map** shows Google Photorealistic 3D Tiles (via Cesium ion asset 2275207), cut to the site boundary. Paste your own Cesium ion token; it is kept only in your browser. The tiles are shown live and are never stored in this repo.
 
 Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.
+
+Hard surfaces (Portway, hardstanding, yard track) are traced from the EA LiDAR hillshade.
