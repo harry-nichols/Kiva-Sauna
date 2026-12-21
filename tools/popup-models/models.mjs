@@ -1,5 +1,6 @@
 // Pop-up element models for the Kiva sauna site planner. Units: metres, Y up, origin on the ground at the
 // centre of the footprint. Long axis along X; the "front" faces +X (vehicles, trailer) or +Z (seats, signs).
+import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {Model, THREE, rand, roundedRect} from './kit.mjs';
 import fs from 'node:fs';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -166,12 +167,11 @@ function wheel(m, x, y, z, r, w, rimMat = 'steel') {
 // ESTIMATES from their photos and typical sizes of the trailers they are built from. Change the numbers in
 // WILDWOOD below and rebuild. Both need level ground of at least 6.5 x 2.5 m (supplier), which the drawbar,
 // the body and the lowered rear ramp fill.
-//   Blue Sauna (seats 10): round-topped double horsebox (Rice style), dark blue ribbed sides, timber upper rear
+//   Blue Sauna (seats 10): see sauna-blue.mjs, the first of the photoreal rebuilds. Round-topped double horsebox (Rice style), dark blue ribbed sides, timber upper rear
 //     with a glass door between two round windows, parallel benches, skylight, wood stove.
 //   Black Sauna (seats 5): smaller round-topped horsebox, smooth dark sides, timber rear with a dark-glass
 //     sliding door, L-shaped benches, skylight, wood stove.
 const WILDWOOD = {
-  sauna_blue: {L: 3.7, W: 1.95, H: 2.0, r: .42, overall: 4.95, ramp: 1.35, shell: 0x1f2b3c, ribs: true, round: true, sliding: false, wheel: .3},
   sauna_black: {L: 3.1, W: 1.75, H: 1.95, r: .38, overall: 4.25, ramp: 1.2, shell: 0x1e1e20, ribs: false, round: false, sliding: true, wheel: .29},
 };
 function wildwood(key, P) {
@@ -246,9 +246,10 @@ function wildwood(key, P) {
   return m;
 }
 {
-  const P = WILDWOOD.sauna_blue, m = wildwood('sauna_blue', P);
-  await save(m, {n: 'Wildwood Blue Sauna (10)', s: `${P.overall + P.ramp} × ${P.W} m est.`,
-    spec: `ESTIMATE from supplier photos: round-topped double horsebox, body ${P.L} x ${P.W} x ${P.H + .55} m high, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.`});
+  const P = BLUE, m = saunaBlue(P);
+  m.bake({skip: ['pane', 'sky', 'glow']});
+  await save(m, {n: 'Wildwood Blue Sauna (10)', s: `${P.overall + P.ramp} × ${P.W + .5} m est.`,
+    spec: `ESTIMATE from supplier photos: round-topped double horsebox, body ${P.L} x ${P.W} x ${(P.H + P.floor).toFixed(2)} m high, about ${P.W + .5} m over the mudguards, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.`});
 }
 {
   const P = WILDWOOD.sauna_black, m = wildwood('sauna_black', P);
