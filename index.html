@@ -102,7 +102,7 @@ import {registerPopupModels} from './models/popup/library.js';
 const $=id=>document.getElementById(id);
 const view=$('view');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -203,20 +203,48 @@ for(let x=-SHED.L/2+.3;x<=SHED.L/2;x+=3.1)site.add(box(.2,2.4,.2,post,x,0,cz+1.6
 // yard hardstanding around the shed
 const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x=-Math.PI/2;yard.position.set(0,.04,3);yard.receiveShadow=true;site.add(yard);
 // Hard surfaces traced from the Environment Agency LiDAR hillshade (local metres, x east, z south)
+// Hard surfaces traced from the Environment Agency LiDAR hillshade (local metres, x east, z south)
 const SURFACES=[
- {n:'Portway',c:0x3a3d40,p:[[-99,-125],[-77,-125],[-72,-60],[-66,0],[-56,50],[-40,100],[-58,100],[-74,50],[-85,0],[-92,-60]]},
- {n:'Hardstanding strip',c:0x55595c,p:[[-67,-112],[-62,-116],[-53,-115],[-49,-108],[-48,-32],[-67,-30]]},
- {n:'Hardstanding pad',c:0x55595c,p:[[-72,-32],[-12,-32],[-8,-14],[-30,-14],[-40,14],[-70,14]]},
- {n:'Track to the yard',c:0x5d6062,p:[[-45,8],[-18,10],[-10,16],[-14,22],[-44,16]]}
+ {n:'Hardstanding strip',c:0x5a5d60,p:[[-67,-112],[-62,-116],[-53,-115],[-49,-108],[-48,-32],[-67,-30]]},
+ {n:'Hardstanding pad',c:0x5a5d60,p:[[-72,-32],[-12,-32],[-8,-14],[-30,-14],[-40,14],[-70,14]]},
+ {n:'Track to the yard',c:0x63666a,p:[[-45,8],[-18,10],[-10,16],[-14,22],[-44,16]]}
 ];
+// The Portway (A4): a dual carriageway along the centre line below, each side a red bus lane on the nearside and a traffic lane,
+// with a raised central reservation and a steel barrier, kerbs and white lining
+const PORTWAY=[[-92,-150],[-88,-125],[-82,-60],[-75.5,0],[-65,50],[-49,100],[-40,125]];
+const ROAD={median:1.8,bus:3.2,lane:3.5,kerb:.25};
 const surfaceGroup=new THREE.Group();scene.add(surfaceGroup);
-const drape=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,heightAt(p.getX(i),p.getZ(i))+.06);p.needsUpdate=true;g.computeVertexNormals()};
-function buildSurfaces(){surfaceGroup.clear();SURFACES.forEach(f=>{
- const sh=new THREE.Shape(f.p.map(([x,z])=>new THREE.Vector2(x,-z)));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);drape(g);
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:f.c,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;m.name=f.n;surfaceGroup.add(m)});
- // centre line of the Portway
- const pts=[[-88,-125],[-82,-60],[-75.5,0],[-65,50],[-49,100]].map(([x,z])=>new THREE.Vector3(x,heightAt(x,z)+.12,z));
- surfaceGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(pts).getPoints(60)),new THREE.LineBasicMaterial({color:0xf2f2ee})))}
+const inPoly=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,zi]=p[i],[xj,zj]=p[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+// A flat outline would sink into the ground between its corners, so each surface is a 0.5 m grid that follows the LiDAR ground
+function drapedPolygon(poly,yOff=.07,step=.5){const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+ const pos=[];for(let x=x0;x<x1;x+=step)for(let z=z0;z<z1;z+=step){if(!inPoly(x+step/2,z+step/2,poly))continue;
+  const q=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]].map(([a,b])=>[a,heightAt(a,b)+yOff,b]);[0,2,1,0,3,2].forEach(k=>pos.push(...q[k]))}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g}
+// A band along a centre line, from offset a to b metres (positive = east side of the line as you walk north to south)
+function band(curve,a,b,yOff,{from=0,to=1,step=1.5}={}){const L=curve.getLength(),n=Math.max(2,Math.ceil(L*(to-from)/step)),across=Math.max(1,Math.ceil(Math.abs(b-a)/1.2));
+ const pos=[],idx=[],P=new THREE.Vector3(),T=new THREE.Vector3();
+ for(let i=0;i<=n;i++){const u=from+(to-from)*i/n;curve.getPointAt(u,P);curve.getTangentAt(u,T);const nx=-T.z,nz=T.x,l=Math.hypot(nx,nz);
+  for(let k=0;k<=across;k++){const o=a+(b-a)*k/across,x=P.x+nx/l*o,z=P.z+nz/l*o;pos.push(x,heightAt(x,z)+yOff,z)}}
+ for(let i=0;i<n;i++)for(let k=0;k<across;k++){const r=across+1,q=i*r+k;idx.push(q,q+r,q+1,q+1,q+r,q+r+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+const surfMat=(c,r=.95)=>new THREE.MeshStandardMaterial({color:c,roughness:r,polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide});
+function buildSurfaces(){surfaceGroup.clear();
+ SURFACES.forEach(f=>{const m=new THREE.Mesh(drapedPolygon(f.p),surfMat(f.c));m.receiveShadow=true;m.name=f.n;surfaceGroup.add(m)});
+ const curve=new THREE.CatmullRomCurve3(PORTWAY.map(([x,z])=>new THREE.Vector3(x,0,z)));
+ const R=ROAD,half=R.median/2,cw=R.bus+R.lane,Y=.1,add=(g,mat,name)=>{const m=new THREE.Mesh(g,mat);m.receiveShadow=true;if(name)m.name=name;surfaceGroup.add(m)};
+ const tarmac=surfMat(0x3b3e41),busRed=surfMat(0x9c3a30),kerbM=surfMat(0xb8b6ae,.8),verge=surfMat(0x4f6b38),white=new THREE.MeshBasicMaterial({color:0xf0f0ea,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide});
+ [-1,1].forEach(sd=>{
+  add(band(curve,sd*half,sd*(half+R.lane),Y),tarmac,'Portway traffic lane');
+  add(band(curve,sd*(half+R.lane),sd*(half+cw),Y),busRed,'Portway bus lane');
+  add(band(curve,sd*(half+cw),sd*(half+cw+R.kerb),Y+.12),kerbM);
+  add(band(curve,sd*(half+cw+R.kerb),sd*(half+cw+R.kerb+1.5),Y+.1),verge);
+  // lining: edge line by the median, solid line between bus lane and traffic lane, edge line by the kerb
+  [[half+.3,.12],[half+R.lane,.25],[half+cw-.3,.12]].forEach(([o,w])=>add(band(curve,sd*o,sd*(o+w),Y+.02),white));
+ });
+ // raised central reservation with a steel barrier
+ add(band(curve,-half,half,Y+.15),kerbM,'Central reservation');
+ const bar=band(curve,-.06,.06,Y+.75);add(bar,new THREE.MeshStandardMaterial({color:0x9aa2a8,metalness:.6,roughness:.4,side:THREE.DoubleSide}));
+ const P=new THREE.Vector3();for(let u=0;u<=1;u+=2/curve.getLength()*1){curve.getPointAt(u,P);const post=new THREE.Mesh(new THREE.BoxGeometry(.1,.7,.1),kerbM);post.position.set(P.x,heightAt(P.x,P.z)+Y+.5,P.z);surfaceGroup.add(post)}}
 buildSurfaces();
 const siteMeshes=[];site.traverse(o=>o.isMesh&&siteMeshes.push(o));
 const lidarParts=[ground,grid,site,surfaceGroup];let photoreal=false;
@@ -276,7 +304,7 @@ function add(kind,o={}){
 
 /* ---- Controls ---- */
 const orbit=new OrbitControls(camera,renderer.domElement);
-orbit.target.set(0,0,5);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.49;orbit.maxDistance=1500;orbit.minDistance=1;orbit.screenSpacePanning=false;
+orbit.target.set(0,0,5);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.49;orbit.maxDistance=1500;orbit.minDistance=1;orbit.screenSpacePanning=false;orbit.zoomToCursor=true;
 // Mouse: left drag turns, right drag (or two fingers) pans, wheel zooms
 orbit.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
 const tc=new TransformControls(camera,renderer.domElement);
@@ -447,7 +475,10 @@ window.kivaDebug={scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-renderer.setAnimationLoop(()=>{keyMove();orbit.update();if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
+renderer.setAnimationLoop(()=>{keyMove();
+ // Close in, OrbitControls pans and zooms in tiny steps; keep them brisk at any distance
+ {const d=camera.position.distanceTo(orbit.target);orbit.panSpeed=walking?1:Math.min(10,Math.max(1,12/d));orbit.zoomSpeed=d<15?2:1}
+ orbit.update();if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
 }
 </script>
 </body>
