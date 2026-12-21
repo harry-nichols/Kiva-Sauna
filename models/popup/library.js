@@ -5,10 +5,11 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 import {weather, standingPlant} from '../realism/realism.js?v=22';
 import {lamp} from '../realism/daylight.js?v=20';
-import {POPUP_MODELS} from './manifest.js?v=23';
-export {POPUP_MODELS};
+import {POPUP_MODELS as KIT} from './manifest.js?v=26';
+import {PEOPLE} from './people.js?v=26';
+export const POPUP_MODELS = [...KIT, ...PEOPLE];
 
-const BASE = new URL('./', import.meta.url), V = '?v=23'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=26'; // raise with the ?v= on this file in index.html
 
 // Photoreal models (tools/popup-models/real.mjs) name their materials skin_*. Each skin is a small scanned texture
 // (models/popup/tex, CC0) shared by every model that uses it, so it downloads once. UVs in the GLBs are metres / UV_SPAN.
@@ -16,12 +17,12 @@ const UV_SPAN = 4, SKINS = {
   skin_oak: {tex: 'oak', tile: 1.2, bump: 1}, skin_lining: {tex: 'oak', tile: 1.2, bump: .6}, skin_paint: {tex: 'metal', tile: 1, bump: .7},
   skin_timber: {tex: 'oak', tile: 1.2, bump: 1.4}, skin_furn: {tex: 'oak', tile: 1.2, bump: 1}, skin_stain: {tex: 'oak', tile: 1.2, bump: 1}, skin_galv: {tex: 'metal', tile: .8, bump: .5},
   skin_bark: {tex: 'oak', tile: .6, bump: 2.5}, skin_endgrain: {tex: 'oak', tile: .6, bump: .4},
-  skin_linen: {tex: 'weave', tile: .1, bump: .5}, skin_canvas: {tex: 'weave', tile: .08, bump: .5}, skin_jute: {tex: 'weave', tile: .3, bump: 1}, skin_jute2: {tex: 'weave', tile: .3, bump: 1},
+  skin_linen: {tex: 'weave', tile: .1, bump: .5}, skin_canvas: {tex: 'weave', tile: .08, bump: .5}, skin_cloth: {tex: 'weave', tile: .04, bump: .35}, skin_jute: {tex: 'weave', tile: .3, bump: 1}, skin_jute2: {tex: 'weave', tile: .3, bump: 1},
 };
 const maps = {};
 function skin(m, THREE) {
   if (m.vertexColors && !m.userData.skinned) { m.userData.skinned = true; m.color.multiplyScalar(1.3); }   // baked shading is stored / 1.3
-  const k = SKINS[m.name]; if (!k || m.map) return;
+  const k = SKINS[m.name.split('.')[0]]; if (!k || m.map) return;
   const get = (f, srgb) => maps[f + k.tile] ??= (() => {
     const t = new THREE.TextureLoader().load(new URL(`tex/${f}.webp${V}`, BASE).href);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(UV_SPAN / k.tile); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -35,36 +36,37 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const ghost = new THREE.MeshStandardMaterial({color: 0xb58a5c, transparent: true, opacity: .35});
   for (const m of POPUP_MODELS) {
-    const old = LIB[m.key], waiting = [];
-    let tmpl = null, nth = 0;
+    // Some items (people, cars) have several models: each new copy takes the next one
+    const old = LIB[m.key], files = m.files ?? [m.file], tmpl = files.map(() => null), waiting = files.map(() => []);
+    let nth = 0, nf = 0;
     // Colour variants (cars, vans): each new copy takes the next paint colour in turn
     const paints = [];
     const dress = o => {
       if (!m.variants) return o;
       const i = nth++ % m.variants.length;
       o.traverse(c => { if (c.isMesh && c.material.name === 'paint') {
-        if (!paints[i]) { paints[i] = c.material.clone(); paints[i].color.set(m.variants[i].color); paints[i].userData.weathered = false; weather(paints[i]); }
+        if (!paints[i]) { paints[i] = c.material.clone(); paints[i].color.set(m.variants[i].color); if (paints[i].vertexColors) paints[i].color.multiplyScalar(1.3); paints[i].userData.weathered = false; weather(paints[i]); }
         c.material = paints[i];
       } });
       return o;
     };
     LIB[m.key] = {n: m.n, s: m.s, spec: m.spec, glb: true, make() {
-      const g = new THREE.Group();
-      if (tmpl) g.add(dress(tmpl.clone(true)));
+      const g = new THREE.Group(), f = nf++ % files.length;
+      if (tmpl[f]) g.add(dress(tmpl[f].clone(true)));
       else {
-        let f;
-        if (old) f = old.make();
-        else { f = new THREE.Mesh(new THREE.BoxGeometry(...m.size), ghost); f.position.y = m.size[1] / 2; }
-        f.userData.placeholder = true; g.add(f); waiting.push(g);
+        let b;
+        if (old) b = old.make();
+        else { b = new THREE.Mesh(new THREE.BoxGeometry(...m.size), ghost); b.position.y = m.size[1] / 2; }
+        b.userData.placeholder = true; g.add(b); waiting[f].push(g);
       }
       return g;
     }};
-    loader.load(new URL(m.file + V, BASE).href, gltf => {
-      tmpl = gltf.scene;
-      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
-      if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; tmpl.add(p); }
-      for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(tmpl.clone(true))); }
+    files.forEach((file, f) => loader.load(new URL(file + V, BASE).href, gltf => {
+      const t = tmpl[f] = gltf.scene;
+      t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
+      if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; t.add(p); }
+      for (const g of waiting[f].splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(t.clone(true))); }
       onLoaded(m.key);
-    }, undefined, err => console.warn('Could not load', m.file, err));
+    }, undefined, err => console.warn('Could not load', file, err)));
   }
 }

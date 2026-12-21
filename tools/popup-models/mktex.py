@@ -31,3 +31,36 @@ f=ImageFont.truetype(R,15)
 for i in range(9):d.rectangle([282,92+i*18,282+random.randint(150,236),102+i*18],fill=(150,156,146))
 for i in range(4):d.rectangle([22,268+i*18,22+random.randint(380,496),278+i*18],fill=(150,156,146))
 im.save('tex/infoboard.jpg',quality=82)
+
+# ---- Food area and check-in desk. Every name here is invented for the model.
+SB='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
+F=lambda p,s:ImageFont.truetype(p,s)
+def bean(d,x,y,r,fill,bg):
+    d.ellipse([x-r*.68,y-r,x+r*.68,y+r],fill=fill);d.line([(x+r*.18,y-r*.86),(x-r*.16,y-r*.2),(x+r*.16,y+r*.25),(x-r*.18,y+r*.86)],fill=bg,width=max(3,int(r*.16)),joint='curve')
+# Coffee truck name panel 2.2 x 0.36 -> 880x144, on the truck's lower colour
+bg=(38,72,66);ink=(242,232,208)
+im=Image.new('RGB',(880,144),bg);d=ImageDraw.Draw(im);centred(d,20,'Heron & Bean',F(SB,72),ink,880);centred(d,106,'COFFEE  ·  HOT CHOCOLATE  ·  CAKE',F(B,20),(214,178,120),880)
+bean(d,92,68,40,(214,178,120),bg);bean(d,788,68,40,(214,178,120),bg);im.save('tex/name_coffee.jpg',quality=84)
+# Taco trailer name panel 2.0 x 0.36 -> 800x144
+bg=(186,78,46);im=Image.new('RGB',(800,144),bg);d=ImageDraw.Draw(im);centred(d,16,'TACO OTTER',F(B,72),(252,236,200),800);centred(d,106,'FRESH TORTILLAS  ·  SLOW COOKED FILLINGS',F(B,18),(248,200,84),800)
+for x in (52,748):
+    d.pieslice([x-38,38,x+38,114],180,360,fill=(248,200,84));[d.ellipse([x-34+i*17-8,60,x-34+i*17+10,78],fill=c) for i,c in enumerate([(104,150,60),(214,60,44),(252,236,200),(104,150,60),(214,60,44)])];d.pieslice([x-38,46,x+38,122],180,360,fill=(240,186,70))
+im.save('tex/name_taco.jpg',quality=84)
+# Chalk menus
+def chalk(w,h,title,rows,path,note=None,seed=5):
+    random.seed(seed);im=Image.new('RGB',(w,h),(38,40,40));d=ImageDraw.Draw(im)
+    for _ in range(70):
+        x,y=random.randint(0,w),random.randint(0,h);v=random.randint(41,49);d.line([(x,y),(x+random.randint(30,120),y+random.randint(-14,14))],fill=(v,v+1,v+1),width=random.randint(4,14))
+    k=h/600;centred(d,int(30*k),title,F(SB,int(50*k)),(240,236,224),w);d.line([(w*.2,102*k),(w*.8,102*k)],fill=(222,176,110),width=3)
+    y=130*k;step=(h-y-(80*k if note else 24*k))/len(rows)
+    for a,b in rows:
+        f=F(R,int(30*k));d.text((w*.09,y),a,font=f,fill=(232,230,220));tw=d.textlength(b,font=f);d.text((w*.91-tw,y),b,font=f,fill=(236,196,132));y+=step
+    if note:centred(d,h-int(62*k),note,F(B,int(24*k)),(160,196,160),w)
+    im.save(path,quality=80)
+chalk(400,600,'Today',[('Coffee',''),('Hot chocolate',''),('Chai',''),('Tacos',''),('Soup',''),('Cake','')],'tex/menu_board.jpg','after your sauna')
+chalk(420,300,'Coffee',[('Flat white',''),('Latte',''),('Mocha',''),('Tea','')],'tex/menu_coffee.jpg')
+chalk(420,300,'Tacos',[('Mushroom',''),('Chicken',''),('Bean',''),('Fish','')],'tex/menu_taco.jpg')
+# Check-in desk sign 0.9 x 0.24 -> 540x144
+im=wood(540,144,(58,74,60),3);d=ImageDraw.Draw(im);centred(d,20,'Check in',F(SB,60),(242,234,214),540);centred(d,98,'Welcome to Kiva',F(R,24),(216,208,186),540);im.save('tex/checkin.jpg',quality=84)
+# Bin label 0.3 x 0.15
+im=Image.new('RGB',(240,120),(52,92,70));d=ImageDraw.Draw(im);centred(d,20,'RECYCLING',F(B,32),(244,244,236),240);centred(d,68,'and litter',F(R,26),(222,230,220),240);im.save('tex/bin.jpg',quality=80)

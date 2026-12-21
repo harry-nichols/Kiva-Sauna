@@ -450,6 +450,118 @@ export const POPUP_MODELS = [
   "kb": 16
  },
  {
+  "key": "coffee_truck",
+  "file": "coffee_truck.glb",
+  "n": "Coffee truck",
+  "s": "4.9 × 2.0 m",
+  "size": [
+   4.96,
+   2.73,
+   3.18
+  ],
+  "spec": "Small step-van coffee truck, 4.9 x 2.0 x 2.6 m, hatch 2.3 m wide with a counter 1.15 m high. The flap and counter reach about 1 m out on +Z; keep 2.5 m clear for the queue. The name is invented.",
+  "facing": "Long side along X, cab at +X. Serving hatch faces +Z. Origin: ground, centre of the truck without the open flap.",
+  "replaces": null,
+  "tris": 19704,
+  "kb": 352.3
+ },
+ {
+  "key": "taco_trailer",
+  "file": "taco_trailer.glb",
+  "n": "Taco trailer",
+  "s": "4.4 × 2.1 m",
+  "size": [
+   4.71,
+   2.69,
+   2.81
+  ],
+  "spec": "Street-food trailer, body 3.2 x 1.7 m, 4.4 m with the drawbar, 2.1 m over the mudguards, 2.5 m high, hatch 2.4 m wide. The flap and counter reach about 1 m out on +Z; keep 2.5 m clear for the queue. The name is invented.",
+  "facing": "Long side along X, drawbar at +X, door at -X. Serving hatch faces +Z. Origin: ground, middle of body + drawbar.",
+  "replaces": null,
+  "tris": 22836,
+  "kb": 430
+ },
+ {
+  "key": "parasol",
+  "file": "parasol.glb",
+  "n": "Parasol, 3 m",
+  "s": "3 m across",
+  "size": [
+   2.77,
+   2.7,
+   2.77
+  ],
+  "spec": "Octagonal market parasol, 3 m across and 2.6 m high, about 2 m clear under the edge, on a 0.6 m slab base",
+  "facing": "Round. Origin: ground, at the pole.",
+  "replaces": null,
+  "tris": 1564,
+  "kb": 35.7
+ },
+ {
+  "key": "menu_board",
+  "file": "menu_board.glb",
+  "n": "Menu board",
+  "s": "0.6 × 0.6 m",
+  "size": [
+   0.58,
+   1.03,
+   0.51
+  ],
+  "spec": "A-frame chalk board, 0.6 x 0.6 m on the ground, 1.06 m high. Wording is a placeholder.",
+  "facing": "Readable from +Z and -Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 396,
+  "kb": 34.2
+ },
+ {
+  "key": "bin",
+  "file": "bin.glb",
+  "n": "Litter bin",
+  "s": "0.6 × 0.6 m",
+  "size": [
+   0.62,
+   1.14,
+   0.62
+  ],
+  "spec": "Timber-slatted litter and recycling bin, 0.6 x 0.6 x 1.2 m",
+  "facing": "Label faces +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 1058,
+  "kb": 29.6
+ },
+ {
+  "key": "cafe_set",
+  "file": "cafe_set.glb",
+  "n": "Café table and 3 chairs",
+  "s": "2.0 m across",
+  "size": [
+   1.86,
+   0.85,
+   1.81
+  ],
+  "spec": "Round 0.7 m table with three folding slatted chairs; allow 2 m across",
+  "facing": "Round. Origin: ground, centre of the table.",
+  "replaces": null,
+  "tris": 2444,
+  "kb": 47.1
+ },
+ {
+  "key": "checkin_desk",
+  "file": "checkin_desk.glb",
+  "n": "Check-in desk",
+  "s": "1.6 × 0.7 m",
+  "size": [
+   1.6,
+   1.26,
+   0.7
+  ],
+  "spec": "Timber check-in desk, 1.6 x 0.7 m, counter 1.04 m high, with room for a host behind it at -Z (allow 0.9 m)",
+  "facing": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 4120,
+  "kb": 107.5
+ },
+ {
   "key": "bikerack",
   "file": "bikerack.glb",
   "n": "Bike rack, 3 Sheffield stands",
@@ -478,20 +590,20 @@ export const POPUP_MODELS = [
   "spec": "Typical 700c hybrid bike, about 1.75 m long, 0.6 m across the bars, 1.0 m high",
   "facing": "Long side along X, front wheel toward +X. Origin: ground, centre.",
   "replaces": null,
-  "tris": 1392,
-  "kb": 14.2
+  "tris": 1408,
+  "kb": 32.7
  },
  {
   "key": "car",
   "file": "car.glb",
-  "n": "Car (hatchback)",
-  "s": "4.3 × 1.8 m",
+  "n": "Car",
+  "s": "about 4.3 × 1.8 m",
   "size": [
-   4.34,
-   1.48,
+   4.35,
+   1.55,
    2.12
   ],
-  "spec": "VW Golf Mk8: 4.284 L x 1.789 W x 1.456 H m, wheelbase 2.636 m, 205/55 R16",
+  "spec": "Four shapes in turn: hatchback (VW Golf size) 4.28 x 1.79 x 1.46 m; city car 3.6 x 1.65 x 1.5 m; estate 4.69 x 1.83 x 1.5 m; SUV 4.45 x 1.85 x 1.7 m",
   "facing": "Long side along X, bonnet +X. Origin: ground, centre.",
   "replaces": "car",
   "variants": [
@@ -516,8 +628,14 @@ export const POPUP_MODELS = [
     "color": "#9a1a1a"
    }
   ],
-  "tris": 4224,
-  "kb": 42
+  "tris": 5360,
+  "kb": 406.3,
+  "files": [
+   "car.glb",
+   "car_city.glb",
+   "car_estate.glb",
+   "car_suv.glb"
+  ]
  },
  {
   "key": "van",
@@ -554,7 +672,7 @@ export const POPUP_MODELS = [
     "color": "#9a1a1a"
    }
   ],
-  "tris": 4660,
-  "kb": 42.8
+  "tris": 5796,
+  "kb": 100.8
  }
 ];
