@@ -145,6 +145,8 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  };
  objects.forEach(o=>o.position.y=heightAt(o.position.x,o.position.z));
  buildSurfaces();
+ // Existing trees, scrub and site props as they are today (models/site)
+ import('./models/site/dressing.js').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
