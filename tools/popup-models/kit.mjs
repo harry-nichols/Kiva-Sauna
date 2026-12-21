@@ -75,6 +75,10 @@ export class Model {
       const prim = doc.createPrimitive().setMaterial(mat)
         .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(g.attributes.position.array)).setBuffer(buf))
         .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(g.attributes.normal.array)).setBuffer(buf));
+      if (this.real) {   // photoreal models: UVs for the shared scanned textures, baked shading in COLOR_0
+        prim.setAttribute('COLOR_0', doc.createAccessor().setType('VEC3').setNormalized(true).setArray(Uint8Array.from(g.attributes.color.array, v => Math.max(0, Math.min(255, Math.round(v / 1.3 * 51) * 5)))).setBuffer(buf));
+        prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(g.attributes.uv.array)).setBuffer(buf));
+      }
       if (o.map) {
         if (!texCache.has(o.map)) texCache.set(o.map, doc.createTexture(o.map).setImage(fs.readFileSync(o.map)).setMimeType(o.map.endsWith('.png') ? 'image/png' : 'image/jpeg'));
         mat.setBaseColorTexture(texCache.get(o.map));
@@ -85,7 +89,7 @@ export class Model {
     }
     await MeshoptEncoder.ready;
     await doc.transform(dedup(), weld(), quantize({quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12}),
-      meshopt({encoder: MeshoptEncoder, level: 'medium'}), prune());
+      meshopt({encoder: MeshoptEncoder, level: 'medium'}), prune({keepAttributes: !!this.real}));
     doc.getRoot().getAsset().generator = 'kiva-sauna popup kit';
     const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder': MeshoptEncoder});
     await io.write(file, doc);

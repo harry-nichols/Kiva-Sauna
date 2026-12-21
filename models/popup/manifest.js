@@ -21,17 +21,17 @@ export const POPUP_MODELS = [
   "key": "sauna_blue",
   "file": "sauna_blue.glb",
   "n": "Wildwood Blue Sauna (10)",
-  "s": "6.300000000000001 × 1.95 m est.",
+  "s": "6.300000000000001 × 2.2 m est.",
   "size": [
-   6.34,
-   3.44,
-   2.01
+   6.3,
+   3.36,
+   2.17
   ],
-  "spec": "ESTIMATE from supplier photos: round-topped double horsebox, body 3.7 x 1.95 x 2.55 m high, 4.95 m with drawbar, 1.35 m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.",
+  "spec": "ESTIMATE from supplier photos: round-topped double horsebox, body 3.7 x 1.7 x 2.52 m high, about 2.2 m over the mudguards, 4.95 m with drawbar, 1.35 m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.",
   "facing": "Long side along X. Drawbar and hitch point +X; door, round windows and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
   "replaces": null,
-  "tris": 5746,
-  "kb": 58.7
+  "tris": 19700,
+  "kb": 285.2
  },
  {
   "key": "sauna_black",
