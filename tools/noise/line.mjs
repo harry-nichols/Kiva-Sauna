@@ -12,8 +12,9 @@ const heightAt = (x, z) => {
   return t.h[j * t.nx + i] - t.base;
 };
 const sources = roadSources(JSON.parse(html.match(/const PORTWAY=(\[\[.*?\]\]);/)[1]), heightAt);
-const A = 20 * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
-const world = ([x, z]) => [x * c + z * s, -x * s + z * c], local = (x, z) => [x * c - z * s, x * s + z * c];
+const num = (o, k) => +html.match(new RegExp('const ' + o + '=\\{[^}]*\\b' + k + ':(-?[\\d.]+)'))[1];
+const SX = num('SHED', 'x'), SZ = num('SHED', 'z'), A = num('SHED', 'turn') * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
+const world = ([x, z]) => [SX + x * c + z * s, SZ - x * s + z * c], local = (x, z) => [(x - SX) * c - (z - SZ) * s, (x - SX) * s + (z - SZ) * c];
 const arg = process.argv[2], phase = arg === 'phase1' ? 'phase1' : 'phase2';
 const items = JSON.parse(html.match(new RegExp(` ${phase}:(\\[\\[.*?\\]\\])`))[1]);
 const wall = (x, z, r, L) => ({L, line: screenLine({x, z, r, L, h: 2, tl: 30, y: heightAt(x, z)})});
@@ -28,9 +29,9 @@ if (arg?.startsWith('[')) {
 
 const mean = list => ['0', '1'].map(i => list.reduce((a, p) => a + p[i], 0) / list.length);
 const doors = items.filter(o => /^sauna_|^trailer$/.test(o[0])).map(([, x, z, r]) => ({west: local(x, z)[0] < 0, at: [x - 2.5 * Math.cos(r), z + 2.5 * Math.sin(r)]}));
-const tubs = items.filter(o => /^plunge/.test(o[0]) && Math.hypot(o[1], o[2] - 5) < 9).map(o => [o[1], o[2]]), fire = items.filter(o => o[0] === 'firepit').map(o => [o[1], o[2]]);
-const spots = {'Canopy seating': [[0, 5]], 'Plunge tubs': tubs, 'Saunas, west end': doors.filter(d => d.west).map(d => d.at), 'Saunas, other': doors.filter(d => !d.west).map(d => d.at), 'Fire pit': fire};
-const shed = [screenLine({x: 0, z: 0, r: A, L: 13, h: 3.3, tl: 22}), screenLine({x: 0, z: 0, r: A + Math.PI / 2, L: 5.5, h: 3.3, tl: 22})];
+const tubs = items.filter(o => /^plunge/.test(o[0]) && Math.hypot(...local(o[1], o[2])) < 9).map(o => [o[1], o[2]]), fire = items.filter(o => o[0] === 'firepit').map(o => [o[1], o[2]]);
+const spots = {'Canopy seating': [world([-3.6, 5.1])], 'Plunge tubs': tubs, 'Saunas, west end': doors.filter(d => d.west).map(d => d.at), 'Saunas, other': doors.filter(d => !d.west).map(d => d.at), 'Fire pit': fire, 'Food tables': items.filter(o => o[0] === 'table').map(o => [o[1], o[2]])};
+const shed = [screenLine({x: SX, z: SZ, r: A, L: num('SHED', 'L'), h: 3.3, tl: 22}), screenLine({x: SX, z: SZ, r: A + Math.PI / 2, L: 5.5, h: 3.3, tl: 22})];
 for (const [name, list] of Object.entries(spots)) {
   if (!list.length) continue;
   const [x, z] = mean(list), before = levelToday(grid, x, z), d = change({x, z, y: heightAt(x, z) + EAR}, sources, walls.map(w => w.line), shed);
