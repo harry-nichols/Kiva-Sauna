@@ -14,7 +14,7 @@ const PLANTS = new Set(['birch_a', 'birch_b', 'birch_c', 'scrub_a', 'scrub_b', '
 const TILE = 40;
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json', BASE)).then(r => r.json());
+  const layout = await fetch(new URL('layout.json?v=8', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = matchMedia('(pointer: coarse)').matches;
