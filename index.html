@@ -149,11 +149,11 @@ import {initLabels} from './labels.js?v=2';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=20';
-import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=20';
+import {registerPopupModels} from './models/popup/library.js?v=21';
+import {setupLook,groundMaterial,dressShed,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant} from './models/realism/realism.js?v=21';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
 import {openShed} from './models/site/shed-inside.js?v=1';
-import {registerScreens} from './noise/screens.js?v=10';
+import {registerScreens} from './noise/screens.js?v=11';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -660,6 +660,7 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   {key:'checkin',text:'Check-in',...at(-3.2,2.2,SHED.W/2+.05),phases:['phase1','phase2'],h:2.4},
   {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
   {key:'gate',text:'Portway gate',x:GATE[0],z:GATE[1],up:1.6},
+  {key:'path',text:'Path to the gate',x:-36,z:10.2,up:.1,h:2.4},// the middle of the strip in tools/site-dressing/make-gate-path.py
   {key:'parking',text:'Parking',x:-40,z:-28.8,up:.1,h:3},
   {key:'bikes',text:'Bike rack',kinds:['bikerack'],up:.8},
   {key:'shed',text:'Shed',...at(-3.5,SHED.eave+.6,0),h:1.8},
