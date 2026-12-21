@@ -165,7 +165,7 @@ import {registerPopupModels} from './models/popup/library.js?v=32';
 import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant,wildClump} from './models/realism/realism.js?v=28';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=20';
 import {openShed} from './models/site/shed-inside.js?v=2';
-import {registerScreens} from './noise/screens.js?v=19';
+import {registerScreens} from './noise/screens.js?v=20';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -536,7 +536,9 @@ function clearPlants(){if(!plantGroup)return;const bare=[SLAB,...outlines(CHIP[p
  plantGroup.children.forEach(im=>{if(!im.isInstancedMesh||im.material!==trees)return;
   if(!plantHome.has(im))plantHome.set(im,im.instanceMatrix.array.slice());const home=plantHome.get(im);
   for(let i=0;i<im.count;i++){const x=home[i*16+12],z=home[i*16+14];
-   if(phase==='phase2'&&inPoly(x,z,RESERVE_VIEW)&&Math.floor(Math.abs(x*7.3+z*3.1))%12)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
+   // young growth (under about 5 m) gives way to woodchip, paths, walls and buildings; tall surveyed trees never do
+   const young=home[i*16+5]<5&&(onBare(x,z)||boxes.some(b=>x>b[0]-.6&&x<b[1]+.6&&z>b[2]-.6&&z<b[3]+.6));
+   if(young||phase==='phase2'&&inPoly(x,z,RESERVE_VIEW)&&Math.floor(Math.abs(x*7.3+z*3.1))%12)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
   im.instanceMatrix.needsUpdate=true});
  plantGroup.children.forEach(im=>{if(!im.isInstancedMesh||im.material===trees)return;
   if(!plantHome.has(im))plantHome.set(im,im.instanceMatrix.array.slice());const home=plantHome.get(im);
