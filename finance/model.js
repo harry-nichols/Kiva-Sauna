@@ -52,7 +52,7 @@ export function popup({weekends, sessions, fill, cost, trust, friends}) {
 
 // ---- Vision: one normal year, on fixed assumptions ----
 // Set-up, item by item. No quotes yet: the listed prices some start from are in the panel's notes.
-export const SAUNAS = [['Ten-seat and five-seat trailer saunas', 15 * 21500 * 1.2 / 8], ['Two 8-seat barrel saunas, with stoves', 15000]];
+export const SAUNAS = [['Three 10-seat barrel saunas, with stoves', 33000]];
 export const KIT = [
   ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000], ['Twin composting toilets', 9500], ['Double willow wall with soil', 7000],
   ['Two timber food stalls with turf roofs', 5500], ['Wood-fired hot tub for 5', 4500], ['Three plunge baths', 1500],
@@ -66,7 +66,7 @@ export const VISION = {
   weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 10, trust: 3, friends: 2,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
   organising: 16, fixed: 14000, foodTakings: 700, foodCut: .12,
-  stoves: 4,
+  stoves: 3,
   upkeep: 2500,                                               // hot tub water treatment and emptying the toilets, a year
   life: 10                                                    // years before the saunas and hot tub need replacing
 };
@@ -83,7 +83,7 @@ export function vision(change = {}) {
     ['Insurance, marketing, repairs', v.fixed],
     ['Hot tub water and toilets', v.upkeep],
     ['Wear on saunas and hot tub', (saunas + tub) / v.life],
-    ['Cleaning and supplies', days * v.sessions * v.stoves * 3],
+    ['Cleaning and supplies', days * v.sessions * v.seats / 7.5 * 3],
     ['Card and booking fees', tickets * .02 + 240]
   ].filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]);
   const spend = costs.reduce((t, [, c]) => t + c, 0), income = full * v.cost + cheap * v.memberPrice + food;

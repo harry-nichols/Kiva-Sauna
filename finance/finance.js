@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, ONCE, WAGE as PAY, CREW, WOOD, PER_KG, SAUNAS, KIT, discount, popup, vision} from './model.js?v=5';
+import {START, SEATS, TEN, FIVE, ONCE, WAGE as PAY, CREW, WOOD, PER_KG, SAUNAS, KIT, discount, popup, vision} from './model.js?v=6';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -8,10 +8,10 @@ const gbp = n => { const r = round(n); return (r < 0 ? '−£' : '£') + Math.ab
 const pence = n => '£' + (Number.isInteger(n) ? n : n.toFixed(2));
 const link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const WAGE = link('real Living Wage', 'https://www.livingwage.org.uk/calculating-real-living-wage-london-and-rest-uk-2026');
-const GUIDE = link('Saunista', 'https://saunista.co.uk/start-a-sauna-business'), TYPICAL = link('about a third', 'https://bookasession.org/guides/how-saunas-run-2026');
+const TYPICAL = link('about a third', 'https://bookasession.org/guides/how-saunas-run-2026');
 
 const FIRE = (l, days, tub) => [
-  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${tub ? 'Four' : 'Two'} stoves over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
+  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${tub ? 'Three' : 'Two'} stoves over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
   `Each stove uses about ${WOOD.stove} kg an hour, worked out from ${link('one supplier’s guide', 'https://www.scandinaviansauna.dk/faq/wood-burner-oven')} and ${link('Finnish figures', 'https://www.homesaunatips.com/wood-saunas/')}. The fire pit is put at ${WOOD.fire} kg an hour while open${tub ? `, and the hot tub at ${WOOD.tubHeat} kg to heat (${link('one maker says 15 to 30', 'https://www.skargards.com/uk/customer-service/faq/usage/how-much-wood-do-i-need/')}) plus ${WOOD.tubHold} kg an hour` : ''}.`,
   `That is about ${l.kg >= 5000 ? `${Math.round(l.kg / 1000)} tonnes` : `${(Math.round(l.kg / 10) * 10).toLocaleString('en-GB')} kg`} of kiln-dried logs, or ${Math.round(l.kg / WOOD.density * 10) / 10} m³, at ${Math.round(PER_KG * 100)}p a kg. That is ${link(`£${WOOD.bag} for a ${WOOD.m3} m³ bag`, 'https://firewoodfund.co.uk/kiln-dried-logs-sale-bristol/')}, delivered to Bristol.`
 ];
@@ -98,9 +98,9 @@ export function initFinance() {
     const open = r.setup + r.saunas, cash = r.left + r.wear;
     q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Wear on the saunas and hot tub isn’t cash, so it isn’t counted here.</p>` + table([['Set-up and saunas', gbp(-open)], ...[1, 2, 3].map(y => [`After year ${y}`, gbp(-open + cash * y)])]);
     q('#finnotes').innerHTML = [
-      `${v.seats} guests at once across four saunas, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
+      `${v.seats} guests at once in three barrel saunas, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
-      `The saunas are bought and wear out over 10 years. The trailer saunas are priced at £21,500 plus VAT for each 8 places (${GUIDE}). A barrel sauna for 6 to 8 is listed at ${link('£5,781 without a stove', 'https://finnmarksauna.com/products/thermo-wood-barrel-sauna-large')}, so £8,000 each allows for the stove, base and delivery.`,
+      `The saunas are bought and wear out over 10 years. A barrel sauna for 8 to 10 is listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}, so £11,000 each allows for the stove, flue, base and delivery.`,
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
       `${CREW} volunteers on every shift, plus ${v.organising} hours a week of organising. Building the site is extra. Volunteers’ travel and food aren’t counted.`,
       'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice.',
