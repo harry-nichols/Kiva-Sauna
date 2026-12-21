@@ -415,7 +415,7 @@ function standY(x,z){const g=heightAt(x,z);stepRay.set(new THREE.Vector3(x,g+1.4
 function walkTo(x,z){const d=new THREE.Vector3().subVectors(orbit.target,camera.position);d.y=0;d.normalize();
  camera.position.set(x,standY(x,z)+EYE,z);orbit.target.set(x+d.x*.5,camera.position.y,z+d.z*.5)}
 function setView(v){walking=v==='walk';['orbit','walk','top'].forEach(b=>$(b).classList.toggle('on',b===v));
- if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;const a=site.localToWorld(new THREE.Vector3(DOORWAY.x,0,9.5)),b=site.localToWorld(new THREE.Vector3(DOORWAY.x,0,0));camera.position.set(a.x,EYE,a.z);orbit.target.set(b.x,EYE,b.z);walkTo(a.x,a.z)}
+ if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;const a=site.localToWorld(new THREE.Vector3(DOORWAY.x+DOORWAY.w/4,0,9.5)),b=site.localToWorld(new THREE.Vector3(DOORWAY.x+DOORWAY.w/4,0,0));camera.position.set(a.x,EYE,a.z);orbit.target.set(b.x,EYE,b.z);walkTo(a.x,a.z)}
  else{orbit.minDistance=1;orbit.maxDistance=FAR_HARD;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.49;orbit.rotateSpeed=1;
   if(v==='top'){camera.position.set(0,140,0.01);orbit.target.set(0,0,0)}else{camera.position.set(-45,40,55);orbit.target.set(0,0,5)}}
  orbit.update()}
