@@ -3,7 +3,7 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather} from '../realism/realism.js?v=20';
+import {weather} from '../realism/realism.js?v=21';
 import {lamp} from '../realism/daylight.js?v=20';
 import {POPUP_MODELS} from './manifest.js?v=22';
 export {POPUP_MODELS};
