@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=20';
 
-const url = f => new URL(f + '?v=21', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=22', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
 const loader = new THREE.TextureLoader();
@@ -77,14 +77,17 @@ void lay(float l,float scale,float w,float mixn,inout vec4 acc,inout vec4 nacc){
  float onhard=hard*(1.-moss*smoothstep(.35,.6,n3+.15));
  float slab=smoothstep(.4,.6,B.r),ball=smoothstep(.35,.65,B.b+(n2-.5)*.4);
  float litter=smoothstep(.22,.7,A.g+.1+(n1-.5)*.8+(n2-.5)*.45),soft=(1.-hard)*(1.-ball);
+ // off the hard surfaces the blue channel marks the grass path to the gate: half strength at its sides, full where it is trodden
+ float trail=soft*smoothstep(.12,.42,A.b+(n2-.5)*.16),worn=soft*smoothstep(.62,.95,A.b+(n2-.5)*.5+(n3-.5)*.25); litter*=1.-trail*.9;
  float mossy=clamp(hard*(1.-onhard/max(hard,.001))+soft*smoothstep(.62,.85,n1+.1*n2)*.35*smoothstep(.02,.2,A.r),0.,1.);
  vec4 ac=vec4(0.),nc=vec4(0.);
  lay(0.,3.1,onhard*(1.-slab),.5*step(.5,n1),ac,nc); lay(1.,3.4,onhard*slab,.0,ac,nc);
- lay(3.,2.2,mossy,.4,ac,nc); lay(5.,1.6,ball,.4,ac,nc);
+ lay(3.,2.2,max(mossy,worn*.5),.4,ac,nc); lay(5.,1.6,ball,.4,ac,nc);
  lay(2.,2.6,soft*(1.-litter*.85),.45,ac,nc); lay(4.,1.5,soft*litter,.35,ac,nc);
  vec3 gc=ac.rgb/max(ac.a,.001); gN=nc.xy/max(nc.w,.001);
  // broad tone changes: dry straw and lush patches in the grass, stains on the tarmac
  gc*=mix(vec3(1.),mix(vec3(.84,.8,.7),vec3(1.24,1.1,.9),big),soft); gc*=mix(1.,.72+.5*n1,hard);
+ gc*=mix(vec3(1.),vec3(1.,1.24,.78),trail); gc=mix(gc,gc*vec3(.74,.66,.6),worn*.75);
  // pale lichen spots on the slab
  vec2 lc=vW.xz*3.2,li=floor(lc); float lr=h21(li+3.); vec2 lo=vec2(h21(li),h21(li+17.))*.6+.2;
  float ls=.05+.15*h21(li+41.); float spot=step(.8,lr)*step(.42,n1)*smoothstep(ls,ls*.55,length(fract(lc)-lo)+.09*(n3-.5))*onhard*slab; gc=mix(gc,vec3(.36,.36,.31),spot*(.35+.4*h21(li+9.)));
@@ -275,6 +278,8 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   batch(rooted(plan.belt || []), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
   batch(rooted(plan.beltUnder || []).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(rooted(plan.thicket || []).map(([x, z, h, k, turn]) => [x, z, h, k, undefined, turn]), em, 1, tops.thicket);
+  // The bushes either side of the path to the gate, which turn to face you: tools/site-dressing/make-gate-path.py
+  if (plan.gap) { const gm = spriteMaterial(edge, 3, 1, 0); gm.color.setScalar(1.05); batch(rooted(plan.gap), gm, 1, tops.thicket); }
   return group;
 }
 
@@ -288,8 +293,9 @@ async function tufts(heightAt) {
   for (let n = 0; n < want * 9 && out.length < want; n++) {
     const near = R() < .7, a = R() * 6.283, r = Math.sqrt(R()) * 36, x = near ? Math.cos(a) * r - 2 : -72 + R() * 62, z = near ? Math.sin(a) * r : -108 + R() * 135;
     const sx = x * cs - z * sn, sz = x * sn + z * cs; if (Math.abs(sx) < 6.8 && sz > -3 && sz < 6.5) continue;
-    const hard = at(x, z, 0), lit = at(x, z, 1), edge = hard > .12 && hard < .62;
+    const hard = at(x, z, 0), lit = at(x, z, 1), edge = hard > .12 && hard < .62, trail = hard < .5 && at(x, z, 2) > .18;
     if (hard > .62 || R() > (edge ? 1 : lit > .5 ? .25 : .5)) continue;
+    if (trail) { if (at(x, z, 2) < .7) out.push([x, z, .07 + R() * .07, 3]); continue; }   // short grass on the path to the gate, none where it is trodden
     const u = R(); out.push([x, z, edge ? .1 + R() * .16 : .14 + R() * .3, lit > .5 ? (u < .5 ? 7 : u < .8 ? 3 : 4) : u < .5 ? 3 : u < .8 ? 2 : 4]);
   }
   return out;

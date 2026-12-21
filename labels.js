@@ -16,7 +16,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   const svg = document.createElementNS(NS, 'svg'); layer.append(svg); document.body.append(layer);
   const phone = matchMedia('(max-width:720px)');
 
-  let list = [], show = true, active = null, placing = null; // placing: 'new' or a label to move
+  let list = [], show = true, active = null, peek = null, placing = null; // placing: 'new' or a label to move
   const els = new Map();
   const num = v => v !== null && v !== '' && isFinite(+v);
   const r2 = v => +(+v).toFixed(2);
@@ -88,19 +88,23 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
     if (rest.length) { const s = document.createElement('small'); s.textContent = rest.join(' · '); pill.append(s); }
     pill.setAttribute('aria-label', l.text);
   }
+  let peekTimer = 0;
   function build() {
-    els.forEach(e => { e.pill.remove(); e.line.remove(); e.dot.remove(); }); els.clear();
+    els.forEach(e => { e.pill.remove(); e.line.remove(); e.dot.remove(); e.tap.remove(); }); els.clear();
     list.forEach(l => {
       if (l.gone) return;
       const pill = document.createElement('button'); pill.className = 'lab' + (l.f ? ' site' : ''); pill.type = 'button'; write(pill, l);
       pill.addEventListener('click', () => edit(l));
       const line = document.createElementNS(NS, 'line'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 3.5);
-      svg.append(line, dot); layer.append(pill); els.set(l, {pill, line, dot, w: 0, out: false});
+      // a label shrunk to its dot: tap the dot to read it for a few seconds
+      const tap = document.createElementNS(NS, 'circle'); tap.setAttribute('r', 13); tap.setAttribute('class', 'tap');
+      tap.addEventListener('click', () => { peek = l; clearTimeout(peekTimer); peekTimer = setTimeout(() => { peek = null; }, 4000); });
+      svg.append(line, dot, tap); layer.append(pill); els.set(l, {pill, line, dot, tap, w: 0, out: false});
     });
     syncUi();
   }
   const a = new THREE.Vector3(), b = new THREE.Vector3();
-  const rank = l => l === active ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
+  const rank = l => l === active ? -3 : l === peek ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
   function place() {
     requestAnimationFrame(place);
     if (!show) return;
@@ -113,8 +117,8 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
         a.copy(v).project(camera); b.copy(v).setY(v.y + l.h).project(camera);
         ok = a.z > -1 && a.z < 1 && Math.abs(a.x) < 1 && Math.abs(a.y) < 1;
       }
-      const pill = () => { e.pill.style.visibility = e.out ? 'hidden' : ''; e.line.style.display = e.out ? 'none' : ''; };
-      e.pill.style.display = e.line.style.display = e.dot.style.display = ok ? '' : 'none';
+      const pill = () => { e.pill.style.visibility = e.out ? 'hidden' : ''; e.line.style.display = e.out ? 'none' : ''; e.tap.style.display = e.out ? '' : 'none'; };
+      e.pill.style.display = e.line.style.display = e.dot.style.display = e.tap.style.display = ok ? '' : 'none';
       if (!ok) return;
       const ax = (a.x + 1) / 2 * w, ay = (1 - a.y) / 2 * h; let bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
       // keep a readable stalk however far away the camera is
@@ -126,12 +130,12 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
       const gap = e.out ? 10 : 4;
       const hits = y => taken.some(t => Math.abs(t.x - bx) < (t.w + pw) / 2 + gap && Math.abs(t.y - y) < ph + gap);
       let y = by, tries = small ? 2 : 3; while (hits(y) && tries--) y -= ph + 6;
-      e.out = l !== active && (y < top || hits(y));
+      e.out = l !== active && l !== peek && (y < top || hits(y));
       if (!e.out) { by = y; taken.push({x: bx, y: by, w: pw}); }
       pill();
       e.pill.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) translate(-50%,-100%)`;
       e.line.setAttribute('x1', ax); e.line.setAttribute('y1', ay); e.line.setAttribute('x2', bx); e.line.setAttribute('y2', by);
-      e.dot.setAttribute('cx', ax); e.dot.setAttribute('cy', ay);
+      [e.dot, e.tap].forEach(c => { c.setAttribute('cx', ax); c.setAttribute('cy', ay); });
       e.pill.classList.toggle('sel', l === active);
     });
   }

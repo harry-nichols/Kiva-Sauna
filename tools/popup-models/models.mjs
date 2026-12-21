@@ -1,5 +1,6 @@
 // Pop-up element models for the Kiva sauna site planner. Units: metres, Y up, origin on the ground at the
 // centre of the footprint. Long axis along X; the "front" faces +X (vehicles, trailer) or +Z (seats, signs).
+import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {Model, THREE, rand, roundedRect} from './kit.mjs';
 import fs from 'node:fs';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -51,6 +52,7 @@ const FACING = {
  "signpost": "Lettered face looks +Z. Origin: ground, at the post.",
  "infoboard": "Panel faces +Z, tilted back. Origin: ground, between the posts.",
  "changing": "Curtain (open side) faces +Z; bench on the back wall at -Z. Origin: ground, centre.",
+ "changing_area": "Curtain faces +Z; bench and hooks on the back wall at -Z; solid boarded ends at +X and -X. Origin: ground, centre of the footprint.",
  "changing3": "Row along X; curtains face +Z. Origin: ground, centre of the row.",
  "woodstore": "Open log face looks +Z; roof falls toward +Z. Origin: ground, centre.",
  "steps": "Climb from +Z towards -Z (taller tread at -Z). Origin: ground, centre.",
@@ -165,12 +167,11 @@ function wheel(m, x, y, z, r, w, rimMat = 'steel') {
 // ESTIMATES from their photos and typical sizes of the trailers they are built from. Change the numbers in
 // WILDWOOD below and rebuild. Both need level ground of at least 6.5 x 2.5 m (supplier), which the drawbar,
 // the body and the lowered rear ramp fill.
-//   Blue Sauna (seats 10): round-topped double horsebox (Rice style), dark blue ribbed sides, timber upper rear
+//   Blue Sauna (seats 10): see sauna-blue.mjs, the first of the photoreal rebuilds. Round-topped double horsebox (Rice style), dark blue ribbed sides, timber upper rear
 //     with a glass door between two round windows, parallel benches, skylight, wood stove.
 //   Black Sauna (seats 5): smaller round-topped horsebox, smooth dark sides, timber rear with a dark-glass
 //     sliding door, L-shaped benches, skylight, wood stove.
 const WILDWOOD = {
-  sauna_blue: {L: 3.7, W: 1.95, H: 2.0, r: .42, overall: 4.95, ramp: 1.35, shell: 0x1f2b3c, ribs: true, round: true, sliding: false, wheel: .3},
   sauna_black: {L: 3.1, W: 1.75, H: 1.95, r: .38, overall: 4.25, ramp: 1.2, shell: 0x1e1e20, ribs: false, round: false, sliding: true, wheel: .29},
 };
 function wildwood(key, P) {
@@ -245,9 +246,10 @@ function wildwood(key, P) {
   return m;
 }
 {
-  const P = WILDWOOD.sauna_blue, m = wildwood('sauna_blue', P);
-  await save(m, {n: 'Wildwood Blue Sauna (10)', s: `${P.overall + P.ramp} × ${P.W} m est.`,
-    spec: `ESTIMATE from supplier photos: round-topped double horsebox, body ${P.L} x ${P.W} x ${P.H + .55} m high, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.`});
+  const P = BLUE, m = saunaBlue(P);
+  m.bake({skip: ['pane', 'sky', 'glow']});
+  await save(m, {n: 'Wildwood Blue Sauna (10)', s: `${P.overall + P.ramp} × ${P.W + .5} m est.`,
+    spec: `ESTIMATE from supplier photos: round-topped double horsebox, body ${P.L} x ${P.W} x ${(P.H + P.floor).toFixed(2)} m high, about ${P.W + .5} m over the mudguards, ${P.overall} m with drawbar, ${P.ramp} m ramp/deck at the door end. Seats 10. Needs 6.5 x 2.5 m level ground.`});
 }
 {
   const P = WILDWOOD.sauna_black, m = wildwood('sauna_black', P);
@@ -485,6 +487,49 @@ function booths(m, n) {
 {
   const m = palette(new Model('changing3')); booths(m, 3);
   await save(m, {n: 'Changing booths, row of 3', s: '3.0 × 0.9 m', spec: 'Three booths in a row, 3.0 x 0.9 x 2.0 m'});
+}
+
+/* ---------- 7b. Larger curtained changing area ---------- */
+// One shared open-topped space, 2.55 m wide and 1.8 m deep, with a full-width curtain drawn part open so you can see in.
+// Sits in a clear depth of 1.85 m, and two fit side by side in 5.3 m.
+{
+  const m = palette(new Model('changing_area')), W = 2.55, D = 1.8, H = 2.0, zb = -D / 2, zc = D / 2 - .06, xi = W / 2 - .07;
+  for (const x of [-W / 2 + .035, W / 2 - .035]) for (const z of [zb + .035, zc - .06]) m.boxB('oak2', [.07, H, .07], [x, 0, z]);
+  for (const z of [zb + .035, zc - .06]) m.box('oak', [W, .07, .07], [0, H - .035, z]);
+  for (const x of [-W / 2 + .035, W / 2 - .035]) m.box('oak', [.07, .07, D - .2], [x, H - .035, -.05]);
+  // back wall: vertical boards. Ends: horizontal boards, solid from just above the ground.
+  const nb = 21, bw = (W - .14) / nb;
+  for (let i = 0; i < nb; i++) m.box(shade('timber', i), [bw - .004, 1.85, .02], [-xi + bw * (i + .5), .975, zb + .02]);
+  for (const x of [-W / 2 + .03, W / 2 - .03]) for (let k = 0; k < 12; k++) m.box(shade('timber', k), [.02, .148, D - .2], [x, .125 + k * .152, -.06]);
+  // floor slats running left to right
+  for (const x of [-.95, 0, .95]) m.box('oak2', [.06, .03, D - .25], [x, .015, -.06]);
+  for (let k = 0; k < 13; k++) m.box('timber2', [W - .16, .022, .112], [0, .041, zb + .12 + k * .122]);
+  // bench along the back wall
+  for (let k = 0; k < 3; k++) m.box('oak', [W - .16, .035, .125], [0, .44, zb + .11 + k * .133]);
+  for (const x of [-1.05, -.35, .35, 1.05]) { m.box('oak2', [.05, .37, .05], [x, .237, zb + .36]); m.box('oak2', [.05, .05, .34], [x, .398, zb + .21]); }
+  // hook rail
+  m.box('oak2', [W - .2, .1, .022], [0, 1.6, zb + .041]);
+  for (let k = 0; k < 8; k++) {
+    const x = -1.015 + k * .29;
+    m.cyl('black', .008, .008, .07, [x, 1.61, zb + .085], [90, 0, 0], 6);
+    m.cyl('black', .008, .008, .04, [x, 1.625, zb + .118], [0, 0, 0], 6);
+  }
+  // curtain rail on two end brackets, with a pair of gathered curtains: a wide one drawn across, a narrow one pushed back
+  const rail = 1.9;
+  m.cyl('steel', .013, .013, W - .04, [0, rail, zc], [0, 0, 90], 8);
+  for (const x of [-W / 2 + .035, W / 2 - .035]) m.box('steel', [.02, .03, .08], [x, rail, zc - .03]);
+  const curtain = (x0, x1, folds) => {
+    const cw = x1 - x0, ch = 1.78, g = new THREE.PlaneGeometry(cw, ch, folds * 8, 3), p = g.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      const t = p.getX(j) / cw + .5, low = .5 - p.getY(j) / ch;
+      p.setZ(j, Math.sin(t * folds * Math.PI * 2) * (.026 + .016 * low) + Math.sin(t * 5) * .006 * low);
+    }
+    g.computeVertexNormals();
+    m.add('linen', g, [(x0 + x1) / 2, rail - ch / 2 - .025, zc]);
+    for (let f = 0; f < folds; f++) m.add('steel', new THREE.TorusGeometry(.02, .003, 4, 10), [x0 + (f + .25) * cw / folds, rail - .008, zc], [0, 90, 0]);
+  };
+  curtain(-W / 2 + .06, -.05, 9); curtain(W / 2 - .42, W / 2 - .06, 6);
+  await save(m, {n: 'Changing booth, large curtained', s: '2.55 × 1.8 m', spec: 'Shared open-topped changing space, 2.55 W x 1.8 D x 2.0 H m: full-width linen curtain, bench and 8 hooks on the back wall, boarded ends'});
 }
 
 /* ---------- 8. Wood store ---------- */

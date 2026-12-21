@@ -98,4 +98,13 @@
   const hide = () => $('note').classList.add('gone');
   setTimeout(hide, 14000);
   $('view').addEventListener('pointerdown', hide, { once: true });
+
+  // Reset view: shows once the camera has left the starting view, and goes back in one tap
+  const reset = $('resetview'); let home = null;
+  setInterval(() => {
+    const k = window.kivaDebug; if (!k) return;
+    home ||= { p: k.camera.position.clone(), t: k.orbit.target.clone() };
+    reset.hidden = k.camera.position.distanceTo(home.p) < 3 && k.orbit.target.distanceTo(home.t) < 2;
+  }, 250);
+  reset.addEventListener('click', () => { $('orbit').click(); reset.hidden = true; });
 })();

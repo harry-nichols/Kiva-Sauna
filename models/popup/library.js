@@ -3,12 +3,28 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather} from '../realism/realism.js?v=21';
+import {weather} from '../realism/realism.js?v=22';
 import {lamp} from '../realism/daylight.js?v=20';
-import {POPUP_MODELS} from './manifest.js?v=17';
+import {POPUP_MODELS} from './manifest.js?v=22';
 export {POPUP_MODELS};
 
-const BASE = new URL('./', import.meta.url), V = '?v=17'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=22'; // raise with the ?v= on this file in index.html
+
+// Photoreal models (tools/popup-models/real.mjs) name their materials skin_*. Each skin is a small scanned texture
+// (models/popup/tex, CC0) shared by every model that uses it, so it downloads once. UVs in the GLBs are metres / UV_SPAN.
+const UV_SPAN = 4, SKINS = {
+  skin_oak: {tex: 'oak', tile: 1.2, bump: 1}, skin_lining: {tex: 'oak', tile: 1.2, bump: .6}, skin_paint: {tex: 'metal', tile: 1, bump: .7},
+};
+const maps = {};
+function skin(m, THREE) {
+  if (m.vertexColors && !m.userData.skinned) { m.userData.skinned = true; m.color.multiplyScalar(1.3); }   // baked shading is stored / 1.3
+  const k = SKINS[m.name]; if (!k || m.map) return;
+  const get = (f, srgb) => maps[f + k.tile] ??= (() => {
+    const t = new THREE.TextureLoader().load(new URL(`tex/${f}.webp${V}`, BASE).href);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(UV_SPAN / k.tile); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t; })();
+  m.map = get(k.tex + '-col', true); m.normalMap = get(k.tex + '-nrm', false); m.normalScale.setScalar(k.bump); m.needsUpdate = true;
+}
 
 // Adds every model to LIB (replacing the simple box versions that share a key) and loads the GLBs.
 // Objects placed before a GLB arrives show the old shape, or a faint box, and swap over when it loads.
@@ -42,7 +58,7 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     }};
     loader.load(new URL(m.file + V, BASE).href, gltf => {
       tmpl = gltf.scene;
-      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
+      tmpl.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
       for (const g of waiting.splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(tmpl.clone(true))); }
       onLoaded(m.key);
     }, undefined, err => console.warn('Could not load', m.file, err));

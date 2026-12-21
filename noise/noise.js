@@ -5,7 +5,7 @@ import {EAR, roadSources, change, levelToday, screenLine} from './model.js?v=1';
 const BASE = new URL('./', import.meta.url);
 // One warm hue, pale (quiet) to dark (loud), in 3 dB steps
 const STEPS = [[0, '#fff3d6'], [51, '#fee3ae'], [54, '#fcc982'], [57, '#f8a75c'], [60, '#ec8040'], [63, '#d6592e'], [66, '#b43823'], [69, '#8a1f1d'], [72, '#5c1018']];
-const SPOTS = [['Canopy seating', 0, 5], ['Plunge tubs', 11.5, 6.2], ['Sauna doors', 13.5, 2.5]];
+const SEATS = ['Canopy seating', 0, 5], TUBS = new Set(['plunge', 'plunge_round']);
 const AREA = {x0: -104, x1: 44, z0: -108, z1: 64, step: 2};
 // The slider's options, quietest result last (order checked with the model). Each line is [x, z] points on plan; the overlapped gap
 // on the west side is the way in from the track. Costs are rough, for the lengths drawn here; sources are in the options write-up.
@@ -30,12 +30,14 @@ const STOPS = [
 ];
 // The layout's saunas, parked nose to tail along a line west of the canopy. Lengths include drawbars and lowered ramps.
 const SAUNAS = {sauna_blue: 6.4, sauna_black: 5.6, trailer: 3.6}, SHIELD = {x: -8.9, z: -3.2, dx: -.243, dz: .97, max: 3};
+// Solid walls and banks. The slider swaps them for one another, so a wall built into the layout is never counted beside the one being tried
+const SCREENS = new Set(STOPS.filter(s => s.run && !['hurdle', 'hedgerow'].includes(s.k)).map(s => s.k));
 const WATER = {x: -5.9, z: 4.9, r: 1.92};
 
-export async function initNoise({THREE, scene, LIB, objects, heightAt, road, shed, shedAngle, lidarParts, add, persist}) {
+export async function initNoise({THREE, scene, LIB, objects, heightAt, road, shed, shedAngle, lidarParts, add, select, persist}) {
   const $ = id => document.getElementById(id), btn = $('noisebtn');
   const cache = {};
-  let grid = null, sources = null, mesh = null, tex = null, on = false, view = 'after', trial = null, water = null, stop = 0, hidden = [], job = 0, last = '';
+  let grid = null, sources = null, mesh = null, tex = null, on = false, view = 'after', trial = null, water = null, stop = 0, hidden = [], first, job = 0, last = '';
 
   const panel = document.createElement('section');
   panel.id = 'noise'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Road noise');
@@ -59,6 +61,16 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
   const line = o => { const s = LIB[o.userData.kind]?.screen; return s && screenLine({x: o.position.x, z: o.position.z, r: o.rotation.y, y: o.position.y, L: s.L * o.scale.x, h: s.h * o.scale.y, tl: s.tl}); };
   const inPlay = () => [...objects.filter(o => !hidden.includes(o)), ...(trial ? trial.children : [])];
   const screens = () => inPlay().map(line).filter(Boolean);
+
+  // Seats, tubs and each end's saunas, wherever this layout has them. Sauna levels are for the spot between the group's
+  // doors, so the saunas themselves are not counted as shelter there.
+  const end = o => o.position.x * Math.cos(shedAngle) - o.position.z * Math.sin(shedAngle); // along the shed: west is negative
+  function spots() {
+    const near = (n, list) => list.length ? [[n, ...['x', 'z'].map(a => list.reduce((t, o) => t + o.position[a], 0) / list.length)]] : [];
+    const items = inPlay(), kinds = items.filter(o => o.userData.kind in SAUNAS);
+    const west = kinds.filter(o => end(o) < 0), east = kinds.filter(o => end(o) >= 0), both = west.length && east.length;
+    return [SEATS, ...near('Plunge tubs', items.filter(o => TUBS.has(o.userData.kind))), ...near(both ? 'Saunas, west end' : 'Saunas', west), ...near(both ? 'Saunas, east end' : 'Saunas', east)];
+  }
 
   function buildMesh() {
     const {x0, x1, z0, z1, step} = AREA, nx = (x1 - x0) / step, nz = (z1 - z0) / step;
@@ -95,54 +107,79 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
   const words = d => d < 1 ? 'no real difference' : d < 3 ? 'hard to notice' : d < 5 ? 'just noticeable' : d < 8 ? 'a clear drop' : 'getting on for half as loud';
   function update() {
     const list = screens(), ex = existing();
-    const vals = SPOTS.map(([n, x, z]) => { const a = levelToday(grid, x, z); return [n, a, a + change({x, z, y: heightAt(x, z) + EAR}, sources, list, ex)]; });
+    const walls = inPlay().filter(o => !(o.userData.kind in SAUNAS)).map(line).filter(Boolean);
+    const vals = spots().map(([n, x, z]) => { const a = levelToday(grid, x, z); return [n, a, a + change({x, z, y: heightAt(x, z) + EAR}, sources, n.startsWith('Saunas') ? walls : list, ex)]; });
     body.innerHTML = vals.map(([n, a, b]) => `<tr><th scope="row">${n}</th><td>${Math.round(a)} dB</td><td>${Math.round(b)} dB</td></tr>`).join('');
     const d = Math.round(vals[0][1] - vals[0][2]);
     $('nsum').textContent = !list.length ? 'Nothing here screens the road yet. Move the slider to try something.'
       : d < 1 ? `${stop ? 'Takes' : 'What is already here takes'} less than 1 dB off at the canopy seating: no real difference.`
       : `${stop ? 'Takes' : 'What is already here takes'} about ${d} dB off at the canopy seating: ${words(d)}.${['logwall', 'reclaimed', 'gabion', 'strawwall', 'willowwall', 'fence2', 'earthwall'].includes(STOPS[stop].k) ? ' All the solid 2 m walls score about the same.' : ''}`;
+    describe(); panel.dataset.spots = vals.map(([n, a, b]) => `${n} ${(b - a).toFixed(1)}`).join(', ');
     panel.dataset.db = (vals[0][1] - vals[0][2]).toFixed(2); panel.dataset.ready = ''; paint(list);
   }
-  const sig = () => view + (trial?.name || '') + inPlay().filter(o => LIB[o.userData.kind]?.screen)
+  const sig = () => view + (trial?.name || '') + inPlay().filter(o => LIB[o.userData.kind]?.screen || TUBS.has(o.userData.kind))
     .map(o => [o.userData.kind, ...o.position.toArray(), o.rotation.y, ...o.scale.toArray()].map(v => typeof v === 'number' ? v.toFixed(2) : v).join()).join(';');
   const saunas = () => objects.filter(o => o.userData.kind in SAUNAS).slice(0, SHIELD.max);
   const check = () => {
     if (!on || !grid) return;
-    // The phase or its saunas changed while the shield is on show
-    if (STOPS[stop].k === 'shield') { const t = saunas(); if (t.length !== hidden.length || t.some((o, i) => o !== hidden[i])) return setStop(stop); }
+    // The phase changed, or something standing aside for the preview was removed
+    if (stop && (objects[0] !== first || hidden.some(o => !objects.includes(o)))) return setStop(stop);
     const s = sig(); if (s !== last) { last = s; update(); }
   };
+
+  // Saunas at the west end already stand between the road and the seats, so there is nothing to move
+  const parked = () => objects.some(o => o.userData.kind in SAUNAS && end(o) < 0);
+  const built = () => objects.filter(o => SCREENS.has(o.userData.kind));
+  // Name and notes under the slider. With nothing added, they describe the wall this layout already has.
+  function describe() {
+    let s = STOPS[stop]; const own = built(), long = own.reduce((t, o) => t + LIB[o.userData.kind].screen.L * o.scale.x, 0);
+    if (!stop && own.length && own.every(o => o.userData.kind === 'earthwall')) {
+      const w = STOPS.find(o => o.k === 'earthwall');
+      s = {...w, n: `Built in: double willow wall, ${Math.round(long)} m`, cost: `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(long * .8)} m³ of soil`};
+    }
+    if (s.k === 'shield' && !trial) s = {...s, wild: 'The west end saunas already stand on the road side, so nothing moves.'};
+    $('nname').textContent = s.n; $('nfacts').hidden = !s.k;
+    $('nfacts').querySelectorAll('dd').forEach((d, j) => { d.textContent = [s.cost, s.plan, s.wild][j] || ''; });
+    $('nkeep').textContent = stop && hidden.length && s.run ? 'Swap it for the wall in this layout' : 'Keep it in this layout';
+  }
 
   const place = (kind, x, z, r, sx = 1) => { const o = LIB[kind].make(); o.userData = {kind}; o.position.set(x, heightAt(x, z), z); o.rotation.y = r; o.scale.x = sx; return o; };
   function build({k, run}) {
     const g = new THREE.Group(); g.name = k;
-    if (k === 'shield') { 
+    if (k === 'shield') {
       const {x, z, dx, dz} = SHIELD; let at = 0;
       for (const kind of hidden.length ? hidden.map(o => o.userData.kind) : ['sauna_blue', 'sauna_black']) { const L = SAUNAS[kind], m = at + L / 2; at += L; g.add(place(kind, x + dx * m, z + dz * m, Math.atan2(-dz, dx))); }
       return g;
     }
     const L = LIB[k].screen.L;
+    // Where the layout has its own wall, other walls are tried on the same line. A bank is too wide for that.
+    if (hidden.length && k !== 'bund') {
+      for (const o of hidden) {
+        const own = LIB[o.userData.kind].screen.L * o.scale.x, n = Math.max(1, Math.round(own / L)), r = o.rotation.y;
+        for (let j = 0; j < n; j++) { const d = ((j + .5) / n - .5) * own; g.add(place(k, o.position.x + d * Math.cos(r), o.position.z - d * Math.sin(r), r, own / n / L)); }
+      }
+      return g;
+    }
     for (const pts of run) for (let i = 1; i < pts.length; i++) {
       const [ax, az] = pts[i - 1], [bx, bz] = pts[i], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / L));
       for (let j = 0; j < n; j++) { const t = (j + .5) / n; g.add(place(k, ax + (bx - ax) * t, az + (bz - az) * t, Math.atan2(az - bz, bx - ax), len / n / L)); }
     }
     return g;
   }
-  // The layout's own saunas step aside while they are shown as a shield. Layers also keep them from being tapped.
+  // The layout's own saunas, or its own wall, step aside for the preview. Layers also keep them from being tapped.
   const show = (o, v) => { o.visible = v; o.traverse(c => v ? c.layers.enable(0) : c.layers.disable(0)); };
 
   // Everything on the slider is only a preview until it is kept
   function setStop(i) {
     if (trial) { scene.remove(trial); trial = null; }
-    hidden.forEach(o => show(o, true)); hidden = []; stop = i;
+    hidden.forEach(o => show(o, true)); hidden = []; stop = i; first = objects[0];
     const s = STOPS[i];
-    if (s.k) {
-      if (s.k === 'shield') { hidden = saunas(); hidden.forEach(o => show(o, false)); }
-      trial = cache[[s.k, ...hidden.map(o => o.userData.kind)].join()] ??= build(s); scene.add(trial); view = 'after';
+    if (s.k && !(s.k === 'shield' && parked())) {
+      hidden = s.run ? built() : saunas(); if (hidden.length) select(null); hidden.forEach(o => show(o, false));
+      trial = cache[[s.k, ...hidden.map(o => [o.userData.kind, o.position.x, o.position.z, o.rotation.y, o.scale.x])].join()] ??= build(s); scene.add(trial); view = 'after';
     }
-    $('nstop').value = i; $('nstop').setAttribute('aria-valuetext', s.n); $('nstop').style.setProperty('--p', i / (STOPS.length - 1)); $('nname').textContent = s.n;
-    $('nfacts').hidden = !s.k; $('nfacts').querySelectorAll('dd').forEach((d, j) => { d.textContent = [s.cost, s.plan, s.wild][j] || ''; });
-    sync(); check();
+    $('nstop').value = i; $('nstop').setAttribute('aria-valuetext', s.n); $('nstop').style.setProperty('--p', i / (STOPS.length - 1));
+    describe(); sync(); check();
   }
   function setWater(v) {
     if (water) { scene.remove(water); water = null; }
@@ -152,6 +189,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, road, she
   function keep() {
     const pieces = [...(trial ? trial.children : []), ...(water ? [water] : [])].map(o => [o.userData.kind, {x: o.position.x, z: o.position.z, r: o.rotation.y, s: o.scale.toArray()}]);
     const move = [...hidden]; setStop(0); setWater(false);
+    for (const o of move) if (SCREENS.has(o.userData.kind)) { scene.remove(o); objects.splice(objects.indexOf(o), 1); }
     for (const [k, o] of pieces) {
       const own = k in SAUNAS && move.shift();
       if (own) { own.position.set(o.x, heightAt(o.x, o.z), o.z); own.rotation.y = o.r; } else add(k, o);
