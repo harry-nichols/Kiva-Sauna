@@ -33,6 +33,8 @@ function palette(m) {
 const shade = (base, i) => [base, base + '2', base === 'timber' ? 'timber3' : base][i % 3];
 
 const FACING = {
+ "bikerack": "Stands run along X (bikes park along X, either side of each stand); the 3 stands are 1 m apart along Z. Origin: ground, centre.",
+ "bike": "Long side along X, front wheel toward +X. Origin: ground, centre.",
  "sauna_blue": "Long side along X. Drawbar and hitch point +X; door, round windows and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
  "sauna_black": "Long side along X. Drawbar and hitch point +X; sliding door and the lowered ramp/deck at -X. Origin: ground, middle of body + drawbar (the ramp adds its length beyond -X).",
  "trailer": "Long side along X. Drawbar and hitch point +X; rear door and steps at -X; lit side window on +Z. Origin: ground, middle of the 4.3 m overall length.",
@@ -625,6 +627,54 @@ function vehicleMats(m, paint) {
 const VARIANTS_CAR = [['Silver', 0x9a9fa4], ['Dark grey', 0x45494e], ['Navy', 0x1d2a47], ['White', 0xeeeeea], ['Red', 0x9a1a1a]];
 const VARIANTS_VAN = [['White', 0xeeeeea], ['Silver', 0x9a9fa4], ['Dark grey', 0x45494e], ['Navy', 0x1d2a47], ['Red', 0x9a1a1a]];
 function mirrors(m, x, y, z) { [-1, 1].forEach(k => { m.box('black', [.05, .05, .12], [x, y - .04, k * (z + .05)]); m.box('paint', [.1, .11, .16], [x - .02, y, k * (z + .13)]); m.box('glassEdge', [.01, .08, .13], [x - .075, y, k * (z + .13)]); }); }
+/* ---------- 8c. Bike parking ---------- */
+// Sheffield stands: the UK standard (LTN 1/20 and Sustrans guidance). Each is an inverted U in 48.3 mm galvanised
+// tube, about 0.75 m high and 1.0 m long, set 1.0 m apart, with 2 bikes per stand. Three stands = 6 bikes.
+function bicycle(m, x, z, ry = 0) {
+  // 700c hybrid: about 1.75 m long, wheels 0.68 m across, bars about 1.0 m high; long side along X.
+  const c = Math.cos(ry * Math.PI / 180), s = Math.sin(ry * Math.PI / 180);
+  const P = (lx, ly, lz = 0) => [x + lx * c + lz * s, ly, z - lx * s + lz * c];
+  const R = .34, wb = 1.05, rear = -wb / 2, front = wb / 2;
+  for (const wx of [rear, front]) {
+    const g = new THREE.TorusGeometry(R, .018, 6, 28); m.add('rubber', g, P(wx, R), [0, ry, 0]);
+    m.add('alloyDark', new THREE.TorusGeometry(R - .03, .008, 4, 24), P(wx, R), [0, ry, 0]);
+    m.cyl('black', .03, .03, .08, P(wx, R), [90, ry, 0], 8);
+  }
+  const bb = P(-.05, .3), seat = P(-.22, .78), head = P(.38, .78), headLow = P(.42, .62);
+  m.rod('frame', .016, bb, seat, 6); m.rod('frame', .016, seat, head, 6); m.rod('frame', .018, bb, headLow, 6);
+  m.rod('frame', .012, bb, P(rear, R), 5); m.rod('frame', .012, seat, P(rear, R), 5);
+  m.rod('frame', .015, headLow, P(front, R), 5); m.rod('frame', .015, head, headLow, 5);
+  m.rod('black', .012, P(.38, .78), P(.36, .98), 5);
+  m.rod('black', .012, P(.36, .98, -.3), P(.36, .98, .3), 5);
+  m.rod('black', .012, P(-.22, .78), P(-.25, .9), 5);
+  m.box('black', [.26, .05, .13], P(-.26, .92), [0, ry, 0]);
+  m.cyl('black', .08, .08, .02, P(-.05, .3, .06), [90, ry, 0], 12);
+}
+{
+  const m = palette(new Model('bikerack'));
+  m.mat('frame', {color: 0x2f5d50, roughness: .4, metalness: .4});
+  const r = .024, h = .75, half = .5, bend = .12;
+  for (const z of [-1, 0, 1]) {
+    // inverted U: two legs and a top with rounded corners, made as a tube along a path
+    const pts = [new THREE.Vector3(-half, 0, z), new THREE.Vector3(-half, h - bend, z)];
+    for (let i = 1; i < 8; i++) { const a = Math.PI - i / 8 * Math.PI / 2; pts.push(new THREE.Vector3(-half + bend + bend * Math.cos(a), h - bend + bend * Math.sin(a), z)); }
+    pts.push(new THREE.Vector3(-half + bend, h, z), new THREE.Vector3(half - bend, h, z));
+    for (let i = 1; i < 8; i++) { const a = Math.PI / 2 - i / 8 * Math.PI / 2; pts.push(new THREE.Vector3(half - bend + bend * Math.cos(a), h - bend + bend * Math.sin(a), z)); }
+    pts.push(new THREE.Vector3(half, h - bend, z), new THREE.Vector3(half, 0, z));
+    const path = new THREE.CurvePath(); for (let i = 0; i < pts.length - 1; i++) path.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
+    m.add('galv', new THREE.TubeGeometry(path, 60, r, 10));
+    [-half, half].forEach(x => m.cyl('black', .06, .06, .01, [x, .005, z], [0, 0, 0], 10));
+  }
+  await save(m, {n: 'Bike rack, 3 Sheffield stands', s: '1.0 × 2.0 m, 6 bikes', spec: 'Three galvanised Sheffield stands, 48 mm tube, 0.75 m high x 1.0 m long, at 1.0 m centres. 2 bikes each; allow about 2.0 m along the bikes and a 1.0 m aisle.'});
+}
+{
+  const m = palette(new Model('bike'));
+  m.mat('frame', {color: 0x2f5d50, roughness: .4, metalness: .4});
+  vehicleMats(m, 0x000000);
+  bicycle(m, 0, 0);
+  await save(m, {n: 'Bicycle', s: '1.75 m', spec: 'Typical 700c hybrid bike, about 1.75 m long, 0.6 m across the bars, 1.0 m high'});
+}
+
 // Family hatchback: VW Golf Mk8 published size 4.284 x 1.789 x 1.456 m, wheelbase 2.636 m, 205/55 R16.
 {
   const m = palette(new Model('car')); vehicleMats(m, VARIANTS_CAR[0][1]);
