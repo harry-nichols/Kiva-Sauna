@@ -338,6 +338,38 @@ export const POPUP_MODELS = [
   "kb": 3.7
  },
  {
+  "key": "bikerack",
+  "file": "bikerack.glb",
+  "n": "Bike rack, 3 Sheffield stands",
+  "s": "1.0 × 2.0 m, 6 bikes",
+  "size": [
+   1.11,
+   0.77,
+   2.12
+  ],
+  "spec": "Three galvanised Sheffield stands, 48 mm tube, 0.75 m high x 1.0 m long, at 1.0 m centres. 2 bikes each; allow about 2.0 m along the bikes and a 1.0 m aisle.",
+  "facing": "Stands run along X (bikes park along X, either side of each stand); the 3 stands are 1 m apart along Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 3840,
+  "kb": 16.5
+ },
+ {
+  "key": "bike",
+  "file": "bike.glb",
+  "n": "Bicycle",
+  "s": "1.75 m",
+  "size": [
+   1.77,
+   1.01,
+   0.6
+  ],
+  "spec": "Typical 700c hybrid bike, about 1.75 m long, 0.6 m across the bars, 1.0 m high",
+  "facing": "Long side along X, front wheel toward +X. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 1392,
+  "kb": 14.2
+ },
+ {
   "key": "car",
   "file": "car.glb",
   "n": "Car (hatchback)",

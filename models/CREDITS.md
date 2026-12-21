@@ -23,6 +23,8 @@ Sizes come from these typical supplier specs; swap in the exact kit when it is c
 | Van | 4.97 x 1.99 x 1.97 m | Ford Transit Custom L1H1 |
 | Festoon | 10 m run, G45 bulbs at 0.5 m | standard festoon string |
 | Jute rug | 2.3 x 1.6 m | standard 160 x 230 cm rug |
+| Bike rack | 3 Sheffield stands, 0.75 m high x 1.0 m, at 1.0 m centres (6 bikes) | UK standard Sheffield stand, 48 mm galvanised tube |
+| Bicycle | 1.75 m long, 1.0 m high | typical 700c hybrid |
 
 ## Existing site (`models/site/`)
 
