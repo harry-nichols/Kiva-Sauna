@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=15';
 
-const url = f => new URL(f + '?v=15', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=16', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
 const loader = new THREE.TextureLoader();
