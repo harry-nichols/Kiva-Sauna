@@ -31,7 +31,8 @@ const STOPS = [
 // The layout's saunas, parked nose to tail along a line west of the canopy. Lengths include drawbars and lowered ramps.
 const SAUNAS = {sauna_blue: 6.4, sauna_black: 5.6, trailer: 3.6}, SHIELD = {x: -8.9, z: -3.2, dx: -.243, dz: .97, max: 3};
 // Solid walls and banks. The slider swaps them for one another, so a wall built into the layout is never counted beside the one being tried
-const SCREENS = new Set(STOPS.filter(s => s.run && !['hurdle', 'hedgerow'].includes(s.k)).map(s => s.k));
+const SOIL = new Set(['earthwall', 'earthcurve']); // the double willow wall, straight or in curved lengths
+const SCREENS = new Set([...STOPS.filter(s => s.run && !['hurdle', 'hedgerow'].includes(s.k)).map(s => s.k), ...SOIL]);
 const WATER = {x: -5.9, z: 4.9, r: 1.92};
 
 export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, shedAngle, lidarParts, add, select, persist}) {
@@ -159,7 +160,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
   // Name and notes under the slider. With nothing added, they describe the wall this layout already has.
   function describe() {
     let s = STOPS[stop]; const own = built(), long = own.reduce((t, o) => t + LIB[o.userData.kind].screen.L * o.scale.x, 0);
-    if (!stop && own.length && own.every(o => o.userData.kind === 'earthwall')) {
+    if (!stop && own.length && own.every(o => SOIL.has(o.userData.kind))) {
       const w = STOPS.find(o => o.k === 'earthwall');
       s = {...w, n: `Built in: double willow wall, ${Math.round(long)} m`, cost: `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(long * .8)} m³ of soil`};
     }
