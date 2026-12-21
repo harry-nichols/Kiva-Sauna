@@ -56,6 +56,6 @@
 
   // The hint fades once the scene has been touched, or after a few seconds
   const hide = () => $('note').classList.add('gone');
-  setTimeout(hide, 9000);
+  setTimeout(hide, 14000);
   $('view').addEventListener('pointerdown', hide, { once: true });
 })();
