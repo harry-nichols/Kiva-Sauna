@@ -1,0 +1,16 @@
+{
+  "name": "kiva-popup-models",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "textures": "python3 mktex.py",
+    "build": "node models.mjs ../../models/popup"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
+    "three": "0.187.0"
+  }
+}
