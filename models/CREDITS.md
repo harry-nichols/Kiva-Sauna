@@ -53,6 +53,7 @@ The trees, scrub and props drawn in every phase to show the site as it is today 
 | `shrub_02` | [Shrub 02](https://polyhaven.com/a/shrub_02), Poly Haven | CC0 |
 | `birch_a/b/c`, `scrub_a/b`, `ivy_trunk`, `bramble_a/b` | Generated for this project by `tools/site-dressing/make-trees.mjs` | Original work |
 | `gate_portway`, `chainlink_fence`, `lamp_column`, `info_board`, `timber_pile`, `mural_wall` | Generated for this project by `tools/site-dressing/make-props.mjs` | Original work |
+| `realism/mural-north.webp`, `realism/mural-west.webp` (the Vision's wildlife mural) | Drawn for this project by `tools/mural`, over Harry's photos of the shed | Original work; a proposal, not agreed with Avon Wildlife Trust |
 
 Poly Haven models are CC0, so no credit is required; it is given here with thanks. They were cut down for phones
 (1k glTF, simplified with meshoptimizer, 512 px WebP textures, meshopt compression) by `tools/site-dressing/polyhaven.sh`.
