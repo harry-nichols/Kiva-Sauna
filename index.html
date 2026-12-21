@@ -89,6 +89,7 @@ textarea{width:100%;height:220px;font:13px ui-monospace,monospace;border-radius:
   <button id="dlgGo" class="on">Load</button><button id="dlgX">Close</button>
  </div>
 </dialog>
+<script src="config.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -305,9 +306,11 @@ renderer.localClippingEnabled=true;
 const outline=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(BOUNDARY.map(([x,z])=>new THREE.Vector3(x,.3,z))),new THREE.LineBasicMaterial({color:0xff7a1a}));
 outline.visible=false;scene.add(outline);
 let tiles=null,fixes=0;const TOKEN='sauna.cesiumToken';
-function setPhotoreal(on){photoreal=on;lidarParts.forEach(o=>o.visible=!on);outline.visible=on;if(tiles)tiles.group.visible=on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
+// The map's own frame has x to the west and z to the north; turn it half a circle so it matches this page (x east, z south)
+const mapRoot=new THREE.Group();mapRoot.rotation.y=Math.PI;scene.add(mapRoot);
+function setPhotoreal(on){photoreal=on;lidarParts.forEach(o=>o.visible=!on);outline.visible=on;mapRoot.visible=on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
 async function startTiles(token){
- if(tiles){tiles.dispose();scene.remove(tiles.group);tiles=null}
+ if(tiles){tiles.dispose();mapRoot.remove(tiles.group);tiles=null}mapRoot.position.y=0;
  $('mapmsg').textContent='Loading the 3D map…';
  try{
   const [{TilesRenderer},P,{DRACOLoader}]=await Promise.all([import('3d-tiles-renderer/three'),import('3d-tiles-renderer/three/plugins'),import('three/addons/loaders/DRACOLoader.js')]);
@@ -319,19 +322,20 @@ async function startTiles(token){
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
   t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=clipPlanes;o.material.side=THREE.FrontSide}}));
   t.addEventListener('load-error',()=>{$('mapmsg').textContent='Some map tiles did not load. Check the token, or open the website version of this page.'});
-  scene.add(t.group);tiles=t;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
+  mapRoot.add(t.group);tiles=t;fixes=0;setPhotoreal(true);$('mapmsg').textContent='';
  }catch(e){$('mapmsg').textContent='The 3D map could not start here. Open the website version of this page.';setPhotoreal(false)}
 }
 // Line the map's ground up with the LiDAR ground at an open point in the yard
 const groundRay=new THREE.Raycaster();
 setInterval(()=>{if(!tiles||!photoreal||fixes>20)return;groundRay.set(new THREE.Vector3(0,300,11),new THREE.Vector3(0,-1,0));
- const h=groundRay.intersectObject(tiles.group,true)[0];if(h){tiles.group.position.y-=h.point.y-heightAt(0,11);fixes++}
+ const h=groundRay.intersectObject(tiles.group,true)[0];if(h){mapRoot.position.y-=h.point.y-heightAt(0,11);fixes++}
  $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
-$('mapbtn').onclick=()=>{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
+$('mapbtn').onclick=()=>{if(tiles&&!photoreal){setPhotoreal(true);return}let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}$('tok').value=v;$('mapmsg').textContent='';$('mapdlg').showModal()};
 $('mapx').onclick=()=>$('mapdlg').close();
 $('mapoff').onclick=()=>{setPhotoreal(false);$('mapdlg').close()};
 $('mapgo').onclick=()=>{const v=$('tok').value.trim();if(!v){$('mapmsg').textContent='Paste a token first.';return}try{localStorage.setItem(TOKEN,v)}catch(e){}startTiles(v).then(()=>{if(tiles)$('mapdlg').close()})};
-try{const v=localStorage.getItem(TOKEN);if(v)startTiles(v)}catch(e){}
+// A token saved in this browser wins; otherwise use the site's built-in token from config.js, if there is one
+{let v='';try{v=localStorage.getItem(TOKEN)||''}catch(e){}v=v||String(window.KIVA_ION_TOKEN||'');if(v)startTiles(v)}
 
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
