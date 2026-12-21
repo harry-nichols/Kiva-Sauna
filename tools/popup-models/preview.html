@@ -1,10 +1,10 @@
 <!doctype html><html><body style="margin:0;background:#cfd6d9">
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const q=new URLSearchParams(location.search),names=q.get('m').split(','),cam=(q.get('c')||'1,0.6,1').split(',').map(Number);
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;document.body.appendChild(r.domElement);
-const s=new THREE.Scene();s.background=new THREE.Color(0xcfd6d9);s.add(new THREE.HemisphereLight(0xdfeaf2,0x4a5a3a,1.4));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(6,10,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});s.add(sun);
+const s=new THREE.Scene();s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.6;s.background=new THREE.Color(0xcfd6d9);s.add(new THREE.HemisphereLight(0xdfeaf2,0x4a5a3a,1.4));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(6,10,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});s.add(sun);
 const gr=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x8f9a7a}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;s.add(gr);
 const l=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);let x=0;const box=new THREE.Box3();
 for(const n of names){const g=await l.loadAsync('../../models/popup/'+n+'.glb');g.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});const b=new THREE.Box3().setFromObject(g.scene);g.scene.position.x=x-b.min.x;x+=b.max.x-b.min.x+.6;s.add(g.scene);box.union(new THREE.Box3().setFromObject(g.scene))}
