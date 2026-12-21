@@ -1,4 +1,4 @@
-// Procedural props for the existing site (gate, fence, lamp column, bollard, info board, timber pile, mural, road marking).
+// Procedural props for the existing site (Portway gate, chain-link fence, lamp column, bollard, info board, timber pile, mural).
 // Metres, Y up, origin at the base centre on the ground. Usage: node make-props.mjs
 import { Document, NodeIO } from '@gltf-transform/core';
 import { execFileSync } from 'node:child_process';
@@ -151,24 +151,66 @@ function meshPanel(m, x0, x1, H, col, { gap = 0.05, wire = 0.2 } = {}) {
   for (let k = 0; k <= n; k++) box(m, [x0 + (k / n) * w, gap + (H - gap) / 2, 0], [0.012, H - gap, 0.012], col);
   for (let y = gap + 0.25; y < H - 0.1; y += 0.25) box(m, [x0 + w / 2, y, 0.008], [w, 0.01, 0.01], col);
 }
-function gate() {
-  // Double weldmesh gate, two 2.5 m leaves, 2.2 m high, posts each side (photo: green mesh gate onto the Portway)
-  const m = new Mesh();
-  const H = 2.2, L = 2.5;
-  for (const x of [-L - 0.08, L + 0.08]) box(m, [x, (H + 0.25) / 2, 0], [0.12, H + 0.25, 0.12], GREEN);
-  meshPanel(m, -L, -0.02, H, GREEN);
-  meshPanel(m, 0.02, L, H, GREEN);
-  for (const x of [-L + 0.03, -0.05, 0.05, L - 0.03]) box(m, [x, H / 2 + 0.02, 0], [0.05, H - 0.04, 0.05], GREEN);
-  // drop bolt and chain at the centre
-  box(m, [-0.12, 1.1, 0.04], [0.16, 0.05, 0.03], DARKGALV);
-  return m;
+// ---------- Portway gate (from Harry's photos, December 2026) ----------
+// Local frame: x along the fence line (+x is on your right as you look out through the gate from the site),
+// z = 0 on the gate line, +z into the site. Origin at the middle of the gateway on the ground.
+const TIMBER_DARK = C('#2e2b26'), BLACK = C('#1f2122'), RUST = C('#6a3f26'), SIGN = C('#e6e3d6');
+function chainLinkBay(frame, cloth, x0, x1, H, { post = true } = {}) {
+  // black steel posts and top rail, chain-link cloth as one see-through sheet
+  const w = x1 - x0;
+  if (post) box(frame, [x0, H / 2, 0], [0.06, H, 0.06], BLACK);
+  box(frame, [x0 + w / 2, H - 0.02, 0], [w, 0.035, 0.035], BLACK);
+  box(frame, [x0 + w / 2, 0.08, 0], [w, 0.01, 0.01], BLACK);
+  box(cloth, [x0 + w / 2, 0.05 + (H - 0.07) / 2, 0], [w, H - 0.07, 0.004], C('#3a3d3e'));
 }
-function fence() {
-  // One 2.5 m weldmesh fence bay with a post at the left end, 2.0 m high
-  const m = new Mesh();
-  box(m, [-1.25, 1.05, 0], [0.08, 2.1, 0.08], GREEN);
-  meshPanel(m, -1.21, 1.25, 2.0, GREEN);
-  return m;
+function portwayGate() {
+  const frame = new Mesh(), cloth = new Mesh();
+  const W = 5.0, H = 2.0, L = W / 2;
+  // dark timber gate posts, 200 mm square, either side of the opening
+  for (const x of [-L - 0.14, L + 0.14]) box(frame, [x, 1.2, 0], [0.2, 2.4, 0.2], TIMBER_DARK);
+  // green weldmesh double gate on 50 mm box frames
+  for (const [x0, x1] of [[-L, -0.02], [0.02, L]]) {
+    const w = x1 - x0, cx = x0 + w / 2;
+    for (const y of [0.1, H * 0.55, H]) box(frame, [cx, y, 0], [w, 0.05, 0.05], GREEN);
+    for (const x of [x0 + 0.025, x1 - 0.025]) box(frame, [x, (H + 0.1) / 2, 0], [0.05, H - 0.1, 0.05], GREEN);
+    const n = Math.round(w / 0.2);
+    for (let k = 1; k < n; k++) box(frame, [x0 + (k / n) * w, (H + 0.1) / 2, 0], [0.01, H - 0.1, 0.01], GREEN);
+    for (let y = 0.3; y < H - 0.05; y += 0.2) box(frame, [cx, y, 0.006], [w, 0.008, 0.008], GREEN);
+  }
+  // drop bolt in the middle, chain and padlock on the right post, white notice board on the right leaf
+  box(frame, [-0.06, 0.45, 0.05], [0.03, 0.9, 0.03], DARKGALV);
+  for (let k = 0; k < 6; k++) box(frame, [L + 0.02 - k * 0.05, 1.2 - k * 0.06, 0.06], [0.05, 0.02, 0.02], DARKGALV, { rz: 0.8 });
+  box(frame, [1.05, 1.05, -0.03], [0.8, 0.75, 0.02], SIGN);
+  // four galvanised drop bollards just inside the gate
+  for (const x of [-2.2, -1.05, 0.25, 1.4]) { box(frame, [x, 0.4, 0.75], [0.1, 0.8, 0.1], GALV); box(frame, [x, 0.81, 0.75], [0.12, 0.02, 0.12], GALV); }
+  // curved steel track set in the tarmac: a half circle about the right-hand post
+  {
+    const cx = L + 0.14, R0 = 2.62, R1 = 2.7, S = 40, n = [0, 1, 0];
+    for (let k = 0; k < S; k++) {
+      const a0 = Math.PI * (k / S), a1 = Math.PI * ((k + 1) / S);
+      const p = (r, a) => [cx - r * Math.cos(a), 0.015, r * Math.sin(a)];
+      const i0 = frame.v(p(R0, a0), n, RUST), i1 = frame.v(p(R1, a0), n, RUST), i2 = frame.v(p(R1, a1), n, RUST), i3 = frame.v(p(R0, a1), n, RUST);
+      frame.i.push(i0, i1, i2, i0, i2, i3);
+    }
+  }
+  // to the right: a short chain-link panel, then the black steel side gate with a diagonal brace
+  const x0 = L + 0.24;
+  chainLinkBay(frame, cloth, x0, x0 + 1.6, 2.0, { post: false });
+  const g0 = x0 + 1.6, g1 = g0 + 2.4, gh = 1.9;
+  for (const x of [g0, g1 + 0.06]) box(frame, [x, 1.05, 0], [0.08, 2.1, 0.08], BLACK);
+  for (const y of [0.1, gh / 2, gh]) box(frame, [(g0 + g1) / 2, y, 0], [g1 - g0 - 0.08, 0.04, 0.04], BLACK);
+  for (const x of [g0 + 0.06, g1 - 0.02]) box(frame, [x, gh / 2 + 0.05, 0], [0.04, gh - 0.1, 0.04], BLACK);
+  const dl = Math.hypot(g1 - g0 - 0.1, gh - 0.2);
+  box(frame, [(g0 + g1) / 2, gh / 2 + 0.05, 0], [dl, 0.03, 0.03], BLACK, { rz: Math.atan2(gh - 0.2, g1 - g0 - 0.1) });
+  box(frame, [g1 - 0.25, 1.0, 0.04], [0.12, 0.05, 0.03], BLACK);
+  box(cloth, [(g0 + g1) / 2, gh / 2 + 0.05, 0.01], [g1 - g0 - 0.1, gh - 0.1, 0.004], C('#3a3d3e'));
+  return { frame, cloth };
+}
+function chainLink() {
+  // One 2.5 m bay of the chain-link fence along the Portway, 2.0 m high, post at the left end
+  const frame = new Mesh(), cloth = new Mesh();
+  chainLinkBay(frame, cloth, -1.25, 1.25, 2.0);
+  return { frame, cloth };
 }
 function lampColumn() {
   // Highway lighting column on the Portway verge: about 10 m, galvanised, single arm with a flat LED lantern
@@ -178,12 +220,6 @@ function lampColumn() {
   m.tube([[0, 9.5, 0], [0.35, 9.85, 0], [1.2, 10.0, 0]], [0.045, 0.04, 0.035], [GALV, GALV, GALV], 6);
   box(m, [1.45, 9.97, 0], [0.65, 0.1, 0.28], DARKGALV, { rz: 0.05 });
   box(m, [1.45, 9.915, 0], [0.5, 0.02, 0.2], C('#e8eef2'), { rz: 0.05 });
-  return m;
-}
-function bollard() {
-  const m = new Mesh();
-  cyl(m, [0, 0], 0, 0.95, 0.055, 0.055, GALV, 8);
-  box(m, [0, 0.97, 0], [0.13, 0.04, 0.13], GALV);
   return m;
 }
 function infoBoard() {
@@ -241,29 +277,15 @@ function muralWall(seed) {
   box(m, [N * W / 2, 0.6, -0.05], [0.07, 1.2, 0.07], C('#5a4a3a'));
   return m;
 }
-function ringMarking() {
-  // Faded painted turning circle on the tarmac inside the Portway gate, about 8 m across
-  const m = new Mesh();
-  const col = C('#b9b6ad'), n = [0, 1, 0], R0 = 3.9, R1 = 4.05, S = 64;
-  for (let k = 0; k < S; k++) {
-    const a0 = (k / S) * Math.PI * 2, a1 = ((k + 1) / S) * Math.PI * 2;
-    const p = (r, a) => [r * Math.cos(a), 0.02, r * Math.sin(a)];
-    const i0 = m.v(p(R0, a0), n, col), i1 = m.v(p(R1, a0), n, col), i2 = m.v(p(R1, a1), n, col), i3 = m.v(p(R0, a1), n, col);
-    m.i.push(i0, i2, i1, i0, i3, i2);
-  }
-  return m;
-}
-
 const mat = (name, extra = {}) => ({ name, roughness: 0.85, ...extra });
 const jobs = [
-  ['gate_mesh', [{ m: gate(), mat: mat('powder_coat', { roughness: 0.6 }) }]],
-  ['fence_mesh', [{ m: fence(), mat: mat('powder_coat', { roughness: 0.6 }) }]],
+  ...[['gate_portway', portwayGate()], ['chainlink_fence', chainLink()]].map(([n, { frame, cloth }]) => [n, [
+    { m: frame, mat: mat('painted_steel', { roughness: 0.6 }) },
+    { m: cloth, mat: { name: 'chain_link', color: [1, 1, 1, 0.13], blend: true, doubleSided: true, roughness: 0.7 } }]]),
   ['lamp_column', [{ m: lampColumn(), mat: mat('galvanised', { roughness: 0.5 }) }]],
-  ['bollard', [{ m: bollard(), mat: mat('galvanised', { roughness: 0.5 }) }]],
   ['info_board', [{ m: infoBoard(), mat: mat('board') }]],
   ['timber_pile', [{ m: timberPile(7), mat: mat('weathered_timber', { roughness: 0.95 }) }]],
   ['mural_wall', [{ m: muralWall(9), mat: mat('painted_ply', { roughness: 0.8 }) }]],
-  ['ring_marking', [{ m: ringMarking(), mat: mat('road_paint', { roughness: 0.9 }) }]],
 ];
 const bin = path.join(HERE, 'node_modules/.bin/gltf-transform');
 const report = [];
