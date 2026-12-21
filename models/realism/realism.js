@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=20';
 
-const url = f => new URL(f + '?v=19', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=21', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
 export const LIGHT = matchMedia('(pointer: coarse)').matches;
 const loader = new THREE.TextureLoader();
@@ -268,6 +268,7 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   const mixed = rows => rows.map(([x, z, h, k]) => [x, z, h, twin[k] && R() < (k === 4 ? .3 : .5) ? twin[k] : k]);
   batch(mixed(rooted(plan.under)).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 3));
   batch(mixed(rooted(plan.bank || [])), pm, wide, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 3));   // brambles past the toilet door: make-toilet-end.py
+  batch(mixed(rooted(plan.bankDeep || [])).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);
   // The belt just inside the boundary that hides the cut edge of the 3D map: see tools/realism/make-edge-belt.py
   const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.color.setScalar(1.05);
