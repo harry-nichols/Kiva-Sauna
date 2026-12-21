@@ -9,7 +9,18 @@ A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trus
 
 Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.
 
-Hard surfaces (Portway, hardstanding, yard track) are traced from the EA LiDAR hillshade.
+The Portway, parking strip, yard slab and path are traced from the 2021 and 2024 EA LiDAR return intensity, which shows
+tarmac, slab, grass and leaf litter much as a near-infrared photo would. There is no open EA aerial photo of this site.
+
+## Photoreal look
+
+`models/realism/realism.js` sets up the overcast sky light, haze, tone mapping and soft shadows; builds the ground
+material (tarmac, slab, moss, grass, leaf litter, puddles) from the LiDAR masks; puts Harry's flattened photos of the
+real walls on the shed; and plants winter trees at their surveyed positions and heights. Phones (coarse pointers) get
+half-size ground textures, cheaper shading and half the undergrowth, and any device that runs slowly drops its render
+resolution a step. About 3.3 MB in all. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
+in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`, `make-sky.py`,
+`make-plants.py`, `make-planting.py`.
 
 ## Pop-up models
 
@@ -23,8 +34,7 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 
 ## Existing site scenery
 
-Every phase shows the site as it is today: silver birch and sallow from the EA LiDAR canopy points, bramble and scrub
-infill, boulders, the Portway fence, gate and lighting columns, the painted hoarding, timber stacks and the info board
+Every phase shows the site as it is today. Trees and undergrowth now come from `models/realism/` (above); this folder adds the boulders, the Portway fence, gate and lighting columns, the painted hoarding, timber stacks and the info board
 (`models/site/`, about 930 KB). They are drawn as instanced meshes in 40 m tiles, and phones draw half of the infill.
 Sources and how things were placed are in `models/CREDITS.md`. To move things, edit
 `tools/site-dressing/make-layout.py` and run `python3 make-layout.py` there; to rebuild the models, run

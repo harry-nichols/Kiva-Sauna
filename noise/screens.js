@@ -1,9 +1,6 @@
 // Noise screens for the Add library: timber, willow, earth, straw and stone, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-
-const SITE_MODELS = new URL('../models/site/', import.meta.url);
+import {standingPlant} from '../models/realism/realism.js';
 
 // Pop-up elements that also stand in the way of the road. Trailers and booths have gaps under them, so they block less.
 const ALREADY = {
@@ -53,18 +50,10 @@ export function registerScreens(LIB, THREE) {
   }, 2, 2));
   const timber = () => once('timber', () => mat({color: 0x6f5a41}));
 
-  // Plants come from the site scenery models, so new planting matches what grows there
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), plants = {};
-  const plant = name => plants[name] ??= loader.loadAsync(new URL(name + '.glb', SITE_MODELS).href).then(g => {
-    const b = new THREE.Box3().setFromObject(g.scene); return {scene: g.scene, h: b.max.y - Math.max(0, b.min.y)};
+  // The same photo plants as the rest of the site. spots: [x, y, z, height]
+  const addPlants = (g, spots) => spots.forEach(([x, y, z, h], i) => {
+    const p = standingPlant('shrub', h, h); p.position.set(x, y, z); p.rotation.y = i * 2.4; g.add(p);
   });
-  // spots: [x, y, z, height]
-  const addPlants = (g, name, spots) => {
-    plant(name).then(p => spots.forEach(([x, y, z, h], i) => {
-      const c = p.scene.clone(true), s = h / p.h; c.scale.setScalar(s); c.position.set(x, y, z); c.rotation.y = i * 2.4;
-      c.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); g.add(c);
-    })).catch(e => console.warn('Planting did not load', name, e));
-  };
 
   const fence = h => () => {
     const g = new THREE.Group(), face = once('face' + h, () => mat({map: boards()}));
@@ -82,12 +71,12 @@ export function registerScreens(LIB, THREE) {
       const z = Math.abs(p.getZ(i)), t = Math.min(1, Math.max(0, (W / 2 - z) / (W / 2 - .5))), y = H * (t * t * (3 - 2 * t) * .35 + t * .65);
       const edge = z > W / 2 - .01 || Math.abs(p.getX(i)) > L / 2 - .01 && t < .15;
       p.setY(i, edge ? -.8 : y); // the foot goes below ground so the bank meets a slope
-      const v = .82 + rnd() * .3; col.push(.24 * v, .33 * v, .13 * v);
+      const v = .82 + rnd() * .3; col.push(.085 * v, .105 * v, .035 * v);
     }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
     const g = new THREE.Group(), m = new THREE.Mesh(geo, once('grass', () => mat({vertexColors: true, side: THREE.DoubleSide}))); m.castShadow = m.receiveShadow = true; g.add(m);
-    addPlants(g, 'scrub_a', [[-2.6, 1.7, .5, 1.5], [.4, 1.8, -.3, 1.8], [2.9, 1.6, .6, 1.4]]);
-    addPlants(g, 'bramble_a', [[-1.2, .8, 2.2, .9], [2, .8, -2.3, .9]]);
+    addPlants(g, [[-2.6, 1.7, .5, 1.5], [.4, 1.8, -.3, 1.8], [2.9, 1.6, .6, 1.4]]);
+    addPlants(g, [[-1.2, .8, 2.2, .9], [2, .8, -2.3, .9]]);
     return g;
   };
 
@@ -97,7 +86,7 @@ export function registerScreens(LIB, THREE) {
     willowwall: {n: 'Willow noise wall', s: '4 × 2 m', spec: 'Woven willow both sides of a dense mineral core', screen: {L: 4, h: 2, tl: 25}, make() {
       const g = new THREE.Group(); g.add(box(4, 2, .3, once('weaveM', () => mat({map: weave()}))));
       for (const x of [-1.95, 1.95]) g.add(box(.1, 2.05, .34, timber(), x));
-      addPlants(g, 'scrub_b', [[-1.3, 1.5, .1, .9], [0, 1.5, -.1, .8], [1.3, 1.5, .1, .9]]); return g; }},
+      addPlants(g, [[-1.3, 1.5, .1, .9], [0, 1.5, -.1, .8], [1.3, 1.5, .1, .9]]); return g; }},
     bund: {n: 'Planted earth bank', s: '8 × 8 m, 2 m high', spec: 'Native scrub and wildflower on a soil bank', screen: {L: 8, h: 1.9, tl: 40}, make: bund},
     strawwall: {n: 'Straw bale wall', s: '4.5 × 2 m', spec: 'Temporary, strapped and kept away from stoves', screen: {L: 4.5, h: 2, tl: 25}, make() {
       const g = new THREE.Group(), m = once('strawM', () => mat({map: straw()}));
@@ -109,7 +98,7 @@ export function registerScreens(LIB, THREE) {
       const g = new THREE.Group(), m = once('hurdleM', () => { const t = weave().clone(); t.repeat.set(1.4, 1); return mat({map: t}); });
       g.add(box(1.8, 1.75, .04, m)); for (const x of [-.88, 0, .88]) g.add(box(.05, 1.9, .06, timber(), x)); return g; }},
     hedgerow: {n: 'Native hedge', s: '4 × 2 m', spec: 'Great for wildlife. On its own about 1 to 2 dB', screen: {L: 4, h: 2, tl: 2}, make() {
-      const g = new THREE.Group(); g.add(box(4, .05, .8, once('soil', () => mat({color: 0x4a3a28})))); addPlants(g, 'scrub_a', [[-1.5, 0, 0, 2], [.5, 0, .15, 2.1]]); addPlants(g, 'scrub_b', [[-.5, 0, -.1, 1.9], [1.5, 0, 0, 2]]); return g; }}
+      const g = new THREE.Group(); g.add(box(4, .05, .8, once('soil', () => mat({color: 0x4a3a28})))); addPlants(g, [[-1.5, 0, 0, 2], [.5, 0, .15, 2.1]]); addPlants(g, [[-.5, 0, -.1, 1.9], [1.5, 0, 0, 2]]); return g; }}
   };
   Object.assign(LIB, add);
   for (const [k, s] of Object.entries(ALREADY)) if (LIB[k]) LIB[k].screen = s;
