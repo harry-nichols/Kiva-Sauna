@@ -1,4 +1,4 @@
-// Eco Vision kit: barrel sauna for 8, wood-fired hot tub for 5, reclaimed-timber food stalls with green roofs,
+// Eco Vision kit: barrel sauna for 10, wood-fired hot tub for 5, reclaimed-timber food stalls with green roofs,
 // the Snug (a small warm cabin) and a twin composting toilet. Generic designs at typical sizes; no product is chosen yet.
 // Names and signs are invented, the same ones as the old truck and trailer.
 import {THREE} from './kit.mjs';
@@ -84,11 +84,11 @@ function window_(m, side, a, b, y0, y1, {w, d, glow = true, bars = 1}) {
 }
 
 export async function ecoModels(real, save, stepBox) {
-  /* ---------- Barrel sauna for 8: 4.0 m long, 2.3 m across, door and porch at -X ---------- */
+  /* ---------- Barrel sauna for 10: 5.0 m long, 2.4 m across, door and porch at -X ---------- */
   {
-    const m = mats(real('barrel_sauna')), L = 4.0, r = 1.15, cy = r + .2, xf = L / 2, porch = .75;
+    const m = mats(real('barrel_sauna')), L = 5.0, r = 1.2, cy = r + .2, xf = L / 2, porch = .75;
     const n = 48; for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2; m.board('oak', [L, .04, 2 * Math.PI * r / n + .002], [0, cy + r * Math.sin(a), r * Math.cos(a)], [90 - a * 57.2958, 0, 0], {ch: .004, seg: 1}); }
-    for (const x of [-1.7, -.55, .6, 1.75]) { m.add('steel', new THREE.CylinderGeometry(r + .026, r + .026, .035, 56, 1, true), [x, cy, 0], [0, 0, 90]); m.box('steel', [.05, .05, .09], [x, cy + r + .03, 0]); }
+    for (const x of [-2.15, -.7, .75, 2.2]) { m.add('steel', new THREE.CylinderGeometry(r + .026, r + .026, .035, 56, 1, true), [x, cy, 0], [0, 0, 90]); m.box('steel', [.05, .05, .09], [x, cy + r + .03, 0]); }
     const end = (x, hole) => { const w = .1; for (let z = -r + w / 2; z < r; z += w) { const h = Math.sqrt(Math.max(0, (r - .02) ** 2 - Math.max(Math.abs(z - w / 2), Math.abs(z + w / 2)) ** 2)); if (h < .05) continue; const lo = cy - h, hi = cy + h;
       if (hole === 'door' && Math.abs(z) < .34) { m.box('oak2', [.036, hi - cy - .74, w - .003], [x, (hi + cy + .74) / 2, z]); continue; }
       if (hole === 'moon' && Math.abs(z) < .78) { const t = cy + .05 + Math.sqrt(.8 ** 2 - z * z) * .9; m.box('oak2', [.036, Math.max(.02, hi - t), w - .003], [x, (hi + t) / 2, z]); m.box('oak2', [.036, cy + .05 - lo, w - .003], [x, (cy + .05 + lo) / 2, z]); continue; }
@@ -101,11 +101,11 @@ export async function ecoModels(real, save, stepBox) {
     // porch floor and two seats, benches seen through the door are left out
     m.box('oak', [porch - .06, .035, 1.6], [xf - porch / 2, cy - .68, 0]); [-1, 1].forEach(s => m.box('oak', [porch - .1, .035, .34], [xf - porch / 2, cy - .25, s * .8]));
     // timber cradles on ground screws, so it can stand level on a slope with no concrete
-    for (const x of [-1.45, 0, 1.45]) { const s = new THREE.Shape(); s.moveTo(-.95, 0); s.lineTo(.95, 0); s.lineTo(.95, .5); for (let i = 0; i <= 10; i++) { const z = .95 - 1.9 * i / 10; s.lineTo(z, cy - Math.sqrt((r + .02) ** 2 - z * z)); } s.closePath(); m.extrude('stain', s, .09, [x, 0, 0], [0, 90, 0]); for (const z of [-.8, .8]) m.cyl('zinc', .05, .05, .1, [x, .03, z], undefined, 8); }
-    flue(m, -1.25, .42, cy + r - .05, cy + r + .95); m.cyl('black', .11, .14, .06, [-1.25, cy + r - .01, .42], undefined, 14);
+    for (const x of [-1.9, 0, 1.9]) { const s = new THREE.Shape(); s.moveTo(-.95, 0); s.lineTo(.95, 0); s.lineTo(.95, .5); for (let i = 0; i <= 10; i++) { const z = .95 - 1.9 * i / 10; s.lineTo(z, cy - Math.sqrt((r + .02) ** 2 - z * z)); } s.closePath(); m.extrude('stain', s, .09, [x, 0, 0], [0, 90, 0]); for (const z of [-.8, .8]) m.cyl('zinc', .05, .05, .1, [x, .03, z], undefined, 8); }
+    flue(m, -1.7, .42, cy + r - .05, cy + r + .95); m.cyl('black', .11, .14, .06, [-1.7, cy + r - .01, .42], undefined, 14);
     stepBox(m, .7, xf + .28, 0, 90);
     turn(m);
-    await save(m, {n: 'Barrel sauna (8)', s: '4.0 × 2.3 m', spec: 'Typical 4 m barrel sauna in untreated larch or thermowood, 2.3 m across, 2.5 m to the top: a 3.2 m hot room with two benches for 7 to 8, a wood stove, a half-moon window and a small porch. Stands on timber cradles and ground screws, no concrete.'});
+    await save(m, {n: 'Barrel sauna (10)', s: '5.0 × 2.4 m', spec: 'Typical 5 m barrel sauna in untreated larch or thermowood, 2.4 m across, 2.6 m to the top: a 4.2 m hot room with two benches for 10, a wood stove, a half-moon window and a small porch. Stands on timber cradles and ground screws, no concrete.'});
   }
   /* ---------- Wood-fired hot tub for 5: 1.9 m round tub with an outside stove ---------- */
   {

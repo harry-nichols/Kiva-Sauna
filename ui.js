@@ -16,7 +16,7 @@
     ['Structures', ['changing', 'changing3', 'woodstore', 'snug', 'eco_stall_coffee', 'eco_stall_taco', 'compost_loo'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
     ['Noise screens', ['fence2', 'fence3', 'reclaimed', 'logwall', 'earthwall', 'earthcurve', 'willowchip', 'willowwall', 'gabion', 'strawwall', 'bund', 'hurdle', 'hedgerow', 'trickle'], /noise|gabion/i],
     ['Vehicles', ['car', 'van'], /car|van|bike|bus|truck/i],
-    ['Nature', ['planter', 'tree', 'wild_meadow', 'wild_sedge', 'wild_dogwood', 'wild_hazel', 'habitat_pile'], /tree|plant|shrub|hedge|grass|log/i],
+    ['Nature', ['planter', 'tree', 'wild_meadow', 'wild_sedge', 'wild_dogwood', 'wild_bush', 'wild_hazel', 'habitat_pile'], /tree|plant|shrub|hedge|grass|log/i],
     ['Scale & zones', ['person', 'marker'], /person|marker|zone/i]
   ];
   const sections = new Map();

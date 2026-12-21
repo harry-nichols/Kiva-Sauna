@@ -359,8 +359,9 @@ export function standingPlant(kind, h, w) {
 const WILD = {
   meadow: {n: 9, spread: 1.1, cells: [2, 3, 4, 11, 11, 4], h: [.35, .85], tint: [[1, 1, 1], [1.05, 1, .85], [.92, .95, .8]]},
   sedge: {n: 7, spread: .9, cells: [2, 3, 4], h: [.3, .6], tint: [[.5, .78, .42], [.42, .66, .36], [.62, .82, .45]]},
-  dogwood: {n: 4, spread: .7, cells: [5, 6], h: [1.3, 2.1], tint: [[1.5, .5, .42], [1.3, .62, .4], [1.6, .75, .5]], under: 3},
-  hazel: {n: 3, spread: .6, cells: [5, 6], h: [2.6, 3.8], tint: [[1, .92, .78], [1.1, 1, .8]], under: 4},
+  dogwood: {n: 4, spread: .7, cells: [5, 6], h: [1.3, 2.1], tint: [[1.15, .8, .45], [.8, .95, .5], [.7, .88, .45]], under: 3},
+  bush: {n: 5, spread: .85, cells: [0, 1, 8, 9, 0, 8], h: [1.1, 2.0], tint: [[.62, .95, .5], [.5, .82, .42], [.72, 1, .55], [.56, .88, .5]], under: 2},
+  hazel: {n: 3, spread: .6, cells: [5, 6], h: [2.6, 3.8], tint: [[.82, 1, .6], [.9, 1, .66]], under: 4},
 };
 let wildMat, wildN = 0;
 export function wildClump(kind) {
