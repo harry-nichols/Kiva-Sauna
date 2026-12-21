@@ -274,6 +274,22 @@ export const POPUP_MODELS = [
   "kb": 29.9
  },
  {
+  "key": "changing_area",
+  "file": "changing_area.glb",
+  "n": "Changing booth, large curtained",
+  "s": "2.55 × 1.8 m",
+  "size": [
+   2.55,
+   2,
+   1.79
+  ],
+  "spec": "Shared open-topped changing space, 2.55 W x 1.8 D x 2.0 H m: full-width linen curtain, bench and 8 hooks on the back wall, boarded ends",
+  "facing": "Curtain faces +Z; bench and hooks on the back wall at -Z; solid boarded ends at +X and -X. Origin: ground, centre of the footprint.",
+  "replaces": null,
+  "tris": 3332,
+  "kb": 33.9
+ },
+ {
   "key": "woodstore",
   "file": "woodstore.glb",
   "n": "Wood store",
