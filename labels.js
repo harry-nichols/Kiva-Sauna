@@ -1,59 +1,142 @@
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
-// Labels belong to the site, not to a phase. They are kept in this browser and travel with Copy layout.
-export function initLabels({THREE, scene, camera, canvas, heightAt, defaults = []}) {
+//
+// Two sorts of label:
+//  - Site labels come from the `features` list passed in by index.html. Each is either fixed to a spot
+//    ({key, text, x, z, y or up}) or tied to a kind of object ({key, text, kinds, up}). A tied label follows its object
+//    when it is moved and only shows in the phases that have one. `phases` limits a fixed label to some phases.
+//  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too.
+// Both can be renamed, moved, raised, lowered and deleted. Changes are kept in this browser and travel with Copy layout.
+export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features}) {
   const KEY = 'sauna-site-labels-v1';
+  const NEAR = 1.5; // metres: how close an object must be to where a viewer's label last saw it
   const $ = id => document.getElementById(id);
   const host = $('view');
   const layer = document.createElement('div'); layer.id = 'labels';
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg'); layer.append(svg); document.body.append(layer);
+  const phone = matchMedia('(max-width:720px)');
 
-  let list = [], show = true, uid = 1, active = null, placing = null; // placing: 'new' or a label to move
+  let list = [], show = true, active = null, placing = null; // placing: 'new' or a label to move
   const els = new Map();
+  const num = v => v !== null && v !== '' && isFinite(+v);
+  const r2 = v => +(+v).toFixed(2);
+  const high = (v, or) => Math.min(30, Math.max(.3, num(v) ? +v : or));
 
   // ---- storage ----
-  const clean = a => (Array.isArray(a) ? a : []).filter(l => l && isFinite(+l.x) && isFinite(+l.y) && isFinite(+l.z))
-    .map(l => ({id: uid++, text: String(l.text ?? 'Label').slice(0, 60), x: +l.x, y: +l.y, z: +l.z, h: Math.min(30, Math.max(.3, +l.h || 2.2))}));
-  const plain = () => list.map(({text, x, y, z, h}) => ({text, x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), h: +h.toFixed(2)}));
+  // Site label: {f: feature, text, h, off (dot moved: offset from the object, or world spot), gone}. Viewer's: {text, h, x, y, z, kind?, off?}
+  const site = (f, s = {}) => ({f, text: String(s.text ?? f.text).slice(0, 60), h: high(s.h, f.h ?? 2), off: Array.isArray(s.off) && s.off.length === 3 && s.off.every(num) ? s.off.map(Number) : null, gone: !!s.gone});
+  function read(a) {
+    a = (Array.isArray(a) ? a : []).filter(l => l && typeof l === 'object');
+    const old = !a.some(l => l.key); // saved before site labels existed: a plain list that began with the Toilet label
+    const own = a.filter(l => !l.key && num(l.x) && num(l.y) && num(l.z));
+    const out = features.map(f => {
+      let s = a.find(l => l.key === f.key);
+      if (old && a.length && f.key === 'toilet') {
+        const i = own.findIndex(l => l.text === 'Toilet' || Math.hypot(l.x - f.x, l.z - f.z) < .05);
+        if (i >= 0) { const o = own.splice(i, 1)[0]; s = {text: o.text, h: o.h}; if (Math.hypot(o.x - f.x, o.y - f.y, o.z - f.z) > .05) s.off = [o.x, o.y, o.z]; }
+      }
+      return site(f, s);
+    });
+    own.forEach(l => out.push({text: String(l.text ?? 'Label').slice(0, 60), h: high(l.h, 2.2), x: +l.x, y: +l.y, z: +l.z,
+      ...(l.kind && Array.isArray(l.off) && l.off.length === 3 && l.off.every(num) ? {kind: String(l.kind), off: l.off.map(Number)} : {})}));
+    return out;
+  }
+  const plain = () => list.map(l => l.f
+    ? {key: l.f.key, ...(l.text !== l.f.text && {text: l.text}), ...(l.h !== (l.f.h ?? 2) && {h: r2(l.h)}), ...(l.off && {off: l.off.map(r2)}), ...(l.gone && {gone: true})}
+    : {text: l.text, x: r2(l.x), y: r2(l.y), z: r2(l.z), h: r2(l.h), ...(l.kind && {kind: l.kind, off: l.off.map(r2)})});
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({show, list: plain()})); } catch (e) {} };
   const load = () => {
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-    if (d && Array.isArray(d.list)) { show = d.show !== false; return clean(d.list); }
-    return clean(defaults);
+    if (d) show = d.show !== false;
+    return read(d && d.list);
   };
 
+  // ---- where a label points ----
+  // The object a label is tied to, or null. Phases rebuild their objects, so look again once the old one has gone.
+  function target(l) {
+    if (l.o && objects.includes(l.o)) return l.o;
+    if (l.f) l.o = objects.find(o => l.f.kinds.includes(o.userData.kind)) || null;
+    else {
+      let best = NEAR; l.o = null;
+      objects.forEach(o => { if (o.userData.kind !== l.kind) return; const d = Math.hypot(o.position.x - l.x, o.position.z - l.z); if (d < best) { best = d; l.o = o; } });
+    }
+    return l.o;
+  }
+  const v = new THREE.Vector3();
+  function spot(l, out) {
+    const f = l.f;
+    if (f ? f.kinds : l.kind) {
+      const o = target(l); if (!o) return false;
+      if (l.off) { out.fromArray(l.off).applyQuaternion(o.quaternion).add(o.position); }
+      else out.copy(o.position).setY(o.position.y + (f.up ?? 1) * o.scale.y);
+      if (!f && (l.x !== o.position.x || l.z !== o.position.z)) { l.x = o.position.x; l.y = o.position.y; l.z = o.position.z; later(); }
+      return true;
+    }
+    if (f) {
+      if (f.phases && !f.phases.includes(getPhase())) return false;
+      if (l.off) out.fromArray(l.off); else out.set(f.x, f.y ?? heightAt(f.x, f.z) + (f.up ?? 0), f.z);
+    } else out.set(l.x, l.y, l.z);
+    return true;
+  }
+  let timer = 0; const later = () => { clearTimeout(timer); timer = setTimeout(save, 600); };
+
   // ---- elements ----
+  // "Blue sauna · seats 10" shows its second half lighter, and phones leave it out
+  function write(pill, l) {
+    const [a, ...rest] = (l.text || ' ').split(' · ');
+    pill.textContent = a;
+    if (rest.length) { const s = document.createElement('small'); s.textContent = rest.join(' · '); pill.append(s); }
+    pill.setAttribute('aria-label', l.text);
+  }
   function build() {
     els.forEach(e => { e.pill.remove(); e.line.remove(); e.dot.remove(); }); els.clear();
     list.forEach(l => {
-      const pill = document.createElement('button'); pill.className = 'lab'; pill.type = 'button'; pill.textContent = l.text;
+      if (l.gone) return;
+      const pill = document.createElement('button'); pill.className = 'lab' + (l.f ? ' site' : ''); pill.type = 'button'; write(pill, l);
       pill.addEventListener('click', () => edit(l));
       const line = document.createElementNS(NS, 'line'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 3.5);
-      svg.append(line, dot); layer.append(pill); els.set(l, {pill, line, dot});
+      svg.append(line, dot); layer.append(pill); els.set(l, {pill, line, dot, w: 0, out: false});
     });
     syncUi();
   }
   const a = new THREE.Vector3(), b = new THREE.Vector3();
+  const rank = l => l === active ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
   function place() {
-    const w = innerWidth, h = innerHeight;
-    list.forEach(l => {
-      const e = els.get(l); if (!e) return;
-      a.set(l.x, l.y, l.z).project(camera); b.set(l.x, l.y + l.h, l.z).project(camera);
-      const ok = show && a.z > -1 && a.z < 1 && Math.abs(a.x) < 1.3 && Math.abs(a.y) < 1.3;
-      e.pill.style.display = ok ? '' : 'none'; e.line.style.display = e.dot.style.display = ok ? '' : 'none';
+    requestAnimationFrame(place);
+    if (!show) return;
+    const w = innerWidth, h = innerHeight, small = phone.matches, top = small ? 146 : 96, foot = small ? 84 : 12;
+    const taken = [];
+    [...els.keys()].sort((p, q) => rank(p) - rank(q)).forEach(l => {
+      const e = els.get(l);
+      let ok = spot(l, v);
+      if (ok) {
+        a.copy(v).project(camera); b.copy(v).setY(v.y + l.h).project(camera);
+        ok = a.z > -1 && a.z < 1 && Math.abs(a.x) < 1 && Math.abs(a.y) < 1;
+      }
+      const pill = () => { e.pill.style.visibility = e.out ? 'hidden' : ''; e.line.style.display = e.out ? 'none' : ''; };
+      e.pill.style.display = e.line.style.display = e.dot.style.display = ok ? '' : 'none';
       if (!ok) return;
       const ax = (a.x + 1) / 2 * w, ay = (1 - a.y) / 2 * h; let bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
       // keep a readable stalk however far away the camera is
-      const len = Math.hypot(bx - ax, by - ay); if (len < 30) { bx = ax; by = ay - 30; }
+      if (Math.hypot(bx - ax, by - ay) < 26) { bx = ax; by = ay - 26; }
       // a label near the camera would fly off the screen: keep the pill in view
-      bx = Math.min(w - 50, Math.max(50, bx)); by = Math.min(h - 12, Math.max(96, by));
+      const pw = (e.w ||= e.pill.offsetWidth), ph = 26;
+      bx = Math.min(w - pw / 2 - 8, Math.max(pw / 2 + 8, bx)); by = Math.min(h - foot, Math.max(top, by));
+      // Where pills would overlap, lift this one clear; if there is no room, leave just its dot until the view opens up
+      const gap = e.out ? 10 : 4;
+      const hits = y => taken.some(t => Math.abs(t.x - bx) < (t.w + pw) / 2 + gap && Math.abs(t.y - y) < ph + gap);
+      let y = by, tries = small ? 2 : 3; while (hits(y) && tries--) y -= ph + 6;
+      e.out = l !== active && (y < top || hits(y));
+      if (!e.out) { by = y; taken.push({x: bx, y: by, w: pw}); }
+      pill();
       e.pill.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px) translate(-50%,-100%)`;
       e.line.setAttribute('x1', ax); e.line.setAttribute('y1', ay); e.line.setAttribute('x2', bx); e.line.setAttribute('y2', by);
       e.dot.setAttribute('cx', ax); e.dot.setAttribute('cy', ay);
       e.pill.classList.toggle('sel', l === active);
     });
-    requestAnimationFrame(place);
   }
+  const remeasure = () => els.forEach(e => { e.w = 0; });
+  phone.addEventListener('change', remeasure); document.fonts?.ready.then(remeasure);
 
   // ---- picking a point on the model ----
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -62,32 +145,41 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, defaults = [
     const r = canvas.getBoundingClientRect(); ptr.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ptr, camera);
     const hit = ray.intersectObjects(scene.children, true).find(i => i.object.isMesh && i.object.visible && !isHelper(i.object) && i.object.material && !i.object.material.isShaderMaterial);
-    return hit ? hit.point : null;
+    if (!hit) return null;
+    let o = hit.object; while (o && !objects.includes(o)) o = o.parent;
+    return {p: hit.point, o};
+  }
+  const offset = (o, p) => p.clone().sub(o.position).applyQuaternion(o.quaternion.clone().invert()).toArray();
+  function point(l, {p, o}) {
+    if (l.f) { const t = l.f.kinds && target(l); l.off = t ? offset(t, p) : p.toArray(); return; }
+    delete l.kind; delete l.off; l.o = null; l.x = p.x; l.y = p.y; l.z = p.z;
+    // your own .glb models aren't saved with the layout, so a label on one stays where it is
+    if (o && o.userData.kind !== 'custom') { l.kind = o.userData.kind; l.off = offset(o, p); l.o = o; l.x = o.position.x; l.y = o.position.y; l.z = o.position.z; }
   }
   let down = null;
   host.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; }, true);
   host.addEventListener('pointerup', e => {
     if (!placing || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    const p = pick(e); if (!p) return;
+    const hit = pick(e); if (!hit) return;
     e.stopPropagation();
-    let l = placing;
-    if (l === 'new') { l = {id: uid++, text: 'New label', x: 0, y: 0, z: 0, h: 2.2}; list.push(l); }
-    l.x = p.x; l.y = p.y; l.z = p.z; setPlacing(null); build(); save(); edit(l, l.text === 'New label');
+    let l = placing; const fresh = l === 'new';
+    if (fresh) { l = {text: 'New label', x: 0, y: 0, z: 0, h: 2.2}; list.push(l); }
+    point(l, hit); setPlacing(null); build(); save(); edit(l, fresh);
   }, true);
-  function setPlacing(v) {
-    placing = v; document.body.classList.toggle('lab-placing', !!v);
-    $('labhint').hidden = !v; if (v) { show = true; closeEdit(false); }
+  function setPlacing(t) {
+    placing = t; document.body.classList.toggle('lab-placing', !!t);
+    $('labhint').hidden = !t; if (t) { show = true; closeEdit(false); }
   }
 
   // ---- edit bar ----
   const bar = $('labedit'), input = $('labtext');
   function edit(l, focus) { active = l; bar.hidden = false; input.value = l.text; if (focus) { input.focus(); input.select(); } }
-  function closeEdit(keep) { if (active && !active.text.trim()) active.text = 'Label'; active = null; bar.hidden = true; if (keep !== false) { build(); save(); } }
-  input.addEventListener('input', () => { if (!active) return; active.text = input.value.slice(0, 60); els.get(active).pill.textContent = active.text || ' '; save(); });
+  function closeEdit(keep) { if (active && !active.text.trim()) active.text = active.f ? active.f.text : 'Label'; active = null; bar.hidden = true; if (keep !== false) { build(); save(); } }
+  input.addEventListener('input', () => { if (!active) return; active.text = input.value.slice(0, 60); const e = els.get(active); if (e) { write(e.pill, active); e.w = 0; } save(); });
   input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') closeEdit(); });
   $('labdone').addEventListener('click', () => closeEdit());
   $('labmove').addEventListener('click', () => { if (active) setPlacing(active); });
-  $('labdel').addEventListener('click', () => { if (!active) return; list.splice(list.indexOf(active), 1); active = null; bar.hidden = true; build(); save(); });
+  $('labdel').addEventListener('click', () => { if (!active) return; if (active.f) active.gone = true; else list.splice(list.indexOf(active), 1); active = null; bar.hidden = true; build(); save(); });
   $('labup').addEventListener('click', () => { if (active) { active.h = Math.min(30, active.h + .5); save(); } });
   $('labdown').addEventListener('click', () => { if (active) { active.h = Math.max(.3, active.h - .5); save(); } });
   $('labcancel').addEventListener('click', () => setPlacing(null));
@@ -96,14 +188,16 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, defaults = [
   // ---- menu ----
   function syncUi() {
     layer.classList.toggle('off', !show);
-    const t = $('labtoggle'); if (t) t.lastChild.textContent = show ? 'Hide labels' : 'Show labels';
+    $('labtoggle').lastChild.textContent = show ? 'Hide labels' : 'Show labels';
+    $('labback').style.display = list.some(l => l.gone) ? '' : 'none';
   }
   $('labadd').addEventListener('click', () => { setPlacing('new'); syncUi(); save(); });
   $('labtoggle').addEventListener('click', () => { show = !show; if (!show) closeEdit(false); syncUi(); save(); });
+  $('labback').addEventListener('click', () => { list.forEach(l => { l.gone = false; }); show = true; build(); save(); });
 
   list = load(); build(); requestAnimationFrame(place);
   return {
     get: () => plain(),
-    set: a => { list = clean(a); active = null; bar.hidden = true; show = true; build(); save(); }
+    set: a => { list = read(a); active = null; bar.hidden = true; show = true; build(); save(); }
   };
 }
