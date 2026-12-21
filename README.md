@@ -71,6 +71,16 @@ screens in the layout. Everything is in `noise/`:
   solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
 
+## Finances
+
+**Finances** (beside Road noise) shows what each phase could make for Avon Wildlife Trust, in a cautious, a middle and a
+strong case, with sliders for the assumptions. Everything is in `finance/`:
+
+- `model.js`: the sums, with each case's starting figures in `CASES` and the setup items in `SETUP`.
+- `finance.js`, `finance.css`: the button and panel. `INPUTS` holds each slider's range, its note and its source.
+
+`node tools/finance/check.mjs` tests the sums and prints every case. The site is public, so don't put private quotes in here.
+
 ## Labels
 
 Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Each shows as a faint dot whose label fades in when the mouse is near, or when it is tapped on a phone. "Show all labels" in the "…" menu keeps them all up for presenting. Inside the shed, only labels in the room or in view through the doorway show, and labels keep clear of the buttons. With all labels up, labels without room stay as dots.
