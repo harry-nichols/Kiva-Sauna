@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=10">
+<link rel="stylesheet" href="ui.css?v=11">
 <link rel="stylesheet" href="noise/noise.css?v=3">
 </head>
 <body>
@@ -80,6 +80,7 @@
  <hr>
  <button id="labadd"><svg><use href="#i-tag"/></svg>Add a label</button>
  <button id="labtoggle"><svg><use href="#i-eye"/></svg>Hide labels</button>
+ <button id="laball" title="Keep every label up, for presenting"><svg><use href="#i-eye"/></svg>Show all labels</button>
  <button id="labback" style="display:none" title="Bring back the site labels you deleted"><svg><use href="#i-tag"/></svg>Bring back site labels</button>
 </div>
 
@@ -130,7 +131,7 @@
 <div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
 <button id="resetview" class="glass" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
 <div id="attr"></div>
-<div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there.</div>
+<div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there. The white dots are labels: point at one, or tap it on a phone.</div>
 
 <dialog id="dlg">
  <h2 id="dlgT">Layout</h2>
@@ -147,7 +148,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=3';
+import {initLabels} from './labels.js?v=4';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -394,7 +395,7 @@ $('libtoggle').onclick=()=>$('lib').classList.toggle('open');
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null,lastTap=0;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointerup',e=>{
- if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||tc.dragging)return;
+ if(e.labelTap||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6||tc.dragging)return;
  const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  ray.setFromCamera(ptr,camera);
  const hit=ray.intersectObjects(objects,true)[0];
@@ -657,7 +658,7 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
  const GATE=[-67.03,7.34];// gate_portway in models/site/layout.json
  const p=toiletDoor.localToWorld(new THREE.Vector3(0,2.1,.05));
  window.kivaLabels=initLabels({THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),objects,getPhase:()=>phase,features:[
-  // Built-in labels, most important first: where there isn't room for all of them, the ones lower down shrink to a dot.
+  // Built-in labels, most important first: with "Show all labels" on, the ones lower down shrink to a dot where there isn't room.
   // To label something new, add a line. With `kinds` (names from the Add library) the label follows that object and shows
   // only in phases that have one; otherwise give a spot, and `phases` if it shouldn't be in every view. up = dot height in metres.
   {key:'toilet',text:'Toilet',x:p.x,y:p.y,z:p.z,h:1.6},
