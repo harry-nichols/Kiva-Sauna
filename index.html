@@ -232,9 +232,9 @@
 <script src="guide/guide.js?v=11"></script>
 <script src="where/where.js?v=3"></script>
 <script src="config.js?v=4"></script>
-<script type="module">import('./plan/plan.js?v=20').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=55').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
-<script type="module">import('./features/panel.js?v=22').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
+<script type="module">import('./plan/plan.js?v=21').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=56').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./features/panel.js?v=23').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
@@ -252,7 +252,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {openShed} from './models/site/shed-inside.js?v=10';
 import {solarRoof} from './models/site/solar.js?v=1';
 import {registerScreens} from './noise/screens.js?v=28';
-import * as features from './features/features.js?v=22';
+import * as features from './features/features.js?v=23';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -307,7 +307,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  let noise=null;
  import('./sound/sound.js?v=1').then(m=>m.initSound({camera,objects,day,heightAt,shed:SHED,shedAngle:site.rotation.y,noise:()=>noise,roofOn:()=>!$('inside').classList.contains('on')})).catch(e=>console.warn('Sound did not load',e));
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=12').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=13').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
  // Wildlife heatmap, stop lines, key areas and panel
  import('./claim/claim.js?v=1').then(m=>m.initClaim({THREE,scene,objects,heightAt,inside:insideSite,wake})).then(c=>{claim=c;window.kivaClaim=c;info();$('growbtn').onclick=()=>{c.show(!c.on);$('growbtn').classList.toggle('on',c.on);$('growbtn').setAttribute('aria-pressed',c.on)}}).catch(e=>console.warn('The map of existing trees did not load',e));
  import('./wildlife/wildlife.js?v=3').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
@@ -1042,7 +1042,7 @@ import('./photo/photo.js?v=21').then(m=>m.initPhoto({getLayout:()=>objects.filte
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
-import('./tour/tour.js?v=26').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
+import('./tour/tour.js?v=27').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
