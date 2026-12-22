@@ -190,7 +190,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #sel .seg button{flex:1 1 0;height:42px;padding:0 6px}
  .acts{margin:0}.acts button{flex:1 1 0;height:42px;padding:0 6px}
 
- #attr{bottom:auto;top:calc(var(--st) + var(--gap) + var(--bar) + 6px);max-width:72vw;font-size:10px}
+ #attr{bottom:auto;top:calc(var(--st) + var(--gap) + var(--bar) + 112px);max-width:72vw;font-size:10px}
  #note{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:none;text-align:center}
  #note .keys{display:none}
  dialog{padding:22px 18px 18px;border-radius:24px}
@@ -238,7 +238,6 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 #resetview[hidden]{display:none}
 @media(max-width:720px){
  #resetview{top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px;padding:0 16px 0 12px}
- #resetview:not([hidden])~#attr{top:calc(var(--st) + var(--gap) + var(--bar) + 58px)}
 }
 @media(hover:none){#labels circle{opacity:.8}}
 
