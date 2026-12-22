@@ -1,0 +1,42 @@
+/* Wildlife button, panel and numbered pins. Uses the colours and glass style from ui.css. */
+#wildbtn{position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 383px);top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 20px 0 16px;font:600 14px/1 var(--sans)}
+#wildbtn.on{background:var(--on)}
+#wild{position:fixed;z-index:3;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);width:332px;max-height:calc(100dvh - var(--st) - var(--sb) - var(--bar) - var(--gap)*2 - 10px);overflow:auto;border-radius:24px;padding:14px 16px;overscroll-behavior:contain;background:light-dark(rgba(250,249,246,.93),rgba(22,24,26,.92))}
+#wild[hidden]{display:none}
+#wild h2{font:400 24px/1.1 var(--serif)}
+#wild h3{font:600 13px/1.3 var(--sans);margin:14px 0 4px}
+#wild p{font-size:13px;line-height:1.45;margin:4px 0 10px}
+.whead{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
+.wscale{display:flex;gap:2px;height:10px}
+.wscale i{flex:1;border-radius:2px}
+.wticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:5px}
+/* One line per area; it opens to say what lives there and how to look after it */
+#wlist{list-style:none;margin:12px 0 0;padding:0}
+#wlist li{border-top:1px solid var(--line)}
+#wild #wlist button{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;width:100%;height:auto;min-height:44px;padding:6px 0;border-radius:8px;text-align:left;white-space:normal;font:500 13.5px/1.3 var(--sans);background:none;color:var(--ink)}
+.wnum{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#561c80;color:#fff;font:600 12px/1 var(--sans);font-variant-numeric:tabular-nums}
+.wfrom{font-size:11.5px;font-weight:400;color:var(--mute)}
+#wlist div{padding:0 0 10px 34px;font-size:12.5px;line-height:1.45}
+#wlist div[hidden]{display:none}
+#wlist div p{font-size:12.5px;margin:0 0 6px}
+#wlist b{font-weight:600}
+#wild ul.wrec{margin:0;padding-left:16px;font-size:12.5px;line-height:1.45}
+#wild .wrec li+li{margin-top:4px}
+#wild details{margin-top:12px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}
+#wild summary{cursor:pointer;padding:6px 0}
+#wild details p{font-size:12.5px}
+#wild a{color:inherit;text-underline-offset:3px}
+/* Pins stand over the map and open their area in the panel */
+#wpins{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#wpins[hidden]{display:none}
+#wpins button{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;display:grid;place-items:center;background:none;border-radius:50%;pointer-events:auto;transition:none}
+#wpins .wnum{width:28px;height:28px;border:2px solid #fff;font-size:13px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+#wpins button.lit .wnum{background:var(--acc);transform:scale(1.2)}
+.wild-open #note{visibility:hidden}
+@media(max-width:720px){
+ #wildbtn{left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 60px);height:44px;padding:0 16px 0 13px}
+ #wild{left:calc(var(--sl) + var(--gap));width:auto;top:auto;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-height:44dvh}
+ #wild h2{font-size:21px}
+ /* A selected object's bar takes the panel's place until it is deselected */
+ body:has(#sel[style*="block"]) #wild{display:none}
+}

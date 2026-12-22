@@ -110,6 +110,19 @@ screens in the layout. Everything is in `noise/`:
   solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
 
+## Wildlife
+
+**Wildlife** (beside Finances) lays a heatmap over the ground showing how much each spot matters to wildlife, with numbered key areas. It is a
+guide to habitat, not a survey. Everything is in `wildlife/`:
+
+- `map.json`: the scores on a 2 m grid and the outlines of the key areas, made by `tools/wildlife/make-map.py`. Its header lists the sources:
+  Natural England's Priority Habitats Inventory and Environment Agency LiDAR (Open Government Licence v3.0), and one pond from OpenStreetMap
+  (© OpenStreetMap contributors, ODbL). How much each habitat counts is a judgement, set in `score()`.
+- `wildlife.js`, `wildlife.css`: the button, heatmap, pins and panel. The words for each area are in `AREAS`. A solid outline follows a
+  published map; a dashed one is our judgement. With the 3D map on, the sheet outside the boundary is laid over the map's own surface.
+
+The site is public. Never add badger setts, bat roosts, nests or the places of rare species.
+
 ## Finances
 
 **Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
