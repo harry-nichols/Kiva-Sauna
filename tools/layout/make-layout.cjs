@@ -77,6 +77,12 @@ const food=[W('coffee_truck',-10.6,-10.4),W('taco_trailer',-4.9,-10.6),W('menu_b
 // Double willow wall packed with soil, against the Portway noise: two flowing curves with one covered way in between them. The line is in willow-wall.cjs
 const WILLOW=require('./willow-wall.cjs'),wall=WILLOW.pieces();
 const signA=['sign',-22.5,-13.5,-2.36];
+// The Vision's way in on foot, SITE metres: from the paving at the top of the car park steps, along the outside of the willow wall and round its end into the
+// yard. Harry, 22 Dec 2026: "make a more defined path round the barrier, and put a logoed sign up on the wall to show its the entrance". Woodchip, 1.6 m wide,
+// between logs laid on the ground, so nothing is dug. The sign hangs on the wall facing the top of the steps, its arrow pointing along the path.
+const ENTRY=[[-16.1,-12.8],[-15,-13.15],[-13.4,-13.6],[-11.8,-13.65],[-10.2,-13.35],[-9.4,-12.4],[-9.5,-11.15]],ENTRY_HALF=.8;
+const beyond=(line,d)=>line.map(([x,z],i)=>{const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],q=Math.hypot(b[0]-a[0],b[1]-a[1]);return[x-d*(b[1]-a[1])/q,z+d*(b[0]-a[0])/q]});   // the line moved d metres to its right
+const wallSign=['wall_sign',-15.55,-11.68,-2.52];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
 const C=[-1.65,9.2],RR=1.8;
 const fire=[W('firepit',...C),...[1.55,2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)),W('log_stack',-4.6,7.5,H)].map(o=>o[0]==='chair'?['reserve_log',...o.slice(1)]:o);   // Pop-up: a named log from a different Trust reserve at each seat
@@ -124,7 +130,7 @@ const session=[
 const arriving=[
  ['person_lite',-58.5,-62,0],['person_lite',-57.6,-52.5,.2],['person_lite',-58.6,-51.8,0],['person_lite',-55,-41,.5],['person_lite',-48.5,-28.5,H],['person_lite',-47.4,-27.6,H],
  ['person_lite',-41,-28,H],['person_lite',-36.5,-27.6,H],['person_lite',-35.6,-28.6,H],['person_lite',-29.5,-26.5,H-.3],['person_lite',-24.3,-25.3,H-.4],
- ['person_lite',-22.3,-22.0,.2],['person_lite',-21.6,-22.9,-.2],['person_lite',-16.4,-13.2,.5],
+ ['person_lite',-22.3,-22.0,.2],['person_lite',-21.6,-22.9,-.2],['person_lite',-14.1,-13.5,H],
  Q(-12.9,-15.1,H),Q(-10.2,-14.9,H),Q(-7.7,-13.0,.6),Q(-7.8,-9.4,0),Q(-11.9,-.5,PI-.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
 // The community hub (Harry, 22 Dec 2026: "more ambitious", Trust things to see and do, enough light). What the Pop-up's volunteers and schools built carries
 // over: reserve map, bug hotel, log seats, hedgehog and bird homes. New: the discovery wall with the nest box camera under the veranda; a five-post
@@ -150,7 +156,7 @@ const popFire=fire.map(o=>o[0]==='log_stack'?W('log_stack',4.605,11.044,-.028):o
 const p1=[tubs[0],tubs[1],...saunas,buckets[0],...popFire,signA,...bikes,...only('reserve_board','bug_hotel'),...wound,...sheets,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
- signA,['sign',-62,-100,PI],...cars2,...people2,...interior2];
+ signA,['sign',-62,-100,PI],wallSign,...cars2,...people2,...interior2];
 // ---------- Growth, between the Pop-up and the Vision (Harry, 22 Dec 2026): "based off the vision, but with temporary elements that have naturally been
 // acquired, and where some of the work to make the site nice to be at have been done". It is what a summer of volunteer days can have ready for October 2027:
 // the Pop-up's kit kept in use, second-hand and home-made things, and the first of the Vision's features where the Vision has them, so nothing is moved later.
@@ -204,7 +210,11 @@ const paths2=[ribbon([[.2,8.4],[.9,10.5],[1.3,13],[1.4,15.2]],1.0),blob(1.5,10.8
 const chip2=[strip,blob(...C2,2.7,1),...paths2];
 // Growth: the Pop-up's arrival corner and gate path topped up, and in front of the veranda the Vision's rounded shapes, so the rest can green over
 const chipG=[strip,blob(...C,2.7,1),ribbon([[.2,8.4],[1.0,11]],1.0),blob(1.5,10.8,1.4,1),arrival,pathChip];
-const chip={phase1:[wide,arrival,pathChip],growth:chipG,phase2:chip2};
+// The Vision's entrance path. It is kept apart from chip2, which the planting is set out round
+const entry=WILLOW.curve(ENTRY),entryChip=[...beyond(entry,ENTRY_HALF),...beyond(entry,-ENTRY_HALF).reverse()].filter((_,i)=>i%8===0).map(p=>toLocal(...p));
+// The logs along both sides, end to end, as lines of SITE points. They stop where the path reaches the tarmac of the yard
+const LOGS={phase2:[[1,-15.1],[-1,-15.7]].map(([side,from])=>WILLOW.steps(beyond(entry,side*(ENTRY_HALF+.1)).filter(([x,z])=>x>from&&!(x>-11.5&&z>-11.3)),1.2).map(p=>p.map(v=>+v.toFixed(2))))};
+const chip={phase1:[wide,arrival,pathChip],growth:chipG,phase2:[...chip2,entryChip]};
 const rings=p=>typeof p[0][0]==='number'?[p]:p;
 const toPath=(x,z,way=GATE)=>Math.min(...way.slice(1).map(([c,e],i)=>{const [a,b]=way[i],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));return Math.hypot(x-a-t*(c-a),z-b-t*(e-b))}));
 // Harry, 21 Dec: nothing east of the old plunge tubs, it is bramble. Outside the toilet door only a 1.8 m strip is clear.
@@ -243,7 +253,7 @@ const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BO
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
 const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
 // the Vision's visitors walk round the end of the willow wall instead of straight along the mapped path
-function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','festoon_post','festoon_rail','wall_canvas','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
+function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','festoon_post','festoon_rail','wall_canvas','wall_sign','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
@@ -257,6 +267,7 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
  items.forEach(it=>{if(!it.P)return;const M=it.P.flatMap((p,i)=>{const q=it.P[(i+1)%4];return[p,[(p[0]+q[0])/2,(p[1]+q[1])/2]]}).concat([it.o.slice(1,3)]);
   if(!['tree','festoon_bay','festoon_post','festoon_rail','deck','earthcurve'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
   if(!['person','person_seated','person_lite','person_seated_lite','boardwalk','deck','festoon_bay','willow_arch'].includes(it.k)&&M.some(p=>toPath(...p,way)<.75))out.push(`on the gate path: ${tag(it)}`)});
+ if(name==='phase2')for(const s2 of solids)if(!PPL.has(s2.k)&&WILLOW.steps(entry,.25).some(([x,z])=>sat(s2.P,sq(x,z,ENTRY_HALF-.1))))out.push(`on the entrance path: ${tag(s2)}`);
  for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&!PPL.has(s2.k)){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
   if(!PLAT.has(s2.k))posts.forEach(p=>{if(sat(s2.P,p))out.push(`hits a canopy post: ${tag(s2)}`)});
@@ -280,9 +291,9 @@ const wild=(L,chipL,clear,place)=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147
   if(lx>LIMIT(lx,lz)-.4||near(x,z,way,1.5)||near(x,z,out.map(o=>o.slice(1)),.95)||chips.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45))||keep.some(p=>inPoly([x,z],p))||solid.some(p=>sat(p,q))||(BOUND&&!inPoly([x,z],BOUND)))return;
   out.push([kind,+x.toFixed(2),+z.toFixed(2),+(rnd()*6.28).toFixed(2)])};
  place(tryAt,rnd,pick,chips);
- // The car park steps and the way on from them round the end of the wall. Taken out last, so the rest of the planting stays as it was
- const UP=WILLOW.steps([[-21.8,-21],[-21.3,-18],[-20.6,-15.8],[-17.4,-15.4],[-15.9,-12.8],[-13.9,-13.6],[-11.5,-13.9],[-9.3,-13.2]],.5);
- return out.filter(([,x,z])=>!near(x,z,UP,1))};
+ // The car park steps, the way on from them round the end of the wall, and the sign, which a bush would grow over from either side of the wall. Taken out last, so the rest of the planting stays as it was
+ const UP=WILLOW.steps([[-21.8,-21],[-21.3,-18],[-20.6,-15.8],[-17.4,-15.4],...ENTRY],.5);
+ return out.filter(([,x,z])=>!near(x,z,UP,1.2)&&!near(x,z,[wallSign.slice(1)],1.6))};
 const wild2=wild(p2,chip2,[boxL(-4,10.4,-.6,12),boxL(3.6,5.6,8.6,9.2)],(tryAt,rnd,pick,chips)=>{
  // both sides of the wall, taller on the outside
  for(const pts of Object.values(WILLOW.RUNS)){const l=WILLOW.steps(WILLOW.curve(pts),1.5);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b),nx=-(z-b)/d,nz=(x-a)/d;
@@ -313,5 +324,6 @@ p2.push(...wild2);pG.push(...wildG);
 fs.writeFileSync(path.join(__dirname,'defaults.txt'),' phase1:'+JSON.stringify(p1)+',\n growth:'+JSON.stringify(pG)+',\n phase2:'+JSON.stringify(p2));
 fs.writeFileSync(path.join(__dirname,'extras.txt'),JSON.stringify(EXTRAS));
 fs.writeFileSync(path.join(__dirname,'chip.txt'),JSON.stringify({phase1:cw(chip.phase1),growth:cw(chip.growth),phase2:cw(chip.phase2)}));
+fs.writeFileSync(path.join(__dirname,'logs.txt'),JSON.stringify(LOGS));
 if(process.env.DUMP)fs.writeFileSync(process.env.DUMP,JSON.stringify(p2.filter(o=>SZ[o[0]]).map(o=>({k:o[0],p:rect(o).map(p=>toLocal(...p))}))));
 process.exitCode=bad?1:0;

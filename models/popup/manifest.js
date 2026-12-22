@@ -1357,6 +1357,22 @@ export const POPUP_MODELS = [
   "kb": 26.8
  },
  {
+  "key": "wall_sign",
+  "file": "wall_sign.glb",
+  "n": "Entrance sign for a wall",
+  "s": "1 × 1.3 m",
+  "size": [
+   0.99,
+   1.3,
+   0.1
+  ],
+  "spec": "Painted board with the Sama logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.",
+  "facing": "Lettered face looks +Z, with the wall behind it at -Z. Origin: ground, at the wall.",
+  "replaces": null,
+  "tris": 278,
+  "kb": 40.1
+ },
+ {
   "key": "bucket_shower",
   "file": "bucket_shower.glb",
   "n": "Bucket shower with a pull cord",

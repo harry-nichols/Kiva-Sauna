@@ -6,7 +6,7 @@
 // drop the oldest. Raise the ?v= for this file in index.html, and PICS when pictures change.
 // The realistic pictures (Gallery) are left out on purpose: only Harry's account can ask for them.
 (() => {
-  const $ = id => document.getElementById(id), KEY = 'sauna-site-guide-v1', PICS = 1;
+  const $ = id => document.getElementById(id), KEY = 'sauna-site-guide-v1', PICS = 2;
 
   // [picture, title, words, where to find it as [icon, name of the button]]. `alt` text is the title, as the words beside each picture describe it
   const GUIDE = [
@@ -18,7 +18,7 @@
       ['sound', 'Hear the site', 'Listen to the road, birds, fire and people from wherever you are. Zoom in to get closer to them.', ['sound', 'Sound']]
     ]],
     ['plans', 'Plans and money', [
-      ['plan', 'See how it gets built', 'Each step from today to the Vision, split into projects that volunteers, Scouts and community groups could take on, with hours, materials, costs and dates.', ['plan', 'Transformation plan']],
+      ['plan', 'See how it gets built', 'What has to be done before each phase can open: a numbered list of projects for volunteers, Scouts and community groups, with hours, materials, costs and dates.', ['plan', 'Transformation plan']],
       ['finance', 'See what it could raise', 'What each phase could make for Avon Wildlife Trust, and what it costs to run. Move the sliders to try other numbers. All figures are estimates.', ['money', 'Finances']]
     ]],
     ['layers', 'Look closer', [
@@ -36,7 +36,7 @@
   ];
   // [picture, title, words, date]
   const NEW = [
-    ['plan', 'Transformation plan', 'The work from today to the Vision, as projects for the community, Scouts and volunteers.', '22 December'],
+    ['plan', 'Transformation plan', 'The work from today to the Vision, as a simple list of projects in order.', '22 December'],
     ['growth', 'Phase 2, Growth', 'A new stage between the Pop-up and the Vision, built over the summer with donated and second-hand things.', '22 December'],
     ['popup', 'A simpler Pop-up', 'Back to basics: a bucket shower with a pull cord, a stack of logs, string lights, and saunas that face the path.', '22 December'],
     ['features', 'Features list', 'Switch any part of a phase on or off and see what it does to the costs.', '22 December'],
