@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="photo/photo.css?v=4">
 <link rel="stylesheet" href="tour/tour.css?v=1">
 <link rel="stylesheet" href="wildlife/wildlife.css?v=1">
+<link rel="stylesheet" href="gallery/gallery.css?v=1">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -36,6 +37,7 @@
  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.8l4.4 4.4M20.4 9.8L16 14.2"/></symbol>
  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2.5h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></symbol>
+ <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-4 3.5 2.5L16 12l4.5 4"/></symbol>
  <symbol id="i-money" viewBox="0 0 24 24"><path d="M5 20V13M10 20V9M15 20v-5M20 20V5"/></symbol>
  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5.5 18.5C4 9.5 10 4.5 19.5 4.5c.5 9.5-4.5 15.5-14 14zM4 20.5L14 10"/></symbol>
  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.3a1.5 1.5 0 0 1 1.1.45l6.6 6.6a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0l-6.65-6.6A1.5 1.5 0 0 1 4 11.8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
@@ -189,7 +191,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=13';
+import {initLabels} from './labels.js?v=14';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -858,9 +860,9 @@ window.kivaDebug={day,objects,orbit,scene,camera,renderer,get tiles(){return til
  let h=NaN;try{h=parseFloat(localStorage.getItem(TK))}catch(e){}setTime(h>=5&&h<=22?h:14,false)}
 
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
-import('./photo/photo.js?v=5').then(m=>m.initPhoto({THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
+import('./photo/photo.js?v=6').then(m=>m.initPhoto({getLayout:snap,THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
  isCutaway:()=>!roofG.visible,insideShed:()=>{const v=shed.worldToLocal(camera.position.clone());return roofG.visible&&Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave},
- hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife')],show:()=>[plainOutside]})).catch(e=>console.warn('Photo view did not load',e));
+ hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife')],show:()=>[plainOutside]})).then(()=>import('./gallery/gallery.js?v=1')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
 
 /* ---- Guided tours of the Pop-up and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;

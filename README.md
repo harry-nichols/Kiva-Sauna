@@ -177,6 +177,17 @@ Google's terms do not allow its 3D map to be stored or read by a machine, so the
 `node tools/photo/check.cjs <folder with node_modules/three> <output folder> [desk|phone]` tests this with a pink stand-in for the map.
 AI results are artist's impressions and should be labelled as such.
 
+## Render gallery
+
+In the Photo view box, **Make a realistic picture** sends the camera, layout and time of day to Blender, and the picture appears under
+**Gallery** when it is made. It needs a login (`login.js`); each person sees only their own pictures, can ask for 5 a day (Harry 20) and keep 24.
+
+- `gallery/`: the button, the gallery and sending a request. A request is one document in Firestore, `renders/{id}`; the finished JPEG goes in `parts` under it, because Firebase's file storage needs a paid plan.
+- `tools/cloud/firestore.rules`: who may do what, and the daily limit. Harry has to publish these by hand when they change.
+- `tools/render/worker.py`: the helper. It runs on a computer of Harry's, looks for requests, renders and puts the pictures back. While it is off, requests wait. GitHub's own machines may not be used for this: their terms rule out running them as part of an app.
+- `tools/render/setup-mac.sh`: sets the helper up on a Mac. Steps are in `tools/render/README.md`.
+- Test: `tools/render/test.cjs`, from the button to the finished picture.
+
 ## Labels
 
 Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Each shows as a faint dot whose label fades in when the mouse is near, or when it is tapped on a phone. "Show all labels" in the "…" menu keeps them all up for presenting. Inside the shed, only labels in the room or in view through the doorway show, and labels keep clear of the buttons. With all labels up, labels without room stay as dots.
