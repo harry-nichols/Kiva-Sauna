@@ -312,7 +312,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=21').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=22').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */

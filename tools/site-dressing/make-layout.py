@@ -164,13 +164,9 @@ for k, z in enumerate([-115, -112, -110.2, -103.5, -100, -96, -88, -79, -70, -61
 # boulders where the pad meets the Portway, to stop vehicles
 for z in [-26, -18, -10, -2, 6, 12]:
     put('boulder_01', -64.6 + (z + 30) * 0.085, z, rnd.uniform(0, 6.28), rnd.uniform(.7, .95))
-# Portway lighting columns on the verge, about 35 m apart, arm over the road (west)
-for z in [-120, -85, -50, -15, 20, 55, 90]:
-    xe = -77 + (z + 125) * (5 / 65) if z < -60 else (-72 + (z + 60) * 0.1 if z < 0 else -66 + z * 0.2)
-    put('lamp_column', xe + 0.6, z, math.pi)
-# the two shorter lamp posts on the hardstanding (photos), drawn with the same column at about 6.5 m
+# the one lamp post on the hardstanding (photos e1ca6a33 and 7dfdab86), drawn at about 6.5 m. Seven others were guesses and were taken
+# out on 22 Dec 2026: no photo or LiDAR survey shows a post where they stood. Real Portway columns exist, but their spots aren't known.
 put('lamp_column', -48.9, -35.4, math.pi / 2, 0.65)  # end of the mural, at the corner of the T
-put('lamp_column', -30, -23, -math.pi / 2, 0.65)
 # painted mural hoarding along the east side of the parking strip (photo looking north up the strip)
 for k in range(4):
     put('mural_wall', -48.9 - (3 - k) * .3, -62 + k * 7.25, math.pi / 2)
