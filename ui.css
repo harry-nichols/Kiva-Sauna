@@ -241,7 +241,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 /* The row of buttons under the top bar: Road noise, Finances, Photo view, Reset view and any added later. It is always one row. To add a button, put it in
    #quick in index.html with class glass, an icon and a span; it needs no position of its own. fitRow in ui.js sets data-fit to the first size that fits:
    0 full size, 1 and 2 smaller, 3 icon above the label, 4 icons only. --aside is the room a panel open on the right takes on wide screens. */
-body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}
+body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.wild-open{--aside:342px}
 #quick{--fs:14px;--ic:18px;--pad:16px;position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 102px);right:calc(var(--sr) + var(--gap) + var(--aside));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);display:flex;gap:8px;pointer-events:none}
 #quick>button{flex:none;pointer-events:auto;height:100%;padding:0 calc(var(--pad) + 2px) 0 var(--pad);font:600 var(--fs)/1 var(--sans);white-space:nowrap}
 #quick>button>svg{width:var(--ic);height:var(--ic);flex:none}

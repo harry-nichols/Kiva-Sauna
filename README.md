@@ -118,6 +118,21 @@ screens in the layout. Everything is in `noise/`:
   solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
 
+## Wildlife
+
+**Wildlife** (beside Finances) shows two maps of the ground: how much each spot matters to wildlife, and where building should stop. It has
+numbered key areas, checks whether the layout on screen stands on stop ground, and lists what the project could do for the reserve.
+It rests on published surveys and sightings, but it is not an ecologist's survey. Everything is in `wildlife/`:
+
+- `map.json`: scores and stop zones on a 2 m grid, and the outlines of the key areas, made by `tools/wildlife/make-map.py`. Its header
+  says what each score rests on and lists the sources: Natural England's Priority Habitats Inventory and Environment Agency LiDAR
+  (Open Government Licence v3.0), and one pond from OpenStreetMap (© OpenStreetMap contributors, ODbL).
+- `wildlife.js`, `wildlife.css`: the maps, pins and panel. The words are in `AREAS` and `HELP`; `ev` says whether an area has records.
+  Many of the sightings are CC BY-NC, so they are described and linked, never copied in here. A solid outline follows a published map; a
+  dashed one is ours. With the 3D map on, the sheet outside the boundary is laid over the map's own surface.
+
+The site is public. Never add badger setts, bat roosts, nests or the places of rare species.
+
 ## Finances
 
 **Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
