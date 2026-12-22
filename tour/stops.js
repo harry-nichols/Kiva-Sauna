@@ -89,7 +89,7 @@ export const TOURS = {
       text: 'Meadow, sedges, dogwood and hazel grow right up to the saunas, and the trees open towards the wooded slopes of the next reserve.'},
     {key: 'plunge', label: 'Cold plunge', title: 'Then the cold', at: {kinds: ['plunge', 'plunge_round'], up: .8}, cam: {from: S(2.3, 1.9, 8.2), to: S(.8, 1.8, 7.6)}, gaze: 'target',
       text: 'Three metal tubs under the veranda. Out of the heat, take a breath, and in you go.'},
-    {key: 'showers', label: 'Showers', title: 'Bucket, cold or hot', at: {kinds: ['bucket_shower'], up: 2.9}, lookUp: -1.6, cam: {from: S(-3.1, 2.1, 5.2), to: S(-3.6, 2.1, 5), fov: 74}, gaze: 'target',
+    {key: 'showers', label: 'Showers', title: 'Bucket, cold or hot', at: {kinds: ['bucket_shower'], up: 2.9}, lookUp: -1.6, cam: {from: S(-2.2, 2.35, 6.7), to: S(-2.5, 2.3, 7), fov: 74}, gaze: 'target',
       text: 'Three ways to rinse off, at the corner by the trees: pull the cord on the pop-up’s bucket, stand under the cold shower, or take the hot one.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {from: S(1.5, 2.5, 11.4), to: S(-.2, 2.3, 12.5)}, gaze: 'target',
       text: 'Everyone ends up here: log seats from other reserves round an open fire, in the middle of it all.'},
