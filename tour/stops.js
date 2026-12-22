@@ -13,8 +13,8 @@
 //   gaze    'target' keeps the stop in view all the way instead of looking where the camera is going
 const S = (x, y, z) => ({shed: [x, y, z]});
 
-// The way in, over the bank between the car park and the yard, then round to the veranda and in by the open doors
-const OVER = [[-31, 5, -22], [-25, 8.5, -16.5]];
+// The way in, up over the bank beside the steps, then round to the veranda and in by the open doors
+const OVER = [[-25.5, 7.5, -16.5]];
 const FRONT = [[-12.5, 2.6, 1.5], S(-6.6, 1.9, 8), S(-4.7, 1.55, 6.2)];
 // In the Vision the willow wall wraps round that corner, so the way in is along under the veranda
 const UNDER = [[-9.6, 2.2, .8], S(-8.4, 2, 5.3), S(-6.4, 1.95, 5.3), S(-4.3, 1.7, 3.5)];
@@ -23,6 +23,8 @@ export const TOURS = {
   phase1: {name: 'Pop-up', blurb: 'From the car park to the fire, as a guest would find it.', stops: [
     {key: 'parking', label: 'Parking', title: 'Arrive', at: {x: -42.7, z: -33, up: 1.7}, cam: {deg: 136, dist: 15, up: 3.4, sweep: 24},
       text: 'Guests drive in by the Portway gate and park on the old tarmac. From here the site is a short walk, tucked behind the trees.'},
+    {key: 'stairs', label: 'Steps to the yard', title: 'Up the steps', at: {x: -18.6, z: -15.5, up: 1.2}, look: {x: -18.4, z: -18, up: 1}, cam: {deg: 292, dist: 10.5, up: 3.4, sweep: 18}, via: [[-31, 5, -24]],
+      text: 'Steps with a green handrail climb from the car park, past the green shipping container, to the yard at the top.'},
     {key: 'shed', label: 'The old shed', title: 'Behind the trees', at: S(0, 3.6, 0), cam: {deg: 286, dist: 24, distTo: 20, up: 8, upTo: 6.5, sweep: 20}, via: OVER,
       text: 'Avon Wildlife Trust’s old timber shed sits in a quiet yard at Bennett’s Patch. The pop-up uses it just as it is, and everything brought in can be taken away again.'},
     {key: 'bikes', label: 'Bike rack', title: 'Or come by bike', at: {kinds: ['bikerack'], up: .9}, cam: {deg: 262, dist: 6.5, up: 2, sweep: 34}, gaze: 'target',
