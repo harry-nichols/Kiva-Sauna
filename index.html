@@ -813,7 +813,8 @@ function placeMap(t){
  const m=enu.multiply(pageToEnu).invert();
  m.decompose(t.group.position,t.group.quaternion,t.group.scale);t.group.updateMatrixWorld(true)}
 // Slower devices ask Google for a coarser map and keep less of it in memory
-function tuneMap(t=tiles){if(!t)return;t.errorTarget=detail.settings.map;if(WEAK){t.lruCache.minBytesSize=80e6;t.lruCache.maxBytesSize=120e6}}
+// Asked again every so often, because the map puts its own setting back when it has loaded
+function tuneMap(t=tiles){if(!t)return;if(t.errorTarget!==detail.settings.map){t.errorTarget=detail.settings.map;wake(300)}if(WEAK){t.lruCache.minBytesSize=80e6;t.lruCache.maxBytesSize=120e6}}
 function setPhotoreal(on){wake(300);photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
 // Our model only ever shows inside the boundary. With the 3D map off, hazy winter woodland (not survey data) fills the outside: see surroundings() below.
 const plainOutside=new THREE.Group();plainOutside.visible=!photoreal;scene.add(plainOutside);
@@ -830,7 +831,7 @@ async function startTiles(token){
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
   ['needs-update','needs-render','tile-visibility-change'].forEach(e=>t.addEventListener(e,()=>wake(300)));tuneMap(t);
-  t.addEventListener('load-model',()=>{mapNews++;wake(300)});
+  ['load-model','tile-visibility-change'].forEach(e=>t.addEventListener(e,()=>{mapNews++;wake(300)}));
   t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.DoubleSide;o.material.toneMapped=false}}));
   t.addEventListener('load-error',()=>{mapNote='Some map tiles did not load. Check the token, or open the website version of this page.';
    // A token pasted into this browser earlier may be out of date: fall back once to the site's own token
@@ -845,7 +846,7 @@ const groundRay=new THREE.Raycaster();
 const roadX=z=>{for(let k=0;k<PORTWAY.length-1;k++){const [x0,z0]=PORTWAY[k],[x1,z1]=PORTWAY[k+1];if(z>=z0&&z<=z1)return x0+(x1-x0)*(z-z0)/(z1-z0)}return null};
 const levelPts=[];for(let z=-110;z<=40;z+=12.5){const x=roadX(z);if(x!==null)[-3.4,3.4].forEach(o=>levelPts.push([x+o,z]))}
 const credit=()=>{$('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')};
-setInterval(()=>{clipOurs(true);if(!tiles||!photoreal)return;credit();if(fixes>20||levelNews===mapNews)return;levelNews=mapNews;
+setInterval(()=>{clipOurs(true);if(!tiles||!photoreal)return;credit();tuneMap();if(fixes>20||levelNews===mapNews)return;levelNews=mapNews;
  const offs=[];for(const [x,z] of levelPts){groundRay.set(new THREE.Vector3(x,300,z),new THREE.Vector3(0,-1,0));const h=groundRay.intersectObject(tiles.group,true)[0];if(h)offs.push(h.point.y-heightAt(x,z))}
  if(offs.length>=8){offs.sort((a,b)=>a-b);const off=offs[offs.length>>1];
   // Until the detailed tiles arrive the rays can hit a coarse globe tile kilometres out; correcting to that would throw the map out of sight

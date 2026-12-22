@@ -15,7 +15,7 @@ export const WEAK = fixed !== null ? fixed >= 2 : memory !== undefined && (memor
 export const LIGHT = COARSE || WEAK;
 
 /* ---- Levels ---- */
-const LEVELS = [{pixels: 1.5, shadow: LIGHT ? 1024 : 2048, map: 16}, {pixels: 1.25, shadow: LIGHT ? 1024 : 2048, map: 24}, {pixels: 1, shadow: 1024, map: 32}, {pixels: .75, shadow: 1024, map: 48}];
+const LEVELS = [{pixels: 1.5, shadow: LIGHT ? 1024 : 2048, map: 20}, {pixels: 1.25, shadow: LIGHT ? 1024 : 2048, map: 28}, {pixels: 1, shadow: 1024, map: 36}, {pixels: .75, shadow: 1024, map: 48}];
 export const detail = {level: fixed ?? (WEAK ? 2 : 0), get settings() { return LEVELS[this.level]; }};
 const told = [];
 export function onDetail(fn) { told.push(fn); fn(detail.level); }
