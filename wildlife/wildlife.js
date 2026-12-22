@@ -203,7 +203,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     return hits / n >= .25; // the map is a 2 m grid, so a corner over the line is not counted
   }
   const insideKnown = o => at(o.position.x, o.position.z) !== undefined;
-  let last = '';
+  let last = null; // null, not '', so an empty layout is checked too
   function check() {
     if (!on || !map || view !== 'stop') return;
     const sig = objects.map(o => [o.userData.kind, o.position.x.toFixed(1), o.position.z.toFixed(1), o.rotation.y.toFixed(2)].join()).join(';'); if (sig === last) return; last = sig;
@@ -217,7 +217,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     view = v; $('wheat').hidden = v !== 'heat'; $('wstop').hidden = v !== 'stop';
     panel.querySelectorAll('[data-v]').forEach(b => { const o = b.dataset.v === v; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
     $('wsum').textContent = v === 'heat' ? 'The darker the ground, the more it matters to wildlife. Tap a number to see what lives there.' : 'Building belongs on the hard ground that is already there.';
-    draw(); last = ''; check();
+    draw(); last = null; check();
   }
 
   async function toggle(want = !on) {
