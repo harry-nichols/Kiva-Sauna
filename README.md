@@ -81,7 +81,7 @@ Every phase shows the site as it is today. Trees and undergrowth now come from `
 (`models/site/`, about 930 KB). They are drawn as instanced meshes in 40 m tiles, and phones draw half of the infill.
 Sources and how things were placed are in `models/CREDITS.md`. To move things, edit
 `tools/site-dressing/make-layout.py` and run `python3 make-layout.py` there; to rebuild the models, run
-`npm install`, then `node make-trees.mjs`, `node make-props.mjs`, `node make-container.mjs` (the green shipping container by the car park stairs) and `bash polyhaven.sh`.
+`npm install`, then `node make-trees.mjs`, `node make-props.mjs`, `node make-container.mjs` (the green shipping container), `node make-stairs.mjs` (the steps to the car park) and `bash polyhaven.sh`.
 
 ## Interface
 

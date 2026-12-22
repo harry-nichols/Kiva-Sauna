@@ -235,7 +235,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=16').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=17').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>{dressed=g;showStairs();return g}).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -504,7 +504,7 @@ function persist(){clearPlants();layouts[phase]=snap();const mine=edited();
  try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts:mine,base}))}catch(e){}dispatchEvent(new Event('kiva-change'))}
 function edited(){const mine={};for(const k in DEFAULTS)if(layouts[k]&&!untouched(k,layouts[k])){mine[k]=layouts[k];base[k]??=stamp(k)}else delete base[k];return mine}
 function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
- (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants();showMural(phase==='phase2');inShed.setPhase(phase);liftRoofs();}
+ (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants();showMural(phase==='phase2');showStairs();inShed.setPhase(phase);liftRoofs();}
 /* ---- Woodchip ground for the pop-up phases, the veranda floor, and clearing: no grass or undergrowth pokes through woodchip or pop-up objects ---- */
 // Woodchip outlines per phase, in site metres (x east, z south): one outline, or a list of outlines that join up where they overlap.
 // Made by tools/layout/make-layout.cjs
@@ -547,9 +547,12 @@ function buildSlab(){slabGroup.children.forEach(m=>m.geometry.dispose());slabGro
 // Hide the small plants (not the trees) that stand on woodchip, on the veranda floor or under any placed object; they come back when the object moves away
 let plantGroup=null;const plantHome=new WeakMap(),pM=new THREE.Matrix4(),pZero=new THREE.Matrix4().makeScale(0,0,0),pBox=new THREE.Box3();
 const RESERVE_VIEW=[[8,-14],[30,-9],[30,29],[9,29],[6,10]];// site metres: east of the shed and saunas, out to the boundary by the railway
+// The steps to the car park and the paving that leads to them (tools/site-dressing/make-stairs.mjs). The Vision's boardwalk takes their place
+const STAIRS=[[-15.3,-12.2],[-16.4,-11.9],[-17.9,-14.6],[-21.6,-14.6],[-21.6,-17.7],[-19.8,-17.7],[-19.8,-16.5],[-16.7,-16.5]];
+let dressed=null;const showStairs=()=>dressed?.children.forEach(m=>{if(m.name==='stairs')m.visible=phase!=='phase2'});
 // The shipping container (models/site/layout.json) with a little room round it: nothing grows through it, and the leafy screens along the boundary (6 m wide or more) stay back so it can be seen
 const CONTAINER=[[-3.6,-1.8],[3.6,-1.8],[3.6,1.8],[-3.6,1.8]].map(([u,v])=>[-15.77+u*Math.cos(.585)+v*Math.sin(.585),-22.15-u*Math.sin(.585)+v*Math.cos(.585)]);
-function clearPlants(){if(!plantGroup)return;const bare=[CONTAINER,SLAB,...outlines(CHIP[phase])],onBare=(x,z)=>bare.some(p=>inPoly(x,z,p)),boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.1,pBox.max.x+.1,pBox.min.z-.1,pBox.max.z+.1]});
+function clearPlants(){if(!plantGroup)return;const bare=[CONTAINER,...(phase==='phase2'?[]:[STAIRS]),SLAB,...outlines(CHIP[phase])],onBare=(x,z)=>bare.some(p=>inPoly(x,z,p)),boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.1,pBox.max.x+.1,pBox.min.z-.1,pBox.max.z+.1]});
  const trees=plantGroup.children[0]&&plantGroup.children[0].material;
  // Vision only: the birch scrub between the saunas and the railway is thinned to one tree in twelve (in leaf, one in four closed the view again), and the wood's edge behind it is kept low, so the wooded hillside of the Old Sneed Park
  // reserve shows from the seating, fire and saunas (Harry, 21 Dec 2026). Current and the pop-up keep every surveyed tree.
@@ -790,6 +793,7 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   {key:'mural',text:'Mural wall',x:-49.6,z:-58,up:1.5},
   {key:'portway',text:'The Portway (A4)',x:-79,z:-5,up:.1,h:3},
   {key:'container',text:'Shipping container',x:-15.77,z:-22.15,up:2.8,h:2.4},
+  {key:'stairs',text:'Steps to the car park',x:-18.6,z:-15.5,up:1.2,h:2.4,phases:['current','phase1']},
   {key:'railway',text:'Railway',x:28,z:-10,up:.2,h:3}
  ]})}
 
