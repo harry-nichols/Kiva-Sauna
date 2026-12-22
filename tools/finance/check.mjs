@@ -1,7 +1,7 @@
 // Checks the sums behind the Finances panel: node tools/finance/check.mjs
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {marginOf, typical, popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
+import {popupProfit, yearProfit, evenAt, marginOf, typical, popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
 import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=31';
 import * as features from '../../features/features.js';
@@ -118,5 +118,13 @@ features.set('phase1', 'logs', false); near(popupItems(S1).spend, FULL_SETUP - P
 layouts.phase2 = layouts.phase2.filter((k, i, l) => k !== 'hooded_light' || l.indexOf(k) === i); features.recount(); near(S2('lamps'), 1 / 15);
 layouts.phase1 = [...layouts.phase1.filter(k => k !== 'firepit' && k !== 'log_stack'), 'hottub_wood', 'reserve_log', 'tree']; features.recount(); assert.equal(S1('fire'), 0); near(S1('logs'), 1.2);
 assert.deepEqual(features.added('phase1').map(a => [a.kind, a.cost]), [['hottub_wood', 4500], ['tree', null]]);
-console.log('margin before set-up at 40, 50 and 60% full:', [['Pop-up', f => popup({...START, fill: f})], ['Growth', f => growth({fill: f})], ['Vision', f => vision({fill: f})]].map(([n, f]) => `${n} ${[40, 50, 60].map(x => (f(x).margin * 100).toFixed(1) + '%').join(', ')}`).join('; '));
+// One profit and loss for every phase: the same lines, every pound accounted for, and the same totals as the sums it is drawn from
+features.reset('phase1');
+{ const items = popupItems().items, again = reused(id => POPUP_BASIC.some(i => i[4] === id), GROWTH_ITEMS), P = (fill, more = {}) => popupProfit({...START, fill, ...more}, {}, items, again), Y = f => fill => yearProfit(f({fill})), t = rows => rows.reduce((a, r) => a + r[1], 0);
+  const base = P(60), worn = base.overheads.find(o => /^Wear/.test(o[0]))[1];
+  for (const x of [P(40), base, P(60, {weekends: 1}), P(60, {weekends: 6, sessions: 8}), ...[growth, vision].flatMap(f => [40, 60, 90].map(Y(f)))]) { near(x.contribution, x.sales - t(x.direct)); near(x.operating, x.contribution - t(x.overheads)); near(x.left, x.operating - x.giving); assert.deepEqual(x.direct.map(d => d[0]), base.direct.map(d => d[0])); assert.deepEqual(x.overheads.slice(0, 3).map(d => d[0]), base.overheads.map(d => d[0])); }
+  for (const weekends of [1, 2, 4, 6]) { const x = P(60, {weekends}), r = popup({...START, weekends}, FULL_SETUP); near(x.left + worn - x.invest, r.left); near(x.contribution / x.guests, base.contribution / base.guests); near(x.contribution / x.sessions, base.contribution / base.sessions); }
+  for (const f of [growth, vision]) for (const fill of [40, 60, 90]) { const r = f({fill}), x = yearProfit(r); near(x.left, r.left); near(marginOf(x.operating, x.sales), r.kept, 1e-9); }
+  const money = x => [x.contribution, x.operating, x.left].map(v => `${(v / x.sales * 100).toFixed(1)}% (£${(v / x.guests).toFixed(2)} a guest, £${(v / x.sessions).toFixed(2)} a session)`).join(' | ');
+  for (const [n, at] of [['Pop-up', P], ['Growth', Y(growth)], ['Vision', Y(vision)]]) { for (const fill of [40, 50, 60]) console.log(n, fill + '%: contribution | operating | after charities:', money(at(fill))); console.log(n, 'contribution from', evenAt(at, 'contribution'), 'operating from', evenAt(at, 'operating'), 'all from', evenAt(at), 'invest', at(60).invest, at(60).overheads.map(o => o.map(v => v.toFixed ? Math.round(v) : v).join(' ')).join(', ')); } }
 console.log('all checks passed');

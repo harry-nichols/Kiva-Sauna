@@ -122,3 +122,7 @@
 #finance #finstep th,#finance #finstep td{padding:4px 0}
 #finance .fin-grant{display:grid;grid-template-columns:1fr;gap:1px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}
 #finance .fin-grant p{margin:0}#finance .fin-grant span{font-variant-numeric:tabular-nums}
+/* The three phases side by side */
+#finance .fin-pl{font-size:12.5px}#finance .fin-pl td{padding-left:8px}#finance .fin-pl td.now,#finance .fin-pl td.now.short{background:var(--fill)}
+#finance .fin-pl tr.sum>*{border-top-color:var(--mute)}#finance .fin-pl tr.sum+tr.sum>*{border-top:0}
+#finance .fin-units{display:flex;background:var(--fill);border-radius:999px;padding:3px;margin:4px 0}#finance .fin-units button{flex:1;height:38px}

@@ -44,8 +44,7 @@ export function staff(running, organising) {
   const paid = running + organising;
   return {running, organising, paid, cost: payroll(paid)};
 }
-// The margin shown at the top of the panel: what is left of each pound of sales, leaving out VAT, which was never ours. Every running cost has come off first,
-// with wear and tear and both charities' ticket shares, but not the one-off set-up (Harry, 22 Dec 2026). Memberships go straight to the Trust, so they are neither sales nor left over. Nothing sold, no margin
+// A share of sales, leaving out VAT, which was never ours. Nothing sold, no margin
 export const marginOf = (left, sales, vat = 0) => sales > 0 ? left / (sales - vat) : null;
 export const VAT_AT = 90000, VAT = 1 / 6; // 20% on top is one sixth of the price paid
 
@@ -100,6 +99,35 @@ export function popup({weekends, sessions, fill, cost, trust, friends}, once = F
 // The Pop-up's margin, which stays the same however many weekends are booked: the run Harry plans, START.weekends long, without its set-up.
 // Hire, delivery and pay are charged for every weekend, so the length of the run only changes the guessed discount on the hire
 export const typical = (run, there) => popup({...run, weekends: START.weekends}, 0, there);
+
+// ---- One profit and loss for every phase (Harry, 22 Dec 2026), with the same lines in the same order, so the three can be compared ----
+// Direct costs come with each session. Overheads are paid to be open at all: organising, insurance, posters, power and water, and wear and tear.
+// Set-up is what is paid once, before opening: kit, building, council fees and surveys. It only counts through its wear.
+// The charities' ticket shares are promised on every ticket but are a choice about profit, not a cost of running, so they have their own line below operating profit.
+// Memberships go straight to the Trust, so they aren't sales.
+const cost = (r, name) => r.costs.find(c => c[0] === name)?.[1] || 0, add = rows => rows.reduce((t, [, v]) => t + v, 0);
+function statement({r, sales, scale = c => c, hire = 0, office, wearing, other = [], giving, sessions, invest, repaid}) {
+  const c = n => scale(cost(r, n), n), pay = cost(r, 'Paid staff'), organising = r.team.paid ? pay * r.team.organising / r.team.paid : 0;
+  const direct = [['Sauna hire and delivery', hire], ['Paid hours, running sessions', pay - organising], ['Firewood', c('Firewood')], ['Cleaning and supplies', c('Cleaning and supplies')],
+    ['Hot tub water and toilets', c('Hot tub water and toilets')], ['Card and booking fees', c('Card and booking fees')]];
+  const overheads = [['Paid hours, organising', organising], ['Insurance, marketing, utilities', office], ['Wear, tear and repairs', wearing], ...other];
+  const contribution = sales - add(direct), operating = contribution - add(overheads);
+  return {sales, direct, contribution, overheads, operating, giving, left: operating - giving, guests: r.guests, sessions, invest, repaid};
+}
+// The Pop-up: `items` is its set-up list and `kept` what Growth goes on using. A year's insurance and the posters are on that list because they are paid first, but they are
+// overheads here, as in the other phases. Whatever Growth doesn't use is worn out by the end of the run. The hire is charged at the price for the run Harry plans, so
+// that the contribution doesn't depend on the number of weekends; the difference for another number is an overhead.
+const OFFICE = ['insurance', 'posters'], ONCE = ['permission', 'spare'];
+export function popupProfit(run, there, items, kept = 0) {
+  const r = popup(run, 0, there), t = typical(run, there), n = run.weekends / START.weekends, plan = x => cost(t, x) * n, of = f => sum(items.filter(f));
+  const paid = of(i => OFFICE.includes(i[4])), shift = ['Sauna hire', 'Card and booking fees'].reduce((v, x) => v + cost(r, x) - plan(x), 0);
+  return statement({r, sales: r.takings, scale: (v, x) => x === 'Card and booking fees' ? plan(x) : v, hire: plan('Sauna hire') + cost(r, 'Sauna delivery'), office: paid + cost(r, 'Water, power and waste'),
+    wearing: Math.max(0, of(i => ![...OFFICE, ...ONCE].includes(i[4])) - kept), other: Math.abs(shift) > .005 ? [[`Hire price for ${run.weekends} weekend${run.weekends > 1 ? 's' : ''}, not ${START.weekends}`, shift]] : [],
+    giving: r.trust + r.friends, sessions: run.weekends * DAYS * run.sessions, invest: sum(items) - paid, repaid: null});
+}
+export const yearProfit = r => statement({r, sales: r.sales - cost(r, 'VAT'), office: cost(r, 'Insurance, marketing, utilities'), wearing: r.bill, giving: r.fromTickets + r.friends, sessions: r.session.runs, invest: r.open, repaid: r.payback});
+// The lowest share of places filled, in whole percent, from which `line` never falls short again. `at(fill)` gives the statement. Passing the VAT line can tip it back into a loss
+export function evenAt(at, line = 'left') { let f = 101; while (f > 1 && at(f - 1)[line] >= 0 && at(f - 1).guests) f--; return f > 100 ? null : f; }
 
 // ---- Cashflow: [{name, in, out, left, parts: [[what, pounds]]}], where money out is negative in `parts` and `left` is the running balance ----
 function flow(steps) {
