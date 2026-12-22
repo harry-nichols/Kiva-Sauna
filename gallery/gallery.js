@@ -1,17 +1,17 @@
-// The render gallery: a signed-in person asks for a Blender picture from Photo view, and it appears here when it is made.
-// Requests and pictures are kept in Firestore under rules in tools/cloud/firestore.rules, so each person sees only their own.
+// The render gallery: Harry asks for a Blender picture from Photo view, and it appears here when it is made. Nobody else is shown any of it.
+// Requests and pictures are kept in Firestore under rules in tools/cloud/firestore.rules, which let only Harry ask.
 // The pictures are made by tools/render/worker.py, which runs on a computer of Harry's: it can take a while, and longer if that computer is off.
 import {login} from '../login.js';
 
-const $ = id => document.getElementById(id), KEEP = 24, PER_DAY = 5, OWNER_PER_DAY = 20;   // the same numbers are in the rules
-const PHASE = {current: 'Today', phase1: 'Pop-up', growth: 'Growth', phase2: 'Vision'}, OPEN = ['waiting', 'working'];
+const $ = id => document.getElementById(id), KEEP = 24, PER_DAY = 20;   // the same numbers are in the rules
+const PHASE = {current: 'Today', phase1: 'Pop-up', growth: 'Growth', phase2: 'Vision'}, OPEN = ['waiting', 'working'], RULES = ['current', 'phase1', 'phase2'];   // RULES: the phases the rules take a request for
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const pic = (bytes, alt) => { const i = el('img'); i.alt = alt; if (bytes) i.src = URL.createObjectURL(new Blob([bytes.toUint8Array()], {type: 'image/jpeg'})); return i; };
 const day = ms => Math.floor(ms / 864e5), clock = h => { const m = Math.round(h * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
 export function initGallery() {
   if (!login.on) return;
-  $('photobtn').insertAdjacentHTML('afterend', '<button id="gallerybtn" class="glass" title="The realistic pictures you have asked for"><svg><use href="#i-gallery"/></svg><span>Gallery</span><b id="gallerynew" hidden></b></button>');
+  $('photobtn').insertAdjacentHTML('afterend', '<button id="gallerybtn" class="glass" hidden title="The realistic pictures you have asked for"><svg><use href="#i-gallery"/></svg><span>Gallery</span><b id="gallerynew" hidden></b></button>');
   document.body.insertAdjacentHTML('beforeend', `<dialog id="gallery" aria-labelledby="galleryT">
  <div class="photohead"><h2 id="galleryT">Your gallery</h2><button id="galleryx" class="ghost icon" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
  <p id="gallerysay" role="status"></p>
@@ -25,10 +25,10 @@ export function initGallery() {
 
   /* ---- Reading ---- */
   async function refresh() {
-    const me = login.user; if (!me) { list = []; loaded = ''; draw(); return; }
+    const me = login.owner && login.user; if (!me) { list = []; loaded = ''; draw(); return; }
     const {db, fs} = await login.db(), {auth} = await login.load(); await auth.authStateReady();   // before that, the database would answer a stranger
     const [mine, beat] = await Promise.all([fs.getDocs(fs.query(fs.collection(db, 'renders'), fs.where('uid', '==', me.uid))), fs.getDoc(fs.doc(db, 'site/helper')).catch(() => null)]);
-    if (login.user?.uid !== me.uid) return;
+    if (login.user?.uid !== me.uid || !login.owner) return;
     list = mine.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => b.made.toMillis() - a.made.toMillis()); loaded = me.uid;
     helper = beat?.data()?.seen?.toMillis() || 0; draw(); wait();
   }
@@ -53,12 +53,11 @@ export function initGallery() {
     $('gallerynew').hidden = !fresh; $('gallerynew').textContent = fresh;
     if (!dlg.open) return;
     const off = Date.now() - helper > 6e5, busy = list.some(r => OPEN.includes(r.status));
-    say(!login.user ? 'Sign in to ask for pictures and see them here.' : !loaded ? 'Loading…' : !list.length ? 'Nothing here yet. Press Photo view, then Make a realistic picture.'
+    say(!loaded ? 'Loading…' : !list.length ? 'Nothing here yet. Press Photo view, then Make a realistic picture.'
       : busy ? off ? 'The computer that makes the pictures is off or asleep. Yours will be made when it is back.' : 'Your picture is on its way. You can close this page and come back.' : '');
     $('gallerylist').querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
-    $('gallerylist').replaceChildren(...!login.user ? [signInButton()] : list.map(card));
+    $('gallerylist').replaceChildren(...list.map(card));
   }
-  const signInButton = () => { const b = el('button', 'go', 'Sign in'); b.onclick = () => login.signIn(); return b; };
   function card(r) {
     const b = el('button', 'rcard ' + r.status), what = `${PHASE[r.phase]}, ${clock(r.hours)}`;
     b.append(pic(r.thumb || r.before, what)); b.append(el('span', '', what));
@@ -93,13 +92,14 @@ export function initGallery() {
   /* ---- Asking for a picture, from the Photo view box ---- */
   const go = el('button', 'go', 'Make a realistic picture'); go.id = 'photorender'; const quick = el('h3', '', 'Or, quicker, with Gemini'); quick.id = 'photoquick';
   const note = el('p', 'photonote'); note.id = 'photorendersay'; note.setAttribute('role', 'status'); $('photoimg').after(go, note, quick);
-  const idle = () => { go.disabled = false; go.textContent = login.user ? 'Make a realistic picture' : 'Sign in for a realistic picture'; };
-  $('photo').addEventListener('kiva-shot', e => { shot = e.detail; note.textContent = 'A realistic picture takes several minutes and goes to your gallery. It keeps everything exactly where you put it.'; idle(); });
+  const idle = () => { go.disabled = false; go.textContent = 'Make a realistic picture'; };
+  const forHarry = () => { for (const e of [$('gallerybtn'), go, note, quick]) e.hidden = !login.owner; if (!login.owner && dlg.open) dlg.close(); }; forHarry();
+  $('photo').addEventListener('kiva-shot', e => { shot = e.detail; const can = RULES.includes(shot.ask.phase); go.hidden = !login.owner || !can;
+    note.textContent = !can ? `Realistic pictures of ${PHASE[shot.ask.phase] || 'this phase'} aren’t available yet.` : 'A realistic picture takes several minutes and goes to your gallery. It keeps everything exactly where you put it.'; idle(); });
   go.onclick = async () => {
-    if (!login.user) { $('photo').close(); login.signIn(); return; }
     go.disabled = true; go.textContent = 'Sending…';
     try { await send(shot); note.textContent = 'Sent. It will appear in your gallery when it is ready.'; go.textContent = 'Sent'; refresh().catch(() => {}); }
-    catch (e) { console.warn(e); note.textContent = e.plain || (/permission/.test(e.code) ? `You have used today’s pictures: the limit is ${login.owner ? OWNER_PER_DAY : PER_DAY} a day.` : 'It could not be sent. Check your connection and try again.'); idle(); }
+    catch (e) { console.warn(e); note.textContent = e.plain || (/permission/.test(e.code) ? `You have used today’s pictures: the limit is ${PER_DAY} a day.` : 'It could not be sent. Check your connection and try again.'); idle(); }
   };
   async function small(blob) {   // a little copy of the view, shown while the picture is being made
     const i = await createImageBitmap(blob), k = 400 / Math.max(i.width, i.height), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
@@ -118,6 +118,6 @@ export function initGallery() {
 
   // A slow connection gets a second try; after that, opening the gallery tries again
   const quietly = (again = true) => refresh().catch(e => { console.info('Gallery not loaded', e); if (again) setTimeout(quietly, 4000, false); });
-  login.onChange(() => { idle(); quietly(); }); if (login.user) quietly();
+  login.onChange(() => { forHarry(); idle(); quietly(); }); if (login.owner) quietly();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && list.some(r => OPEN.includes(r.status))) check(); });
 }
