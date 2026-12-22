@@ -16,7 +16,7 @@ for (const commit of git('rev-list --first-parent --reverse origin/main').trim()
     if (!all[phase].length) continue;
     const stamp = stampOf(all[phase]), v = (versions[phase] ||= new Map()).get(stamp) || {stamp, rows: all[phase].map(([kind, x, z, r = 0]) => [kind, x, z, +r.toFixed(3)]), late: []};
     // the page puts together the names of the noise walls, so they can't be looked for
-    for (const kind of new Set(all[phase].map(o => o[0]))) if (!v.late.includes(kind) && !/^(earth|hurdle)/.test(kind) && !new RegExp(`(['"])${kind}\\1|\\b${kind}\\s*:`).test(code)) v.late.push(kind);
+    for (const kind of new Set(all[phase].map(o => o[0]))) if (!v.late.includes(kind) && !/^(earth|hurdle|road_wall)/.test(kind) && !new RegExp(`(['"])${kind}\\1|\\b${kind}\\s*:`).test(code)) v.late.push(kind);
     versions[phase].set(stamp, v);
   }
 }
