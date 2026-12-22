@@ -1,5 +1,5 @@
 /* Features button and panel. Uses the colours and glass style from ui.css. */
-#features{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:var(--buildtop,calc(var(--st) + var(--gap) + var(--bar)*2 + 72px));width:328px;max-height:calc(100dvh - var(--buildtop,calc(var(--st) + var(--gap) + var(--bar)*2 + 72px)) - var(--sb) - var(--gap));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px}
+#features{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:var(--buildtop,190px);width:328px;max-height:calc(100dvh - var(--buildtop,190px) - var(--sb) - var(--gap) - var(--foot,0px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px}
 #features[hidden]{display:none}
 .feat-head{position:sticky;top:0;z-index:1;background:var(--solid);padding:14px 2px 8px}
 #features h2{font:400 24px/1.1 var(--serif)}
