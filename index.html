@@ -229,8 +229,8 @@
 <script src="ui.js?v=40"></script>
 <!-- Before the scene, so that a first visit opens on the authors page, then the guide, and not on the map: keep this order -->
 <script src="authors/authors.js?v=4"></script>
-<script src="guide/guide.js?v=8"></script>
-<script src="where/where.js?v=2"></script>
+<script src="guide/guide.js?v=9"></script>
+<script src="where/where.js?v=3"></script>
 <script src="config.js?v=4"></script>
 <script type="module">import('./plan/plan.js?v=18').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
 <script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=48').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
@@ -1027,13 +1027,13 @@ window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get til
  let h=NaN;try{h=parseFloat(localStorage.getItem(TK))}catch(e){}setTime(h>=5&&h<=22?h:14,false)}
 
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
-import('./photo/photo.js?v=20').then(m=>m.initPhoto({getLayout:()=>objects.filter(o=>LIB[o.userData.kind]).map(row),THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
+import('./photo/photo.js?v=21').then(m=>m.initPhoto({getLayout:()=>objects.filter(o=>LIB[o.userData.kind]).map(row),THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
  isCutaway:()=>!roofG.visible,insideShed:()=>{const v=shed.worldToLocal(camera.position.clone());return roofG.visible&&Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave},
  hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife'),scene.getObjectByName('Existing growth')],show:()=>[plainOutside]})).then(()=>import('./gallery/gallery.js?v=5')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
-import('./tour/tour.js?v=23').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
+import('./tour/tour.js?v=24').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
