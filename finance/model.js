@@ -12,8 +12,8 @@ const basic = id => +!POPUP_ITEMS.some(i => i[4] === id && i[7]), all = () => 1;
 const part = (cost, n) => n === 1 ? cost : Math.round(cost * n / 5) * 5;
 
 // Every hour it takes to run and organise the sauna is paid, in every phase. If one of us or a volunteer joins a session, that is extra help:
-// it is never counted on, and it doesn't lower the cost. Volunteers build and look after the site. The Vision has two people on every shift, the others one.
-export const CREW = 2, RATE = 14.10, FULL_TIME = 37.5;   // people on a shift, the real Living Wage, and the most hours one person works in a week
+// it is never counted on, and it doesn't lower the cost. Volunteers build and look after the site. One person is on each shift in every phase, and a trader runs and staffs the Vision's cafe (Harry, 22 Dec 2026).
+export const CREW = 1, RATE = 14.10, FULL_TIME = 37.5;   // people on a shift, the real Living Wage, and the most hours one person works in a week
 const open = sessions => sessions ? sessions * 1.25 - .25 : 0;   // hour-long sessions, 15 minutes between them
 const shift = sessions => sessions * 1.25 + 2.5;         // hours: a session and changeover each, plus lighting up (1.5 before the first) and closing (1.25 after the last)
 // The week in Growth and the Vision (Harry, 22 Dec 2026): six days, two sessions in the morning and three in the evening on weekdays, four and four at weekends.
@@ -159,6 +159,7 @@ export const VISION = {
   weeks: 48, week: WEEK, seats: 30, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
   organising: 20, crew: CREW, fixed: 14000, foodTakings: 110, foodCut: .12, solar: 600,   // takings are for each session. The fixed costs and organising rose with the sessions, by a guess.
+  // A trader runs the stand, pays their own person and pays us `foodCut` of what they take
   // One stand takes less than the two stalls did (£140), as there is one queue and one small kitchen: a guess. `solar` is what the shed's panels save on power bills in a year
   stoves: 3,
   tubCare: 2300, looCare: 1800                                // hot tub water treatment and emptying the toilets, a year
