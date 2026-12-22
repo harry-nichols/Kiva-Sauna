@@ -136,12 +136,12 @@ export const PROJECTS = [
   {id: 'g-sauna', step: 'growth', stage: 3, name: 'Bathing area and visiting saunas', bar: [7.5, 9], who: ['skilled', 'trade'], goal: 'Tubs, showers and fire in good order, and room for two more saunas to visit at weekends.', see: ['sauna_black'], jobs: [
     task(4, 'Find sauna owners and agree terms', 'Dates, a share of tickets, their insurance and stove certificates. A trial weekend first'),
     job('visitors', 3, 'Make standing for the two visiting saunas', 'Wheel boards, chocks, signs, lent ground mats. They come up the paved path from the field'),
-    job('plunge', 3, 'Set up the plunge tubs', 'Metal tubs, steps, hoses'), job('showers', 1, 'Move the bucket shower beside the new one', 'New rope and stones', 5),
+    job('plunge', 3, 'Set up the plunge tubs', 'Metal tubs, steps, hoses'), job('showers', 1, 'Set up the bucket shower again beside the new one', 'New rope and stones', 5),
     job('shower_cold', 8, 'Build a screened cold shower', 'Old boards, four posts, a pallet floor, hose, tap and shower head, stones. It stands on the ground and nothing is dug'),
     job('fire', 1, 'Repair the fire circle', '', 2), job('logs', 1, 'Turn and treat the log seats', '', 5)],
     first: 'The insurer agreeing how visiting saunas are covered'},
   {id: 'g-paths', step: 'growth', stage: 3, name: 'Paths after the Pop-up', bar: [8, 9], who: ['young', 'all'], goal: 'Safe, dry paths before the wet months.', see: ['firepit'], jobs: [
-    job('woodchip', 33, 'Top up the woodchip, and lay it round the picnic tables', 'About seven free loads, or 295 barrow loads at ten an hour, and 19 m of trunks to edge the yard path'),
+    job('woodchip', 35, 'Top up the woodchip, and lay it round the picnic tables', 'About seven free loads, or 310 barrow loads at ten an hour, and 19 m of trunks to edge the yard path'),
     task(2, 'Scrub and check the green steps', 'Stiff brooms, non-slip strips')]},
   {id: 'g-launch', step: 'growth', stage: 3, name: 'Ready for the October launch', bar: [8.2, 9], who: ['team', 'all'], goal: 'A trained team and a tested site, ready for a free open day where the people who built it show it off.', see: ['firepit'], jobs: [
     task(12, 'Train the volunteers who look after the site', 'Six people for two hours'), task(12, 'Hold a practice day', 'Four people for three hours'), task(5, 'Plan the open day', 'Guided walks, tea, taster sessions'), task(3, 'Invite neighbours, funders and the press')]},
