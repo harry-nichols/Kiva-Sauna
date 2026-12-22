@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=22">
+<link rel="stylesheet" href="ui.css?v=23">
 <link rel="stylesheet" href="noise/noise.css?v=6">
 <link rel="stylesheet" href="finance/finance.css?v=14">
 <link rel="stylesheet" href="plan/plan.css?v=1">
@@ -218,24 +218,25 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=17';
+import {initLabels} from './labels.js?v=18';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=43';
-import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant,wildClump} from './models/realism/realism.js?v=35';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=26';
-import {openShed} from './models/site/shed-inside.js?v=9';
-import {registerScreens} from './noise/screens.js?v=26';
+import {registerPopupModels} from './models/popup/library.js?v=44';
+import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=36';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=27';
+import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,joinParts,WEAK} from './models/realism/detail.js?v=1';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {openShed} from './models/site/shed-inside.js?v=10';
+import {registerScreens} from './noise/screens.js?v=27';
 import * as features from './features/features.js?v=6';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
 // No alpha channel in the canvas: soft plant edges would otherwise let the page colour show through as pale outlines
-const glCanvas=document.createElement('canvas');
-const renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:glCanvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,stencil:false})??undefined,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const glCanvas=document.createElement('canvas'),antialias=!WEAK||matchMedia('(pointer: coarse)').matches;// phones smooth edges almost for free, slow computers don't
+const renderer=new THREE.WebGLRenderer({canvas:glCanvas,context:glCanvas.getContext('webgl2',{alpha:false,antialias,depth:true,stencil:false})??undefined,antialias});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -290,7 +291,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=19').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=20').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -383,8 +384,9 @@ function buildSurfaces(){surfaceGroup.clear();
  // raised central reservation with a steel barrier
  add(band(curve,-half,half,Y+.15),kerbM,'Central reservation');
  const bar=band(curve,-.06,.06,Y+.75);add(bar,new THREE.MeshStandardMaterial({color:0x9aa2a8,metalness:.6,roughness:.4,side:THREE.DoubleSide}));
- const P=new THREE.Vector3();for(let u=0;u<=1;u+=2/curve.getLength()*1){curve.getPointAt(u,P);const post=new THREE.Mesh(new THREE.BoxGeometry(.1,.7,.1),kerbM);post.position.set(P.x,heightAt(P.x,P.z)+Y+.5,P.z);surfaceGroup.add(post)}}
+ const P=new THREE.Vector3(),postG=new THREE.BoxGeometry(.1,.7,.1);for(let u=0;u<=1;u+=2/curve.getLength()*1){curve.getPointAt(u,P);const post=new THREE.Mesh(postG,kerbM);post.position.set(P.x,heightAt(P.x,P.z)+Y+.5,P.z);surfaceGroup.add(post)}}
 buildSurfaces();
+const floorMeshes=()=>inShed.floor;
 const siteMeshes=[];site.traverse(o=>o.isMesh&&siteMeshes.push(o));
 const lidarParts=[ground,grid,site,surfaceGroup];let photoreal=false;
 // Trees and scrub from the LiDAR surface model (height above ground)
@@ -759,20 +761,22 @@ buildFence();setTimeout(buildFence,3000);
 // A dark green curtain, the colour of the map's trees, just outside the boundary fills from our ground up to the map's surface there; over open ground it stays flat.
 const skirtMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});skirtMat.userData.keepWhole=true;
 const skirt=new THREE.Mesh(new THREE.BufferGeometry(),skirtMat);skirt.name='Map edge curtain';skirt.frustumCulled=false;scene.add(skirt);
-const skirtRay=new THREE.Raycaster();
-function buildSkirt(){if(!tiles)return;let A=0;BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];A+=a[0]*b[1]-b[0]*a[1]});
+const skirtRay=new THREE.Raycaster();let skirtBusy=false;
+// A few hundred rays into the 3D map: done a few milliseconds at a time so the view never freezes
+async function buildSkirt(){if(!tiles||skirtBusy)return;skirtBusy=true;const mine=tiles;let A=0,t0=performance.now();BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];A+=a[0]*b[1]-b[0]*a[1]});
  const pos=[],col=[],lo=new THREE.Color(0x0f1714),hi=new THREE.Color(0x223332),ring=[];
- BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/1.5));
+ for(const [i,a] of BOUNDARY.entries()){const b=BOUNDARY[(i+1)%BOUNDARY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/1.5));
   let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(A<0){nx=-nx;nz=-nz}
-  for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n+nx*.35,z=a[1]+(b[1]-a[1])*k/n+nz*.35,g=heightAt(x,z);
+  for(let k=0;k<n;k++){if(performance.now()-t0>5){await new Promise(r=>setTimeout(r,12));if(tiles!==mine){skirtBusy=false;return}t0=performance.now()}
+   const x=a[0]+(b[0]-a[0])*k/n+nx*.35,z=a[1]+(b[1]-a[1])*k/n+nz*.35,g=heightAt(x,z);
    skirtRay.set(new THREE.Vector3(x,300,z),new THREE.Vector3(0,-1,0));const h=skirtRay.intersectObject(tiles.group,true)[0];
-   const top=h&&h.point.y-g>1.2?Math.min(h.point.y+.3,g+30):g-.3;ring.push([x,z,g-.8,top])}});
+   const top=h&&h.point.y-g>1.2?Math.min(h.point.y+.3,g+30):g-.3;ring.push([x,z,g-.8,top])}}
  ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];
   pos.push(p[0],p[2],p[1],q[0],q[2],q[1],q[0],q[3],q[1],p[0],p[2],p[1],q[0],q[3],q[1],p[0],p[3],p[1]);
   [lo,lo,hi,lo,hi,hi].forEach(c=>col.push(c.r,c.g,c.b))});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
- skirt.geometry.dispose();skirt.geometry=g}
-let skirtRuns=0;setInterval(()=>{if(tiles&&photoreal&&skirtRuns<12){skirtRuns++;buildSkirt()}skirt.visible=!!tiles&&photoreal},4000);
+ skirt.geometry.dispose();skirt.geometry=g;skirtBusy=false;wake()}
+let skirtRuns=0,mapNews=0,skirtNews=-1,levelNews=-1;setInterval(()=>{if(tiles&&photoreal&&skirtRuns<12&&skirtNews!==mapNews){skirtRuns++;skirtNews=mapNews;buildSkirt()}skirt.visible=!!tiles&&photoreal},4000);
 let tiles=null,fixes=0;const TOKEN='sauna.cesiumToken';
 // mapRoot only carries the small height correction; the map itself is placed by placeMap() below
 const mapRoot=new THREE.Group();scene.add(mapRoot);
@@ -782,7 +786,9 @@ function placeMap(t){
  const pageToEnu=new THREE.Matrix4().set(1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1);
  const m=enu.multiply(pageToEnu).invert();
  m.decompose(t.group.position,t.group.quaternion,t.group.scale);t.group.updateMatrixWorld(true)}
-function setPhotoreal(on){photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
+// Slower devices ask Google for a coarser map and keep less of it in memory
+function tuneMap(t=tiles){if(!t)return;t.errorTarget=detail.settings.map;if(WEAK){t.lruCache.minBytesSize=80e6;t.lruCache.maxBytesSize=120e6}}
+function setPhotoreal(on){wake(300);photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
 // Our model only ever shows inside the boundary. With the 3D map off, hazy winter woodland (not survey data) fills the outside: see surroundings() below.
 const plainOutside=new THREE.Group();plainOutside.visible=!photoreal;scene.add(plainOutside);
 let tokenRetry=false,mapNote='';
@@ -797,6 +803,8 @@ async function startTiles(token){
   t.registerPlugin(new P.TileCompressionPlugin());t.registerPlugin(new P.UnloadTilesPlugin());t.registerPlugin(new P.TilesFadePlugin());
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
+  ['needs-update','needs-render','tile-visibility-change'].forEach(e=>t.addEventListener(e,()=>wake(300)));tuneMap(t);
+  t.addEventListener('load-model',()=>{mapNews++;wake(300)});
   t.addEventListener('load-model',({scene:m})=>m.traverse(o=>{if(o.material){o.material.clippingPlanes=outsidePlanes;o.material.clipIntersection=true;o.material.side=THREE.DoubleSide;o.material.toneMapped=false}}));
   t.addEventListener('load-error',()=>{mapNote='Some map tiles did not load. Check the token, or open the website version of this page.';
    // A token pasted into this browser earlier may be out of date: fall back once to the site's own token
@@ -810,12 +818,12 @@ const groundRay=new THREE.Raycaster();
 // (A single point in the yard was hitting Google's trees and the shed and lifted the map about 2.5 m.) Median of a dozen samples.
 const roadX=z=>{for(let k=0;k<PORTWAY.length-1;k++){const [x0,z0]=PORTWAY[k],[x1,z1]=PORTWAY[k+1];if(z>=z0&&z<=z1)return x0+(x1-x0)*(z-z0)/(z1-z0)}return null};
 const levelPts=[];for(let z=-110;z<=40;z+=12.5){const x=roadX(z);if(x!==null)[-3.4,3.4].forEach(o=>levelPts.push([x+o,z]))}
-setInterval(()=>{clipOurs(true);if(!tiles||!photoreal||fixes>20)return;
+const credit=()=>{$('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')};
+setInterval(()=>{clipOurs(true);if(!tiles||!photoreal)return;credit();if(fixes>20||levelNews===mapNews)return;levelNews=mapNews;
  const offs=[];for(const [x,z] of levelPts){groundRay.set(new THREE.Vector3(x,300,z),new THREE.Vector3(0,-1,0));const h=groundRay.intersectObject(tiles.group,true)[0];if(h)offs.push(h.point.y-heightAt(x,z))}
  if(offs.length>=8){offs.sort((a,b)=>a-b);const off=offs[offs.length>>1];
   // Until the detailed tiles arrive the rays can hit a coarse globe tile kilometres out; correcting to that would throw the map out of sight
-  if(Math.abs(off)<80){mapRoot.position.y-=off;fixes++}}
- $('attr').textContent='Map data: '+tiles.getAttributions().map(a=>a.type==='string'?a.value:'').filter(Boolean).join(', ')},1500);
+  if(Math.abs(off)<80){mapRoot.position.y-=off;fixes++;wake()}}},1500);
 // The site opens on our own model. The 3D map is a reference view only, started from its button.
 // Always the site's own token (config.js); any token an older version saved in this browser is cleared
 try{localStorage.removeItem(TOKEN)}catch(e){}
@@ -834,6 +842,8 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
  const k=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),M(0xb9c0c6,.3));k.position.set(.34,1,.05);toiletDoor.add(k);
  const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,P,.5),M(0x7d7a73,.95));st.position.set(0,-P/2,.25);st.receiveShadow=true;toiletDoor.add(st);
  toiletDoor.position.set(TOILET_DOOR.end*(SHED.L/2+.04),P,TOILET_DOOR.along);toiletDoor.rotation.y=TOILET_DOOR.end*Math.PI/2;shed.add(toiletDoor)}
+// The shed's own fixed parts are joined up by material, so they take a few dozen draws instead of a few hundred
+cutaway.push(...joinParts(site,cutaway,[plinth,southWall,floorMeshes()].flat(),mergeGeometries));
 {scene.updateMatrixWorld(true);const at=(x,y,z)=>{const q=shed.localToWorld(new THREE.Vector3(x,y,z));return{x:q.x,y:q.y,z:q.z}};// a spot on the shed, in its own metres
  const GATE=[-67.03,7.34];// gate_portway in models/site/layout.json
  const p=toiletDoor.localToWorld(new THREE.Vector3(0,2.1,.05));
@@ -930,11 +940,19 @@ import('./tour/tour.js?v=13').then(m=>{tour=window.kivaTour=m.initTour({map:{sho
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-const smooth=keepSmooth(renderer);
-renderer.setAnimationLoop(()=>{const touring=!!tour&&tour.frame();if(!touring)keyMove();smooth();
+// What each level of detail means here (models/realism/detail.js). The page only redraws when the view or the scene changes.
+onDetail(n=>{const s=detail.settings;renderer.setPixelRatio(Math.min(devicePixelRatio,s.pixels));document.documentElement.classList.toggle('lite',n>1);tuneMap();
+ if(sun.shadow.mapSize.x!==s.shadow){sun.shadow.mapSize.set(s.shadow,s.shadow);sun.shadow.map?.dispose();sun.shadow.map=null;renderer.shadowMap.needsUpdate=true}});
+const drawer=createDrawer({renderer,scene,camera,sun,roots:()=>[...objects,surfaceGroup],skip:()=>[mapRoot,skirt,tc.getHelper()]}),pace=createPacer();
+tc.addEventListener('change',()=>wake());
+const view0=new THREE.Matrix4(),proj0=new THREE.Matrix4();
+renderer.setAnimationLoop(()=>{const touring=!!tour&&tour.frame();if(!touring)keyMove();
  // Close in, OrbitControls pans and zooms in tiny steps; keep them brisk at any distance
  {const d=camera.position.distanceTo(orbit.target);orbit.panSpeed=walking?1:Math.min(10,Math.max(1,12/d));orbit.zoomSpeed=d<15?2:1}
- if(!touring){stayNear();orbit.update()}day.frame(orbit.target,[...objects,inShed.lights]);if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
+ if(!touring){stayNear();orbit.update()}
+ camera.updateMatrixWorld();if(!view0.equals(camera.matrixWorld)||!proj0.equals(camera.projectionMatrix)){view0.copy(camera.matrixWorld);proj0.copy(camera.projectionMatrix);wake(300)}
+ drawer.look(tc.dragging);const drawing=shouldDraw();pace(drawing);if(!drawing)return;
+ day.frame(orbit.target,[...objects,inShed.lights]);if(tiles&&photoreal){tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}drawer.draw()});
 }
 </script>
 </body>
