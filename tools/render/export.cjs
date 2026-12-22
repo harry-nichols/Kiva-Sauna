@@ -1,5 +1,5 @@
 // Saves the live site's own scene as GLB files for Blender: objects, shed, props and road, plus where everything stands.
-// node export.cjs <repo> <work>/exp/<phase> <phase>     phase1 = Pop-up, phase2 = Vision
+// node export.cjs <repo> <work>/exp/<phase> <phase>     phase1 = Pop-up, growth = Growth, phase2 = Vision
 // A fourth argument names a request file (see README.md): its phase, layout and lifted roof are used instead of the site's own.
 // Needs Playwright, and three and 3d-tiles-renderer in the node_modules folder named by MODULES.
 // Nothing from Google's 3D map is loaded: the map token is blanked and other hosts are blocked.

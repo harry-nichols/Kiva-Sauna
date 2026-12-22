@@ -2,8 +2,8 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=14';
-import {wear} from './wear.js?v=7';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, sum, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=15';
+import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=8';
 
 // How much of each item is there comes from the Features list as share(id): 0 when switched off, 1 as designed (features/features.js).
 // Without one, the sums are for the designs as they stand: everything in the Vision, and the Pop-up without its optional extras.
@@ -108,7 +108,7 @@ export function setupPlan(budget, picks = {}, share = basic, more = []) {
   return {rows, bought, spare: spend - bought, spend, left: budget - spend, give: total('give'), fund: total('fund'), gives: of('give'), funds: of('fund')};
 }
 
-// ---- Vision: one normal year, on fixed assumptions ----
+// ---- Vision, and Growth on the way to it: one normal year, on fixed assumptions ----
 export const VISION = {
   weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
@@ -117,18 +117,33 @@ export const VISION = {
   tubCare: 1500, looCare: 1000                                // hot tub water treatment and emptying the toilets, a year
 };
 
-// The Vision's set-up with only what is switched on. The contingency stays a tenth of the rest
-export function visionItems(share = all, more = []) {
-  const saunas = SAUNAS.map(i => [i[0], part(i[1], share(i[5])), ...i.slice(2)]).filter(i => i[1]);
-  const items = [...VISION_ITEMS.filter(i => i[5] !== 'contingency').map(i => [i[0], part(i[1], share(i[5])), ...i.slice(2)]), ...more].filter(i => i[1]), spare = VISION_ITEMS.find(i => i[5] === 'contingency');
+// ---- Growth: the same sums for the stage in between. One barrel, one stall, no members' ticket, hot tub or composting toilets yet ----
+// One full-time person's week covers four days of sessions. The weeks, takings and fixed costs are guesses.
+export const GROWTH = {
+  weeks: 40, days: 4, sessions: 5, seats: 10, fill: 60, cost: 11, trust: 3, friends: 1,
+  members: 0, visits: 1, memberPrice: 8.5, membership: 5,
+  people: PEOPLE.growth, crew: 1, organising: 2, fixed: 5000, foodTakings: 250, foodCut: .12,
+  stoves: 1, tubCare: 0, looCare: 0
+};
+const PLANS = {
+  phase2: {start: VISION, saunas: SAUNAS, items: VISION_ITEMS, wear: WEAR, barrels: 3},
+  growth: {start: GROWTH, saunas: GROWTH_SAUNAS, items: GROWTH_ITEMS, wear: GROWTH_WEAR, barrels: 1}
+};
+
+// A phase's set-up with only what is switched on. The contingency stays a tenth of the rest
+function setupItems(plan, share, more) {
+  const saunas = plan.saunas.map(i => [i[0], part(i[1], share(i[5])), ...i.slice(2)]).filter(i => i[1]);
+  const items = [...plan.items.filter(i => i[5] !== 'contingency').map(i => [i[0], part(i[1], share(i[5])), ...i.slice(2)]), ...more].filter(i => i[1]), spare = plan.items.find(i => i[5] === 'contingency');
   return {saunas, items: [...items, [spare[0], Math.round(sum(items) * .1 / 50) * 50, ...spare.slice(2)]]};
 }
 
-export function vision(change = {}, share = all, more = []) {
-  const barrels = Math.round(3 * share('saunas')), v = {...VISION, seats: 10 * barrels, stoves: barrels, ...change}, {saunas: bought, items} = visionItems(share, more), setup = sum(items), days = v.weeks * v.days, places = days * v.sessions * v.seats, guests = places * v.fill / 100;
+export const vision = (change, share, more) => yearOf(PLANS.phase2, change, share, more), growth = (change, share, more) => yearOf(PLANS.growth, change, share, more);
+function yearOf(plan, change = {}, on = all, more = []) {
+  const share = id => plan.items.some(i => i[5] === id) || id === 'saunas' ? on(id) : 0;   // nothing for what this phase doesn't have
+  const barrels = Math.round(plan.barrels * share('saunas')), v = {...plan.start, seats: 10 * barrels, stoves: barrels, ...change}, {saunas: bought, items} = setupItems(plan, share, more), setup = sum(items), days = v.weeks * v.days, places = days * v.sessions * v.seats, guests = places * v.fill / 100;
   const cheap = Math.min(guests, v.members * (v.visits - 1)), full = guests - cheap, price = v.cost + v.trust + v.friends;
   const food = days * v.foodTakings * v.foodCut * share('stalls'), tickets = full * price + cheap * v.memberPrice, sales = tickets + food;
-  const saunas = sum(bought), worn = wear(share, sum(more)), upkeep = v.tubCare * share('hottub') + v.looCare * share('toilets');
+  const saunas = sum(bought), worn = wear(share, sum(more), 15, plan.wear), upkeep = v.tubCare * share('hottub') + v.looCare * share('toilets');
   const logs = wood(v.sessions, v.stoves, days, {fire: share('fire') > 0, tub: share('hottub'), snug: share('snug') > 0}), team = staff(v.sessions, v.days, v.organising, v.people, v.crew);
   const costs = [
     ['VAT', sales > VAT_AT ? sales * VAT : 0],

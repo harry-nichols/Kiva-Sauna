@@ -1,10 +1,10 @@
 // Checks the sums behind the Finances panel: node tools/finance/check.mjs
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {popup, setupPlan, FULL_SETUP, vision, START, WAYS, FIVE, discount, wage, payroll, staff} from '../../finance/model.js';
-import {WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js?v=14';
-import * as features from '../../features/features.js?v=2';
+import {popup, setupPlan, FULL_SETUP, vision, growth, START, WAYS, FIVE, discount, wage, payroll, staff} from '../../finance/model.js';
+import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=15';
+import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 // By hand: 4 weekends x 2 days x 6 sessions x 15 places at 60%
@@ -36,6 +36,15 @@ const buys = [...SAUNAS, ...VISION_ITEMS], split = {};
 for (const [, item, list] of WEAR) split[item] = (split[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
 assert.deepEqual([...Object.keys(split), ...LASTING].sort(), buys.map(k => k[5]).sort(), 'finance/wear.js no longer matches finance/items.js');
 for (const [item, cost] of Object.entries(split)) near(cost, buys.find(k => k[5] === item)[1]);
+// Growth: one normal year, the same wear cover, and what it keeps for the Vision is in Growth and never worth more than it cost
+const g = growth(), gRows = [...GROWTH_SAUNAS, ...GROWTH_ITEMS], gWear = {};
+near(g.guests, 40 * 4 * 5 * 10 * .6); near(g.trust, g.guests * 3); near(g.friends, g.guests); near(g.trust + g.friends + g.income, g.sales); near(g.open, sum(gRows)); near(g.upkeep, 0); assert.ok(g.sales < 90000);
+for (const [, item, list] of GROWTH_WEAR) gWear[item] = (gWear[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
+assert.deepEqual([...Object.keys(gWear), ...LASTING].sort(), gRows.map(k => k[5]).sort(), 'GROWTH_WEAR no longer matches GROWTH_ITEMS');
+for (const [id, cost] of Object.entries({...gWear})) near(cost, gRows.find(k => k[5] === id)[1]);
+for (const [id, n] of Object.entries(GROWTH_KEPT)) assert.ok(gRows.find(k => k[5] === id)?.[1] >= n, `Growth keeps too much of ${id}`);
+for (const fill of [40, 50, 60]) show(`Growth ${fill}%`, growth({fill}));
+console.log('Growth set-up', g.open, ' from the Pop-up', reused(id => POPUP_BASIC.some(i => i[4] === id), GROWTH_ITEMS), ' kept for the Vision', kept(() => true), ' payback', g.payback?.toFixed(1), g.costs);
 const w = wear(); near(v.bill, w.wear + w.repairs);
 near(w.groups.reduce((t, g) => t + g.wear + g.repairs, 0), v.bill);
 near(w.parts.find(k => k.name === 'sauna barrels').wear, 19500 / 8);
@@ -59,7 +68,7 @@ for (const [phase, items] of Object.entries(features.PLACED)) {
 }
 for (const [id, rows] of Object.entries(extras)) assert.deepEqual(tally(rows.map(o => o[0])), features.PLACED.phase1[id], `the extra ${id} no longer matches PLACED`);
 // Every item has a name and a category in the Features panel, and every version of a shared file is asked for by the same address, or there would be two copies
-for (const [phase, rows] of [['phase1', POPUP_ITEMS.map(i => i[4])], ['phase2', buys.map(i => i[5]).filter(k => k !== 'contingency')]]) for (const id of rows) assert.ok(features.GROUPS.some(g => id in g[1]), `${phase} ${id} is in no category in features/features.js`);
+for (const [phase, rows] of [['phase1', POPUP_ITEMS.map(i => i[4])], ['growth', gRows.map(i => i[5]).filter(k => k !== 'contingency')], ['phase2', buys.map(i => i[5]).filter(k => k !== 'contingency')]]) for (const id of rows) assert.ok(features.GROUPS.some(g => id in g[1]), `${phase} ${id} is in no category in features/features.js`);
 for (const file of ['features/features.js', 'finance/items.js']) { const seen = new Set(['index.html', 'features/panel.js', 'features/features.js', 'finance/finance.js', 'finance/model.js'].flatMap(f => [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(new RegExp(file.split('/')[1].replace('.', '\\.') + '\\?v=(\\d+)', 'g'))].map(m => m[1]))); assert.equal(seen.size, 1, `${file} is asked for as versions ${[...seen]}`); }
 for (const [name, cost, , , again] of VISION_ITEMS) assert.ok(cost > 0 && Object.values(again || {}).reduce((t, v) => t + v, 0) <= cost, name);
 near(p.cash[0], -FULL_SETUP); near(FULL_SETUP, sum(POPUP_BASIC) * 1.1);

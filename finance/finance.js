@@ -1,7 +1,7 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, WAYS, DAY, HOST, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=28';
-import {POPUP_ITEMS, SPARE, FREE, reused, sum} from './items.js?v=14';
-import * as features from '../features/features.js?v=2';
+import {START, WAYS, DAY, HOST, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision, growth} from './model.js?v=28';
+import {POPUP_ITEMS, SPARE, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=15';
+import * as features from '../features/features.js?v=3';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -50,17 +50,20 @@ const PLANS = [['Both days, hire both, our own staff', {days: 2, sessions: 6, wa
 const CHOICES = [['buy', 'Buy'], ['give', 'Donated'], ['fund', 'Funded'], ['skip', 'Leave out']];
 
 // The sums below follow the Features list: what is switched off there costs nothing here, and the other way round
-const has = (phase, id) => features.isOn(phase, id), P1 = id => features.share('phase1', id), P2 = id => features.share('phase2', id);
+const has = (phase, id) => features.isOn(phase, id), P1 = id => features.share('phase1', id);
 // Things added by hand that have a price, as rows like those in items.js
 const mine = phase => features.added(phase).filter(a => a.on && a.cost);
 const minePop = () => mine('phase1').map(a => [`Added by you: ${a.name}${a.count > 1 ? `, ${a.count} of them` : ''}`, a.cost, '', false, a.id, false, 'fund', true]);
-const mineVision = () => mine('phase2').map(a => [`Added by you: ${a.name}${a.count > 1 ? `, ${a.count} of them` : ''}`, a.cost, 'Priced as in the Pop-up', false, 0, a.id]);
-const year = change => vision(change, P2, mineVision());
+const mineYear = p => mine(p).map(a => [`Added by you: ${a.name}${a.count > 1 ? `, ${a.count} of them` : ''}`, a.cost, 'Priced as in another phase', false, 0, a.id]);
+// Growth and the Vision are both worked out for a normal year
+const YEARS = {growth: growth, phase2: vision};
+const yearIn = (p, change) => YEARS[p](change, id => features.share(p, id), mineYear(p));
 
 export function initFinance() {
   const btn = $('financebtn'), panel = document.createElement('section');
   panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
+  let phase = 'phase1';
   let picks = {};
   // How the saunas are paid for: 'week', 'day', 'staffed' or 'operator'. Which saunas there are is the Features list's business, and the two together make a way in WAYS
   const CREWED = new Set(['staffed', 'operator']);   // someone else runs the saunas, whichever there are
@@ -70,6 +73,7 @@ export function initFinance() {
   function setWay(w) { mode = modeOf(w); run.way = w; const {ten, five} = WAYS[w]; if (has('phase1', 'sauna_blue') !== !!ten) features.set('phase1', 'sauna_blue', !!ten); if (has('phase1', 'sauna_black') !== !!five) features.set('phase1', 'sauna_black', !!five); }
   const there = () => ({ten: P1('sauna_blue'), five: P1('sauna_black'), fire: has('phase1', 'fire')});
   let yearPeople = VISION.people;   // full-time people. Saved hours from when there was only one paid person are ignored
+  const peopleIn = p => p === 'phase2' ? yearPeople : PEOPLE[p], year = (change = {}) => yearIn(phase, {people: peopleIn(phase), ...change});
   // Only sliders that were moved and items chosen by hand are saved, so the others follow the starting figures when those are updated
   const KEY = 'sauna-site-finance-v1';
   // Switches that were moved in the Features list are saved here too. The ones older versions of this page know, items left out of the Pop-up
@@ -99,10 +103,9 @@ export function initFinance() {
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(get())); } catch (e) {} dispatchEvent(new Event('kiva-change')); };
   try { set(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-  let phase = 'phase1';
 
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
-     <div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="phase2">Vision</button></div>
+     <div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="growth">Growth</button><button data-fp="phase2">Vision</button></div>
      <button class="ghost icon" id="finx" aria-label="Close finances"><svg><use href="#i-x"/></svg></button></div>
     <div class="fin-raised" aria-live="polite"><div class="lead"><span id="fintrustname"></span><strong id="fintrust"></strong></div>
      <div><span>For Old Sneed Park</span><b id="finfriends"></b></div><div><span id="finleftname"></span><b id="finleft"></b></div></div>
@@ -237,7 +240,7 @@ export function initFinance() {
     const w = r.worn, top = Math.max(...w.years.map(y => y.repairs + y.replace)), h = n => (n / top * 100).toFixed(2) + '%';
     const peak = w.years.find(y => y.repairs + y.replace === top), ten = w.years.slice(0, 10).reduce((t, y) => t + y.repairs + y.replace, 0);
     const one = r.session, p = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${p(v)}</td><td>${one.guests ? p(v / one.guests) : '–'}</td></tr>`;
-    let least = null; for (let g = 1; g <= r.v.seats && least === null; g++) if (year({fill: g / r.v.seats * 100, people: yearPeople}).left >= 0) least = g;
+    let least = null; for (let g = 1; g <= r.v.seats && least === null; g++) if (year({fill: g / r.v.seats * 100}).left >= 0) least = g;
     q('#finwear').innerHTML = `<h3>Margin per session</h3>
       <p class="fin-note">An average session has ${Math.round(one.guests)} guests, and there are ${one.runs} a year. The charities’ shares aren’t included.</p>
       <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">A session</th><th scope="col">A guest</th></tr></thead><tbody>
@@ -262,29 +265,45 @@ export function initFinance() {
   // When the set-up is paid back, and what the Trust gets each year up to then and after
   const span = y => y === null ? 'payback' : y < 10 ? `${y.toFixed(1)} years` : `${Math.round(y)} years`;
   function paidBack(r) {
-    const head = '<h3>Paying back the set-up</h3>', rough = [40, 50].map(fill => [fill, year({fill, people: yearPeople})]);
+    const head = '<h3>Paying back the set-up</h3>', rough = [40, 50].map(fill => [fill, year({fill})]);
     if (r.payback === null) return head + `<p class="fin-note">Costs aren’t covered, so the ${gbp(r.open)} of set-up is never paid back and no profit reaches the Trust.</p>`;
     const last = Math.min(Math.ceil(r.payback) + 1, 10), rows = Array.from({length: last}, (_, i) => r.year(i + 1));
-    return head + `<p class="fin-note">The set-up costs about ${gbp(r.open)}. A profit of ${gbp(r.left)} a year pays it back in about <b>${span(r.payback)}</b>. After that all the profit goes to the Trust, on top of its £${r.v.trust} a ticket and the memberships.</p>
+    return head + `<p class="fin-note">The set-up costs about ${gbp(r.open)}. A profit of ${gbp(r.left)} a year pays it back in about <b>${span(r.payback)}</b>. After that all the profit goes to the Trust, on top of its £${r.v.trust} a ticket${r.v.members ? ' and the memberships' : ''}.</p>
       <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">Still to pay back</th><th scope="col">To the Trust</th></tr></thead><tbody>${rows.map(y => `<tr class="${y.owed ? '' : 'sum'}"><th scope="row">Year ${y.year}${y.year - 1 >= r.payback ? ' onwards' : ''}</th><td>${gbp(y.owed)}</td><td>${gbp(y.trust)}</td></tr>`).join('')}</tbody></table>
       <p class="fin-note">${rough.map(([f, x]) => x.payback === null ? `At ${f}% full it is never paid back` : `At ${f}% full it takes about ${span(x.payback)}, then the Trust gets ${gbp(x.trustAfter)} a year`).join('. ')}.</p>`;
   }
 
   function drawYear() {
-    const r = year({people: yearPeople}), v = r.v, low = year({fill: 40, people: yearPeople}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
+    const r = year(), v = r.v, G = phase === 'growth', low = year({fill: 40}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
     q('#finyear').innerHTML = paidBack(r) + `<h3>A normal year</h3>` + table([
-      ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ['Trust members’ ticket', pence(v.memberPrice)],
-      [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], [`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)],
+      ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ...(v.members ? [['Trust members’ ticket', pence(v.memberPrice)]] : []),
+      [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], ...(v.members ? [[`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)]] : []),
       [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)]]) +
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`;
-    cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`);
+    cover(r, G ? 'Cost share and the stall' : 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`);
     q('#fincosts').innerHTML = table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']]);
-    items(r.items, `About ${gbp(reused(id => has('phase1', id)))} of this could be reused from the Pop-up. Anything switched off in Features isn’t counted.`);
+    items(r.items, `About ${gbp(G ? reused(id => has('phase1', id), GROWTH_ITEMS) : kept(id => has('growth', id)))} of this is already there from ${G ? 'the Pop-up' : 'Growth'}. Anything switched off in Features isn’t counted.`);
     drawWear(r);
     // Cash pays each year's real repairs and replacements, not the even share set aside
     const open = r.open; let run = -open;
     const after = r.worn.years.slice(0, 5).map(y => [`After year ${y.year}`, gbp(run += r.left + r.bill - y.repairs - y.replace - r.year(y.year).profit)]);
     q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Each year pays for the repairs and replacements that fall in it. Once the set-up is paid back the profit goes to the Trust, so what stays here is the fund for later replacements.</p>` + table([['Set-up and saunas', gbp(-open)], ...after]);
+    if (G) { q('#finnotes').innerHTML = [
+      'Growth is what a summer of volunteer days could have ready for October 2027. It runs until the Vision is built, two or three years later.',
+      `${v.seats ? `${v.seats} guests at once in one barrel sauna` : 'No sauna'}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
+      TEAM,
+      'Volunteers build, plant and maintain. Their travel and food aren’t counted.',
+      'The barrel sauna is second hand, at about £8,000: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. No UK price for a used 10-seater was found.',
+      `The willow panels are seven ${link('hurdles at about £92 each', 'https://wovenwood.co.uk/collections/willow-fencing')}, plus about £150 of feet and stakes. They stand on the ground and hold no soil, so nothing is dug near the newt pond. They hide the road but hardly quieten it. The soil goes in for the Vision, once an ecologist has agreed.`,
+      `The stall takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
+      `Insurance, marketing and utilities are put at ${gbp(v.fixed)} a year, a guess.`,
+      'Surveys and planning advice are put at £2,500, a guess. A site open all year may need planning permission, which a few pop-up weekends may not.',
+      ...FIRE(r.logs, v.weeks * v.days, false, v.stoves),
+      `VAT isn’t charged below ${link('£90,000 of sales a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. Sales here are ${gbp(r.sales)}.`,
+      WEAR_NOTES[0], TAGS,
+      'Profit pays back this set-up first, then goes to the Trust, the same rule as in the Vision. Anything saved towards building the Vision would come out of that.',
+      'Not included: rent, business rates, loan interest and grants.'
+    ].map(t => `<li>${t}</li>`).join(''); return r; }
     q('#finnotes').innerHTML = [
       `${v.seats} guests at once in ${v.stoves === 1 ? 'one barrel sauna' : `${['no', '', 'two', 'three'][v.stoves] ?? v.stoves} barrel saunas`}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
@@ -314,10 +333,11 @@ export function initFinance() {
     $('finrun').hidden = !pop; $('finyear').hidden = $('finwear').hidden = $('finsetupbox').hidden = pop; $('finbudget').hidden = $('finbuy').hidden = !pop;
     const r = pop ? drawRun() : drawYear();
     const t = r.team, el = $('fin-paid');
-    $('finhours').hidden = pop;
+    $('finhours').hidden = phase !== 'phase2';   // only the Vision's staffing can be changed
     if (pop) $('fincrew').innerHTML = t.paid ? `<b>Half a full-time person runs the sessions.</b> That is ${t.paid} paid hours a weekend, about ${gbp(t.cost * r.weeks)} for the run. ${t.gap ? `The other ${t.gap} hour${t.gap === 1 ? '' : 's'} of the ${t.running} needed ${t.gap === 1 ? 'is' : 'are'} for one of us to cover. ` : ''}Volunteers build, maintain and improve the site.`
       : t.host ? `<b>The hire company’s host runs every session.</b> That is ${t.host} hours a weekend, about ${gbp(t.host * HOST * r.weeks)} for the run. Volunteers build, maintain and improve the site.`
       : '<b>The operator’s own staff run every session.</b> Volunteers build, maintain and improve the site.';
+    else if (phase === 'growth') $('fincrew').innerHTML = `<b>One full-time person runs every session.</b> That takes ${t.running} of the ${FULL_TIME} hours in their week, and costs ${gbp(t.cost * r.weeks)} a year. Volunteers build, maintain and improve the site.`;
     else {
       $('finpaidname').textContent = 'Full-time paid staff';
       el.value = t.people; el.style.setProperty('--p', t.people / el.max); el.previousElementSibling.textContent = t.people;
@@ -335,7 +355,7 @@ export function initFinance() {
   const mapPhase = () => document.querySelector('#phases button.on')?.dataset.p;
   function toggle(on) {
     if (on && $('noise') && !$('noise').hidden) $('noisebtn').click();   // they share the same corner
-    if (on) { const p = mapPhase(); phase = p === 'phase2' ? p : 'phase1'; draw(); }
+    if (on) { const p = mapPhase(); phase = p in YEARS ? p : 'phase1'; draw(); }
     panel.hidden = !on; document.body.classList.toggle('finance-open', on);
     btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); centre();
   }
@@ -366,11 +386,11 @@ export function initFinance() {
   panel.addEventListener('change', e => { if (e.target.id === 'fin-way') { setWay(e.target.value); draw(); save(); return; } const k = e.target.dataset.pick; if (k) { const v = e.target.value; if (v === 'skip') delete picks[k]; else { picks[k] = v; if (POPUP_ITEMS.some(i => i[4] === k)) picks = Object.fromEntries(POPUP_ITEMS.filter(i => picks[i[4]]).map(i => [i[4], picks[i[4]]])); } features.set('phase1', k, v !== 'skip'); draw(); save(); } });
   for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
-  $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p === 'phase2') && p !== phase) { phase = p; draw(); } });
+  $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p in YEARS) && p !== phase) { phase = p; draw(); } });
   // Switched in the Features list, or something was added or deleted on the map
   addEventListener('kiva-features', () => { if (!panel.hidden) draw(); save(); });
   // The few figures the Features panel shows under its title
-  const summary = p => { if (p === 'phase2') { const r = year({people: yearPeople}); return {setup: r.open, trust: r.trust, left: r.left, payback: r.payback}; }
+  const summary = p => { if (p in YEARS) { const r = yearIn(p, {people: peopleIn(p)}); return {setup: r.open, trust: r.trust, left: r.left, payback: r.payback}; }
     if (p !== 'phase1') return null;
     const {r, plan} = pop(), on = plan.rows.filter(i => i.state !== 'skip'); return {setup: on.reduce((t, i) => t + i.cost, 0), trust: r.trust, before: r.left + plan.spend, states: Object.fromEntries(plan.rows.map(i => [i.key, i.state]))}; };
   window.kivaFinance = {get, summary, gbp, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
