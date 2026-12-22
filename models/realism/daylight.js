@@ -128,7 +128,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     floor_lamp: {bulbs: [[0, 1.44, 0, .55]], at: [[0, 1.35, 0]], power: 3},
     pendant_lamp: {bulbs: [[0, 2.08, 0, .5]], at: [[0, 1.85, 0]], power: 3.2},
     lantern_set: {bulbs: [[-.12, .27, -.05, .3], [.16, .2, 0, .24]], at: [[0, .45, 0]], power: 1.2},
-    hooded_light: {bulbs: [[0, 2.13, .3, .3]], at: [[0, 1.75, .4]], power: 8, color: 0xffa95c},   // warm, hooded and low: light on the ground, none sideways or up
+    hooded_light: {bulbs: [[0, 2.13, .3, .3]], at: [[0, 1.75, .4]], power: 8, color: 0xffa95c, pool: 3.4},   // warm, hooded and low: light on the ground, none sideways or up
     firepit: {bulbs: [[0, .5, 0, 1.5]], at: [[0, .8, 0]], power: 7, color: 0xff8a3c},
   };
   const WARM = new THREE.Color(0xffb469);
@@ -139,6 +139,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
   halos.frustumCulled = false; halos.raycast = () => {}; halos.renderOrder = 3; scene.add(halos);
   const poolMat = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, fog: false});
   const pools = new THREE.Group(); scene.add(pools);
+  let spots = [];   // a soft pool under each hooded lamp, so the lit routes show from far off too; it gives way to the real light up close
   let street = [], sources = [], sign = '', nextScan = 0;
 
   // Lighting columns: a pale lantern and a pool of light on the ground under each
@@ -152,14 +153,21 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     sign = '';
   }
   const v = new THREE.Vector3();
+  function lampPool(at, R, c) {
+    const g = new THREE.RingGeometry(.01, R, 24, 6), p = g.attributes.position, k = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const u = p.getX(i), w = p.getY(i), f = Math.max(0, 1 - Math.hypot(u, w) / R); p.setXYZ(i, at.x + u, heightAt(at.x + u, at.z - w) + .12, at.z - w); k.fill(f * f * (3 - 2 * f), i * 3, i * 3 + 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(k, 3));
+    const m = new THREE.Mesh(g, poolMat.clone()); m.raycast = () => {}; m.userData.tone = c; pools.add(m); return m;
+  }
   function scan(objects) {
     const lit = objects.filter(o => KIND[o.userData.kind]);
     const now = street.length + '|' + lit.map(o => o.userData.kind + o.position.toArray().concat(o.rotation.y, o.scale.x).map(n => n.toFixed(2))).join();
     if (now === sign) return; sign = now;
     const pos = [], size = [], tone = [], raw = [];
+    spots.forEach(m => { pools.remove(m); m.geometry.dispose(); m.material.dispose(); }); spots = [];
     lit.forEach(o => { const K = KIND[o.userData.kind], c = K.color ? new THREE.Color(K.color) : WARM; o.updateMatrixWorld();
       K.bulbs.forEach(([x, y, z, s]) => { v.set(x, y, z).applyMatrix4(o.matrixWorld); pos.push(v.x, v.y, v.z); size.push(s); tone.push(c.r, c.g, c.b); });
-      K.at.forEach(a => raw.push({at: new THREE.Vector3(...a).applyMatrix4(o.matrixWorld), power: K.power, c, solo: !!K.color})); });
+      K.at.forEach(a => { const at = new THREE.Vector3(...a).applyMatrix4(o.matrixWorld), pool = K.pool ? lampPool(at, K.pool, c) : null; if (pool) spots.push(pool); raw.push({at, power: K.power, c, solo: !!K.color, pool}); }); });
     street.forEach(l => { pos.push(l.x, l.y, l.z); size.push(2.6 * l.s); tone.push(.95, .9, .78); if (l.s < .9) raw.push({at: new THREE.Vector3(l.x, l.y - .3, l.z), power: 26, c: new THREE.Color(1, .88, .7), solo: true}); });
     halos.geometry.dispose(); const g = halos.geometry = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('size', new THREE.Float32BufferAttribute(size, 1)); g.setAttribute('tone', new THREE.Float32BufferAttribute(tone, 3));
@@ -179,6 +187,8 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     if (envDue && now - envAt > 140) refreshEnv();
     if (now > nextScan) { nextScan = now + 300; scan(objects); share(focus); tintTiles(); }
     slots.forEach(s => { s.level = Math.min(1, s.level + .05); s.p.intensity = s.src ? s.src.power * s.level * glow : 0; });
+    spots.forEach(m => m.material.color.copy(m.userData.tone).multiplyScalar(.12 * glow));
+    slots.forEach(s => s.src?.pool?.material.color.multiplyScalar(1 - .85 * s.level));
     halos.material.uniforms.uH.value = renderer.domElement.height;
   }
   set(hours);
