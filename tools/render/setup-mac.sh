@@ -1,6 +1,7 @@
 #!/bin/bash
 # Sets up this Mac to make the gallery's pictures, and starts the helper. Free, and everything goes in ~/KivaRenders (about 3 GB).
 #   bash setup-mac.sh ~/Downloads/<the key file from Firebase>.json      set up, or update an earlier set-up
+#   bash setup-mac.sh                                                    install everything and make one test picture, without starting the helper
 #   bash setup-mac.sh stop                                               stop it and don't start it again
 # After that it runs whenever you are logged in, looks for work every 20 seconds and keeps the Mac awake only while making a picture.
 set -euo pipefail
@@ -10,9 +11,8 @@ if [ "${1:-}" = stop ]; then launchctl bootout "gui/$(id -u)/$NAME" 2>/dev/null 
 xcode-select -p >/dev/null 2>&1 || { echo "First run: xcode-select --install   Then run this again."; exit 1; }
 mkdir -p "$D/bin" "$HOME/Library/LaunchAgents"
 if [ -n "${1:-}" ]; then grep -q '"private_key"' "$1" || { echo "$1 is not a Firebase key file."; exit 1; }; install -m 600 "$1" "$D/key.json"; fi
-[ -f "$D/key.json" ] || { echo "Give the key file: bash setup-mac.sh ~/Downloads/<key file>.json"; exit 1; }
 
-echo "1/4 The site"; if [ -d "$D/site" ]; then git -C "$D/site" pull -q --ff-only; else git clone -q --depth 1 https://github.com/harry-nichols/kiva-sauna.git "$D/site"; fi
+echo "1/4 The site"; if [ -d "$D/site" ]; then git -C "$D/site" pull -q --ff-only; else git clone -q --depth 1 --branch "${KIVA_BRANCH:-main}" https://github.com/harry-nichols/kiva-sauna.git "$D/site"; fi
 echo "2/4 Blender (a big download)"
 export UV_PYTHON_INSTALL_DIR="$D/python" UV_CACHE_DIR="$D/cache" PLAYWRIGHT_BROWSERS_PATH="$D/browsers"
 [ -x "$D/bin/uv" ] || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$D/bin" UV_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
@@ -24,6 +24,13 @@ mkdir -p "$D/node"; [ -f "$D/node/package.json" ] || echo '{"private":true}' > "
 NPM="$(dirname "$NODE")/../lib/node_modules/npm/bin/npm-cli.js"
 (cd "$D/node" && PATH="$(dirname "$NODE"):$PATH" "$NODE" "$NPM" install --silent --no-audit --no-fund three@0.187.0 3d-tiles-renderer@0.5.5 playwright@1.61.0 && "$NODE" node_modules/playwright/cli.js install chromium >/dev/null)
 echo "4/4 Sky and ground pictures"; "$D/v/bin/python" "$D/site/tools/render/fetch.py" "$D/work" >/dev/null
+
+if [ ! -f "$D/key.json" ]; then
+  echo "Test picture"; T="$D/test"; mkdir -p "$T/exp"; ln -sfn "$D/work/ph" "$T/ph"
+  MODULES="$D/node/node_modules" NODE_PATH="$D/node/node_modules" "$NODE" "$D/site/tools/render/export.cjs" "$D/site" "$T/exp/phase1" phase1
+  time caffeinate -i "$D/v/bin/python" "$D/site/tools/render/render.py" --work "$T" --phase phase1 --view veranda --width 2048 --samples 40 --device auto --out "$T/test.png" | grep '^>>'
+  echo "Installed, and the test picture is $T/test.png. To start the helper: bash setup-mac.sh ~/Downloads/<key file>.json"; exit
+fi
 
 cat > "$PLIST" <<P
 <?xml version="1.0" encoding="UTF-8"?>
