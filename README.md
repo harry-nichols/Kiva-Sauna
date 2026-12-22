@@ -48,6 +48,14 @@ sunset the festoon bulbs, sauna windows, fire pit and lighting columns come on. 
 light, and only the nearest 8 (4 on phones) light their surroundings, so night costs little more than day. To give a new
 model lights, add it to `KIND` in that file; a GLB material named `glow` lights up by itself.
 
+## Sound
+
+The Sound button plays what the site would sound like from wherever the camera is: the Portway, birds (owls after dark), people, the fire, the saunas
+and ambient music. Zooming in moves you closer, so the road and the site trade places. `sound/sound.js` works out each sound's level in dB at the camera.
+The road uses the noise layer's map and walls, so the Road noise slider can be heard as it moves. The other levels are typical figures (`DB` at the top
+of the file), not measurements. The seven loops are 5 minutes each, about 13.5 MB in all, and nothing downloads until the button is pressed.
+`tools/sound/make-loops.py` builds them, `tools/sound/check.cjs` tests them, and sources and licences are in `sound/CREDITS.md`.
+
 ## Pop-up models
 
 The Add library loads real-size GLB models of the pop-up elements from `models/popup/` (about 500 KB in all,
