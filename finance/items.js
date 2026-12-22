@@ -1,83 +1,93 @@
 // What it costs to set each phase up, item by item. The quantities follow the layouts in index.html (DEFAULTS and CHIP);
 // tools/finance/check.mjs fails when an object is added to or taken out of a layout without a look at this list.
 // Each row: name, cost in pounds, how we get it, whether the cost starts from a listed price (false means a guess),
-// and, in the Vision, how much of it the Pop-up's kit would save, at what the Pop-up paid. Volunteers do the building, so "Made" is materials only.
+// and, in the Vision, what the Pop-up's kit would save, at what the Pop-up paid ({Pop-up key: pounds}, or 0). Volunteers do the building, so "Made" is materials only.
+// Every row has a short key. The same kind of thing has the same key in both phases, and the Features list and plan/packages.js use these keys too.
 const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice', GIVEN = 'Given by the Trust’s reserves', COMMUNITY = 'Built by schools and volunteers';
 
 // The Pop-up is costed as cheaply as it can sensibly be done (Harry, 22 Dec 2026): furniture free or second hand, no extra comforts,
 // everything built by volunteers and canvas for the changing areas. What keeps people safe is not cut.
 // In the order they would be bought. After the usual four columns: a short key that saved choices use, whether we can't open without it,
-// and whom to ask when the budget doesn't reach ("give": likely to be donated as a thing, "fund": needs money).
+// whom to ask when the budget doesn't reach ("give": likely to be donated as a thing, "fund": needs money), and whether it is an optional extra.
+// Harry asked for an even more basic Pop-up (22 Dec 2026), so the extras are out of the layout and the total unless they are switched on.
+// Where each extra would stand is in EXTRAS in index.html.
 export const POPUP_ITEMS = [
   ['Insurance', 400, BUY, false, 'insurance', true, 'fund'],
   ['First aid and fire safety kit', 150, BUY, false, 'firstaid', true, 'fund'],
   ['Ground mats for the trailers’ way in', 300, HIRE, false, 'mats', true, 'give'],
   ['Two canvas changing areas on batten frames, with hooks and benches', 130, MAKE, true, 'changing', true, 'fund'],
-  ['Two cold outdoor showers, from pallets, hose and fittings', 120, MAKE, false, 'showers', true, 'give'],
-  ['Seven warm hooded lamps with motion sensors, for the gate path, sauna steps, showers and toilet', 200, BUY, false, 'lamps', true, 'fund'],
+  ['One cold outdoor shower, from pallets, hose and fittings', 70, MAKE, false, 'showers', true, 'give'],
+  ['Seven warm hooded lamps with motion sensors, for the gate path, sauna steps, shower and toilet', 200, BUY, false, 'lamps', true, 'fund'],
   ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false, 'woodchip', false, 'give'],
-  ['One 20 m string of festoon lights for the veranda', 100, BUY, true, 'festoon', false, 'fund'],
   ['Posters and flyers', 50, BUY, false, 'posters', false, 'give'],
-  ['Two garden chairs', 20, USED, false, 'chairs', false, 'give'],
   ['Five log seats, each from a different nature reserve, collected by van', 30, GIVEN, false, 'logs', false, 'give'],
-  ['Reserve map and sightings board from reclaimed boards', 40, COMMUNITY, false, 'map', false, 'give'],
-  ['Woven arch, screen and branch peg rail from coppiced wood', 40, COMMUNITY, false, 'woven', false, 'give'],
-  ['Bug hotel with painted tiles, two dead hedges, hedgehog home and bird box', 40, COMMUNITY, false, 'wildlife', false, 'give'],
   ['Fire bowl, and a log store from pallets', 50, USED, false, 'fire', false, 'give'],
-  ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false, 'tea', false, 'give'],
-  ['Two benches and a low table from scrap timber', 40, MAKE, false, 'benches', false, 'give'],
-  ['Two painted signs', 40, MAKE, false, 'signs', false, 'give'],
-  ['Check-in desk from scrap timber', 20, MAKE, false, 'desk', false, 'give'],
+  ['Two benches from scrap timber', 30, MAKE, false, 'benches', false, 'give'],
+  ['Reserve map and sightings board from reclaimed boards', 40, COMMUNITY, false, 'map', false, 'give'],
+  ['Bug hotel with painted tiles', 15, COMMUNITY, false, 'bughotel', false, 'give'],
+  ['One painted sign', 20, MAKE, false, 'signs', false, 'give'],
   ['Bike rack for six from pallets', 20, MAKE, false, 'bikes', false, 'give'],
-  ['Stepped boardwalk up from the car park, 12 m long, with handrails', 850, MAKE, false, 'boardwalk', false, 'fund']   // about £610 of decking, the rest posts, rails and fixings; the old steps still work without it
+  ['Stepped boardwalk up from the car park, 12 m long, with handrails', 850, MAKE, false, 'boardwalk', false, 'fund'],   // about £610 of decking, the rest posts, rails and fixings; the old steps still work without it
+  ['Second cold shower', 50, MAKE, false, 'shower2', false, 'give', true],
+  ['One 20 m string of festoon lights for the veranda', 100, BUY, true, 'festoon', false, 'fund', true],
+  ['Two garden chairs', 20, USED, false, 'chairs', false, 'give', true],
+  ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false, 'tea', false, 'give', true],
+  ['Check-in desk from scrap timber', 20, MAKE, false, 'desk', false, 'give', true],
+  ['Low table from scrap timber', 10, MAKE, false, 'lowtable', false, 'give', true],
+  ['Second painted sign, by the tubs', 20, MAKE, false, 'signpost', false, 'give', true],
+  ['Woven arch, screen and branch peg rail from coppiced wood', 40, COMMUNITY, false, 'woven', false, 'give', true],
+  ['Two dead hedges, hedgehog home and bird box', 25, COMMUNITY, false, 'wildlife', false, 'give', true]
 ];
+export const POPUP_BASIC = POPUP_ITEMS.filter(i => !i[7]);   // without the optional extras
 export const SPARE = .1;   // kept back for surprises, on whatever the Pop-up buys
 
-export const SAUNAS = [['Three second-hand 10-seat barrel saunas, with new stoves', 24000, 'Bought second hand', false]];
+export const SAUNAS = [['Three second-hand 10-seat barrel saunas, with new stoves', 24000, 'Bought second hand', false, 0, 'saunas']];
 export const VISION_ITEMS = [
-  ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000, MAKE, false],
-  ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false],
-  ['Water, power and drainage', 11000, FIT, false],
-  ['Twin composting toilets', 9500, BUY, true],
-  ['Double willow wall, 48 m, with soil', 7800, MAKE, true],
-  ['Planning, ecology and design', 7500, PRO, false],
-  ['Two food stalls with turf roofs and solar panels', 6000, MAKE, true],
-  ['Wood-fired hot tub for 5', 4500, BUY, true],
-  ['Three metal plunge tubs with steps', 2100, BUY, true],
-  ['Making the gate path step-free', 2000, FIT, false],
-  ['Two curtained changing areas and three booths', 900, MAKE, false],
-  ['Boardwalks, 20 m², with handrails on the climb from the car park', 1090, MAKE, false, 850],
-  ['Boarded floor over the shed’s concrete, 66 m²', 3500, MAKE, true],
-  ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, 50],
-  ['Lockers and bookcase', 800, MAKE, false],
-  ['Eight pendant shades, floor lamp, lanterns, plants and prints', 700, BUY, false],
-  ['Two garden chairs, four log seats, a rug and a low table', 280, BUY, true, 45],
-  ['Fifteen hooded lamps with motion sensors, wired in', 1200, FIT, false, 200],
-  ['Discovery wall, with a nest box camera and screen', 750, MAKE, false],
-  ['Volunteers’ tool store and workbench from reclaimed timber', 600, COMMUNITY, false],
-  ['Wildlife viewing screen and five nature trail posts', 350, COMMUNITY, false],
-  ['Blinds for the roof windows, to keep the night dark for bats', 250, BUY, false],
-  ['Wildflower stall and its first plants', 150, COMMUNITY, false],
-  ['Slow worm bank, bug hotel, bat, bird and hedgehog homes', 150, COMMUNITY, false, 40],
-  ['Reserve map and sightings board', 60, COMMUNITY, false, 40],
-  ['Two wool rugs, two second-hand armchairs and a low table', 450, BUY, false],
-  ['Robes, towels and blankets', 230, BUY, true],
-  ['Shoe bench, mirror and welcome board', 130, MAKE, false],
-  ['Three picnic tables', 780, BUY, true],
-  ['Two outdoor showers', 740, MAKE, true],
-  ['Paint for the 39 m² wildlife mural', 700, MAKE, false],
-  ['Native shrubs, sedges and meadow seed', 550, BUY, true],
-  ['30 m of festoon lights along the veranda', 340, BUY, true, 100],
-  ['Fire bowl and log store', 505, BUY, true, 50],
-  ['Signs, menu board and bin', 450, MAKE, false, 40],
-  ['Bike rack for six', 200, BUY, true],
-  ['Woodchip, 85 m² laid 75 mm deep', 200, BUY, false],
-  ['Check-in desk', 100, MAKE, false, 20]
+  ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000, MAKE, false, 0, 'snug'],
+  ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false, 0, 'snugin'],
+  ['Water, power and drainage', 11000, FIT, false, 0, 'water'],
+  ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
+  ['Double willow wall, 48 m, with soil', 7800, MAKE, true, 0, 'willow'],
+  ['Planning, ecology and design', 7500, PRO, false, 0, 'advice'],
+  ['Two food stalls with turf roofs and solar panels', 6000, MAKE, true, 0, 'stalls'],
+  ['Wood-fired hot tub for 5', 4500, BUY, true, 0, 'hottub'],
+  ['Three metal plunge tubs with steps', 2100, BUY, true, 0, 'plunge'],
+  ['Making the gate path step-free', 2000, FIT, false, 0, 'gatepath'],
+  ['Two curtained changing areas and three booths', 900, MAKE, false, 0, 'changing'],
+  ['Boardwalks, 20 m², with handrails on the climb from the car park', 1090, MAKE, false, {boardwalk: 850}, 'boardwalk'],
+  ['Boarded floor over the shed’s concrete, 66 m²', 3500, MAKE, true, 0, 'floor'],
+  ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, {tea: 50}, 'benches'],
+  ['Lockers and bookcase', 800, MAKE, false, 0, 'lockers'],
+  ['Eight pendant shades, floor lamp, lanterns, plants and prints', 700, BUY, false, 0, 'decor'],
+  ['Two garden chairs, four log seats, a rug and a low table', 280, BUY, true, {logs: 25, chairs: 20}, 'chairs'],
+  ['Fifteen hooded lamps with motion sensors, wired in', 1200, FIT, false, {lamps: 200}, 'lamps'],
+  ['Discovery wall, with a nest box camera and screen', 750, MAKE, false, 0, 'discovery'],
+  ['Volunteers’ tool store and workbench from reclaimed timber', 600, COMMUNITY, false, 0, 'toolstore'],
+  ['Wildlife viewing screen and five nature trail posts', 350, COMMUNITY, false, 0, 'viewing'],
+  ['Blinds for the roof windows, to keep the night dark for bats', 250, BUY, false, 0, 'blinds'],
+  ['Wildflower stall and its first plants', 150, COMMUNITY, false, 0, 'plantstall'],
+  ['Slow worm bank, bug hotel, bat, bird and hedgehog homes', 150, COMMUNITY, false, {bughotel: 15, wildlife: 10}, 'wildlife'],
+  ['Reserve map and sightings board', 60, COMMUNITY, false, {map: 40}, 'map'],
+  ['Two wool rugs, two second-hand armchairs and a low table', 450, BUY, false, 0, 'softs'],
+  ['Robes, towels and blankets', 230, BUY, true, 0, 'robes'],
+  ['Shoe bench, mirror and welcome board', 130, MAKE, false, 0, 'welcome'],
+  ['Three picnic tables', 780, BUY, true, 0, 'picnic'],
+  ['Two outdoor showers', 740, MAKE, true, 0, 'showers'],
+  ['Paint for the 39 m² wildlife mural', 700, MAKE, false, 0, 'mural'],
+  ['Native shrubs, sedges and meadow seed', 550, BUY, true, 0, 'planting'],
+  ['30 m of festoon lights along the veranda', 340, BUY, true, {festoon: 100}, 'festoon'],
+  ['Fire bowl and log store', 505, BUY, true, {fire: 50}, 'fire'],
+  ['Signs, menu board and bin', 450, MAKE, false, {signs: 20, signpost: 20}, 'signs'],
+  ['Bike rack for six', 200, BUY, true, 0, 'bikes'],
+  ['Woodchip, 85 m² laid 75 mm deep', 200, BUY, false, 0, 'woodchip'],
+  ['Check-in desk', 100, MAKE, false, {desk: 20}, 'desk']
 ];
 export const sum = list => list.reduce((t, [, v]) => t + v, 0);
-VISION_ITEMS.push(['Contingency, 10%', Math.round(sum(VISION_ITEMS) * .1 / 50) * 50, '', false]);
+VISION_ITEMS.push(['Contingency, 10%', Math.round(sum(VISION_ITEMS) * .1 / 50) * 50, '', false, 0, 'contingency']);
 VISION_ITEMS.sort((a, b) => (a[2] ? 0 : 1) - (b[2] ? 0 : 1) || b[1] - a[1]);
-export const REUSED = VISION_ITEMS.reduce((t, [, , , , again = 0]) => t + again, 0);
+// What the Pop-up's kit saves the Vision, counting only what the Pop-up has
+export const reused = has => VISION_ITEMS.reduce((t, i) => t + Object.entries(i[4] || {}).reduce((u, [key, v]) => u + (has(key) ? v : 0), 0), 0);
+export const REUSED = reused(key => POPUP_BASIC.some(i => i[4] === key));
 
 // Placed in the layouts or standing on the site, but not a set-up cost
 export const FREE = {

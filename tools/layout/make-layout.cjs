@@ -2,7 +2,7 @@
 // Positions are written in shed-local metres (x along the shed toward its east end, z out from the shed centre toward the canopy)
 // and turned by the shed's angle (SHED in index.html) into site metres. Run: node tools/layout/make-layout.cjs  (npm i pngjs first to also check cars are on hard standing).
 // It prints any clash (objects overlapping each other, the shed, canopy posts, doors, trees, props, or lying outside the boundary)
-// and writes defaults.txt and chip.txt beside this file, to paste into DEFAULTS and CHIP in index.html.
+// and writes defaults.txt, extras.txt and chip.txt beside this file, to paste into DEFAULTS, EXTRAS and CHIP in index.html.
 const fs=require('fs'),path=require('path');const PI=Math.PI,H=PI/2;
 const R=path.join(__dirname,'..','..')+path.sep;
 // the shed's place, turn and size, the veranda and its posts, all from index.html
@@ -33,8 +33,8 @@ const arrive=[desk,...changing('changing_area'),
 // changing areas). Two plain benches and a low table on the north wall and a trestle tea table in front of the kitchen. The shed's own
 // lights do for indoors. 1.6 m stays clear along the south side from the doors to the kitchen.
 const LX=2.0;// middle of the sitting area along the shed
-const interior1=[desk,...changing('changing_canvas'),
- W('bench',LX-1,N(.55)),W('bench',LX+1,N(.55)),W('lowtable',LX,N(1.45)),W('tea_table',Ea(2.2),S(1.02),-H)];
+// Later that day he asked for "even more basic": what came out is in EXTRAS below, where the Features list can switch it back on.
+const interior1=[...changing('changing_canvas'),W('bench',LX-1,N(.55)),W('bench',LX+1,N(.55))];
 // Vision: settled and rustic. A built-in banquette and a long oak table on a kilim, woven pendant lamps in place of the festoons,
 // a bookcase with two easy chairs on a wool rug, a tea bar with stools in front of the kitchen, cubbies and a robe bay by the door,
 // botanical prints and hanging plants. The floor is boarded (shed-inside.js).
@@ -88,7 +88,7 @@ const safety=()=>[beside('hooded_light',2,.5,1.25),beside('hooded_light',5,.6,1.
 // 15 people in each phase: arriving, at the check-in desk, having tea, by the tubs and saunas, round the fire and under the canopy
 const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byFire=a=>sit(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
 const everyone=[W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),sit(LX+.7,N(.62)),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
-const people1=[...everyone,P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),H),P(-10.9,-1.6,H),P(6.6,3.6,H),sit(-2.35,5.1,-H),byFire(5.95)];
+const people1=[...everyone.map(o=>o[0]==='person_seated'&&o[1]===W('',-4.85,5.1)[1]?P(-5.9,4.7,H):o),P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),H),P(-10.9,-1.6,H),P(6.6,3.6,H),P(-3.4,5.2,-H),byFire(5.95)];
 // ---------- Phase 2, the eco Vision for 30 guests (Harry, 21 Dec 22:12) ----------
 // Three matching 10-seat barrel saunas (Harry, 21 Dec 23:15), 30 seats, in place of the hired trailers. They lie side by side along the east side of the
 // paved path, 2.15 m apart with planting between, turned a little so every door faces the path and shows from the veranda (Harry picked this on 22 Dec:
@@ -139,7 +139,11 @@ const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45
  ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
 // The boardwalk from the car park, over the old steps: one stepped piece, 12 m long and made to fit this bank (boardwalk_climb in tools/popup-models/models.mjs), the same in the Pop-up as in the Vision (Harry, 22 Dec), so they can stay down. SITE metres.
 const carParkWalk=[['boardwalk_climb',-20.64,-17.22,-1.075]];
-const p1=[...oneString,...chairs,...tubs,...saunas,...showers,...fire,signA,...bikes,...community(),...safety(),...carParkWalk,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
+// The Pop-up's optional extras by their key in finance/items.js, each where it would stand. The rest of community() stays in.
+const made=community(),only=(...k)=>made.filter(o=>k.includes(o[0]));
+const EXTRAS={shower2:[showers[1]],festoon:oneString,chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],desk:[desk],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
+ woven:only('willow_arch','woven_screen','peg_rail'),wildlife:only('dead_hedge','hedgehog_home','bird_box')};
+const p1=[tubs[0],tubs[1],...saunas,showers[0],...fire,signA,...bikes,...only('reserve_board','bug_hotel'),...safety(),...carParkWalk,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
  signA,['sign',-62,-100,PI],...carParkWalk,...cars2,...people2,...interior2];
@@ -252,10 +256,11 @@ const wild2=(()=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/214748364
  return out})();
 console.log('phase2 planting:',wild2.length,'clumps');
 for(const [k,p] of Object.entries(chip))if(rings(p).flat().some(([x,z])=>x>LIMIT(x,z)))console.log(k,'woodchip past the eastern limit');
-const bad=check('phase1',p1)+check('phase2',p2);
+const bad=check('phase1',p1)+check('phase1',[...p1,...Object.values(EXTRAS).flat()])+check('phase2',p2);
 const cw=p=>typeof p[0][0]==='number'?p.map(([x,z])=>W('',x,z).slice(1,3)):p.map(cw);
 p2.push(...wild2);
 fs.writeFileSync(path.join(__dirname,'defaults.txt'),' phase1:'+JSON.stringify(p1)+',\n phase2:'+JSON.stringify(p2));
+fs.writeFileSync(path.join(__dirname,'extras.txt'),JSON.stringify(EXTRAS));
 fs.writeFileSync(path.join(__dirname,'chip.txt'),JSON.stringify({phase1:cw(chip.phase1),phase2:cw(chip.phase2)}));
 if(process.env.DUMP)fs.writeFileSync(process.env.DUMP,JSON.stringify(p2.filter(o=>SZ[o[0]]).map(o=>({k:o[0],p:rect(o).map(p=>toLocal(...p))}))));
 process.exitCode=bad?1:0;

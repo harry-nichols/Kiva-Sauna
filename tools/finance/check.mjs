@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, setupPlan, FULL_SETUP, vision, START, WAYS, FIVE, discount, wage, staff} from '../../finance/model.js';
 import {WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 // By hand: 4 weekends x 2 days x 6 sessions x 15 places at 60%
@@ -49,8 +49,8 @@ console.log('wear', Math.round(w.wear), 'repairs', Math.round(w.repairs), 'bill'
 // What stands in each layout, leaving out people, cars and bikes. When this fails, a layout has changed: look at
 // finance/items.js, change the costs to suit, then update the counts here.
 const COSTED = {
-  phase1: {festoon_bay: 5, chair: 2, reserve_log: 5, willow_arch: 1, reserve_board: 1, bug_hotel: 1, dead_hedge: 2, woven_screen: 1, peg_rail: 1, hedgehog_home: 1, bird_box: 1, hooded_light: 7, boardwalk_climb: 1, plunge: 2, signpost: 1, sauna_black: 1, sauna_blue: 1, shower: 2, firepit: 1, woodstore: 1, sign: 1,
-    bikerack: 1, checkin_desk: 1, changing_canvas: 2, bench: 2, lowtable: 1, tea_table: 1},
+  phase1: {reserve_log: 5, reserve_board: 1, bug_hotel: 1, hooded_light: 7, boardwalk_climb: 1, plunge: 2, sauna_black: 1, sauna_blue: 1, shower: 1, firepit: 1, woodstore: 1, sign: 1,
+    bikerack: 1, changing_canvas: 2, bench: 2},
   phase2: {festoon_bay: 10, rug: 1, lowtable: 2, chair: 2, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 2, boardwalk_climb: 1, firepit: 1, reserve_log: 4, snug:
     1, changing3: 1, compost_loo: 1, eco_stall_coffee: 1, eco_stall_taco: 1, menu_board: 1, bin: 1, table: 3, bikerack: 1, reserve_board: 1, bug_hotel: 1, slowworm_bank: 1, discovery_wall: 1,
     trail_post: 5, viewing_screen: 1, bird_box: 1, volunteer_base: 1, plant_stall: 1, bat_box: 1, hedgehog_home: 1, hooded_light: 15, earthcurve: 24, sign: 2, checkin_desk: 1, changing_area: 2,
@@ -64,19 +64,24 @@ for (const [phase, want] of Object.entries(COSTED)) {
   for (const [kind] of JSON.parse(row[1])) if (!/^(person|car|bike$)/.test(kind)) placed[kind] = (placed[kind] || 0) + 1;
   assert.deepEqual(placed, want, `the ${phase} layout no longer matches finance/items.js`);
 }
-for (const [name, cost, , , again = 0] of VISION_ITEMS) assert.ok(cost > 0 && again <= cost, name);
-near(p.cash[0], -FULL_SETUP); near(FULL_SETUP, sum(POPUP_ITEMS) * 1.1);
+for (const [name, cost, , , again] of VISION_ITEMS) assert.ok(cost > 0 && Object.values(again || {}).reduce((t, v) => t + v, 0) <= cost, name);
+near(p.cash[0], -FULL_SETUP); near(FULL_SETUP, sum(POPUP_BASIC) * 1.1);
+// Every row has its own key, what is reused comes from a Pop-up row that costs as much, and every optional extra stands somewhere or is named here
+const popKeys = POPUP_ITEMS.map(i => i[4]), visionKeys = [...SAUNAS, ...VISION_ITEMS].map(i => i[5]);
+assert.equal(new Set(visionKeys).size, visionKeys.length); assert.ok(visionKeys.every(Boolean));
+for (const i of VISION_ITEMS) for (const [k, v] of Object.entries(i[4] || {})) assert.ok(popKeys.includes(k) && v <= POPUP_ITEMS.find(r => r[4] === k)[1], `${i[5]} reuses ${k}`);
+assert.deepEqual(Object.keys(JSON.parse(page.match(/^const EXTRAS=(.*);$/m)[1])).sort(), POPUP_ITEMS.filter(i => i[7]).map(i => i[4]).sort(), 'EXTRAS in index.html no longer matches the extras in finance/items.js');
 
 // The set-up budget: spending exactly the budget breaks even, whatever was spent, and buying by hand can overspend it but the automatic choices can't
 assert.equal(new Set(POPUP_ITEMS.map(i => i[4])).size, POPUP_ITEMS.length);
 const pays = {...START, cost: 16}; near(popup(pays, popup(pays).budget).left, 0); near(popup(START, 0).budget, p.budget); near(popup(START, 0).left, p.budget);
 const musts = POPUP_ITEMS.filter(i => i[5]);
 for (let b = -2000; b <= 3000; b += 50) {
-  const s = setupPlan(b); assert.ok(s.spend <= Math.max(0, b) + .01, `overspent at £${b}`); near(s.bought + s.give + s.fund, sum(POPUP_ITEMS));
+  const s = setupPlan(b); assert.ok(s.spend <= Math.max(0, b) + .01, `overspent at £${b}`); near(s.bought + s.give + s.fund, sum(POPUP_BASIC));
   if (s.rows.some(r => r.must && r.state !== 'buy')) assert.ok(!s.rows.some(r => !r.must && r.state === 'buy'), `an extra was bought before an essential at £${b}`);
 }
 near(setupPlan(FULL_SETUP).spend, FULL_SETUP); assert.equal(setupPlan(sum(musts) * (1 + SPARE)).rows.filter(r => r.state === 'buy').length, musts.length);
-{ const s = setupPlan(0, {insurance: 'buy', chairs: 'skip', woodchip: 'fund'}); near(s.spend, 440); near(s.left, -440); near(s.give + s.fund, sum(POPUP_ITEMS) - 400 - POPUP_ITEMS.find(i => i[4] === 'chairs')[1]); }
+{ const s = setupPlan(0, {insurance: 'buy', bikes: 'skip', woodchip: 'fund'}); near(s.spend, 440); near(s.left, -440); near(s.give + s.fund, sum(POPUP_BASIC) - 400 - POPUP_ITEMS.find(i => i[4] === 'bikes')[1]); }
 const mornings = way => popup({...START, days: 1, sessions: 3, way}, 0);
 { const m = mornings('both'); near(m.guests, 108); near(m.team.paid, 6.25); near(m.costs[0][1], 4 * 990 * .85); near(mornings('bothday').costs[0][1], 4 * 990 * .85 * .56); near(mornings('operator').costs[0][1], 108 * 9.5); assert.equal(mornings('operator').team.paid, 0); }
 console.log('budget', Math.round(p.budget), ' one morning', Object.keys(WAYS).map(w => `${w} ${Math.round(mornings(w).left)}`).join(', '), ' one day', Object.keys(WAYS).map(w => `${w} ${Math.round(popup({...START, days: 1, way: w}, 0).left)}`).join(', '));

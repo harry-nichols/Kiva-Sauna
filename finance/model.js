@@ -2,7 +2,7 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=12';
+import {POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=13';
 import {wear} from './wear.js?v=5';
 
 // The Vision takes two people on every shift, plus organising. One paid person covers some of those hours and volunteers the
@@ -49,7 +49,7 @@ export const WAYS = {
 };
 export const START = {weekends: 4, days: 2, sessions: 6, fill: 60, cost: 11, trust: 3, friends: 1, way: 'both'};
 export const discount = weekends => Math.min(.2, (weekends - 1) * .05);
-export const FULL_SETUP = sum(POPUP_ITEMS) * (1 + SPARE);   // buying the whole list
+export const FULL_SETUP = sum(POPUP_BASIC) * (1 + SPARE);   // buying the whole list
 
 // `once` is what is spent on set-up. `budget` is the most it could be without the run losing money, so it doesn't depend on `once`.
 
@@ -78,7 +78,7 @@ export function popup({weekends, days, sessions, fill, cost, trust, friends, way
 // What the set-up budget buys. `picks` holds the choices made by hand: buy, give (donated), fund or skip. Everything else is bought in
 // list order while the money lasts, and asked for when it runs out. Nothing optional is bought while an essential is still unpaid for.
 export function setupPlan(budget, picks = {}) {
-  const rows = POPUP_ITEMS.map(([name, cost, , , key, must, ask]) => ({name, cost, key, must, ask, own: key in picks, state: picks[key]}));
+  const rows = POPUP_BASIC.map(([name, cost, , , key, must, ask]) => ({name, cost, key, must, ask, own: key in picks, state: picks[key]}));
   let bought = rows.reduce((t, r) => t + (r.state === 'buy' ? r.cost : 0), 0), waiting = false;
   for (const must of [true, false]) for (const r of rows) if (r.must === must && !r.own) {
     const fits = (must || !waiting) && (bought + r.cost) * (1 + SPARE) <= budget + 1e-6;
