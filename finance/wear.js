@@ -39,7 +39,7 @@ export const WEAR = [
   ['Outdoor furniture, showers and lights', 'Bike rack for six', [['bike rack', 200, 20, .01]]],
   ['Outdoor furniture, showers and lights', 'Check-in desk', [['check-in desk', 100, 7, .02]]],
   ['Paths, planting and mural', 'Making the gate path step-free', [['gate path', 2000, 15, .03]]],
-  ['Paths, planting and mural', 'Boardwalk, 20 m²', [['boardwalk', 850, 12, .03]]],
+  ['Paths, planting and mural', 'Boardwalks, 20 m², with handrails on the climb from the car park', [['boardwalk', 1090, 12, .03]]],
   ['Paths, planting and mural', 'Woodchip, 85 m² laid 75 mm deep', [['woodchip', 200, 1, 0]]],
   ['Paths, planting and mural', 'Native shrubs, sedges and meadow seed', [['planting', 550, 0, .1]]],
   ['Paths, planting and mural', 'Paint for the 39 m² wildlife mural', [['mural', 700, 8, .02]]]

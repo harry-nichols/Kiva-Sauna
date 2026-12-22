@@ -119,7 +119,7 @@ const session=[
 const arriving=[
  ['person_lite',-58.5,-62,0],['person_lite',-57.6,-52.5,.2],['person_lite',-58.6,-51.8,0],['person_lite',-55,-41,.5],['person_lite',-48.5,-28.5,H],['person_lite',-47.4,-27.6,H],
  ['person_lite',-41,-28,H],['person_lite',-36.5,-27.6,H],['person_lite',-35.6,-28.6,H],['person_lite',-29.5,-26.5,H-.3],['person_lite',-24.3,-25.3,H-.4],
- ['person_lite',-22.3,-20.3,2.07],['person_lite',-20.6,-17.2,2.07],['person_lite',-18.9,-14.0,2.07],
+ ['person_lite',-21.7,-19.2,2.07],['person_lite',-20.6,-17.2,2.07],['person_lite',-18.9,-14.0,2.07],
  Q(-12.9,-15.1,H),Q(-10.2,-14.9,H),Q(-7.7,-13.0,.6),Q(-7.8,-9.4,0),Q(-11.9,-.5,PI-.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
 // The community hub (Harry, 22 Dec 2026: "more ambitious", Trust things to see and do, enough light). What the Pop-up's volunteers and schools built carries
 // over: reserve map, bug hotel, log seats, hedgehog and bird homes. New: the discovery wall with the nest box camera under the veranda; a five-post
@@ -137,11 +137,12 @@ const people2=[...session,...arriving,W('person_host',-2.6,-2.25)];
 // The east side of the strip stays clear to drive and walk; the boardwalk's foot stays clear at the east end of the arm.
 const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45.8,-43.2,-40.6,-38,-35.4,-32.8],-22.7,-H),
  ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
-const p1=[...oneString,...chairs,...tubs,...saunas,...showers,...fire,signA,...bikes,...community(),...safety(),...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
-const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
+// The boardwalk from the car park, over the old steps: one stepped piece, 12 m long and made to fit this bank (boardwalk_climb in tools/popup-models/models.mjs), the same in the Pop-up as in the Vision (Harry, 22 Dec), so they can stay down. SITE metres.
+const carParkWalk=[['boardwalk_climb',-20.64,-17.22,-1.075]];
+const p1=[...oneString,...chairs,...tubs,...saunas,...showers,...fire,signA,...bikes,...community(),...safety(),...carParkWalk,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
- signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),...cars2,...people2,...interior2];
+ signA,['sign',-62,-100,PI],...carParkWalk,...cars2,...people2,...interior2];
 // Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
 // Vision: kept close, the strip between canopy and saunas and the fire circle.
 const front=[[-4.6,5.8],[-4.5,8.2],[-4,11.4],[-2.6,12],[-1.6,10.6],[0.4,10.4],[1.6,9.4],[2,7.7],[8.7,7.4],[8.6,6.2],[7.7,6.3],[7.6,4.3],[6.7,4.3],[6.6,5.8]];
@@ -200,7 +201,7 @@ const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BO
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
 const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
 // the Vision's visitors walk round the end of the willow wall instead of straight along the mapped path
-function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
+function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk','boardwalk_climb']),FLAT=new Set(['rug','festoon_bay','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));

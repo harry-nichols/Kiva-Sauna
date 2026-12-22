@@ -5,7 +5,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 import {weather, standingPlant} from '../realism/realism.js?v=33';
 import {lamp} from '../realism/daylight.js?v=24';
-import {POPUP_MODELS as KIT} from './manifest.js?v=34';
+import {POPUP_MODELS as KIT} from './manifest.js?v=35';
 import {PEOPLE} from './people.js?v=34';
 export const POPUP_MODELS = [...KIT, ...PEOPLE];
 

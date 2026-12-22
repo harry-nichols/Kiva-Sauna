@@ -19,6 +19,11 @@ assert.equal(popup({...START, fill: 0}).need, null);
 const v = vision();
 near(v.full + v.cheap, v.guests); near(v.trust, v.full * 3 + 300 * 60);
 near(v.trust + v.friends + v.income - v.fromMembers, v.sales);   // every pound of sales goes somewhere
+// The profit pays back the set-up, then goes to the Trust, and every pound of it is one or the other
+near(v.open, sum(VISION_ITEMS) + sum(SAUNAS)); near(v.year(1).trust, v.trust); near(v.year(1).owed, v.open - v.left); near(v.year(9).trust, v.trust + v.left); assert.equal(v.year(9).owed, 0);
+{ let given = 0; for (let y = 1; y <= 9; y++) given += v.year(y).profit; near(given + v.open, v.left * 9); }
+assert.equal(vision({fill: 10}).payback, null); assert.equal(vision({fill: 10}).year(5).profit, 0);
+console.log('payback', v.payback.toFixed(2), 'years; Trust', [1, 2, 3].map(y => Math.round(v.year(y).trust)).join(', '), '; at 40 and 50%', [40, 50].map(fill => vision({fill})).map(x => `${x.payback.toFixed(1)} then ${Math.round(x.trustAfter)}`).join(', '));
 const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}  paid ${r.team.paid} (£${Math.round(r.team.cost * r.weeks)}) volunteers ${r.team.volunteer ?? 0} running  wood ${Math.round(r.logs.kg)} kg £${Math.round(r.logs.cost)}`);
 for (const w of [1, 2, 4, 6]) show(`${w} weekends`, popup({...START, weekends: w}));
 show('6 wk, 8, 100%', popup({...START, weekends: 6, sessions: 8, fill: 100})); console.log('need', p.need.toFixed(2));
@@ -44,9 +49,9 @@ console.log('wear', Math.round(w.wear), 'repairs', Math.round(w.repairs), 'bill'
 // What stands in each layout, leaving out people, cars and bikes. When this fails, a layout has changed: look at
 // finance/items.js, change the costs to suit, then update the counts here.
 const COSTED = {
-  phase1: {festoon_bay: 5, chair: 2, reserve_log: 5, willow_arch: 1, reserve_board: 1, bug_hotel: 1, dead_hedge: 2, woven_screen: 1, peg_rail: 1, hedgehog_home: 1, bird_box: 1, hooded_light: 7, plunge: 2, signpost: 1, sauna_black: 1, sauna_blue: 1, shower: 2, firepit: 1, woodstore: 1, sign: 1,
+  phase1: {festoon_bay: 5, chair: 2, reserve_log: 5, willow_arch: 1, reserve_board: 1, bug_hotel: 1, dead_hedge: 2, woven_screen: 1, peg_rail: 1, hedgehog_home: 1, bird_box: 1, hooded_light: 7, boardwalk_climb: 1, plunge: 2, signpost: 1, sauna_black: 1, sauna_blue: 1, shower: 2, firepit: 1, woodstore: 1, sign: 1,
     bikerack: 1, checkin_desk: 1, changing_canvas: 2, bench: 2, lowtable: 1, tea_table: 1},
-  phase2: {festoon_bay: 10, rug: 1, lowtable: 2, chair: 2, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 7, firepit: 1, reserve_log: 4, snug:
+  phase2: {festoon_bay: 10, rug: 1, lowtable: 2, chair: 2, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 2, boardwalk_climb: 1, firepit: 1, reserve_log: 4, snug:
     1, changing3: 1, compost_loo: 1, eco_stall_coffee: 1, eco_stall_taco: 1, menu_board: 1, bin: 1, table: 3, bikerack: 1, reserve_board: 1, bug_hotel: 1, slowworm_bank: 1, discovery_wall: 1,
     trail_post: 5, viewing_screen: 1, bird_box: 1, volunteer_base: 1, plant_stall: 1, bat_box: 1, hedgehog_home: 1, hooded_light: 15, earthcurve: 24, sign: 2, checkin_desk: 1, changing_area: 2,
     shoe_bench: 1, mirror_stand: 1, welcome_board: 1, lantern_set: 1, banquette: 1, rug_kilim: 1, long_table: 1, bench: 1, pendant_lamp: 8, wall_art: 1, hanging_plant: 3, bookcase: 1,

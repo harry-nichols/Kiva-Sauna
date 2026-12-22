@@ -2,8 +2,8 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=10';
-import {wear} from './wear.js?v=4';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=12';
+import {wear} from './wear.js?v=5';
 
 // The Vision takes two people on every shift, plus organising. One paid person covers some of those hours and volunteers the
 // rest. The Pop-up has one paid person at every session. Its volunteers only build, maintain and improve the site.
@@ -119,6 +119,9 @@ export function vision(change = {}) {
   const fromTickets = full * v.trust, fromMembers = v.members * v.membership * 12;
   // One average session: the year's figures shared equally over the sessions run
   const runs = days * v.sessions, session = {runs, guests: guests / runs, income: income / runs, costs: costs.map(([n, c]) => [n, c / runs]), spend: spend / runs, left: (income - spend) / runs};
-  return {v, session, places, guests, full, cheap, price, sales, food, trust: fromTickets + fromMembers, fromTickets, fromMembers,
-    friends: full * v.friends, costs, spend, income, left: income - spend, setup: sum(VISION_ITEMS), saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
+  // Harry's rule: the profit pays back the set-up first, then all of it goes to the Trust. Profit is after wear and tear is set aside.
+  const left = income - spend, trust = fromTickets + fromMembers, open = sum(VISION_ITEMS) + saunas, payback = left > 0 ? open / left : null;
+  const year = n => { const owed = Math.max(0, open - Math.max(0, left) * n), profit = Math.max(0, left * n - open) - Math.max(0, left * (n - 1) - open); return {year: n, owed, profit, trust: trust + profit}; };
+  return {v, open, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, trust, fromTickets, fromMembers,
+    friends: full * v.friends, costs, spend, income, left, setup: sum(VISION_ITEMS), saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
 }
