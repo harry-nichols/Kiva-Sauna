@@ -52,7 +52,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
       if (name === 'container') o.material.userData.keepWhole = true;
       for (const list of tiles.values()) {
         const inst = new THREE.InstancedMesh(o.geometry, o.material, list.length);
-        inst.name = name; if (name === 'stairs') inst.visible = false;   // index.html shows them once it knows whether a boardwalk stands there
+        inst.name = name;
         list.forEach((it, i) => {
           const s = Array.isArray(it.s) ? it.s : [it.s, it.s, it.s];
           // sink a little so stems and stones sit in the ground on slopes
