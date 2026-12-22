@@ -110,7 +110,7 @@ const Q=(x,z,r=0)=>W('person_lite',x,z,r),qs=(x,z,r=0)=>W('person_seated_lite',x
 const session=[
  Q(1.9,7.2,H),Q(3.6,7.0,-2.2),Q(5.8,7.0,-.6),Q(7.3,7.0,PI),Q(0.6,9.0,.4),         // on the strip between the first sauna and the tubs
  Q(1.9,12.0,2.6),Q(2.0,16.6,H),Q(-.6,13.4,-H),                              // on the path by the saunas, and by the hot tub
- Q(2.0,3.6),Q(4.0,3.6),Q(6.0,3.7,.3),Q(7.3,5.3,H),                                // plunge tubs and showers
+ Q(2.0,3.6),Q(3.1,3.55,PI-.4),Q(6.0,3.7,.3),Q(7.3,5.3,H),                                // plunge tubs and showers
  qFire(2.5),qFire(3.6),qFire(5.95),Q(-0.3,6.6,PI+.6),                             // round the fire
  qs(-4.85,5.1,H),qs(-2.35,5.1,-H),Q(-6.6,4.9,H),                                  // under the veranda
  qs(TX-.6,N(.62)),qs(TX+.5,N(2.12),PI),Q(Ea(2.9),S(1.15),H),                       // at the long table and the tea bar inside
@@ -120,7 +120,7 @@ const arriving=[
  ['person_lite',-58.5,-62,0],['person_lite',-57.6,-52.5,.2],['person_lite',-58.6,-51.8,0],['person_lite',-55,-41,.5],['person_lite',-48.5,-28.5,H],['person_lite',-47.4,-27.6,H],
  ['person_lite',-41,-28,H],['person_lite',-36.5,-27.6,H],['person_lite',-35.6,-28.6,H],['person_lite',-29.5,-26.5,H-.3],['person_lite',-24.3,-25.3,H-.4],
  ['person_lite',-22.3,-20.3,2.07],['person_lite',-20.6,-17.2,2.07],['person_lite',-18.9,-14.0,2.07],
- Q(-12.9,-15.1,H),Q(-10.2,-14.9,H),Q(-7.7,-13.0,.6),Q(-7.8,-9.4,0),Q(-10.3,0.2,.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
+ Q(-12.9,-15.1,H),Q(-10.2,-14.9,H),Q(-7.7,-13.0,.6),Q(-7.8,-9.4,0),Q(-11.9,-.5,PI-.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
 // The community hub (Harry, 22 Dec 2026: "more ambitious", Trust things to see and do, enough light). What the Pop-up's volunteers and schools built carries
 // over: reserve map, bug hotel, log seats, hedgehog and bird homes. New: the discovery wall with the nest box camera under the veranda; a five-post
 // nature trail from the gate path to the yard; a screen at the yard's east edge for watching the scrub and the Old Sneed Park side; the volunteers' tool store and
@@ -229,7 +229,7 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
 // Nothing is planted on woodchip, across the sauna doors, on the ways in, on the yard where people queue and sit, within reach of a door, or in the bramble.
 const wild2=(()=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)];
  const solid=p2.filter(o=>SZ[o[0]]&&!/^person|festoon|rug|earthcurve/.test(o[0])).map(rect),chips=chip2.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));
- const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6)];
+ const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6),boxL(.8,-10.6,5.2,-3.6)];
  const near=(x,z,l,d)=>l.some(q=>Math.hypot(q[0]-x,q[1]-z)<d),out=[];
  const tryAt=(kind,x,z)=>{const [lx,lz]=toLocal(x,z),q=sq(x,z,kind==='wild_hazel'?.7:.4);
   if(x>3&&/hazel/.test(kind))kind='wild_bush';   // nothing tall on the east side: it would hide the Old Sneed Park hillside

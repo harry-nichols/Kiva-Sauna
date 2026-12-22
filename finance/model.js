@@ -2,7 +2,7 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=9';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=10';
 import {wear} from './wear.js?v=4';
 
 // Running the site takes two people on every shift, plus organising. One paid person covers some of those hours and

@@ -97,7 +97,7 @@ for x, y, t in [(206, 268, "Bennett's Patch"), (362, 238, 'Brandon Hill'), (470,
     here = t.startswith('Benn'); d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=RUST if here else INK); w = d.textlength(t, font=f); d.rounded_rectangle([x - w / 2 - 5, y + 11, x + w / 2 + 5, y + 36], 5, fill=CREAM); mid(d, x, y + 11, t, f, RUST if here else INK)
 mid(d, 290, 616, 'A sketch, not to scale', F(R, 18), INK)
 d.text((610, 116), 'In season', font=F(B, 32), fill=RUST)
-for i, (t, s) in enumerate([('Spring', 'Slow worms basking'), ('Summer', 'Meadow flowers, bats'), ('Autumn', 'Seeds, berries, fungi'), ('Winter', 'Birds in bare trees')]): d.text((610, 164 + i * 46), t, font=F(B, 24), fill=INK); d.text((716, 164 + i * 46), s, font=F(R, 22), fill=INK)
+for i, (t, s) in enumerate([('Spring', 'Slow worms basking'), ('Summer', 'Meadow flowers, bats'), ('Autumn', 'Seeds, berries, fungi'), ('Winter', 'Birds in bare trees')]): d.text((610, 164 + i * 46), t, font=F(B, 24), fill=INK); d.text((722, 166 + i * 46), s, font=F(R, 20), fill=INK)
 d.rounded_rectangle([600, 372, 1170, 612], 16, fill=OCHRE); d.text((626, 388), 'Join in', font=F(B, 32), fill=INK)
 for i, t in enumerate(['Volunteer here, one Sunday a month', 'Bring your class to build something', 'Come to a bat walk at dusk', 'Become a member']): d.text((626, 440 + i * 40), '•  ' + t, font=F(R, 25), fill=INK)
 im.filter(ImageFilter.GaussianBlur(.4)).save('tex/discovery.jpg', quality=82)
