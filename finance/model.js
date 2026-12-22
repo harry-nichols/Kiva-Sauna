@@ -37,7 +37,7 @@ export function wood(sessions, stoves, days, vision = false) {
 export const TEN = 550;                                       // assumed hire of the ten-seater, one weekend
 export const FIVE = Math.round(TEN * 195 / 245 / 10) * 10;    // scaled by published list prices, £195 and £245
 const TRIP = 2 * 32 * .9;                                     // two trailers, about 32 road miles, 90p a mile
-export const START = {weekends: 4, sessions: 6, fill: 60, cost: 10, trust: 3, friends: 2, paid: 20};
+export const START = {weekends: 4, sessions: 6, fill: 60, cost: 11, trust: 3, friends: 1, paid: 20};
 export const SEATS = 15;
 export const discount = weekends => Math.min(.2, (weekends - 1) * .05);
 export const FULL_SETUP = sum(POPUP_ITEMS) * (1 + SPARE);   // buying the whole list
@@ -81,7 +81,7 @@ export function setupPlan(budget, picks = {}) {
 
 // ---- Vision: one normal year, on fixed assumptions ----
 export const VISION = {
-  weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 10, trust: 3, friends: 2,
+  weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
   organising: 16, paid: 35, fixed: 11000, foodTakings: 700, foodCut: .12,
   stoves: 3,

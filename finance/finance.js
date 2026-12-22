@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=19';
+import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=20';
 import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=10';
 
 const $ = id => document.getElementById(id);
@@ -71,7 +71,7 @@ export function initFinance() {
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
      <div id="finbudget" role="group" aria-labelledby="finbudgetname"><h3 id="finbudgetname"></h3><strong id="finbudgetsum" aria-live="polite"></strong>
-      <p class="fin-note" id="finbudgettext"></p><button id="fintry"></button></div>
+      <p class="fin-note" id="finbudgettext"></p><div id="finboth"></div><button id="fintry"></button></div>
      <div class="fin-crew"><div class="fin-in"><label for="fin-paid" id="finpaidname"></label><output for="fin-paid"></output>
       <input type="range" id="fin-paid" min="0" step="0.5" aria-describedby="fincrew"></div><p id="fincrew" class="fin-note"></p></div>
      <div id="finrun">
@@ -111,8 +111,10 @@ export function initFinance() {
     $('finbudgetsum').textContent = gbp(Math.abs(budget)); $('finbudgetsum').className = budget < 0 ? 'short' : '';
     $('finbudgettext').textContent = budget < 0 ? `Running costs take more than the tickets bring in, so all the set-up has to be given or funded too. A sponsor paying for one weekend’s sauna hire would add about ${gbp(weekend)}.`
       : `What ${run.weekends === 1 ? 'one weekend earns' : `${run.weekends} weekends earn`} after running costs. Spend up to this and the Pop-up still breaks even, with both charities paid in full.`;
-    const tried = run.cost + run.trust + run.friends >= 20 && !run.paid; $('fintry').hidden = tried;
-    $('fintry').textContent = 'Try £20 tickets, volunteers only';
+    // The same run staffed both ways, so the choice of crew is always in view
+    const hours = run.paid || START.paid, before = paid => { const b = popup({...run, paid}, 0).budget; return !round(b) ? 'breaks even' : b < 0 ? `${gbp(-b)} short` : `${gbp(b)} to spend`; };
+    q('#finboth').innerHTML = `<p class="fin-note">Before any set-up, at ${pence(run.cost + run.trust + run.friends)} a ticket:</p>` + table([[`Paid person, ${hours} hours a weekend`, before(hours)], ['Volunteers only', before(0)]]);
+    $('fintry').textContent = run.paid ? 'Show volunteers only' : 'Show with the paid person';
     const top = Math.max(budget, plan.spend, 1), pc = n => (Math.max(0, n) / top * 100).toFixed(1) + '%';
     q('#finfill').innerHTML = budget <= 0 && !plan.spend ? '' : `<div class="fin-fill" role="img" aria-label="${gbp(plan.spend)} spent of a ${gbp(Math.max(0, budget))} budget"><i style="width:${pc(plan.spend)}" class="${over ? 'over' : ''}"></i>${over && budget > 0 ? `<u style="left:${pc(budget)}"></u>` : ''}</div>
       <p class="fin-note">${gbp(plan.spend)} to buy, including ${SPARE * 100}% for surprises. ${over ? `<b class="short">That is ${gbp(-plan.left)} more than the budget.</b>` : `${gbp(plan.left)} of the budget is left.`}</p>`;
@@ -277,7 +279,7 @@ export function initFinance() {
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.wy) showYear(+b.dataset.wy);
-    if (b.id === 'fintry') { run.cost = 20 - run.trust - run.friends; run.paid = 0; draw(); save(); }
+    if (b.id === 'fintry') { run.paid = run.paid ? 0 : START.paid; draw(); save(); }
     if (b.id === 'finreset') { picks = {}; draw(); save(); q('#finitems select').focus(); }
     if (b.id === 'fincopy') navigator.clipboard.writeText(asks).then(() => { $('fincopied').textContent = 'Copied. Paste it into an email.'; }, () => { $('fincopied').textContent = 'Couldn’t copy here.'; });
     if (b.id === 'finx') { toggle(false); btn.focus(); }

@@ -8,7 +8,7 @@ import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finan
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 // By hand: 4 weekends x 2 days x 6 sessions x 15 places at 60%
 const p = popup(START);
-assert.equal(p.guests, 432); near(p.trust, 1296); near(p.friends, 864); near(p.income, 4320); assert.equal(FIVE, 440);
+assert.equal(p.guests, 432); near(p.trust, 1296); near(p.friends, 432); near(p.income, 4752); assert.equal(FIVE, 440);
 near(p.costs[0][1], 4 * 990 * .85); near(p.cash.at(-1), p.left); near(discount(1), 0); near(discount(6), .2);
 near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.total, 45); near(p.team.volunteer, 25); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(staff(5, 4, 16, 99).paid, 37.5); near(staff(6, 2, 5, 99).paid, 25); near(p.takings, p.trust + p.friends + p.income);
 for (let w = 1; w <= 6; w++) for (const sessions of [6, 7, 8]) for (const fill of [20, 60, 100]) {
@@ -72,6 +72,6 @@ for (let b = -2000; b <= 3000; b += 50) {
 }
 near(setupPlan(FULL_SETUP).spend, FULL_SETUP); assert.equal(setupPlan(sum(musts) * (1 + SPARE)).rows.filter(r => r.state === 'buy').length, musts.length);
 { const s = setupPlan(0, {insurance: 'buy', chairs: 'skip', woodchip: 'fund'}); near(s.spend, 440); near(s.left, -440); near(s.give + s.fund, sum(POPUP_ITEMS) - 400 - POPUP_ITEMS.find(i => i[4] === 'chairs')[1]); }
-console.log('budget', Math.round(p.budget), ' volunteers at £20', Math.round(popup({...START, cost: 15, paid: 0}).budget));
+console.log('budget', Math.round(p.budget), ' volunteers only', Math.round(popup({...START, paid: 0}).budget));
 near(v.setup, sum(VISION_ITEMS));
 console.log('Pop-up set-up', FULL_SETUP, ' Vision set-up', sum(VISION_ITEMS) + sum(SAUNAS), ' reused', REUSED); console.log('all checks passed');
