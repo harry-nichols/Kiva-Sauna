@@ -1,7 +1,8 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=31';
-import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=18';
-import * as features from '../features/features.js?v=6';
+import {START, DAYS, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=32';
+import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=19';
+import {GRANTS} from '../plan/permissions.js?v=1';
+import * as features from '../features/features.js?v=7';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -44,7 +45,7 @@ const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="
 // The parts of the panel, in order: id, title, whether it starts open, and what is in it when that isn't redrawn. Each one collapses, and shows its main figure beside the title
 const PARTS = [
   ['run', 'Weekends, guests and ticket', true, `${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>${PRICE.map(slider).join('')}`],
-  ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['costs', 'Running costs', false],
+  ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['grants', 'Grants to try for', false], ['costs', 'Running costs', false],
   ['crew', 'Paid staff', false, `<div class="fin-in" id="finhours"><label for="fin-paid">Full-time paid staff</label><output for="fin-paid"></output>
     <input type="range" id="fin-paid" min="0" max="2" step="0.5" aria-describedby="fincrew"></div><p id="fincrew" class="fin-note"></p>`],
   ['year', 'A normal year', false], ['pay', 'Paying back the set-up', false], ['margin', 'Margin per session', false], ['wear', 'Wear and tear', false], ['notes', 'What is assumed', false, '<ul id="finnotes"></ul>']
@@ -176,13 +177,15 @@ export function initFinance() {
       ...FIRE(r.logs, run.weekends * DAYS, false, r.saunas), 'The hire may come with some firewood, which would lower this. It is charged in full here.',
       'The string lights need a socket at the shed, which hasn’t been checked. Their £60 is a guess for a 50 m low-voltage string with a timer. The Pop-up has no lamps on its paths, so anyone clearing up after sunset needs a torch.',
       TEAM,
-      'Set-up prices are the least each thing can sensibly cost. They depend on finding cheap furniture, scrap timber and pallets. The shower is cold, and guests bring their own towels, drinks and flasks. Garden chairs, tea things, a check-in desk and most of the woven and wildlife features are optional extras and aren’t counted. Insurance, the first aid and fire kit, and mats to stop the trailers sinking are kept.', ...FREE.phase1,
+      'Set-up prices are the least each thing can sensibly cost. They depend on finding cheap furniture, scrap timber and pallets. The shower is cold, and guests bring their own towels, drinks and flasks. Garden chairs, tea things, a check-in desk and most of the woven and wildlife features are optional extras and aren’t counted. Insurance, training, the first aid and fire kit, and mats to stop the trailers sinking are kept.',
+      `Insurance is a guess for a year’s cover. The British Sauna Society says ${link('several hundred pounds to over £1,000', 'https://discuss.britishsaunasociety.org.uk/t/faq-where-to-start-setting-up-as-a-sauna-operator-in-the-uk/89')} a year. ${link('Employers’ liability is compulsory', 'https://www.gov.uk/employers-liability-insurance')} once anyone is paid. The first aid course is ${link('from £160', 'https://shop.sja.org.uk/products/emergency-first-aid-at-work-course')}.`,
+      `The council’s fee is ${link('£732 until 1 April 2027', 'https://assets.publishing.service.gov.uk/media/6af1a985bdaa07fdf9470e18/Planning_fees_national_increases_from_8_December_2026.pdf')}. It is only due if the council says the four weekends need permission. If it says they don’t, switch off “Council fees” in Features.`, ...FREE.phase1,
       `The changing areas are four ${link('3.7 × 2.7 m cotton canvas sheets, £14 each', 'https://www.screwfix.com/p/heavy-duty-cotton-twill-dust-sheet-12-x-9/42620')}, plus battens, hooks and flame-retardant spray. An insurer may ask for certified flame-retardant canvas, which costs more.`,
       'The canvas over the graffiti is four more of the same sheets, about £56, with eyelets, cord and battens. It is tied to the eaves, so nothing is fixed to the boards.',
       `Woodchip is 17 m³, about six small tipper loads. Tree surgeons ${link('often give it away', 'https://www.chiprun.co.uk/')}, so this is £25 a load towards delivery. If each load cost £75, it would be £450. In ${link('500-litre bags at £128', 'https://www.screwfix.com/p/hallstone-play-grade-wood-chippings-500ltr/583HA')} it would be about ${gbp(35 * 128)}.`,
       TAGS,
       `A typical UK sauna fills ${TYPICAL} of its places over a year, so 60% is hopeful, though weekends do better.`,
-      'Not included: business rates, or any planning or ecology work.'
+      'Not included: business rates, or paid ecology work. A walk round with one of the Trust’s ecologists is assumed to be free.'
     ].map(t => `<li>${t}</li>`).join('');
     return r;
   }
@@ -257,7 +260,7 @@ export function initFinance() {
       `The willow panels are seven ${link('hurdles at about £92 each', 'https://wovenwood.co.uk/collections/willow-fencing')}, plus about £150 of feet and stakes. They stand on the ground and hold no soil, so nothing is dug near the newt pond. They hide the road but hardly quieten it. The soil goes in for the Vision, once an ecologist has agreed.`,
       `The stall takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
       `Insurance, marketing and utilities are put at ${gbp(v.fixed)} a year, a guess.`,
-      'Surveys and planning advice are put at £2,500, a guess. A site open all year may need planning permission, which a few pop-up weekends may not.',
+      `The newt DNA test is ${link('£250 to £500 a pond', 'https://ecologybydesign.co.uk/ecology-resources/costs-of-an-ecological-impact-assessment')} plus VAT, and free if the Trust has a licensed surveyor. A sauna that stays needs planning permission. This assumes the Pop-up’s temporary permission covers Growth too. If it doesn’t, that is another £760 or so.`,
       ...FIRE(r.logs, v.weeks * v.days, false, v.stoves),
       `VAT isn’t charged below ${link('£90,000 of sales a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. Sales here are ${gbp(r.sales)}.`,
       WEAR_NOTES[0], TAGS,
@@ -273,7 +276,7 @@ export function initFinance() {
       `${CREW} people on every shift, plus ${v.organising} hours a week of organising. Paid hours go to running sessions first. Volunteers build and look after the site on top, and their travel and food aren’t counted.`,
       TEAM,
       `Full time is ${FULL_TIME} hours a week, paid for the ${v.weeks} weeks it is open plus holiday pay. A year-round salary for the other ${52 - v.weeks} weeks, sickness cover and recruitment aren’t counted.`,
-      'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice. Water and power are the least certain: it depends on what already reaches the shed. The lamps and the tea urn need power.',
+      `Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so do the council’s fees and an ecologist. The ecology line is £1,170 for a survey, £1,110 for the report, £600 for bats and £450 for newts, from ${link('one firm’s prices', 'https://ecologybydesign.co.uk/ecology-resources/costs-of-an-ecological-impact-assessment')} with VAT, plus guesses of £1,000 for a licence and £1,000 for drawings. Water and power are the least certain: it depends on what already reaches the shed. The lamps and the tea urn need power.`,
       `The two food stalls take £${v.foodTakings} a day between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
       TAGS,
       `Listed prices used: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}; ${link('metal plunge tub, £599', 'https://www.decathlon.co.uk/p/mp/steel-ice-bath-5ft-galvanised-stock-tank/5b2cab6a-c157-4e41-8bc3-73b73b293832/c249')}; ${link('picnic table, £264', 'https://charlesbentley.com/garden-living/superior-wooden-picnic-table-fscr-certified.html')}; ${link('native shrubs, £1.91 each', 'https://www.grasslands.co.uk/products/dogwood-hedging-bare-root-60-100-cm-delivery-jan-feb')}; ${link('floorboards, £44 a m²', 'https://www.wickes.co.uk/Wickes-PTG-Floorboards-21-x-137-x-3000mm-Pack-5/p/178237')}; ${LISTED}.`,
@@ -287,8 +290,17 @@ export function initFinance() {
     return r;
   }
 
+  // Grants that could fit this phase. None is counted in the sums above
+  function drawGrants() {
+    const list = GRANTS.filter(g => g[6].includes(phase)), cap = s => s[0].toUpperCase() + s.slice(1);
+    fill('grants', `<p class="fin-note">None of these is counted in the figures, because nobody has applied yet. Most need a not-for-profit group with a constitution, and none pays for anything bought before it says yes.</p>`
+      + list.map(([name, much, what, when, but, url]) => `<div class="fin-grant"><b>${link(name, url)}</b><span>${cap(much)}</span><p>${what}. ${when}.</p><p class="fin-note">${but}.</p></div>`).join('')
+      + '<p class="fin-note">A defibrillator, timber, tools and professional time are better asked for as gifts. What the law needs in each phase is in the Transformation plan.</p>');
+    figure('grants', `${list.length} to try`);
+  }
+
   function draw() {
-    const pop = phase === 'phase1';
+    const pop = phase === 'phase1'; drawGrants();
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('fin-run').hidden = !pop; for (const id of ['year', 'pay', 'margin', 'wear']) $('fin-' + id).hidden = pop;
     const r = pop ? drawRun() : drawYear();

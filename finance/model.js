@@ -2,8 +2,8 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=18';
-import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=9';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=19';
+import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=10';
 
 // How much of each item is there comes from the Features list as share(id): 0 when switched off, 1 as designed (features/features.js).
 // Without one, the sums are for the designs as they stand: everything in the Vision, and the Pop-up without its optional extras.
@@ -87,10 +87,10 @@ function flow(steps) {
 // February, to book it, and half the week before opening. Everything else is paid, and both charities get their share, the weekend it happens.
 export const FIRST = 12;
 export function popupCash(r, items) {
-  const of = g => items.filter(i => group(i) === g).reduce((t, i) => t + i[1], 0), hire = r.costs.find(c => c[0] === 'Sauna hire')?.[1] || 0, staffing = r.costs.find(c => c[0] === 'Paid staff')?.[1] || 0;
+  const fee = items.find(i => i[4] === 'permission')?.[1] || 0, of = g => items.filter(i => group(i) === g && i[4] !== 'permission').reduce((t, i) => t + i[1], 0), hire = r.costs.find(c => c[0] === 'Sauna hire')?.[1] || 0, staffing = r.costs.find(c => c[0] === 'Paid staff')?.[1] || 0;
   return flow(Array.from({length: FIRST + r.weeks}, (_, w) => {
     const day = new Date(Date.UTC(2027, 0, 4 + 7 * w)), name = day.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', timeZone: 'UTC'}), open = w >= FIRST, n = r.weeks;
-    return [name, [['Tickets', open ? r.takings / n : 0], ['Set-up', -(w >= 4 && !open ? of('make') / 8 : 0) - (w >= 8 && !open ? (of('buy') + of('free')) / 4 : 0)], ['Sauna hire', w === 4 || w === FIRST - 1 ? -hire / 2 : 0],
+    return [name, [['Tickets', open ? r.takings / n : 0], ['Council planning fee', w === 2 ? -fee : 0], ['Set-up', -(w >= 4 && !open ? of('make') / 8 : 0) - (w >= 8 && !open ? (of('buy') + of('free')) / 4 : 0)], ['Sauna hire', w === 4 || w === FIRST - 1 ? -hire / 2 : 0],
       ['Paid staff', open ? -staffing / n : 0], ['Other running costs', open ? -(r.running - hire - staffing) / n : 0], ['To the two charities', open ? -(r.trust + r.friends) / n : 0]]];
   }));
 }

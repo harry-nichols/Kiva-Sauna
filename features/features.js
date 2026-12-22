@@ -6,7 +6,7 @@
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=18';
+import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=19';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
@@ -51,10 +51,10 @@ export const GROUPS = [
   ['Seating and inside the shed', {logs: 'Log seats', benches: 'Benches', chairs: 'Garden chairs', lowtable: 'Low table', tea: 'Tea urn and mugs', desk: 'Check-in desk', floor: 'Boarded shed floor', lockers: 'Lockers and bookcase', decor: 'Shades, lamps and prints', softs: 'Rugs and armchairs', robes: 'Robes and towels', welcome: 'Shoe bench and mirror'}],
   ['Paths, lights and signs', {boardwalk: 'Boardwalk by the showers', woodchip: 'Woodchip', gatepath: 'Step-free gate path', mats: 'Ground mats for trailers', lamps: 'Hooded lamps', festoon: 'Festoon lights', signs: 'Signs', signpost: 'Sign by the tubs', map: 'Reserve map and sightings', bikes: 'Bike rack'}],
   ['Nature and community', {willow: 'Willow noise wall', planting: 'Wild planting', wildlife: 'Wildlife homes', bughotel: 'Bug hotel', woven: 'Woven arch and screen', viewing: 'Viewing screen and trail', discovery: 'Discovery wall', plantstall: 'Wildflower stall', mural: 'Wildlife mural', canvas: 'Canvas over the graffiti', blinds: 'Roof blinds for bats'}],
-  ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', water: 'Water, power and drainage', advice: 'Planning and ecology advice', posters: 'Posters and flyers'}],
+  ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', training: 'First aid and fire training', permission: 'Council fees', water: 'Water, power and drainage', advice: 'Ecology surveys and drawings', posters: 'Posters and flyers'}],
   ['People and vehicles', {people: 'People', cars: 'Cars', guestbikes: 'Visitors’ bikes'}]
 ];
-const NAMES = {phase1: {festoon: 'String lights on the veranda', showers: 'Cold shower', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {stalls: 'Tea and coffee stall', showers: 'Bucket showers', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven willow panels', planting: 'First wildflowers', advice: 'Surveys and planning advice', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin'}};
+const NAMES = {phase1: {festoon: 'String lights on the veranda', showers: 'Cold shower', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {stalls: 'Tea and coffee stall', showers: 'Bucket showers', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven willow panels', planting: 'First wildflowers', advice: 'Newt DNA test', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin'}};
 
 // To add a phase: its costs in COSTS (rows like VISION_ITEMS, saunas included), its objects in PLACED, and DRAWN if it has woodchip, a mural or a new
 // floor. The rest of this file, the panel and the scene go through whatever phases are here.
