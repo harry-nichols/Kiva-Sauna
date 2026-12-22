@@ -1,0 +1,54 @@
+/* Guided tour: its button's chooser, the label, the description and the controls. Uses the colours and glass style from ui.css. */
+#tourpick{position:fixed;inset:auto;margin:0;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar)*2 + 18px);width:min(320px,calc(100vw - var(--gap)*2));border:0;padding:8px;border-radius:22px;color:var(--ink);flex-direction:column;gap:2px}
+#tourpick:popover-open{display:flex}
+#tourpick h2{font:400 24px/1.1 var(--serif);padding:8px 10px 8px}
+#tourpick button{height:auto;justify-content:flex-start;text-align:left;white-space:normal;gap:12px;padding:11px 12px;border-radius:14px}
+#tourpick button b{display:block;font:600 14px/1.25 var(--sans)}
+#tourpick button span span{display:block;margin-top:3px;font:400 12.5px/1.35 var(--sans);color:var(--mute)}
+#tourpick button svg{width:36px;height:36px;padding:9px;border-radius:999px;background:var(--acc);color:#fff}
+
+/* While a tour runs everything else on the page steps aside, whatever it is. The map's attribution has to stay */
+body.touring>:not(#view):not(#tour):not(#attr){visibility:hidden!important}
+body.touring>:not(#view):not(#tour):not(#attr) *{visibility:hidden!important}
+
+#tour{position:fixed;inset:0;z-index:20;pointer-events:none}
+#tour[hidden]{display:none}
+#tourfade{position:absolute;inset:0;background:#0d0f10;opacity:0;transition:opacity .38s}
+#tourfade.up{opacity:1}
+#tour>svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+#tour>svg line{stroke:#fff;stroke-width:1.4;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
+#tour>svg circle{fill:#fff;stroke:rgba(22,24,26,.55);stroke-width:1.2}
+#tourlab{position:absolute;left:0;top:0;height:32px;padding:0 15px;display:flex;align-items:center;white-space:nowrap;border-radius:999px;background:light-dark(rgba(255,255,255,.94),rgba(30,32,34,.9));font:600 14px/1 var(--sans);box-shadow:0 0 0 1px var(--line),0 6px 20px -4px rgba(0,0,0,.4);opacity:0;transition:opacity .5s}
+#tour.at #tourlab,#tour.at>svg{opacity:1}
+#tour.off #tourlab,#tour.off>svg{opacity:0;transition:none}
+
+#tourbox{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--sb) + 20px);width:min(500px,calc(100vw - var(--gap)*2));display:flex;flex-direction:column;gap:8px}
+#tourtext{border-radius:22px;padding:15px 20px 17px;background:light-dark(rgba(250,249,246,.92),rgba(22,24,26,.9));opacity:0;transform:translateY(8px);visibility:hidden;transition:opacity .45s,transform .45s,visibility 0s .45s}
+#tour.at #tourtext{opacity:1;transform:none;visibility:visible;transition:opacity .55s .15s,transform .55s .15s}
+#tourtext h2{font:400 27px/1.12 var(--serif)}
+#tourtext p{margin-top:6px;font-size:14.5px;line-height:1.48}
+#tourend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;pointer-events:auto}
+#tourend[hidden]{display:none}
+#tourend button{height:44px;padding:0 17px;background:var(--fill);font-weight:600}
+#tourend button:first-child{background:var(--acc);color:#fff}
+#tourbar{pointer-events:auto;border-radius:26px;padding:4px 6px 0;overflow:hidden}
+#tourbar>div{display:flex;align-items:center;gap:2px}
+#tourbar button{height:44px;min-width:44px;padding:0 10px}
+#tourname{flex:1;padding:0 6px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tourname b{color:var(--ink);font-weight:600}
+#tour.paused #tourplay{background:var(--acc);color:#fff;padding:0 16px 0 12px}
+#tourplay span{display:none}#tour.paused #tourplay span{display:inline;font-weight:600}
+#tourdots{display:flex;gap:3px;padding:1px 14px 7px;margin:0}
+#tourdots i{flex:1;height:3px;border-radius:3px;background:var(--fill2);overflow:hidden}
+#tourdots i::after{content:'';display:block;height:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(var(--f,0))}
+#tourname i{display:none}#tourstop i{font-style:normal}
+@media(max-width:480px){#tourname span,#tourstop i{display:none}#tourname i{display:inline;font-style:normal}#tour.paused #tourname{font-size:0}}
+@media(min-width:721px){#tourpick{left:calc(var(--sl) + var(--gap) + 102px)}}
+@media(max-width:720px){
+ #tourpick{top:calc(var(--st) + var(--gap) + var(--bar) + 60px)}
+ #tourbox{bottom:calc(var(--sb) + 12px)}
+ #tourtext{padding:13px 17px 14px}#tourtext h2{font-size:24px}#tourtext p{font-size:14px;line-height:1.42}
+ #tourlab{height:30px;padding:0 13px;font-size:13px}
+}
+/* A phone on its side has little height: the words go in the corner, out of the way */
+@media(max-height:480px) and (min-width:600px){#tourbox{left:calc(var(--sl) + 12px);translate:none;width:330px}}
