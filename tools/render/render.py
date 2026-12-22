@@ -203,7 +203,7 @@ if os.path.exists(W + '/board.png'):                          # the real informa
 boxes = []; bpy.context.view_layer.update()
 for o in objs:
     if o.type == 'MESH':
-        if kind_of(o) == 'festoon_bay' or kind_of(o).startswith('person'): continue
+        if kind_of(o).startswith('festoon_') or kind_of(o) == 'wall_canvas' or kind_of(o).startswith('person'): continue
         c = np.array([o.matrix_world @ Vector(v) for v in o.bound_box]); boxes.append((c[:, 0].min(), c[:, 0].max(), -c[:, 1].max(), -c[:, 1].min()))
 
 
@@ -341,7 +341,8 @@ for kind, x, y, z, turn in layout:                              # lamplight insi
     if kind == 'floor_lamp': light(x, z, y + 1.35, 12, (1., .60, .30), .14)
     if kind == 'pendant_lamp': light(x, z, y + 1.85, 14, (1., .60, .30), .12)
     if kind == 'lantern_set': light(x, z, y + .45, 4, (1., .55, .24), .06)
-    if kind.startswith('festoon'): light(x, z, y + 2.05, 9, (1., .60, .28), .2)
+    if kind in ('festoon_post', 'festoon_rail'): light(x, z, y + (1.3 if kind == 'festoon_post' else 2.), 3, (1., .60, .28), .2)
+    elif kind.startswith('festoon'): light(x, z, y + 2.05, 9, (1., .60, .28), .2)
     if kind == 'hottub_wood': volume('steam', x, z, y + .8, 1.5, 1.7, MAT.smoke('steam', .9))
     if kind.startswith('sauna_'):
         for d in (-.9, .5): light(x + math.cos(turn) * d, z - math.sin(turn) * d, y + 2.15, 16, (1., .52, .22), .08)

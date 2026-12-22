@@ -4,7 +4,7 @@
 import {login} from '../login.js';
 
 const $ = id => document.getElementById(id), KEEP = 24, PER_DAY = 5, OWNER_PER_DAY = 20;   // the same numbers are in the rules
-const PHASE = {current: 'Today', phase1: 'Pop-up', phase2: 'Vision'}, OPEN = ['waiting', 'working'];
+const PHASE = {current: 'Today', phase1: 'Pop-up', growth: 'Growth', phase2: 'Vision'}, OPEN = ['waiting', 'working'];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const pic = (bytes, alt) => { const i = el('img'); i.alt = alt; if (bytes) i.src = URL.createObjectURL(new Blob([bytes.toUint8Array()], {type: 'image/jpeg'})); return i; };
 const day = ms => Math.floor(ms / 864e5), clock = h => { const m = Math.round(h * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };

@@ -44,7 +44,7 @@ service cloud.firestore {
         && (!exists(/databases/$(database)/documents/people/$(me())) || get(/databases/$(database)/documents/people/$(me())).data.render != id)
         && request.resource.data.keys().hasOnly(['uid', 'status', 'made', 'phase', 'hours', 'ask', 'before'])
         && request.resource.data.status == 'waiting' && request.resource.data.made == request.time
-        && request.resource.data.phase in ['current', 'phase1', 'phase2'] && request.resource.data.hours is number
+        && request.resource.data.phase in ['current', 'phase1', 'growth', 'phase2'] && request.resource.data.hours is number
         && request.resource.data.ask is string && request.resource.data.ask.size() < 150000
         && request.resource.data.before is bytes && request.resource.data.before.size() < 80000;
       match /parts/{n} {
