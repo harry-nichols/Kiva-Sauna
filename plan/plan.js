@@ -1,5 +1,5 @@
 // The Transformation plan button and its panel beside the map. The projects are in packages.js, the sums in sums.js.
-import {NEEDS, LEVELS} from './permissions.js?v=1';
+import {NEEDS, LEVELS} from './permissions.js?v=2';
 import {STEPS, STAGES, WHO, DATES} from './packages.js?v=11';
 import {ITEMS, ORDER, plan, standard} from './sums.js?v=13';
 

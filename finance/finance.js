@@ -1,7 +1,7 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=40';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=40';
 import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=25';
-import {GRANTS} from '../plan/permissions.js?v=1';
+import {GRANTS} from '../plan/permissions.js?v=2';
 import * as features from '../features/features.js?v=13';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +13,7 @@ const WAGE = link('real Living Wage', 'https://www.livingwage.org.uk/calculating
 const TYPICAL = link('about a third', 'https://bookasession.org/guides/how-saunas-run-2026');
 
 const FIRE = (l, days, tub, stoves = 3) => [
-  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${['No stoves', 'One stove', 'Two stoves', 'Three stoves'][stoves] || stoves + ' stoves'} over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
+  `Firewood: each sauna stove burns ${Math.round(l.burn * 100) / 100} hours a day${tub === null ? '' : ' on average'}, counting an hour to warm up${tub === null ? '' : ' before each morning and each evening'}. ${['No stoves', 'One stove', 'Two stoves', 'Three stoves'][stoves] || stoves + ' stoves'} over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
   `Each stove uses about ${WOOD.stove} kg an hour, worked out from ${link('one supplier’s guide', 'https://www.scandinaviansauna.dk/faq/wood-burner-oven')} and ${link('Finnish figures', 'https://www.homesaunatips.com/wood-saunas/')}. The fire pit is put at ${WOOD.fire} kg an hour while open${tub ? `, and the hot tub at ${WOOD.tubHeat} kg to heat (${link('one maker says 15 to 30', 'https://www.skargards.com/uk/customer-service/faq/usage/how-much-wood-do-i-need/')}) plus ${WOOD.tubHold} kg an hour. The Snug’s small stove averages ${WOOD.snug} kg an hour over the year` : ''}.`,
   `That is about ${l.kg >= 5000 ? `${Math.round(l.kg / 1000)} tonnes` : `${(Math.round(l.kg / 10) * 10).toLocaleString('en-GB')} kg`} of kiln-dried logs, or ${Math.round(l.kg / WOOD.density * 10) / 10} m³, at ${Math.round(PER_KG * 100)}p a kg. That is ${link(`£${WOOD.bag} for a ${WOOD.m3} m³ bag`, 'https://firewoodfund.co.uk/kiln-dried-logs-sale-bristol/')}, delivered to Bristol.`
 ];
@@ -30,13 +30,16 @@ const TEAM = `Paid staff earn the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 
 // Harry's rule: nothing depends on an unpaid hour
 const EXTRA = 'If one of us or a volunteer joins a session, that is extra help. It isn’t needed, and it doesn’t lower the cost. Volunteers build and look after the site.';
 
+// Growth and the Vision run mornings and evenings with a break between
+const ROTA = `The stoves go out in the break and are lit again, and nobody is paid for it, because different people work mornings and evenings. Staff finish about 10:15 pm, so whoever closes can’t open the next morning: the law gives most workers ${link('11 hours’ rest between working days', 'https://www.gov.uk/rest-breaks-work')}.`;
+
 const WEAR_NOTES = [
   `Depreciation spreads the cost of each thing evenly over the years it lasts, in today’s prices. Repairs start small and build up as things age. The lives start from published figures where there are some, but the repair costs are guesses. Things that were donated at first are replaced at full price.`,
-  `Barrel saunas last ${link('10 to 20 years', 'https://sweatdecks.com/blogs/sauna-blog/how-long-does-sauna-last')}, so about 12 new on a busy public site. Second-hand ones are taken to be about 4 years old, leaving 8, and to need twice the repairs. The barrels need oiling ${link('once or twice a year', 'https://www.oceanic-saunas.co.uk/knowledge-hub/sauna-living-advice/how-long-do-timber-saunas-last-in-british-weather')}.`,
-  `Sauna stoves are listed at ${link('15 to 25 years', 'https://teloswellness.co.uk/blogs/journal/sauna-heater-guide')}, which we take to mean home use. These burn about 1,300 hours a year, perhaps four times as much, so 5 years is assumed. Three new stoves and flues are put at £4,500 of the £24,000. Stones need changing ${link('at least once a year', 'https://huum.eu/education/how-frequently-should-sauna-rocks-be-replaced')}.`,
-  `A wood-fired hot tub lasts ${link('10 to 20 years', 'https://baltresto.com/blog/how-long-does-a-wood-fired-hot-tub-last-maintenance-care-guide')} and willow hurdles ${link('5 to 7', 'https://wovenwood.co.uk/collections/willow-fencing')}. We use 10 and 6.`,
+  `Barrel saunas last ${link('10 to 20 years', 'https://sweatdecks.com/blogs/sauna-blog/how-long-does-sauna-last')}, so about 10 new on a public site this busy. Second-hand ones are taken to be about 4 years old, leaving 6, and to need twice the repairs. The barrels need oiling ${link('once or twice a year', 'https://www.oceanic-saunas.co.uk/knowledge-hub/sauna-living-advice/how-long-do-timber-saunas-last-in-british-weather')}.`,
+  `Sauna stoves are listed at ${link('15 to 25 years', 'https://teloswellness.co.uk/blogs/journal/sauna-heater-guide')}, which we take to mean home use. These burn about 2,600 hours a year, perhaps eight times as much, so 3 years is assumed. Three new stoves and flues are put at £4,500 of the £24,000. Stones need changing ${link('at least once a year', 'https://huum.eu/education/how-frequently-should-sauna-rocks-be-replaced')}.`,
+  `A wood-fired hot tub lasts ${link('10 to 20 years', 'https://baltresto.com/blog/how-long-does-a-wood-fired-hot-tub-last-maintenance-care-guide')} and willow hurdles ${link('5 to 7', 'https://wovenwood.co.uk/collections/willow-fencing')}. We use 8 and 6. Things guests use every session, such as showers and benches, were given shorter lives for a week of 36 sessions.`,
   'Volunteers do the repairs and general rebuilding, so those count materials only. The shed’s own roof, walls and veranda aren’t included, because who looks after them isn’t settled.',
-  'An earlier version had £14,000 for insurance, marketing, utilities and repairs together. Repairs are now counted separately, so £11,000 is left for the rest. That split is a guess.'
+  'An earlier version had £14,000 for insurance, marketing, utilities and repairs together. Repairs are now counted separately, leaving £11,000 for the rest. It went up to £14,000 with the longer week, for more water, power and insurance. Both are guesses.'
 ];
 
 // key, label, min, max, step, how to show it
@@ -174,7 +177,7 @@ export function initFinance() {
       `Assumed sauna hire for a weekend: £${TEN} for the ten-seater, and about £${FIVE} for the five-seater, scaled from published hire prices for the two sizes. Neither is a quote.`,
       `Booking more weekends takes off 5% for each extra one, up to 20%${off ? ` (${off}% here)` : ''}. The size of the discount is a guess.`,
       'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge.',
-      ...FIRE(r.logs, run.weekends * DAYS, false, r.saunas), 'The hire may come with some firewood, which would lower this. It is charged in full here.',
+      ...FIRE(r.logs, run.weekends * DAYS, null, r.saunas), 'The hire may come with some firewood, which would lower this. It is charged in full here.',
       'The string lights need a socket at the shed, which hasn’t been checked. Their £60 is a guess for a 50 m low-voltage string with a timer. The Pop-up has no lamps on its paths, so anyone clearing up after sunset needs a torch.',
       TEAM,
       'Set-up prices are the least each thing can sensibly cost. They depend on finding cheap furniture, scrap timber and pallets. The shower is cold, and guests bring their own towels, drinks and flasks. Garden chairs, tea things, a check-in desk and most of the woven and wildlife features are optional extras and aren’t counted. Insurance, training, the first aid and fire kit, and mats to stop the trailers sinking are kept.',
@@ -199,11 +202,11 @@ export function initFinance() {
     const w = r.worn, top = Math.max(...w.years.map(y => y.repairs + y.replace)), h = n => (n / top * 100).toFixed(2) + '%';
     const peak = w.years.find(y => y.repairs + y.replace === top), ten = w.years.slice(0, 10).reduce((t, y) => t + y.repairs + y.replace, 0);
     const one = r.session, p = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${p(v)}</td><td>${one.guests ? p(v / one.guests) : '–'}</td></tr>`;
-    let least = null; for (let g = 1; g <= r.v.seats && least === null; g++) if (year({fill: g / r.v.seats * 100}).left >= 0) least = g;
+    const least = breaksEven();
     fill('margin', `<p class="fin-note">An average session has ${Math.round(one.guests)} guests, and there are ${one.runs} a year. The charities’ shares aren’t included.</p>
       <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">A session</th><th scope="col">A guest</th></tr></thead><tbody>
       ${row('Income', one.income, 'sum')}${one.costs.map(([n, c]) => row(n, c, n === 'Depreciation' ? 'dep' : '')).join('')}${row('Total costs', one.spend, 'sum')}${row(`Margin, ${one.income ? Math.round(one.left / one.income * 100) : 0}%`, one.left, one.left < 0 ? 'sum short' : 'sum')}</tbody></table>
-      <p class="fin-note">${least ? `It breaks even at about ${least} guests a session.` : 'It would not break even with every seat filled.'} Depreciation is the same however many come, so fuller sessions spread it further.</p>`);
+      <p class="fin-note">${least ? `It breaks even at about ${least}% full, or ${(least / 100 * r.v.seats).toFixed(1).replace('.0', '')} guests a session.` : 'It would not break even with every seat filled.'} Depreciation is the same however many come, so fuller sessions spread it further.</p>`);
     figure('margin', p(one.left), one.left < 0);
     fill('wear', `      <p class="fin-note">The bill averages ${gbp(r.bill)} a year: ${gbp(w.wear)} of depreciation and ${gbp(w.repairs)} of repairs. The real bill is uneven: the first ten years come to ${gbp(ten)}, then year ${peak.year} alone costs ${gbp(top)}, when the ${names(peak.due.slice(0, 2))} are due. Setting the average aside every year covers it.</p>
       <div class="fin-key"><span><i class="new"></i>Replacements</span><span><i></i>Repairs</span><span><i class="line"></i>Average, ${gbp(r.bill)}</span></div>
@@ -221,6 +224,17 @@ export function initFinance() {
     panel.querySelectorAll('[data-wy]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wy === n));
   }
 
+  // The lowest share of places filled, in whole percent, from which it never falls short again. Passing the VAT line can tip it back into a loss
+  function breaksEven() { let f = 101; while (f > 1 && year({fill: f - 1}).left >= 0) f--; return f > 100 ? null : f; }
+  // The week's sessions, and what the year comes to with fewer places filled
+  function week(r) {
+    const part = d => { const t = times(d); return `${t.n}<br>${t.from} to ${t.to}`; }, least = breaksEven();
+    return `<h3>The week</h3><table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">Morning sessions</th><th scope="col">Evening sessions</th></tr></thead><tbody>${r.v.week.map(d => `<tr><th scope="row">${d.name}</th><td>${part(d.morning)}</td><td>${part(d.evening)}</td></tr>`).join('')}</tbody></table>
+      <p class="fin-note">That is ${r.time.sessions} sessions a week, closed on one weekday. The times are a suggestion.</p>
+      <h3>If it is less full</h3><table class="fin-per"><thead><tr><th scope="col" style="text-align:left;padding-left:0">Places filled</th><th scope="col">To the Trust</th><th scope="col">After costs</th></tr></thead><tbody>${[40, 50, 60].map(f => { const x = year({fill: f}); return `<tr${x.left < 0 ? ' class="short"' : ''}><th scope="row">${f}%</th><td>${gbp(x.trust)}</td><td>${gbp(Math.abs(x.left))} ${x.left < 0 ? 'short' : 'over'}</td></tr>`; }).join('')}</tbody></table>
+      <p class="fin-note">${least ? `It needs about <b>${least}% of places filled</b> to cover its costs.` : 'It would not cover its costs even with every place filled.'} A typical UK sauna fills ${TYPICAL}. The Trust’s share here is ${r.v.members ? 'from tickets and memberships' : 'from tickets'}, before any profit.</p>`;
+  }
+
   // When the set-up is paid back, and what the Trust gets each year up to then and after
   const span = y => y === null ? 'payback' : y < 10 ? `${y.toFixed(1)} years` : `${Math.round(y)} years`;
   function paidBack(r) {
@@ -233,15 +247,14 @@ export function initFinance() {
   }
 
   function drawYear() {
-    const r = year(), v = r.v, G = phase === 'growth', low = year({fill: 40}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
+    const r = year(), v = r.v, G = phase === 'growth', n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
     fill('pay', paidBack(r)); figure('pay', r.payback === null ? 'Never' : span(r.payback), r.payback === null);
     figure('year', `${n(r.guests)} bookings`);
     fill('year', table([
       ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ...(v.members ? [['Trust members’ ticket', pence(v.memberPrice)]] : []),
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], ...(v.members ? [[`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)]] : []),
       [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)],
-      ...(r.pitch ? [['Guests of the visiting saunas', n(r.visitors)], [`${v.visiting.cut * 100}% of their £${v.visiting.rate} tickets, towards our costs`, gbp(r.pitch)]] : [])]) +
-      `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`);
+      ...(r.pitch ? [['Guests of the visiting saunas', n(r.visitors)], [`${v.visiting.cut * 100}% of their £${v.visiting.rate} tickets, towards our costs`, gbp(r.pitch)]] : [])]) + week(r));
     fill('costs', table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']])
       + cover(r, G ? 'Cost share, tea and visiting saunas' : 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`));
     figure('costs', `${gbp(r.spend)} a year`);
@@ -254,39 +267,39 @@ export function initFinance() {
     figure('cash', r.payback === null ? 'Never paid back' : `Paid back in ${span(r.payback)}`, r.payback === null);
     if (G) { q('#finnotes').innerHTML = [
       'Growth is what a summer of volunteer days could have ready for October 2027. It runs until the Vision is built, two or three years later. Nothing is dug in or fixed down, and most of it is given or home-made.',
-      `${v.seats ? `${v.seats} guests at once in our own blue horse box sauna` : 'No sauna of our own'}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
+      `${v.seats ? `${v.seats} guests at once in our own blue horse box sauna` : 'No sauna of our own'}, ${r.time.sessions} sessions a week over ${r.time.days} days, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
       TEAM,
-      `One paid person runs every session in our own sauna, plus ${v.organising} paid hours a week of organising, a guess. ${EXTRA} Volunteers’ travel and food aren’t counted.`,
+      `One paid person runs every session in our own sauna, plus ${v.organising} paid hours a week of organising, a guess. ${ROTA} ${EXTRA} Volunteers’ travel and food aren’t counted.`,
       `Volunteers convert our own sauna from a used double horse trailer, at about £8,000: £3,000 for the trailer (${link('listed at £1,595 to £3,250', 'https://www.autotrader.co.uk/plant/plant-machinery/ifor-williams/hb505')}), £1,500 for a new stove and flue, £2,500 for insulation, timber and glass, and £1,000 for a qualified fitter and checks. It is a guess. A ready-made one would cost far more: ${link('refurbished 6-seaters are about £12,600', 'https://www.ebay.co.uk/shop/trailer-sauna?_nkw=trailer+sauna')}.`,
       'The Vision has three barrel saunas, so the horse box isn’t counted as saving it anything. It could be sold or lent to another reserve then.',
-      ...(r.visitors ? [`At weekends a blue and a black horse box sauna come too, with ${v.visiting.seats} seats between them. Their owners bring, heat, staff and insure them, and keep the rest of each £${v.visiting.rate} ticket. Paying us ${v.visiting.cut * 100}% is the top of the ${link('10% to 15% landowners usually get', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}. No owner has been asked, and we assume they fill as well as our own. Without them there would be ${gbp(r.pitch)} a year less.`,
+      ...(r.visitors ? [`At weekends a blue and a black horse box sauna come too, for all eight sessions a day, with ${v.visiting.seats} seats between them. Their owners bring, heat, staff and insure them, and keep the rest of each £${v.visiting.rate} ticket. Paying us ${v.visiting.cut * 100}% is the top of the ${link('10% to 15% landowners usually get', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}. No owner has been asked, and we assume they fill as well as our own. Without them there would be ${gbp(r.pitch)} a year less.`,
         'Nothing from the visiting saunas’ tickets is set aside for either charity. The Trust gains through the profit.'] : []),
       `The woven panels are made from willow and hazel cut on the reserves, with a weaver to teach the first day. Bought ${link('hurdles are about £92 each', 'https://wovenwood.co.uk/collections/willow-fencing')}, or £650 for the seven. They stand on the ground and hold no soil, so nothing is dug near the newt pond. They hide the road but hardly quieten it. The soil goes in for the Vision, once an ecologist has agreed.`,
-      `A local trader runs the tea table. It takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
+      `A local trader runs the tea table. It takes about £${v.foodTakings} a session and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
       `Insurance, marketing and utilities are put at ${gbp(v.fixed)} a year, a guess.`,
       `The newt DNA test is ${link('£250 to £500 a pond', 'https://ecologybydesign.co.uk/ecology-resources/costs-of-an-ecological-impact-assessment')} plus VAT, and free if the Trust has a licensed surveyor. A sauna that stays needs planning permission. This assumes the Pop-up’s temporary permission covers Growth too. If it doesn’t, that is another £760 or so.`,
-      ...FIRE(r.logs, v.weeks * v.days, false, v.stoves),
-      `${r.sales > 90000 ? 'VAT takes a sixth of sales above' : 'VAT isn’t charged below'} ${link('£90,000 of sales a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. Sales here are ${gbp(r.sales)}, not counting what the visiting saunas’ owners keep.`,
+      ...FIRE(r.logs, v.weeks * r.time.days, false, v.stoves),
+      `${r.sales > 90000 ? 'VAT takes a sixth of sales above' : 'VAT isn’t charged below'} ${link('£90,000 of sales a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. Sales here are ${gbp(r.sales)}, not counting what the visiting saunas’ owners keep. A charity’s own tax-free side trading ${link('stops at £80,000', 'https://gov.uk/guidance/charities-and-trading')}, so a separate not-for-profit should run it.`,
       WEAR_NOTES[0], TAGS,
       'Profit pays back this set-up first, then goes to the Trust, the same rule as in the Vision. Anything saved towards building the Vision would come out of that.',
       'Not included: rent, business rates, loan interest and grants.'
     ].map(t => `<li>${t}</li>`).join(''); return r; }
     q('#finnotes').innerHTML = [
-      `${v.seats} guests at once in ${v.stoves === 1 ? 'one barrel sauna' : `${['no', '', 'two', 'three'][v.stoves] ?? v.stoves} barrel saunas`}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
+      `${v.seats} guests at once in ${v.stoves === 1 ? 'one barrel sauna' : `${['no', '', 'two', 'three'][v.stoves] ?? v.stoves} barrel saunas`}, ${r.time.sessions} sessions a week over ${r.time.days} days, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
       ...WEAR_NOTES,
       `The saunas are second hand, at about £8,000 each: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. The barrel is half the price of a new one, listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}. ${link('A US guide', 'https://restoresuite.com/blogs/blog/what-is-a-used-sauna-worth')} says used ones fetch 30% to 50% after 3 to 5 years. No UK price for a used 10-seater was found. New ones would be about £11,000 each.`,
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
-      `${CREW} people on every shift, plus ${v.organising} hours a week of organising, all paid. ${EXTRA} Volunteers’ travel and food aren’t counted.`,
+      `${CREW} people on every shift, plus ${v.organising} hours a week of organising, all paid. ${ROTA} ${EXTRA} Volunteers’ travel and food aren’t counted.`,
       TEAM,
       `Hours are paid for the ${v.weeks} weeks it is open, plus holiday pay. Pay for the other ${52 - v.weeks} weeks, sickness cover and recruitment aren’t counted.`,
       `Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so do the council’s fees and an ecologist. The ecology line is £1,170 for a survey, £1,110 for the report, £600 for bats and £450 for newts, from ${link('one firm’s prices', 'https://ecologybydesign.co.uk/ecology-resources/costs-of-an-ecological-impact-assessment')} with VAT, plus guesses of £1,000 for a licence and £1,000 for drawings. Water and power are the least certain: it depends on what already reaches the shed. The lamps and the tea urn need power.`,
-      `The two food stalls take £${v.foodTakings} a day between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
+      `The two food stalls take £${v.foodTakings} a session between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
       TAGS,
       `Listed prices used: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}; ${link('metal plunge tub, £599', 'https://www.decathlon.co.uk/p/mp/steel-ice-bath-5ft-galvanised-stock-tank/5b2cab6a-c157-4e41-8bc3-73b73b293832/c249')}; ${link('picnic table, £264', 'https://charlesbentley.com/garden-living/superior-wooden-picnic-table-fscr-certified.html')}; ${link('native shrubs, £1.91 each', 'https://www.grasslands.co.uk/products/dogwood-hedging-bare-root-60-100-cm-delivery-jan-feb')}; ${link('floorboards, £44 a m²', 'https://www.wickes.co.uk/Wickes-PTG-Floorboards-21-x-137-x-3000mm-Pack-5/p/178237')}; ${LISTED}.`,
       `The willow wall is about £4,950 of hurdles, £450 of posts and 38 m³ of soil at ${link('£25 to £60 a tonne', 'https://topsoilfinder-co-uk.pages.dev/areas/bristol')}. Clean spare soil from a local building job could be much cheaper.`,
       `The mural is paint only, with a volunteer artist. A paid one, at ${link('£130 to £150 a m²', 'https://www.checkatrade.com/blog/cost-guides/mural-painting-cost/')}, would cost about £5,500.`,
-      ...FIRE(r.logs, v.weeks * v.days, true),
+      ...FIRE(r.logs, v.weeks * r.time.days, true),
       `Hot tub water treatment and emptying the toilets are put at ${gbp(r.upkeep)} a year.`,
       'Profit is what is left after all costs, including the money set aside for wear and tear. It pays back the set-up first, then all of it goes to the Trust. Grants or gifts towards the set-up would bring that forward. Tax on profit isn’t counted.',
       'Not included: rent, business rates, loan interest and grants.'
