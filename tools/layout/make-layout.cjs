@@ -81,16 +81,15 @@ const bikesYard=[W('bikerack',-14.9,-8.6),W('bike',-14.9,-9.1),W('bike',-14.9,-8
 // The yard has no made-up vehicle way in yet: see the note in the pull request.
 const food=[W('coffee_truck',-10.6,-10.4),W('taco_trailer',-4.9,-10.6),W('menu_board',-7.6,-9.3),W('bin',-1.9,-9.4),
  ...[-13.2,-10.1,-7,-3.9,-0.8].flatMap((x,i)=>[W('table',x,-5.5),...(i%2?[]:[W('parasol',x,-5.5)])]),W('festoon',-8.5,-7.0),W('planter',-15.0,-5.5,H),W('planter',1.2,-5.8,H)];
-// The soil-packed willow wall runs along the whole Portway edge (Harry, 22 Dec 2026: "whole road edge as a willow wall"), in place of the 46 m that stood by the
-// seats. It is one object, drawn where tools/noise/make-road-wall.py put it. It is the only thing allowed outside BOUNDARY
-const WILLOW=require('./willow-line.cjs'),wall=[['road_wall',0,0,0]];
+// Double willow wall packed with soil, against the Portway noise: two flowing curves with one covered way in between them. The line is in willow-wall.cjs
+const WILLOW=require('./willow-wall.cjs'),wall=WILLOW.pieces();
 const signA=['sign',-22.5,-13.5,-2.36];
-// The Vision's way in on foot, SITE metres: from the paving at the top of the car park steps straight into the yard. Woodchip, 1.6 m wide, between logs laid on
-// the ground, so nothing is dug (Harry, 22 Dec 2026: "make a more defined path"). The logo sign Harry asked for with it hangs on a woven screen on weighted feet
-// beside the path, now the wall is by the road. It faces the top of the steps and its arrow points along the path.
-const ENTRY=[[-16.1,-12.8],[-14.6,-12.8],[-13,-12.6],[-11.6,-12.2],[-10.6,-11.8],[-10,-11.2]],ENTRY_HALF=.8;
+// The Vision's way in on foot, SITE metres: from the paving at the top of the car park steps, along the outside of the willow wall and round its end into the
+// yard. Harry, 22 Dec 2026: "make a more defined path round the barrier, and put a logoed sign up on the wall to show its the entrance". Woodchip, 1.6 m wide,
+// between logs laid on the ground, so nothing is dug. The sign hangs on the wall facing the top of the steps, its arrow pointing along the path.
+const ENTRY=[[-16.1,-12.8],[-15,-13.15],[-13.4,-13.6],[-11.8,-13.65],[-10.2,-13.35],[-9.4,-12.4],[-9.5,-11.15]],ENTRY_HALF=.8;
 const beyond=(line,d)=>line.map(([x,z],i)=>{const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],q=Math.hypot(b[0]-a[0],b[1]-a[1]);return[x-d*(b[1]-a[1])/q,z+d*(b[0]-a[0])/q]});   // the line moved d metres to its right
-const SIGN=[-15,-11.05,-2.3],wallSign=['wall_sign',...SIGN],signScreen=['woven_screen',+(SIGN[0]-.1*Math.sin(SIGN[2])).toFixed(2),+(SIGN[1]-.1*Math.cos(SIGN[2])).toFixed(2),SIGN[2]];
+const wallSign=['wall_sign',-15.55,-11.68,-2.52];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
 const C=[-1.65,9.2],RR=1.8;
 const fire=[W('firepit',...C),...[1.55,2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)),W('log_stack',-4.6,7.5,H)].map(o=>o[0]==='chair'?['reserve_log',...o.slice(1)]:o);   // Pop-up: a named log from a different Trust reserve at each seat
@@ -124,7 +123,7 @@ const FA=[1.5,2.6,3.6,5.4],fire2=[W('firepit',...C2),...FA.map(a=>W('reserve_log
 // further east. The bin is out of the way in.
 // Three more changing booths stand in the lane behind the Snug. The composting toilets stand on the car park's tarmac at the foot of the
 // steps, doors to the cars (Harry, 22 Dec), off the ground near the newt pond. SITE metres. The chambers can't go into the tarmac, so they stand above it.
-// The way in from the car park steps is between the Snug and the coffee stall.
+// The way in from the car park steps is the gap between the end of the willow wall and the coffee stall.
 const yard2=[W('snug',-12.7,-8.7,H),W('changing3',-16.35,-7.9,H),['compost_loo',-26.8,-22.3,PI],W('eco_stall_coffee',-5.05,-9.7),W('eco_stall_taco',1.65,-6.9,-H),
  W('menu_board',-7.3,-7.2),W('bin',-2.1,-5.2),...[-8.2,-5.9,-3.6].flatMap(x=>[W('table',x,-4.7)]),W('bikerack',-8.7,-1.6),W('bike',-8.7,-2.1),W('bike',-8.7,-1.1,PI)];
 // 50 people (Harry, 21 Dec 22:14): 30 from the session under way, and 20 arriving from the car park for the changeover. Lighter figures keep phones quick.
@@ -141,13 +140,13 @@ const session=[
 const arriving=[
  ['person_lite',-58.5,-62,0],['person_lite',-57.6,-52.5,.2],['person_lite',-58.6,-51.8,0],['person_lite',-55,-41,.5],['person_lite',-48.5,-28.5,H],['person_lite',-47.4,-27.6,H],
  ['person_lite',-41,-28,H],['person_lite',-36.5,-27.6,H],['person_lite',-35.6,-28.6,H],['person_lite',-29.5,-26.5,H-.3],['person_lite',-24.3,-25.3,H-.4],
- ['person_lite',-22.3,-22.0,.2],['person_lite',-21.6,-22.9,-.2],['person_lite',-15,-12.6,H],
- ['person_lite',-13.3,-12.4,H],['person_lite',-11.2,-12.1,1.1],Q(-7.7,-13.0,.6),Q(-8.5,-10.6,0),Q(-10.4,1.4,PI-.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
+ ['person_lite',-22.3,-22.0,.2],['person_lite',-21.6,-22.9,-.2],['person_lite',-14.1,-13.5,H],
+ Q(-12.9,-15.1,H),Q(-10.2,-14.9,H),Q(-7.7,-13.0,.6),Q(-8.5,-10.6,0),Q(-11.9,-.5,PI-.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
 // The community hub (Harry, 22 Dec 2026: "more ambitious", Trust things to see and do, enough light). What the Pop-up's volunteers and schools built carries
 // over: reserve map, bug hotel, log seats, hedgehog and bird homes. New: the discovery wall with the nest box camera under the veranda; a five-post
 // nature trail from the gate path to the yard; the volunteers' tool store and
 // a wildflower stall; a slow worm bank on the hard ground by the way in; bat boxes on the dark side. All of it is off the wildlife stop ground, north of z 16.
-const hub=[W('reserve_board',-9.05,1.25,-H),W('bug_hotel',-10.9,-1.6),W('slowworm_bank',-12.3,.2),W('discovery_wall',4.5,2.9),
+const hub=[W('reserve_board',-9.05,1.25,-H),W('bug_hotel',-10.9,-1.6),W('slowworm_bank',-12.2,1.5),W('discovery_wall',4.5,2.9),
  beside('trail_post',7,.5,1.15),beside('trail_post',5,.7,1.15),W('trail_post',-9.2,3.6,-H),W('trail_post',.6,8.1,H),W('trail_post',.25,-9.7,PI),
  W('bird_box',4.4,-7.2,H),W('volunteer_base',2.2,-11.4),W('plant_stall',-1.0,-10.75),W('bat_box',-16.6,-12.8),W('hedgehog_home',-4.8,-13.2)];   // no viewing screen: Harry, 22 Dec, "you wouldn't see anything"
 // Hooded lamps: the gate path, the car park steps and toilets, arrivals, the yard, the sauna doors, the hot tub, showers and toilet door.
@@ -167,21 +166,21 @@ const popFire=fire.map(o=>o[0]==='log_stack'?W('log_stack',4.605,11.044,-.028):o
 const p1=[tubs[0],tubs[1],...saunas,bucket1,...popFire,signA,...bikes,...only('reserve_board','bug_hotel'),...wound,...sheets,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers2,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
- ['sign',-62,-100,PI],signScreen,wallSign,   // no board by the steps here: the sign on the woven screen does that job (Harry, 22 Dec 2026: "update this sign or get rid")
+ ['sign',-62,-100,PI],wallSign,   // no board by the steps here: the wall sign does that job (Harry, 22 Dec 2026: "update this sign or get rid")
  ...cars2,...people2,...interior2];
 // ---------- Growth, between the Pop-up and the Vision (Harry, 22 Dec 2026): "based off the vision, but with temporary elements that have naturally been
 // acquired, and where some of the work to make the site nice to be at have been done". It is what a summer of volunteer days can have ready for October 2027:
 // the Pop-up's kit kept in use, second-hand and home-made things, and the first of the Vision's features where the Vision has them, so nothing is moved later.
 // Later that day: "maybe it has one second hand permanent but also some horse box ones to increase capacity, and any structures are temporary... projects that the
 // community can build on rather than an upscale commercial site". So two horse box saunas visit at weekends, and a tea table does for the stall.
-// Not here, because they need money, trades or an ecologist first: the willow wall by the road, the other two barrels, the hot tub, the Snug, the food stalls,
+// Not here, because they need money, trades or an ecologist first: soil in the willow wall, the other two barrels, the hot tub, the Snug, the food stalls,
 // composting toilets, a boarded floor, built-in furniture and a step-free gate path.
 // Harry, 22 Dec: "for growth, please use the models of the saunas we have in the pop-up instead of the generics". The first blue one is the site's own; the second blue one
 // and the black one visit at weekends. All are on wheels, ramps to the paved path and the fire, and come up that path from the field. The site's own comes first in the
 // list: features.js gives the first blue sauna to `saunas` and the next to `visitors`.
 const saunasG=[W('sauna_blue',6.1,9.6),W('sauna_blue',6.1,13.5),W('sauna_black',-2.6,14.6,-H+.04)];
-// 12.6 m of single woven panels on weighted feet, round the west side of the yard: they hide the Portway from the tables until the wall is built.
-const hurdles=(()=>{const L=1.8,s=WILLOW.steps(WILLOW.curve(WILLOW.YARD_EDGE),L).slice(2);return s.slice(1).map(([x1,z1],i)=>{const [x0,z0]=s[i];return['hurdle',+((x0+x1)/2).toFixed(2),+((z0+z1)/2).toFixed(2),+Math.atan2(z0-z1,x1-x0).toFixed(3)]}).slice(2)})();
+// The first 12.6 m of the willow wall's line, as single woven panels on weighted feet. The yard side comes first: it hides the Portway from the tables.
+const hurdles=(()=>{const L=1.8,s=WILLOW.steps(WILLOW.curve(WILLOW.RUNS.yard),L).slice(2);return s.slice(1).map(([x1,z1],i)=>{const [x0,z0]=s[i];return['hurdle',+((x0+x1)/2).toFixed(2),+((z0+z1)/2).toFixed(2),+Math.atan2(z0-z1,x1-x0).toFixed(3)]}).slice(2)})();
 const sofa=[W('pallet_sofa',-3.6,5.1),W('chair',-5.55,5.15,H),W('chair',-1.65,5.15,-H)];
 // The yard: a tea table under a parasol, two picnic tables, the tool store and the wildflower stall, within a metre or so of where the Vision keeps them
 const yardG=[W('tea_table',-4.65,-8.8),W('parasol',-4.65,-9.5),W('menu_board',-6.6,-8.6),W('bin',-7.6,-10.6),...[-8.2,-4.8].map(x=>W('table',x,-4.9)),
@@ -244,9 +243,10 @@ const byTub=z=>[[1.8,7],[8.6,6],[8.55,z],[1.8,z]];
 const softG=[byTub(8.7),blob(-6.5,-5.0,3.1,1),ribbon([[-5.2,-6.2],[-4.4,-7.4],[-2.4,-8.6],[-.2,-8.7],[1.4,-9.2]],.85),blob(.2,-8.7,1.5,2),ribbon([[1.0,11],[1.3,13],[1.4,15]],1.15),blob(1.6,14.4,1.4,2),blob(-2.3,11.3,1.4,3)];
 // Vision: the entrance path carries on through the yard to the tables, past the bikes to the veranda, and out along the gate path; side paths to the changing
 // booths, and from the gap between the stalls to the wildflower stall and tool store. The tarmac in front of the stalls and the Snug stays bare, so there is a firm way for wheelchairs.
-const gateIn=GATE.slice(GATE.findIndex(p=>p[0]===-20.5)),gateChip=ribbon(GATE.slice(1).map(p=>toLocal(...p)),.8);
+const gateIn=GATE.slice(GATE.findIndex(p=>p[0]===-20.5)),wayIn=[...WILLOW.WAY_IN].reverse();
+const gateChip=ribbon([...wayIn.slice(2,-1),...gateIn].map(p=>toLocal(...p)),.8);
 const soft2=[foot,byTub(9.4),gatePad,gateChip,ribbon([[-8.2,-11.9],[-8.7,-10],[-8.8,-8.2],[-8.9,-6.4],[-8.6,-5]],.7),blob(-7.6,-4.6,1.9,1),blob(-5.0,-4.6,1.9,2),blob(-3.2,-4.5,1.5,3),
- ribbon([[-9.2,-4.4],[-10.4,-3.2],[-10.7,-1.4],[-10.2,.8],[-9.9,2.6]],.95),site([[-14,3.6],[-14.3,1.4],[-14.3,-1.6],[-14.9,-5.0]],.8),
+ ribbon([[-9.2,-4.4],[-10.4,-3.2],[-10.7,-1.4],[-10.2,.8],[-9.9,2.6]],.95),site([wayIn[6],[-14.4,-3.2],[-14.9,-5.0]],.8),
  ribbon([[-1.5,-9.6],[.2,-9.8],[2.0,-9.95],[3.2,-9.9]],.55),blob(1.2,12.9,1.7,2)];
 // Logs. Pop-up: only the first stretch from the steps. Growth: both sides of the yard path, open where people cross it. Vision: the entrance path, and the gate path
 // marked with single logs, a gap after each so that small animals and water get through.
@@ -259,7 +259,7 @@ const chip={phase1:[wide,arrival,pathChip,...around],growth:[...chipG,...around,
 // the woodchip added after the planting was set out: plants on it are taken out, and the rest stay where they were
 const later={growth:[...around,...softG],phase2:soft2};
 const rings=p=>typeof p[0][0]==='number'?[p]:p;
-const toPath=(x,z)=>Math.min(...GATE.slice(1).map(([c,e],i)=>{const [a,b]=GATE[i],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));return Math.hypot(x-a-t*(c-a),z-b-t*(e-b))}));
+const toPath=(x,z,way=GATE)=>Math.min(...way.slice(1).map(([c,e],i)=>{const [a,b]=way[i],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));return Math.hypot(x-a-t*(c-a),z-b-t*(e-b))}));
 // Harry, 21 Dec: nothing east of the old plunge tubs, it is bramble. Outside the toilet door only a 1.8 m strip is clear.
 const LIMIT=(x,z)=>z<-2.75?7.2:z<6?8.8:8.83+.0735*(z-7.08);
 // ---------- checks ----------
@@ -267,7 +267,7 @@ const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');ret
 const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],shower_hot:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.6,.6,0,0],person_seated:[.65,.84,0,0]});
 for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
-SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.container=[6.06,2.44,0,0];SZ.changing_canvas=SZ.changing_canvas||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
+SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.earthwall=[4,.5,0,0];SZ.earthcurve=[2,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.container=[6.06,2.44,0,0];SZ.changing_canvas=SZ.changing_canvas||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
 SZ.barrel_sauna=[5.57,2.45,-.285,0];SZ.hottub_wood=[3.21,2.0,-.1,0];SZ.eco_stall_coffee=SZ.eco_stall_taco=[4.74,3.97,0,.26];SZ.snug=[6.76,5.32,0,.4];SZ.compost_loo=[3.72,3.1,0,.32];
 SZ.hurdle=[1.8,.5,0,0];SZ.habitat_pile=[2.3,1.5,0,0];SZ.willow_arch=[.01,.01,0,0];SZ.hooded_light=[.14,.14,0,0];SZ.person_lite=SZ.person;SZ.person_seated_lite=SZ.person_seated;SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
@@ -295,20 +295,21 @@ const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BO
 // Where building should stop for wildlife (wildlife/map.json): reported, not counted as a clash
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
 const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
-function check(name,L){L=L.filter(o=>o[0]!=='road_wall');const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','festoon_post','festoon_rail','wall_canvas','wall_sign','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
+// the Vision's visitors walk round the end of the willow wall instead of straight along the mapped path
+function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','festoon_post','festoon_rail','wall_canvas','wall_sign','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
  const tag=s=>`${s.k}@${toLocal(s.o[1],s.o[2]).map(v=>v.toFixed(1))}`;
  for(let a=0;a<plats.length;a++)for(let b=a+1;b<plats.length;b++)if(sat(plats[a].P,plats[b].P))out.push(`platforms overlap: ${tag(plats[a])} / ${tag(plats[b])}`);
- for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(/^hurdle/.test(things[a].k)&&things[a].k===things[b].k)&&!(things[a].k!==things[b].k&&([things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')||[things[a].k,things[b].k].every(k=>k==='table'||k==='parasol')||[things[a].k,things[b].k].some(k=>k.startsWith('person_seated'))&&[things[a].k,things[b].k].some(k=>k==='chair'||k==='table'||k==='bench'||k==='log_bench'||k==='reserve_log'||k==='pallet_sofa'||k==='banquette'||k==='armchair'||k==='long_table'))))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
+ for(let a=0;a<things.length;a++)for(let b=a+1;b<things.length;b++)if(sat(things[a].P,things[b].P)&&!(/^earth|^hurdle/.test(things[a].k)&&things[a].k===things[b].k)&&!(things[a].k!==things[b].k&&([things[a].k,things[b].k].every(k=>k==='bike'||k==='bikerack')||[things[a].k,things[b].k].every(k=>k==='table'||k==='parasol')||[things[a].k,things[b].k].some(k=>k.startsWith('person_seated'))&&[things[a].k,things[b].k].some(k=>k==='chair'||k==='table'||k==='bench'||k==='log_bench'||k==='reserve_log'||k==='pallet_sofa'||k==='banquette'||k==='armchair'||k==='long_table'))))out.push(`objects overlap: ${tag(things[a])} / ${tag(things[b])}`);
  for(const t of things){const on=t.P.map(p=>plats.some(q=>inPoly(p,q.P)));const touching=plats.some(q=>sat(t.P,q.P));
   if(touching&&!on.every(Boolean)&&!['person','person_seated','person_lite','person_seated_lite','person_host','festoon post'].includes(t.k))out.push(`half on a deck: ${tag(t)}`)}
  const toilet=boxL(HL+.05,0.9,HL+1.8,2.9);for(const s2 of solids)if(!PLAT.has(s2.k)&&sat(s2.P,toilet))out.push(`blocks the toilet door: ${tag(s2)}`);
  items.forEach(it=>{if((it.P||[]).some(p=>{const [x,z]=toLocal(...p);return x>LIMIT(x,z)+.02}))out.push(`past the eastern limit: ${tag(it)}`)});
  items.forEach(it=>{if(!it.P)return;const M=it.P.flatMap((p,i)=>{const q=it.P[(i+1)%4];return[p,[(p[0]+q[0])/2,(p[1]+q[1])/2]]}).concat([it.o.slice(1,3)]);
-  if(!['tree','festoon_bay','festoon_post','festoon_rail','deck'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
-  if(!['person','person_seated','person_lite','person_seated_lite','boardwalk','deck','festoon_bay','willow_arch'].includes(it.k)&&M.some(p=>toPath(...p)<.75))out.push(`on the gate path: ${tag(it)}`)});
+  if(!['tree','festoon_bay','festoon_post','festoon_rail','deck','earthcurve'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
+  if(!['person','person_seated','person_lite','person_seated_lite','boardwalk','deck','festoon_bay','willow_arch'].includes(it.k)&&M.some(p=>toPath(...p,way)<.75))out.push(`on the gate path: ${tag(it)}`)});
  if(name==='phase2')for(const s2 of solids)if(!PPL.has(s2.k)&&WILLOW.steps(entry,.25).some(([x,z])=>sat(s2.P,sq(x,z,ENTRY_HALF-.1))))out.push(`on the entrance path: ${tag(s2)}`);
  for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&!PPL.has(s2.k)){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
@@ -320,31 +321,31 @@ function check(name,L){L=L.filter(o=>o[0]!=='road_wall');const out=[];const PLAT
   if(hard&&['car','van'].includes(s2.k)&&!s2.P.every(p=>hard(p[0],p[1])>.62))out.push(`not fully on hard standing: ${tag(s2)}`)}
  if(STOP)for(const s2 of solids)if(!/^person|^car$/.test(s2.k)&&[...s2.P,s2.o.slice(1,3)].some(p=>STOP(...p)))console.log('  on wildlife stop ground:',name,tag(s2));
  console.log(name,L.length,'objects;',out.length?out.join('\n  '):'no clashes');return out.length}
-// ---------- Vision planting: wild clumps down the west edge of the yard, round the saunas, the cabins and the paths, and loose in the open grass ----------
-// Native and suited to a Bristol reserve on made ground: meadow tussocks left standing, sedge and fern, leafy bushes, dogwood, and hazel.
+// ---------- Vision planting: wild clumps round the foot of the willow wall, the saunas, the cabins and the paths, and loose in the open grass ----------
+// Native and suited to a Bristol reserve on made ground: meadow tussocks left standing, sedge and fern, leafy bushes, dogwood, and hazel on the outside of the wall.
 // Nothing is planted on woodchip, across the sauna doors, on the ways in, on the yard where people queue and sit, within reach of a door, or in the bramble.
 // place(tryAt,rnd,pick,chips) sets out a phase's plants, and clear is ground that phase needs kept open; the other ground rules above are the same for all of them.
 const wild=(L,chipL,clear,place)=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)];
- const solid=L.filter(o=>SZ[o[0]]&&!/^person|festoon|rug/.test(o[0])).map(rect),chips=chipL.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));
- const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.OLD_WAY),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6),boxL(.8,-10.6,5.2,-3.6),...clear];
+ const solid=L.filter(o=>SZ[o[0]]&&!/^person|festoon|rug|earthcurve/.test(o[0])).map(rect),chips=chipL.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));
+ const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6),boxL(.8,-10.6,5.2,-3.6),...clear];
  const near=(x,z,l,d)=>l.some(q=>Math.hypot(q[0]-x,q[1]-z)<d),out=[];
  const tryAt=(kind,x,z)=>{const [lx,lz]=toLocal(x,z),q=sq(x,z,kind==='wild_hazel'?.7:.4);
   if(x>3&&/hazel/.test(kind))kind='wild_bush';   // nothing tall on the east side: it would hide the Old Sneed Park hillside
   if(lx>LIMIT(lx,lz)-.4||near(x,z,way,1.5)||near(x,z,out.map(o=>o.slice(1)),.95)||chips.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45))||keep.some(p=>inPoly([x,z],p))||solid.some(p=>sat(p,q))||(BOUND&&!inPoly([x,z],BOUND)))return;
   out.push([kind,+x.toFixed(2),+z.toFixed(2),+(rnd()*6.28).toFixed(2)])};
  place(tryAt,rnd,pick,chips);
- // The car park steps, the way on from them into the yard, and the sign, which a bush would grow over. Taken out last, so the rest of the planting stays as it was
+ // The car park steps, the way on from them round the end of the wall, and the sign, which a bush would grow over from either side of the wall. Taken out last, so the rest of the planting stays as it was
  const UP=WILLOW.steps([[-21.8,-21],[-21.3,-18],[-20.6,-15.8],[-17.4,-15.4],...ENTRY],.5);
  return out.filter(([,x,z])=>!near(x,z,UP,1.2)&&!near(x,z,[wallSign.slice(1)],1.6))};
 // Set out round where things stood on the morning of 22 Dec 2026, so that moving the saunas, showers and stalls that afternoon left the other plants alone (Harry: the
 // layouts "seem to keep changing"). Plants in the way of what moved are taken out below. [row of p2, where it was]
 const WAS=new Map([[saunas2[2],W('barrel_sauna',-2.6,14.75,-H+.04)],[showers2[0],W('shower',-6.4,6.4,1.06)],[showers2[1],W('bucket_shower',-5.2,7.15,2.63)],[showers2[2],W('shower_hot',-4.05,8.3,.53)],
  ...[['eco_stall_coffee',-4.65,-10.0],['eco_stall_taco',.1,-7.2,-H],['bin',-7.6,-10.6],['menu_board',-7.3,-7.4],['volunteer_base',2.3,-11.1],['plant_stall',-1.2,-10.2],['bird_box',3.3,-9.2,-H]].map(o=>[p2.find(q=>q[0]===o[0]),W(...o)]),
- [hub.filter(o=>o[0]==='trail_post').at(-1),W('trail_post',2.6,-4.2,PI)],[hub.find(o=>o[0]==='slowworm_bank'),W('slowworm_bank',-12.2,1.5)],[lamps2.at(-2),W('hooded_light',-7.55,6.3)]]);
+ [hub.filter(o=>o[0]==='trail_post').at(-1),W('trail_post',2.6,-4.2,PI)],[lamps2.at(-2),W('hooded_light',-7.55,6.3)]]);
 const chipWas=[strip,blob(...C2,2.7,1),ribbon([[.2,8.4],[.9,10.5],[1.3,13],[1.4,15.2]],1.0),blob(1.5,10.8,1.4,1),blob(1.5,14.9,1.4,2),blob(-2.4,11.2,1.3,3)];
-const p2was=p2.filter(o=>o!==signScreen).map(o=>WAS.get(o)||o),wild2=wild(p2was,chipWas,[boxL(-4,10.4,-.6,12),boxL(3.6,5.6,8.6,9.2)],(tryAt,rnd,pick,chips)=>{
- // a loose belt of bushes for shelter, down the west side of the yard and along the edge of the trees
- for(const pts of[WILLOW.YARD_EDGE,WILLOW.TREE_EDGE]){const l=WILLOW.steps(WILLOW.curve(pts),1.5);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b),nx=-(z-b)/d,nz=(x-a)/d;
+const p2was=p2.map(o=>WAS.get(o)||o),wild2=wild(p2was,chipWas,[boxL(-4,10.4,-.6,12),boxL(3.6,5.6,8.6,9.2)],(tryAt,rnd,pick,chips)=>{
+ // both sides of the wall, taller on the outside
+ for(const pts of Object.values(WILLOW.RUNS)){const l=WILLOW.steps(WILLOW.curve(pts),1.5);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b),nx=-(z-b)/d,nz=(x-a)/d;
   for(const k of[1,-1]){const off=k*(.75+rnd()*.5),kind=rnd()<.3?'wild_bush':rnd()<.25?'wild_dogwood':rnd()<.25?'wild_hazel':rnd()<.4?'wild_sedge':'wild_meadow';tryAt(kind,x+nx*off+(rnd()-.5)*.5,z+nz*off+(rnd()-.5)*.5)}})}
  // round the saunas, hot tub, cabins and stalls
  for(const o of p2was.filter(o=>/sauna|hottub|snug|stall|changing3|woodstore/.test(o[0]))){const P=rect(o),c=[0,1].map(j=>(P[0][j]+P[2][j])/2);
@@ -353,7 +354,7 @@ const p2was=p2.filter(o=>o!==signScreen).map(o=>WAS.get(o)||o),wild2=wild(p2was,
  // beside the paths and patches
  for(const p of chips)p.forEach(([x,z],i)=>{if(i%3)return;const c=[0,1].map(j=>p.reduce((t,v)=>t+v[j],0)/p.length),d=Math.hypot(x-c[0],z-c[1]);tryAt(pick(['wild_meadow','wild_sedge','wild_meadow']),x+(x-c[0])/d*.8,z+(z-c[1])/d*.8)});
  // loose in the open grass south of the saunas
- // bushes, as the aerial view shows them: thick behind the saunas, and along the edge of the trees west of the fire (Harry, 21 Dec 23:14)
+ // bushes, as the aerial view shows them: thick behind the saunas and the wall, and along the edge of the trees west of the fire (Harry, 21 Dec 23:14)
  for(let i=0;i<110;i++){const p=W('',-6+rnd()*15,12.5+rnd()*12);tryAt(pick(['wild_bush','wild_bush','wild_bush','wild_meadow','wild_dogwood','wild_hazel','wild_sedge']),p[1],p[2])}
  for(let i=0;i<30;i++){const p=W('',-9+rnd()*5,7+rnd()*6);tryAt(pick(['wild_bush','wild_bush','wild_dogwood']),p[1],p[2])}
 });
