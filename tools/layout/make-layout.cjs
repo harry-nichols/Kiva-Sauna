@@ -56,10 +56,12 @@ const oneString=[-7.54,-4.32,-1.1,2.12,5.34].map(x=>W('festoon_bay',x,5.3));// P
 // Canopy: seating at the west end leaves the corner open to come in from the yard; the plunge tubs face the sauna doors, with a 1.3 m route behind them.
 const chairs=[W('chair',-4.85,5.1,H),W('chair',-2.35,5.1,-H)],seating=[W('rug',-3.6,5.1),W('lowtable',-3.6,5.1),...chairs];   // the rug and table are Vision only
 const tubs=[W('plunge',2.6,4.7),W('plunge',4.6,4.7),W('signpost',6.1,4.9,H)];
-// The two hired Wildwood saunas stand side by side on the level slab in front of the canopy: doors to the tubs, windows to the open grass, 1.5 m apart.
-const saunas=[W('sauna_black',3.9,9.95,-H),W('sauna_blue',7.55,10.45,-H)];
+// The two hired Wildwood saunas stand side by side along the east side of the paved path that comes up to the slab from the field, with their doors to it
+// and to the fire across it (Harry, 22 Dec 2026: "move the portable saunas 90 degrees facing the path leading to the building").
+const saunas=[W('sauna_black',5.6,9.2),W('sauna_blue',6.1,12.8)];
 // Hot and cold showers at the canopy's east corner, beside the toilet's plumbing and the sauna doors; boardwalk on to the toilet door.
 const showers=[W('shower',8.25,4.75),W('shower',8.25,5.8)];
+const buckets=[W('bucket_shower',8.05,4.75),W('bucket_shower',8.05,5.85)];// Pop-up: a bucket and a pull cord (Harry, 22 Dec 2026)
 // Vision only: in the pop-up the toilet end is woodchip
 const toiletWalk=[W('boardwalk',7.05,3.6),W('boardwalk',8.0,1.75,H)];
 // cycle parking on the yard slab by the west gable (Phase 1), or inside the yard wall (Phase 2)
@@ -74,7 +76,7 @@ const WILLOW=require('./willow-wall.cjs'),wall=WILLOW.pieces();
 const signA=['sign',-22.5,-13.5,-2.36];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
 const C=[-1.65,9.2],RR=1.8;
-const fire=[W('firepit',...C),...[1.55,2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)),W('woodstore',0.9,7.0)].map(o=>o[0]==='chair'?['reserve_log',...o.slice(1)]:o);   // Pop-up: a named log from a different Trust reserve at each seat
+const fire=[W('firepit',...C),...[1.55,2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)),W('log_stack',-4.6,7.5,H)].map(o=>o[0]==='chair'?['reserve_log',...o.slice(1)]:o);   // Pop-up: a named log from a different Trust reserve at each seat
 // ---------- built with volunteers and schools (Harry, 22 Dec 2026: natural things the community can build, and enough light) ----------
 // Nothing here is dug in: the site is within 250 m of a newt pond, so posts stand on weighted feet or on the slab until an ecologist says otherwise.
 // A woven arch on the gate path; the reserve map where the path meets the shed; a bug hotel facing the sun and dead hedges along the back of the arrival
@@ -84,11 +86,11 @@ const beside=(k,i,t,d)=>{const [x,z,r]=along(i,t);return[k,+(x+d*Math.cos(r)).to
 const community=()=>[(([x,z,r])=>['willow_arch',x,z,+r.toFixed(3)])(along(5,.3)),W('reserve_board',-9.05,1.25,-H),W('bug_hotel',-12.55,-1.75,.62),W('dead_hedge',-14.6,-.55,.62),W('dead_hedge',-11.75,-3.9,1.3),
  W('woven_screen',1.15,4.75,H),W('peg_rail',5.2,3.12),W('hedgehog_home',-14.5,-2.3,2.6),W('bird_box',-10.6,-5.3,2.4)];
 // Hooded, warm, motion-sensor lamps where people walk or climb steps in the dark: the gate path, arrivals, sauna steps, showers and toilet door
-const safety=()=>[beside('hooded_light',2,.5,1.25),beside('hooded_light',5,.6,1.45),beside('hooded_light',7,.4,1.25),W('hooded_light',-9.2,3.3,-H),W('hooded_light',5.75,7.6,PI),W('hooded_light',7.4,6.3,H),W('hooded_light',7.45,3.3,H)];
+const safety=()=>[beside('hooded_light',2,.5,1.25),beside('hooded_light',5,.6,1.45),beside('hooded_light',7,.4,1.25),W('hooded_light',-9.2,3.3,-H),W('hooded_light',2.3,10.95,-H),W('hooded_light',7.05,6.5,H),W('hooded_light',7.45,3.3,H)];
 // 15 people in each phase: arriving, at the check-in desk, having tea, by the tubs and saunas, round the fire and under the canopy
 const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byFire=a=>sit(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
 const everyone=[W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),sit(LX+.7,N(.62)),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
-const people1=[...everyone.map(o=>o[0]==='person_seated'&&o[1]===W('',-4.85,5.1)[1]?P(-5.9,4.7,H):o),P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),H),P(-10.9,-1.6,H),P(6.6,3.6,H),P(-3.4,5.2,-H),byFire(5.95)];
+const people1=[...everyone.map(o=>o[0]==='person_seated'&&o[1]===W('',-4.85,5.1)[1]?P(-6.1,5.0,-H):o),P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),H),P(-10.9,-1.6,H),P(6.6,3.6,H),P(-7.0,5.0,H),byFire(5.95)];
 // ---------- Phase 2, the eco Vision for 30 guests (Harry, 21 Dec 22:12) ----------
 // Three matching 10-seat barrel saunas (Harry, 21 Dec 23:15), 30 seats, in place of the hired trailers. They lie side by side along the east side of the
 // paved path, 2.15 m apart with planting between, turned a little so every door faces the path and shows from the veranda (Harry picked this on 22 Dec:
@@ -141,9 +143,9 @@ const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45
 const carParkWalk=[['boardwalk_climb',-20.64,-17.22,-1.075]];
 // The Pop-up's optional extras by their key in finance/items.js, each where it would stand. The rest of community() stays in.
 const made=community(),only=(...k)=>made.filter(o=>k.includes(o[0]));
-const EXTRAS={shower2:[showers[1]],festoon:oneString,chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],desk:[desk],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
+const EXTRAS={shower2:[buckets[1]],festoon:oneString,chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],desk:[desk],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
  woven:only('willow_arch','woven_screen','peg_rail'),wildlife:only('dead_hedge','hedgehog_home','bird_box')};
-const p1=[tubs[0],tubs[1],...saunas,showers[0],...fire,signA,...bikes,...only('reserve_board','bug_hotel'),...safety(),...carParkWalk,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
+const p1=[tubs[0],tubs[1],...saunas,buckets[0],...fire,signA,...bikes,...only('reserve_board','bug_hotel'),...safety(),...carParkWalk,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
  signA,['sign',-62,-100,PI],...carParkWalk,...cars2,...people2,...interior2];
