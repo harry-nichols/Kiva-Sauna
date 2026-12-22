@@ -61,7 +61,7 @@ export const NEEDS = {
       need('Water safety for the hot tub', 'Legionella has to be assessed, and the water treated and tested.', 'In the yearly running costs', '', ['HSE on spa pools', 'https://hse.gov.uk/legionnaires/spa-pools.htm']),
       need('Stoves that meet the smoke rules', 'Three saunas, the Snug and the hot tub all burn wood in a smoke control area.', 'Free to ask', 'The council', SMOKE)],
     wise: [
-      need('A separate not-for-profit to run it', 'A charity’s tax-free side trading stops at £80,000 a year, and the Vision sells more than that.', 'Free legal help may be available', 'An accountant', ['Charities and trading', 'https://gov.uk/guidance/charities-and-trading']),
+      need('A separate not-for-profit to run it', 'A charity’s tax-free side trading stops at £80,000 a year, and the Vision sells more than that.', '', 'An accountant', ['Charities and trading', 'https://gov.uk/guidance/charities-and-trading']),
       need('Donated drawings and engineering', 'An architect, planner or engineer can give time. Their work still has to meet the same standard.', '£1,000 is allowed in case'),
       need('A defibrillator', 'Heat and cold water strain the heart.', 'Often grant funded')],
     skip: [
