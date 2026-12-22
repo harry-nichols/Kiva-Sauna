@@ -16,7 +16,7 @@ const S = (x, y, z) => ({shed: [x, y, z]});
 // The way in, up over the bank beside the steps, then round to the veranda and in by the open doors
 const OVER = [[-25.5, 7.5, -16.5]];
 const FRONT = [[-12.5, 2.6, 1.5], S(-6.6, 1.9, 8), S(-4.7, 1.55, 6.2)];
-// In the Vision the willow wall wraps round that corner, so the way in is along under the veranda
+// In the Vision there is more standing at that corner, so the way in is along under the veranda
 const UNDER = [[-9.6, 2.2, .8], S(-8.4, 2, 5.3), S(-6.4, 1.95, 5.3), S(-4.3, 1.7, 3.5)];
 
 export const TOURS = {
@@ -65,8 +65,8 @@ export const TOURS = {
       text: 'Pots of native wildflowers for sale, grown by volunteers. Their tool store and workbench stand next to it, at the quiet end of the yard.'},
     {key: 'snug', label: 'The Snug', title: 'The Snug', at: {kinds: ['snug'], up: 3.2}, lookUp: -1.7, cam: {deg: 105, dist: 7.6, distTo: 5.4, up: .5, sweep: 24}, gaze: 'target',
       text: 'A small warm cabin with a wood stove, blankets and a built-in bench, for the days when the weather wins.'},
-    {key: 'willow', label: 'Willow wall', title: 'Quieter, and wilder', at: {kinds: ['earthcurve'], one: 7, up: 2.1}, lookUp: -.8, cam: {from: {x: -11.2, z: -3, up: 2}, to: {x: -12, z: -2.6, up: 1.9}}, gaze: 'target',
-      text: 'Two rows of woven willow packed with soil, 46 metres in all. It takes the edge off the Portway’s traffic noise and gives wildlife somewhere to live.'},
+    {key: 'willow', label: 'Willow wall', title: 'Quieter, and wilder', at: {x: -66.6, z: -8, up: 2.2, on: 'willow'}, lookUp: -.9, cam: {from: {x: -56, z: 1, up: 2.6}, to: {x: -58.5, z: -2, up: 2.2}}, gaze: 'target',
+      text: 'Two rows of woven willow packed with soil, about 800 metres along the whole road edge. It takes the edge off the Portway’s traffic for the reserve as well as the saunas, and gives wildlife somewhere to live.'},
     {key: 'wild', label: 'Bug hotel and slow worm bank', title: 'Built by the neighbours', at: {kinds: ['bug_hotel'], up: 1.9}, look: S(-11.6, .7, -.4), cam: {from: S(-9.5, 2, 2.7), to: S(-9.9, 1.8, 2.2), fov: 62}, gaze: 'target',
       text: 'A bug hotel with tiles painted by a class, a sunny bank for slow worms, and a map of the reserve with today’s sightings. School and volunteer days would build all of it.'},
     {key: 'checkin', label: 'Check-in', title: 'Check in', at: {kinds: ['checkin_desk'], up: 1.15}, look: S(-2.9, 1.05, -1.5), cam: {from: S(-.5, 1.7, 1.6), to: S(-1, 1.6, 1), fov: 60}, via: UNDER,
@@ -106,8 +106,8 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
     text: 'The steps from the car park are the ones that are there today.'},
   from('phase2', 'mural', {title: 'The first big change', text: 'Volunteers have painted a wildlife mural over the graffiti: badgers, bats, deer and slow worms. The design is an idea for the Trust to shape.'}),
   from('phase2', 'food', {label: 'Tea table', title: 'Stop for a tea', at: {kinds: ['tea_table'], up: 1.6}, text: 'A trestle table, an urn and a second-hand parasol, with two home-made picnic tables. You don’t need a sauna booking to stop here.'}),
-  {key: 'willow', label: 'Woven willow panels', title: 'The start of the willow wall', at: {kinds: ['hurdle'], one: 3, up: 1.9}, lookUp: -.7, cam: {from: {x: -11.2, z: -5.4, up: 2}, to: {x: -11.8, z: -4, up: 1.9}}, gaze: 'target',
-    text: 'Volunteers wove these from willow and hazel cut on the reserves. They stand on weighted feet along the line of the Vision’s wall. They hide the road for now. The soil that quietens it comes later, once an ecologist has agreed.'},
+  {key: 'willow', label: 'Woven willow panels', title: 'Woven by volunteers', at: {kinds: ['hurdle'], one: 3, up: 1.9}, lookUp: -.7, cam: {from: {x: -11.2, z: -5.4, up: 2}, to: {x: -11.8, z: -4, up: 1.9}}, gaze: 'target',
+    text: 'Volunteers wove these from willow and hazel cut on the reserves. They stand on weighted feet and hide the road for now. The wall that quietens it comes later, along the Portway, once an ecologist and the council have agreed.'},
   from('phase2', 'plants', {text: 'A wildflower stall and the volunteers’ tool store, both built from pallets and old boards over the summer.'}),
   from('phase1', 'bikes'),
   from('phase1', 'checkin', {text: 'Walk in through the big metal doors, as at the pop-up. A paid host is there for every session.'}),

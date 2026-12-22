@@ -6,7 +6,7 @@
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=26';
+import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=27';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
@@ -31,9 +31,9 @@ export const PLACED = {
     benches: {banquette: [1, 500], long_table: [1, 400], bench: [1, 100], tea_bar: [1, 500], stool: [2, 50]}, chairs: {chair: [2, 70], reserve_log: [4, 10], rug: [1, 60], lowtable: [1, 40]},
     softs: {rug_kilim: 1, rug_berber: 1, armchair: 2, lowtable: 1}, lockers: {lockers: [1, 500], bookcase: [1, 300]}, decor: {pendant_lamp: [8, 50], floor_lamp: [1, 60], lantern_set: [1, 60], plant_pot: [1, 40], hanging_plant: [3, 20], wall_art: [1, 80]},
     welcome: {shoe_bench: 1, mirror_stand: 1, welcome_board: 1}, desk: {checkin_desk: 1},
-    boardwalk: {boardwalk: 2}, lamps: {hooded_light: 15}, festoon: {festoon_bay: 10}, signs: {sign: [1, 100], wall_sign: [1, 60], signpost: [1, 100], menu_board: [1, 75], bin: [1, 75]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
-    willow: {earthcurve: 23}, discovery: {discovery_wall: 1}, viewing: {trail_post: 5}, plantstall: {plant_stall: 1},
-    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 11, wild_hazel: 6, wild_dogwood: 8, wild_sedge: 8, wild_bush: [36, 0]}
+    boardwalk: {boardwalk: 2}, lamps: {hooded_light: 15}, festoon: {festoon_bay: 10}, signs: {sign: [1, 100], wall_sign: [1, 60], woven_screen: [1, 0], signpost: [1, 100], menu_board: [1, 75], bin: [1, 75]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
+    willow: {road_wall: 1}, discovery: {discovery_wall: 1}, viewing: {trail_post: 5}, plantstall: {plant_stall: 1},
+    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 13, wild_hazel: 5, wild_dogwood: 9, wild_sedge: 7, wild_bush: [31, 0]}
   }
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
@@ -50,7 +50,7 @@ export const GROUPS = [
   ['Buildings and food', {snug: 'The Snug, a warm cabin', snugin: 'Inside the Snug', stalls: 'Coffee and taco stalls', picnic: 'Picnic tables', toilets: 'Composting toilets', changing: 'Changing areas', toolstore: 'Volunteers’ tool store'}],
   ['Seating and inside the shed', {logs: 'Log seats', benches: 'Benches', chairs: 'Garden chairs', lowtable: 'Low table', tea: 'Tea urn and mugs', desk: 'Check-in desk', floor: 'Boarded shed floor', lockers: 'Lockers and bookcase', decor: 'Shades, lamps and prints', softs: 'Rugs and armchairs', robes: 'Robes and towels', welcome: 'Shoe bench and mirror'}],
   ['Paths, lights and signs', {boardwalk: 'Boardwalk to the toilet door', woodchip: 'Woodchip', gatepath: 'Step-free gate path', mats: 'Ground mats for trailers', lamps: 'Hooded lamps', festoon: 'Festoon lights', signs: 'Signs', signpost: 'Sign by the tubs', map: 'Reserve map and sightings', bikes: 'Bike rack'}],
-  ['Nature and community', {willow: 'Willow noise wall', planting: 'Wild planting', wildlife: 'Wildlife homes', bughotel: 'Bug hotel', woven: 'Woven arch and screen', viewing: 'Nature trail', discovery: 'Discovery wall', plantstall: 'Wildflower stall', mural: 'Wildlife mural', canvas: 'Canvas over the graffiti', blinds: 'Roof blinds for bats'}],
+  ['Nature and community', {willow: 'Willow wall along the Portway', planting: 'Wild planting', wildlife: 'Wildlife homes', bughotel: 'Bug hotel', woven: 'Woven arch and screen', viewing: 'Nature trail', discovery: 'Discovery wall', plantstall: 'Wildflower stall', mural: 'Wildlife mural', canvas: 'Canvas over the graffiti', blinds: 'Roof blinds for bats'}],
   ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', training: 'First aid and fire training', permission: 'Council fees', water: 'Water, power and drainage', advice: 'Ecology surveys and drawings', posters: 'Posters and flyers'}],
   ['People and vehicles', {people: 'People', cars: 'Cars', guestbikes: 'Visitors’ bikes'}]
 ];

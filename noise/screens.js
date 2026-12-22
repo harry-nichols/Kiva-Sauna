@@ -1,6 +1,7 @@
 // Noise screens for the Add library: timber, logs, willow, earth, straw and rubble, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
-import {standingPlant} from '../models/realism/realism.js?v=36';
+import {standingPlant, wildRow} from '../models/realism/realism.js?v=37';
+import {RUNS, SIMPLE, HIGH, LONG} from './road-wall.js?v=1';
 
 // Elements that also stand in the way of the road. Trailers, big barrels and booths have gaps under them, so they block less.
 const ALREADY = {
@@ -153,6 +154,41 @@ export function registerScreens(LIB, THREE) {
     for (let k = 0; k < 900; k++) { const v = rnd() * 70 | 0; g.save(); g.translate(rnd() * w, rnd() * h); g.rotate(rnd() * 3); g.fillStyle = `rgb(${118 + v},${88 + v},${58 + v * .8 | 0})`; g.fillRect(0, 0, 8 + rnd() * 10, 3 + rnd() * 4); g.restore(); }
   }, 3, 1));
 
+  function roadWall() {
+    const g = new THREE.Group(), posts = [], plants = [], leaves = {P: [], U: [], I: []}, skin = {P: [], U: [], I: []}, heap = {P: [], U: [], I: []};
+    const quadStrip = (b, n) => { const r = b.P.length / 3 - n, q = r - n; for (let k = 0; k < n - 1; k++) b.I.push(q + k, q + k + 1, r + k, q + k + 1, r + k + 1, r + k); };
+    for (const run of RUNS) {
+      const line = new THREE.CatmullRomCurve3(run.map(([x, z, y]) => new THREE.Vector3(x, y, z)), false, 'centripetal'), L = line.getLength(), n = Math.round(L / .6), p = new THREE.Vector3(), t = new THREE.Vector3();
+      line.arcLengthDivisions = run.length * 6; line.updateArcLengths();
+      const spot = (u, side) => { line.getPointAt(Math.min(1, u), p); line.getTangentAt(Math.min(1, u), t); const l = Math.hypot(t.x, t.z); return [p.x - side * t.z / l, p.y, p.z + side * t.x / l]; };
+      const lift = s => .07 * Math.sin(s * .9) + .06 * Math.sin(s * 2.3 + 1);
+      for (const side of [-1, 1]) for (let i = 0; i <= n; i++) {
+        const s = L * i / n, [x, y, z] = spot(i / n, side * (.24 + .03 * Math.cos(s * Math.PI / .72)));
+        // Carried 0.7 m below ground so no gap shows where the ground falls away
+        for (const [h, v] of side > 0 ? [[-.7, 0], [1.9 + lift(s), 1]] : [[1.9 + lift(s), 1], [-.7, 0]]) { skin.P.push(x, y + h, z); skin.U.push(s / 2.16, v); }
+        if (i) quadStrip(skin, 2);
+      }
+      for (let i = 0; i <= n; i++) {
+        const s = L * i / n;
+        [-.28, -.1, .1, .28].forEach((o, k) => { const [x, y, z] = spot(i / n, o); heap.P.push(x, y + (k % 3 ? 2.02 : 1.86) + lift(s) + (rnd() - .5) * .07, z); heap.U.push(s / 2, k / 3); });
+        if (i) quadStrip(heap, 4);
+      }
+      for (let s = .36; s < L; s += .72) for (const side of [-.29, .29]) { const h = 2.6 + rnd() * .28, [x, y, z] = spot((s + rnd() * .1) / L, side); posts.push([x, y + h / 2 - .6, z, 1, h, 1, .7 + rnd() * .4]); }
+      // Ivy on some lengths, shrubs and grass out of the top, and hedgerow plants along the foot on both sides
+      for (let s = 1; s < L - 1; s += 1.5 + rnd() * 2.6) {
+        const side = rnd() < .5 ? -1 : 1, w = 1.2 + rnd() * .5, h = 1.1 + rnd() * .8, i = leaves.P.length / 3, a = spot(s / L, side * .33), b = spot((s + w) / L, side * .33);
+        leaves.P.push(a[0], a[1], a[2], b[0], b[1], b[2], b[0], b[1] + h, b[2], a[0], a[1] + h, a[2]); leaves.U.push(0, 0, 1, 0, 1, 1, 0, 1); leaves.I.push(i, i + 1, i + 2, i, i + 2, i + 3);
+      }
+      for (let s = .5; s < L; s += .7 + rnd() * 1.1) { const [x, y, z] = spot(s / L, (rnd() - .5) * .3); plants.push(rnd() < .4 ? [x, y + 1.93, z, 'bush', .3 + rnd() * .25] : [x, y + 1.93, z, 'meadow', .6 + rnd() * .5]); }
+      for (const side of [-1, 1]) for (let s = .8; s < L - .8; s += .8 + rnd() * 1.3) { const r = rnd(), [x, y, z] = spot(s / L, side * (.6 + rnd() * .5)); plants.push([x, y - .05, z, r < .3 ? 'bush' : r < .42 ? 'dogwood' : r < .7 ? 'sedge' : 'meadow', .7 + rnd() * .4]); }
+    }
+    const mesh = ({P, U, I}, m) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I); q.computeVertexNormals(); const o = new THREE.Mesh(q, m); o.receiveShadow = true; return o; };
+    const woven = mesh(skin, once('rodsD', () => mat({map: rods(), side: THREE.DoubleSide}))), top = mesh(heap, once('turf', () => mat({map: turf(), side: THREE.DoubleSide}))); woven.castShadow = top.castShadow = true;
+    const sticks = many(once('hazelLow', () => new THREE.CylinderGeometry(.026, .038, 1, 5, 1, true)), once('hazel', () => mat({color: 0x5d4a36})), posts); sticks.castShadow = false;
+    g.add(woven, top, sticks, mesh(leaves, ivy()), wildRow(plants)); g.children.forEach(o => { o.raycast = () => {}; });
+    return g;
+  }
+
   const add = {
     fence2: {n: 'Timber noise fence, 2 m', s: '6 × 2 m', spec: 'Solid tongue-and-groove boards, no gaps, sealed to the ground', screen: {L: 6, h: 2, tl: 25}, make: fence(2)},
     fence3: {n: 'Timber noise fence, 3 m', s: '6 × 3 m', spec: 'As the 2 m fence. Over 2 m needs planning permission', screen: {L: 6, h: 3, tl: 25}, make: fence(3)},
@@ -195,6 +231,10 @@ export function registerScreens(LIB, THREE) {
       if (k > .45) g.add(sheet(1.4, 1.1 + rnd() * .7, ivy(), rnd() * .4 - .2, .02, -.31, Math.PI));
       addPlants(g, [[rnd() * 1.2 - .6, 1.9, 0, .4 + rnd() * .4]]);
       return g; }},
+    // The Vision's wall along the whole road edge: one fixed object that follows the ground, drawn in a handful of goes. It can't be picked up or dragged,
+    // and is not in the Add list; the Features switch takes it away. Its line is in road-wall.js, in site metres, so it always stands at 0, 0.
+    road_wall: {n: 'Willow wall along the Portway', s: `${LONG} × ${HIGH} m, 0.5 m deep`, spec: 'Two woven willow walls 40 cm apart, packed with soil and planted, just inside the reserve’s road edge', fixed: true,
+      screens: SIMPLE.flatMap(r => r.slice(1).map((b, i) => ({x1: r[i][0], z1: r[i][1], x2: b[0], z2: b[1], top: (r[i][2] + b[2]) / 2 + HIGH, tl: 30}))), long: LONG, make: roadWall},
     // Woodchip has air paths right through it. tl is from a porous-layer sum for 40 cm of chips, coarse (5 dB) to small (9 dB)
     willowchip: {n: 'Double willow wall, woodchip', s: '4 × 2 m, 0.5 m deep', spec: 'As the soil version but packed with coarse woodchip, which lets more sound through', screen: {L: 4, h: 2, tl: 6}, make: () => skins(once('chip', () => mat({map: chips()})))},
     gabion: {n: 'Rubble gabion wall', s: '3 × 2 m, 1 m deep', spec: 'Cages of reclaimed brick and stone round a solid core, planted on top', screen: {L: 3, h: 2, tl: 25}, make() {

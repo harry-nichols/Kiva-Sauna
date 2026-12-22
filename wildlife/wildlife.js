@@ -27,8 +27,8 @@ const HELP = [
   ['Pay for the missing surveys', 'Bats along the tree line, then newts and reptiles round the yard. We found neither published.'],
   ['Keep the edges dark', 'No light on the bramble, the tree line or the pond.']
 ];
-const NAMES = {barrel_sauna: 'Barrel sauna', compost_loo: 'Composting toilets', hottub_wood: 'Hot tub', earthcurve: 'Willow wall', earthwall: 'Willow wall'};
-const SKIP = /person|people|guest|host|^wild_|habitat|^car|^van|marker|tree|plant/;
+const NAMES = {barrel_sauna: 'Barrel sauna', compost_loo: 'Composting toilets', hottub_wood: 'Hot tub', earthcurve: 'Willow wall', road_wall: 'Willow wall', earthwall: 'Willow wall'};
+const SKIP = /road_wall|person|people|guest|host|^wild_|habitat|^car|^van|marker|tree|plant/;
 
 export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, heightAt, boundary, getTiles, isWalking}) {
   const $ = id => document.getElementById(id), btn = $('wildbtn');
