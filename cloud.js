@@ -83,7 +83,7 @@ export async function initCloud() {
     remember(s.time);
   }
   function visit(s) { // a visitor: the saved version, under any changes of their own
-    window.kivaLayout.publish(s?.data.layouts);
+    window.kivaLayout.publish(s?.data.layouts, s?.data.base, s?.data.from);
     const d = s ? s.data : {labels: JSON.parse(PLAIN.labels), finance: {}}, own = {};
     if (JSON.stringify(labels()) === (last.labels || PLAIN.labels)) { window.kivaLabels.set(d.labels, true); own.labels = JSON.stringify(labels()); }
     if (JSON.stringify(finance()) === (last.finance || PLAIN.finance)) { window.kivaFinance?.set(d.finance); own.finance = JSON.stringify(finance()); }

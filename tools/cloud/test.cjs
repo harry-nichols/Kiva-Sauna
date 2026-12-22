@@ -160,6 +160,19 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         await dev.pg.route(/documents:commit/, async rt => { await rt.fetch(); await rt.abort(); }); await phase('phase2'); await move('hottub_wood', 21, 12); await wait(2200); await move('hottub_wood', 22, 12);
         await dev.pg.unroute(/documents:commit/); await dev.open(); check('a save cut off by a reload asks nothing', !await dev.shown('cloudbar') && (await state()).vision[0][0] === 22, await state()); }
       if (signedIn) { await wait(1500); d = await savedDoc(); check(who + ': all in the saved version', d.layouts.phase1.some(o => o.kind === 'log_stack' && o.x === -4) && d.layouts.phase1.some(o => o.kind === 'bin') && d.layouts.growth && d.layouts.phase2 && d.finance.cost === 12.5, d); }
+      // The site changes again. Visitors see that at once, around the changes in the saved version, although Harry hasn't taken the update yet
+      if (signedIn) {
+        const text = JSON.stringify(await savedDoc()), first = redesign, look = v => v.pg.evaluate(() => { const at = k => kivaDebug.objects.filter(o => o.userData.kind === k).map(o => [o.position.x, o.position.z]); return {logs: at('log_stack'), bins: at('bin'), hosts: at('person_host').length, edited: Object.keys(kivaLayout.get().layouts), money: kivaFinance.get().cost}; });
+        redesign = t => first(t).replace('["bin",5,-20,0]', '["bin",9,-20,0],["bin",12,-20,0]');
+        const visitor = await device(PHONE); let v = await look(visitor);
+        const right = v => String(v.logs) === '-4,8.5' && String(v.bins) === '9,-20,12,-20' && !v.hosts && !v.edited.length && v.money === 12.5;
+        check('visitor sees the newest design with the saved changes in it', right(v) && !await visitor.shown('newer') && !await visitor.shown('cloudbar'), v);
+        await visitor.open(); v = await look(visitor); check('and again after a reload', right(v) && !await visitor.shown('newer'), v);
+        await visitor.add(); await wait(1600); await visitor.open(); check('visitor keeps their own edit on top', (await look(visitor)).edited.join() === 'phase1' && !await visitor.shown('newer'), await look(visitor));
+        check('a visitor changes nothing in the saved version', JSON.stringify(await savedDoc()) === text);
+        await dev.open(); check('Harry is still asked', await dev.shown('newer')); await dev.click('newerNo'); await wait(2200);
+        const last = await device(PHONE); v = await look(last); check('Harry left it as it is: visitors see it as saved', String(v.logs) === '-4,8.5' && String(v.bins) === '5,-20', v);
+      }
       redesign = null;
     };
     await fetch(base + 'site/live', {method: 'DELETE', headers: {authorization: 'Bearer owner'}});

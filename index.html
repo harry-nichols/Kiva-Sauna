@@ -737,7 +737,8 @@ function keepBackup(txt){try{const b=localStorage.getItem(BACKUP);if(b&&!localSt
 const same=(a,b)=>a.kind===b.kind&&Math.abs(a.x-b.x)<.02&&Math.abs(a.z-b.z)<.02&&Math.abs(a.r-b.r)<.005&&a.s.every((n,i)=>Math.abs(n-b.s[i])<.002);
 // The site's current layout with the viewer's own changes on top: what they moved, turned or resized stays where they put it, what they deleted
 // stays deleted and what they added stays. Everything they left alone follows the site. Their changes are the difference from `from`, the layout they started with.
-function merged(k){const read=([kind,x,z,r=0,s])=>({kind,x,z,r,s:s||ONE}),mine=layouts[k].map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE})),was=from[k].map(read),now=rows(k).map(read);
+const merged=k=>around(layouts[k],from[k],rows(k));
+function around(list,start,site){const read=([kind,x,z,r=0,s])=>({kind,x,z,r,s:s||ONE}),mine=list.map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE})),was=start.map(read),now=site.map(read);
  // Which object in one list is which in the other: first those that haven't moved, then the nearest of the same kind
  const pair=(a,b)=>{const m=new Map(),used=new Set(),put=(o,q)=>{if(!m.has(o)&&!used.has(q)){m.set(o,q);used.add(q)}};
   a.forEach(o=>{const q=b.find(q=>!used.has(q)&&same(o,q));if(q)put(o,q)});
@@ -778,8 +779,9 @@ window.kivaLayout={
  set({layouts:l={},base:b={},from:f={}}={}){for(const o of[layouts,base,from])for(const k in o)delete o[k];
   for(const k in DEFAULTS)if(Array.isArray(l[k])){layouts[k]=l[k];base[k]=b[k]??0;if(Array.isArray(f[k]))from[k]=f[k]}show(layouts[phase]??siteLayout(phase));persist();offerLatest()},
  // Say what the site's own layout is. The viewer's edited phases stay as they are; the rest follow it
- publish(l){layouts[phase]=snap();const mine=edited(),was=JSON.stringify(siteLayout(phase));for(const k in layouts)if(!mine[k])delete layouts[k];
-  published={};for(const k in DEFAULTS)if(Array.isArray(l?.[k]))published[k]=l[k];
+ // Phases saved before the latest update to DEFAULTS (`b` and `f` are their base and from) get that update too, around the saved changes
+ publish(l,b={},f={}){layouts[phase]=snap();const mine=edited(),was=JSON.stringify(siteLayout(phase));for(const k in layouts)if(!mine[k])delete layouts[k];
+  published={};for(const k in DEFAULTS)if(Array.isArray(l?.[k])){const now=b[k]!==stamp(k)&&Array.isArray(f[k])?around(l[k],f[k],DEFAULTS[k]):l[k];if(!untouched(k,now))published[k]=now}
   if(!mine[phase]&&JSON.stringify(siteLayout(phase))!==was)show(siteLayout(phase));persist();offerLatest()},
  dump,backup:keepBackup};
 
@@ -981,7 +983,7 @@ cutaway.push(...joinParts(site,cutaway,[plinth,southWall,floorMeshes()].flat(),m
   {key:'railway',text:'Railway',x:28,z:-10,up:.2,h:3}
  ]})}
 
-import('./cloud.js?v=2').then(m=>m.initCloud()).catch(e=>console.warn('Saving to the site did not load',e));
+import('./cloud.js?v=3').then(m=>m.initCloud()).catch(e=>console.warn('Saving to the site did not load',e));
 
 // For checking the scene from the browser console
 window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
