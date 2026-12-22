@@ -1,5 +1,6 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, ONCE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, SAUNAS, KIT, discount, popup, vision} from './model.js?v=7';
+import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=8';
+import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=1';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -11,9 +12,16 @@ const TYPICAL = link('about a third', 'https://bookasession.org/guides/how-sauna
 
 const FIRE = (l, days, tub) => [
   `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${tub ? 'Three' : 'Two'} stoves over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
-  `Each stove uses about ${WOOD.stove} kg an hour, worked out from ${link('one supplier’s guide', 'https://www.scandinaviansauna.dk/faq/wood-burner-oven')} and ${link('Finnish figures', 'https://www.homesaunatips.com/wood-saunas/')}. The fire pit is put at ${WOOD.fire} kg an hour while open${tub ? `, and the hot tub at ${WOOD.tubHeat} kg to heat (${link('one maker says 15 to 30', 'https://www.skargards.com/uk/customer-service/faq/usage/how-much-wood-do-i-need/')}) plus ${WOOD.tubHold} kg an hour` : ''}.`,
+  `Each stove uses about ${WOOD.stove} kg an hour, worked out from ${link('one supplier’s guide', 'https://www.scandinaviansauna.dk/faq/wood-burner-oven')} and ${link('Finnish figures', 'https://www.homesaunatips.com/wood-saunas/')}. The fire pit is put at ${WOOD.fire} kg an hour while open${tub ? `, and the hot tub at ${WOOD.tubHeat} kg to heat (${link('one maker says 15 to 30', 'https://www.skargards.com/uk/customer-service/faq/usage/how-much-wood-do-i-need/')}) plus ${WOOD.tubHold} kg an hour. The Snug’s small stove averages ${WOOD.snug} kg an hour over the year` : ''}.`,
   `That is about ${l.kg >= 5000 ? `${Math.round(l.kg / 1000)} tonnes` : `${(Math.round(l.kg / 10) * 10).toLocaleString('en-GB')} kg`} of kiln-dried logs, or ${Math.round(l.kg / WOOD.density * 10) / 10} m³, at ${Math.round(PER_KG * 100)}p a kg. That is ${link(`£${WOOD.bag} for a ${WOOD.m3} m³ bag`, 'https://firewoodfund.co.uk/kiln-dried-logs-sale-bristol/')}, delivered to Bristol.`
 ];
+
+// Where the listed prices in items.js come from, checked in December 2026
+const LISTED = [link('Adirondack chair, £70', 'https://www.thompson-morgan.com/p/wooden-adirondack-chair/d8637TM'), link('25 m of festoon lights, £268', 'https://lights4fun.co.uk/products/ultimate-connect-25m-50-warm-white-festoon-lights-black-cable'),
+  link('fire bowl, £425', 'https://www.blackcountrymetalworks.co.uk/classic-steel-fire-pit-80cm.htm'), link('gas shower heater, £218', 'https://ukcampingandleisure.co.uk/products/kampa-geyser-lpg-gas-hot-water-system-water-heater-shower-1'),
+  link('bike stand, £50', 'https://cyclehoop.com/product/sheffield-stand/')].join('; ');
+const CHIP = m2 => `Woodchip is costed as loose chip from tree surgeons, which is a guess. In ${link('500-litre bags at £128', 'https://www.screwfix.com/p/hallstone-play-grade-wood-chippings-500ltr/583HA')}, the same ${m2} m² would cost about ${gbp(Math.ceil(m2 * .075 / .5) * 128)}.`;
+const TAGS = 'Items marked “from a listed price” start from a price on a UK shop’s site, with a guess on top for fixings or delivery. The rest are guesses. None is a quote.';
 
 const TEAM = `The paid person earns the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out on a normal week. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
 
@@ -46,7 +54,7 @@ export function initFinance() {
      <div id="finyear"></div>
      <h3>Does it cover its costs?</h3><div id="fincover"></div>
      <details><summary>Where the costs come from</summary><div id="fincosts"></div></details>
-     <details id="finkit"><summary>What set-up pays for</summary><div id="finsetup"></div></details>
+     <details><summary>What set-up pays for</summary><div id="finsetup"></div></details>
      <details><summary>Cash, step by step</summary><div id="fincash"></div></details>
      <details><summary>What is assumed</summary><ul id="finnotes"></ul></details>
     </div>`;
@@ -57,6 +65,12 @@ export function initFinance() {
   function cover(r, name, text) {
     const max = Math.max(r.income, r.spend, 1), bar = (n, v, c) => `<div class="fin-bar ${c}"><span>${n}</span><b>${gbp(v)}</b><i><em style="width:${v / max * 100}%"></em></i></div>`;
     q('#fincover').innerHTML = bar(name, r.income, '') + bar('Costs', r.spend, 'out') + `<p class="${r.left < 0 ? 'short' : ''}">${text}</p>`;
+  }
+
+  // Every item placed in the layout, how we would get it, and what is there but free
+  function items(list, note) {
+    q('#finsetup').innerHTML = `<p class="fin-note">${note}</p>` + table([...list.map(([n, v, how, listed]) => [n + (how ? `<small>${how}, ${listed ? 'from a listed price' : 'guess'}</small>` : ''), gbp(v)]), ['Total', gbp(sum(list)), 'sum']])
+      + FREE[phase].map(t => `<p class="fin-note">${t}</p>`).join('');
   }
 
   function drawRun() {
@@ -72,6 +86,7 @@ export function initFinance() {
     cover(r, `Cost share, ${pence(run.cost)} a booking`, r.left >= 0 ? `Costs are covered, and the ${gbp(r.left)} left over is reinvested in the site, for maintenance and repairs.`
       : `${gbp(-r.left)} short, which someone would have to cover. ${r.need === null ? '' : `Breaking even needs about ${pence(Math.ceil(r.need * 2) / 2)} of each ticket for costs. `}${full ? `Or ${full}% of places filled at this price.` : 'Filling every place would not be enough at this price.'}`);
     q('#fincosts').innerHTML = table([...r.costs.map(([n, v]) => [n, gbp(v)]), ['Total', gbp(r.spend), 'sum']]);
+    items(POPUP_ITEMS, 'Bought once, however many weekends it runs. Most of it could be used again in the Vision.');
     q('#fincash').innerHTML = `<p class="fin-note">Running total of the cost share, less costs.</p>` + table(r.cash.map((v, n) => [n ? `After weekend ${n}` : 'Set-up, before opening', gbp(v)]));
     const off = Math.round(discount(run.weekends) * 100);
     q('#finnotes').innerHTML = [
@@ -82,9 +97,9 @@ export function initFinance() {
       'The hire may come with some firewood, which would lower this. It is charged in full here.',
       `${CREW} people on every shift, plus 5 hours of organising a weekend. Volunteers cover what the paid person doesn’t, and do the set-up on top. Their travel and food aren’t counted.`,
       TEAM,
-      `One-off set-up of ${gbp(ONCE.reduce((t, [, v]) => t + v, 0))}: ${ONCE.map(([n, v]) => `${n.toLowerCase()} £${v}`).join(', ')}.`,
+      TAGS, `Listed prices used: ${LISTED}.`, CHIP(230),
       `A typical UK sauna fills ${TYPICAL} of its places over a year, so 60% is hopeful, though weekends do better.`,
-      'Not included: business rates, parking changes, the road noise wall, or any planning or ecology work.'
+      'Not included: business rates, or any planning or ecology work.'
     ].map(t => `<li>${t}</li>`).join('');
     return r;
   }
@@ -98,7 +113,7 @@ export function initFinance() {
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`;
     cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year is reinvested in the site, for maintenance and repairs.`} It also needs about ${gbp(r.setup + r.saunas)} to set up, which no part of the ticket pays for.`);
     q('#fincosts').innerHTML = table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']]);
-    q('#finsetup').innerHTML = table([...SAUNAS, ...KIT].map(([a, b]) => [a, gbp(b)]).concat([['Total', gbp(r.setup + r.saunas), 'sum']]));
+    items([...SAUNAS, ...VISION_ITEMS], `About ${gbp(REUSED)} of this could be reused from the Pop-up.`);
     const open = r.setup + r.saunas, cash = r.left + r.wear;
     q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Wear on the saunas and hot tub isn’t cash, so it isn’t counted here.</p>` + table([['Set-up and saunas', gbp(-open)], ...[1, 2, 3].map(y => [`After year ${y}`, gbp(-open + cash * y)])]);
     q('#finnotes').innerHTML = [
@@ -109,9 +124,12 @@ export function initFinance() {
       `${CREW} people on every shift, plus ${v.organising} hours a week of organising. Volunteers cover what the paid person doesn’t, and build the site on top. Their travel and food aren’t counted.`,
       TEAM,
       `One person can work up to ${FULL_TIME} hours a week here, and is paid for the ${v.weeks} weeks it is open.`,
-      'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice.',
+      'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice. Water and power are the least certain: it depends on what already reaches the shed.',
       `The two food stalls take £${v.foodTakings} a day between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
-      `No set-up cost has a quote. Listed prices behind some of them: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}. Bases, delivery and other materials are guesses on top.`,
+      TAGS,
+      `Listed prices used: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}; ${link('metal plunge tub, £599', 'https://www.decathlon.co.uk/p/mp/steel-ice-bath-5ft-galvanised-stock-tank/5b2cab6a-c157-4e41-8bc3-73b73b293832/c249')}; ${link('picnic table, £264', 'https://charlesbentley.com/garden-living/superior-wooden-picnic-table-fscr-certified.html')}; ${link('native shrubs, £1.91 each', 'https://www.grasslands.co.uk/products/dogwood-hedging-bare-root-60-100-cm-delivery-jan-feb')}; ${LISTED}.`,
+      `The willow wall is about £5,550 of hurdles, £500 of posts and 43 m³ of soil at ${link('£25 to £60 a tonne', 'https://topsoilfinder-co-uk.pages.dev/areas/bristol')}. Clean spare soil from a local building job could be much cheaper.`,
+      `The mural is paint only, with a volunteer artist. A paid one, at ${link('£130 to £150 a m²', 'https://www.checkatrade.com/blog/cost-guides/mural-painting-cost/')}, would cost about £5,500.`,
       ...FIRE(r.logs, v.weeks * v.days, true),
       `Hot tub water treatment and emptying the toilets are put at ${gbp(v.upkeep)} a year.`,
       'Any money left after costs is reinvested in the site, for maintenance and repairs.',
@@ -123,7 +141,7 @@ export function initFinance() {
   function draw() {
     const pop = phase === 'phase1';
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    $('finrun').hidden = !pop; $('finyear').hidden = pop; $('finkit').hidden = pop;
+    $('finrun').hidden = !pop; $('finyear').hidden = pop;
     const r = pop ? drawRun() : drawYear();
     const t = r.team, per7 = pop ? 'weekend' : 'week', el = $('fin-paid');
     $('finpaidname').textContent = `Paid person’s hours a ${per7}`;

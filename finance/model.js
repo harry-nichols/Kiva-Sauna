@@ -2,6 +2,8 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
+import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, sum} from './items.js?v=1';
+
 // Running the site takes two people on every shift, plus organising. One paid person covers some of those hours and
 // volunteers the rest. Volunteers also do the unskilled set-up work; trades that need a qualified person are costed.
 export const CREW = 2, RATE = 14.10, FULL_TIME = 37.5;   // people on a shift, the real Living Wage, hours a week
@@ -20,13 +22,13 @@ export function staff(sessions, days, organising, paid) {
 export const VAT_AT = 90000, VAT = 1 / 6; // 20% on top is one sixth of the price paid
 
 // Firewood, all bought. Stoves burn from an hour before the first session to the end of the last; the fire pit only while open.
-export const WOOD = {warm: 1, stove: 5, fire: 3, tubHeat: 20, tubHold: 2,   // hours, then kg an hour (tubHeat is kg to heat it up)
+export const WOOD = {warm: 1, stove: 5, fire: 3, tubHeat: 20, tubHold: 2, snug: 1,   // hours, then kg an hour (tubHeat is kg to heat it up; the Snug's small stove burns 2, half the year)
   bag: 374, m3: 1.6, density: 350};                                          // a listed kiln-dried bulk bag, and kg in a cubic metre
 export const PER_KG = WOOD.bag / (WOOD.m3 * WOOD.density);
 const open = sessions => sessions * 1.25 - .25;                              // hour-long sessions, 15 minutes between them
-export function wood(sessions, stoves, days, tub = false) {
+export function wood(sessions, stoves, days, vision = false) {
   const burn = open(sessions) + WOOD.warm;
-  const kg = days * (stoves * burn * WOOD.stove + open(sessions) * WOOD.fire + (tub ? WOOD.tubHeat + open(sessions) * WOOD.tubHold : 0));
+  const kg = days * (stoves * burn * WOOD.stove + open(sessions) * WOOD.fire + (vision ? WOOD.tubHeat + open(sessions) * (WOOD.tubHold + WOOD.snug) : 0));
   return {burn, stoveHours: burn * stoves * days, kg, cost: kg * PER_KG};
 }
 
@@ -37,9 +39,7 @@ const TRIP = 2 * 32 * .9;                                     // two trailers, a
 export const START = {weekends: 4, sessions: 6, fill: 60, cost: 10, trust: 3, friends: 2, paid: 20};
 export const SEATS = 15;
 export const discount = weekends => Math.min(.2, (weekends - 1) * .05);
-export const ONCE = [['Shower and changing materials', 600], ['Fire pit, seating, lights and signs', 600], ['Insurance', 400],
-  ['Launch marketing', 300], ['First aid and fire safety kit', 150], ['Contingency', 200]];
-const once = ONCE.reduce((t, [, v]) => t + v, 0);
+const once = sum(POPUP_ITEMS);
 
 export function popup({weekends, sessions, fill, cost, trust, friends, paid}) {
   const places = weekends * 2 * sessions * SEATS, guests = places * fill / 100, price = cost + trust + friends;
@@ -63,17 +63,6 @@ export function popup({weekends, sessions, fill, cost, trust, friends, paid}) {
 }
 
 // ---- Vision: one normal year, on fixed assumptions ----
-// Set-up, item by item. No quotes yet: the listed prices some start from are in the panel's notes.
-export const SAUNAS = [['Three 10-seat barrel saunas, with stoves', 33000]];
-export const KIT = [
-  ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000], ['Twin composting toilets', 9500], ['Double willow wall with soil', 7000],
-  ['Two timber food stalls with turf roofs', 5500], ['Wood-fired hot tub for 5', 4500], ['Three plunge baths', 1500],
-  ['Showers, water, power and drainage, fitted', 12000], ['Check-in, tea area and changing booths', 4500],
-  ['Seating, fire pit and lights', 6000], ['Parking and paths', 6000], ['Planning, ecology and design', 7500]
-];
-const total = list => list.reduce((t, [, v]) => t + v, 0), CONTINGENCY = Math.round(total(KIT) * .1 / 500) * 500;
-KIT.push(['Contingency', CONTINGENCY]);
-
 export const VISION = {
   weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 10, trust: 3, friends: 2,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
@@ -87,7 +76,7 @@ export function vision(change = {}) {
   const v = {...VISION, ...change}, days = v.weeks * v.days, places = days * v.sessions * v.seats, guests = places * v.fill / 100;
   const cheap = Math.min(guests, v.members * (v.visits - 1)), full = guests - cheap, price = v.cost + v.trust + v.friends;
   const food = days * v.foodTakings * v.foodCut, tickets = full * price + cheap * v.memberPrice, sales = tickets + food;
-  const saunas = total(SAUNAS), tub = KIT.find(k => k[0].includes('hot tub'))[1];
+  const saunas = sum(SAUNAS), tub = VISION_ITEMS.find(k => k[0].includes('hot tub'))[1];
   const logs = wood(v.sessions, v.stoves, days, true), team = staff(v.sessions, v.days, v.organising, v.paid);
   const costs = [
     ['VAT', sales > VAT_AT ? sales * VAT : 0],
@@ -102,5 +91,5 @@ export function vision(change = {}) {
   const spend = costs.reduce((t, [, c]) => t + c, 0), income = full * v.cost + cheap * v.memberPrice + food;
   const fromTickets = full * v.trust, fromMembers = v.members * v.membership * 12;
   return {v, places, guests, full, cheap, price, sales, food, trust: fromTickets + fromMembers, fromTickets, fromMembers,
-    friends: full * v.friends, costs, spend, income, left: income - spend, setup: total(KIT), saunas, wear: (saunas + tub) / v.life, logs, team, weeks: v.weeks};
+    friends: full * v.friends, costs, spend, income, left: income - spend, setup: sum(VISION_ITEMS), saunas, wear: (saunas + tub) / v.life, logs, team, weeks: v.weeks};
 }

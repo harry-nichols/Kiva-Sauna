@@ -101,7 +101,8 @@ of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the 
 weekends with sliders; the Vision is a year on fixed assumptions.
 One slider in both splits the hours between one paid person, on the real Living Wage, and volunteers. Everything is in `finance/`:
 
-- `model.js`: the sums. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April. `START` holds the pop-up's starting sliders, `ONCE` its set-up costs, `VISION` the year's assumptions, and `SAUNAS` and `KIT` the Vision's set-up costs.
+- `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
+- `items.js`: what each phase costs to set up, item by item, following the layouts. The check fails when a layout changes, so the costs get looked at too.
 - `finance.js`, `finance.css`: the button and panel, with the sources in "What is assumed".
 
 `node tools/finance/check.mjs` tests the sums and prints the results. The site is public, so don't put private quotes in here.
