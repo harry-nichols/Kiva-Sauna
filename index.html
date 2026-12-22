@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=19">
-<link rel="stylesheet" href="noise/noise.css?v=5">
-<link rel="stylesheet" href="finance/finance.css?v=11">
+<link rel="stylesheet" href="ui.css?v=20">
+<link rel="stylesheet" href="noise/noise.css?v=6">
+<link rel="stylesheet" href="finance/finance.css?v=12">
 <link rel="stylesheet" href="features/features.css?v=1">
 <link rel="stylesheet" href="photo/photo.css?v=4">
-<link rel="stylesheet" href="tour/tour.css?v=1">
-<link rel="stylesheet" href="wildlife/wildlife.css?v=1">
-<link rel="stylesheet" href="gallery/gallery.css?v=1">
+<link rel="stylesheet" href="tour/tour.css?v=2">
+<link rel="stylesheet" href="wildlife/wildlife.css?v=2">
+<link rel="stylesheet" href="gallery/gallery.css?v=2">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -46,6 +46,8 @@
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.5-5.6M4.5 4v4h4"/><circle cx="12" cy="12" r="1.5"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5zM4 12.5l8 4.2 8-4.2M4 16.3l8 4.2 8-4.2"/></symbol>
  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-list" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="9" height="5.5" rx="2.75"/><circle cx="9.7" cy="7.25" r=".9"/><rect x="3.5" y="14" width="9" height="5.5" rx="2.75"/><circle cx="6.3" cy="16.75" r=".9"/><path d="M16 7.25h4.5M16 16.75h4.5"/></symbol>
@@ -64,39 +66,55 @@
 
 <div id="view"></div>
 
+<!-- Where each button goes: opening or saving things, the menu (#menu). Money and plans for the phase shown, under the phases (#plans). Showing the site off, top right
+     (#quick; ui.js moves it into the menu on phones). Changing the layout, the left column (#build). Moving about and what is drawn, the bar at the bottom (#dock) -->
 <header class="chrome">
  <div class="brand glass">
+  <button id="morebtn" class="icon" popovertarget="menu" aria-label="Menu" title="Menu: sign in, save, load and labels"><svg><use href="#i-menu"/></svg></button>
   <h1><span class="wm">Kiva</span><small>Bennett's Patch <i>·</i> site model</small></h1>
  </div>
- <div id="phases" class="seg glass" role="group" aria-label="Site phase">
-  <button data-p="current"><small>Today</small>Current</button>
-  <button data-p="phase1"><small>Phase 1</small>Pop-up</button>
-  <button data-p="phase2"><small>Phase 2</small>Vision</button>
- </div>
- <div class="tools glass">
-  <div class="seg" id="views" role="group" aria-label="View">
-   <button id="orbit" class="on" title="Orbit around the site"><svg><use href="#i-orbit"/></svg><span>Orbit</span></button>
-   <button id="walk" title="Walk at eye level"><svg><use href="#i-walk"/></svg><span>Walk</span></button>
-   <button id="top" title="Plan view from above"><svg><use href="#i-top"/></svg><span>Top</span></button>
+ <div class="mid">
+  <div id="phases" class="seg glass" role="group" aria-label="Site phase">
+   <button data-p="current"><small>Today</small>Current</button>
+   <button data-p="phase1"><small>Phase 1</small>Pop-up</button>
+   <button data-p="phase2"><small>Phase 2</small>Vision</button>
   </div>
-  <i class="rule"></i>
-  <button id="inside" class="ghost" title="Lift the roofs of the shed and the Snug, and the shed's front wall, to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
-  <button id="mapbtn" class="ghost" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
-  <button id="timebtn" class="ghost" popovertarget="time" title="Time of day"><svg><use href="#i-sun"/></svg><span id="timelabel">14:00</span></button>
-  <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
+  <div id="plans">
+   <button id="financebtn" class="glass" aria-pressed="false" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
+  </div>
  </div>
- <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
- <button id="featbtn" class="glass" aria-expanded="false" aria-controls="features" title="Everything added to the site, to switch on and off"><svg><use href="#i-list"/></svg><span>Features</span></button>
- <div id="quick">
-  <button id="tourbtn" class="glass" popovertarget="tourpick" hidden title="A guided tour of the Pop-up or the Vision"><svg><use href="#i-tour"/></svg><span>Tour</span></button>
-  <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
-  <button id="soundbtn" class="glass" hidden aria-pressed="false" title="Hear the site: the road, wildlife, people and music, from wherever you are. Zoom in to get closer. Levels are estimates."><svg><use href="#i-mute"/></svg><span>Sound</span></button>
-  <button id="financebtn" class="glass" aria-pressed="false" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
-  <button id="wildbtn" class="glass" aria-pressed="false" title="Show where wildlife matters most, and where building should stop"><svg><use href="#i-leaf"/></svg><span>Wildlife</span></button>
-  <button id="resetview" class="glass" aria-label="Reset view" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
-  <button id="photobtn" class="glass" hidden title="Take a clean picture of this view, with a prompt for Gemini that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
+ <div id="quick" class="glass">
+  <button id="tourbtn" popovertarget="tourpick" hidden title="A guided tour of the Pop-up or the Vision"><svg><use href="#i-tour"/></svg><span>Tour</span></button>
+  <button id="photobtn" hidden title="Take a clean picture of this view, with a prompt for Gemini that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
+ </div>
+ <div id="build">
+  <button id="libtoggle" class="add" aria-label="Add an object" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
+  <button id="featbtn" class="glass" aria-label="Features" aria-expanded="false" aria-controls="features" title="Everything added to the site, to switch on and off"><svg><use href="#i-list"/></svg><span>Features</span></button>
  </div>
 </header>
+
+<div id="dock" class="glass" role="toolbar" aria-label="View">
+ <div class="seg" id="views" role="group" aria-label="View">
+  <button id="orbit" class="on" title="Orbit around the site"><svg><use href="#i-orbit"/></svg><span>Orbit</span></button>
+  <button id="walk" title="Walk at eye level"><svg><use href="#i-walk"/></svg><span>Walk</span></button>
+  <button id="top" title="Plan view from above"><svg><use href="#i-top"/></svg><span>Top</span></button>
+ </div>
+ <i class="rule"></i>
+ <button id="layersbtn" popovertarget="layers" title="Choose what is shown: inside the buildings, road noise, wildlife and labels"><svg><use href="#i-layers"/></svg><span>Layers</span></button>
+ <button id="timebtn" popovertarget="time" title="Time of day"><svg><use href="#i-sun"/></svg><span id="timelabel">14:00</span></button>
+ <button id="soundbtn" hidden aria-pressed="false" title="Hear the site: the road, wildlife, people and music, from wherever you are. Zoom in to get closer. Levels are estimates."><svg><use href="#i-mute"/></svg><span>Sound</span></button>
+ <button id="resetview" aria-label="Reset view" title="Back to the starting view" disabled><svg><use href="#i-home"/></svg><span>Reset</span></button>
+</div>
+
+<div id="layers" class="glass" popover aria-label="Layers">
+ <h2>Layers</h2>
+ <button id="inside" title="Lift the roofs of the shed and the Snug, and the shed's front wall, to look inside"><svg><use href="#i-inside"/></svg><span>Look inside<small>Lifts the roofs and front wall</small></span></button>
+ <button id="noisebtn" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise<small>How loud the Portway is</small></span></button>
+ <button id="wildbtn" aria-pressed="false" title="Show where wildlife matters most, and where building should stop"><svg><use href="#i-leaf"/></svg><span>Wildlife<small>Where building should stop</small></span></button>
+ <button id="mapbtn" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
+ <button id="labtoggle" class="on"><svg><use href="#i-tag"/></svg><span>Labels<small>Names by the white dots</small></span></button>
+ <button id="laball"><svg><use href="#i-eye"/></svg><span>Every label at once<small>For presenting</small></span></button>
+</div>
 
 <div id="tourpick" class="glass" popover>
  <h2>Take a tour</h2>
@@ -105,6 +123,7 @@
 </div>
 
 <div id="menu" class="glass" popover>
+ <hr id="quickrule">
  <p id="cloudstate" role="status" hidden></p>
  <button id="cloudin" hidden title="Sign in with Google"><svg><use href="#i-key"/></svg>Sign in</button>
  <button id="cloudout" hidden><svg><use href="#i-key"/></svg>Sign out</button>
@@ -114,8 +133,6 @@
  <button id="earlier" style="display:none" title="Swap back to the layout this browser had saved before the site's layouts were updated"><svg><use href="#i-load"/></svg>Restore my earlier layout</button>
  <hr>
  <button id="labadd"><svg><use href="#i-tag"/></svg>Add a label</button>
- <button id="labtoggle"><svg><use href="#i-eye"/></svg>Hide labels</button>
- <button id="laball" title="Keep every label up, for presenting"><svg><use href="#i-eye"/></svg>Show all labels</button>
  <button id="labback" style="display:none" title="Bring back the site labels you deleted"><svg><use href="#i-tag"/></svg>Bring back site labels</button>
  <hr>
  <p class="credit">Music: <a href="https://chriszabriskie.com" target="_blank" rel="noopener">Chris Zabriskie</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/harry-nichols/Kiva-Sauna/blob/main/sound/CREDITS.md" target="_blank" rel="noopener">All sounds</a></p>
@@ -195,7 +212,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=14';
+import {initLabels} from './labels.js?v=16';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -262,7 +279,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Road noise heatmap and before/after panel
  import('./noise/noise.js?v=11').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
  // Wildlife heatmap, stop lines, key areas and panel
- import('./wildlife/wildlife.js?v=2').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
+ import('./wildlife/wildlife.js?v=3').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));

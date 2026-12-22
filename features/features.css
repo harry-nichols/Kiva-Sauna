@@ -1,7 +1,5 @@
 /* Features button and panel. Uses the colours and glass style from ui.css. */
-#featbtn{position:fixed;z-index:3;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar)*2 + 18px);height:44px;padding:0 18px 0 14px;font-weight:600}
-.lib-open #featbtn{visibility:hidden}
-#features{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:var(--buildtop,calc(var(--st) + var(--gap) + var(--bar)*2 + 72px));width:328px;max-height:calc(100dvh - var(--buildtop,calc(var(--st) + var(--gap) + var(--bar)*2 + 72px)) - var(--sb) - var(--gap));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px}
+#features{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:var(--buildtop,190px);width:328px;max-height:calc(100dvh - var(--buildtop,190px) - var(--sb) - var(--gap) - var(--foot,0px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px}
 #features[hidden]{display:none}
 .feat-head{position:sticky;top:0;z-index:1;background:var(--solid);padding:14px 2px 8px}
 #features h2{font:400 24px/1.1 var(--serif)}
@@ -32,10 +30,6 @@
 .feat-open #note{visibility:hidden}
 @media(min-width:721px) and (max-width:1400px){.feat-open #sel{left:calc(50% + 171px);max-width:calc(100vw - 342px - var(--gap)*3)}}
 @media(max-width:720px){
- #featbtn{top:auto;left:auto;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);width:var(--bar);height:var(--bar);padding:0}
- #featbtn span{display:none}
- #featbtn svg{width:22px;height:22px}
- :is(.finance-open,.noise-open,.wild-open,.feat-open) #featbtn,body:has(#sel[style*="block"]) #featbtn{visibility:hidden}
  /* Half the screen, with no shade over the map, so each change can be seen as it is made */
  #features{z-index:7;left:0;right:0;top:auto;bottom:0;width:auto;max-height:none;height:min(52dvh,520px);border-radius:26px 26px 0 0;padding:0 14px calc(var(--sb) + 16px)}
  .feat-head{padding-top:10px}
