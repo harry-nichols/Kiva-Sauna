@@ -48,7 +48,7 @@ const COSTED = {
     bikerack: 1, checkin_desk: 1, changing_canvas: 2, bench: 2, lowtable: 1, tea_table: 1},
   phase2: {festoon_bay: 10, rug: 1, lowtable: 2, chair: 6, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 7, firepit: 1, snug: 1, changing3: 1, compost_loo: 1, eco_stall_coffee: 1, eco_stall_taco: 1, menu_board: 1, bin: 1, table: 3, bikerack: 1, earthcurve: 24, sign: 2, checkin_desk: 1, changing_area: 2, shoe_bench: 1, mirror_stand: 1, welcome_board: 1, lantern_set: 1,
     banquette: 1, rug_kilim: 1, long_table: 1, bench: 1, pendant_lamp: 8, wall_art: 1, hanging_plant: 3, bookcase: 1, rug_berber: 1,
-    armchair: 2, floor_lamp: 1, plant_pot: 1, lockers: 1, tea_bar: 1, stool: 2, wild_meadow: 13, wild_bush: 42, wild_hazel: 5, wild_dogwood: 22, wild_sedge: 18}
+    armchair: 2, floor_lamp: 1, plant_pot: 1, lockers: 1, tea_bar: 1, stool: 2, wild_meadow: 16, wild_bush: 39, wild_hazel: 5, wild_dogwood: 19, wild_sedge: 20}
 };
 const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 for (const [phase, want] of Object.entries(COSTED)) {

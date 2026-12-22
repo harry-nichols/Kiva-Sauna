@@ -88,6 +88,8 @@ void lay(float l,float scale,float w,float mixn,inout vec4 acc,inout vec4 nacc){
  // broad tone changes: drier and lusher patches in the grass, stains on the tarmac
  gc*=mix(vec3(1.),mix(vec3(.8,.88,.74),vec3(1.14,1.16,.92),big),soft); gc*=mix(1.,.72+.5*n1,hard);
  gc*=mix(vec3(1.),vec3(1.12,1.12,.92),trail); gc=mix(gc,gc*vec3(.74,.66,.6),worn*.75);
+ // grass and moss take the same cooler green as the planting (see LEAF); trodden earth keeps its brown
+ gc=mix(gc,.72*mix(dot(gc,vec3(.2126,.7152,.0722))*vec3(.8,1.1,.6),gc,.45),max(soft,mossy)*(1.-worn*.6));
  // pale lichen spots on the slab
  vec2 lc=vW.xz*3.2,li=floor(lc); float lr=h21(li+3.); vec2 lo=vec2(h21(li),h21(li+17.))*.6+.2;
  float ls=.05+.15*h21(li+41.); float spot=step(.8,lr)*step(.42,n1)*smoothstep(ls,ls*.55,length(fract(lc)-lo)+.09*(n3-.5))*onhard*slab; gc=mix(gc,vec3(.36,.36,.31),spot*(.35+.4*h21(li+9.)));
@@ -212,8 +214,21 @@ export function weather(m) {
   m.needsUpdate = true;
 }
 
-// One tint over every plant sheet: deepens the drawn greens towards the dark, slightly blue green of full summer cover
-const LEAF = new THREE.Color().setRGB(.6, .74, .66);
+// One colour grade over every plant sheet, set by eye so our planting sits with the woodland on the 3D map: mid green where leaves catch
+// the light, blue-green in their shade. The blue is distance haze, so it fades out for plants close to the viewer. Bark, seed heads and dead stems keep their own colour.
+const LEAF = `
+vec3 leaf(vec3 c){
+ float green=smoothstep(1.02,.86,max(c.r,c.b)/max(c.g,.001)); vec3 d=c*vec3(.6,.74,.66); float l=dot(d,vec3(.2126,.7152,.0722)),far=smoothstep(12.,60.,1./gl_FragCoord.w);
+ return mix(d*.8,.54*mix(l*mix(mix(vec3(.62,1.04,.6),vec3(.5,.84,1.35),far),mix(vec3(.66,1.1,.55),vec3(.6,1.07,.74),far),smoothstep(.01,.15,l)),d,mix(.42,.26,far)),green);
+}`;
+// The same grade for plants that are ordinary meshes. `gain` makes up for darker tints of their own, which only keep a little of their hue
+function leafy(m, gain = 1) {
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + LEAF).replace('#include <map_fragment>', `#include <map_fragment>
+ diffuseColor.rgb=leaf(diffuseColor.rgb/max(diffuse,vec3(.0001)))*diffuse*${gain.toFixed(2)};`)
+    .replace('#include <color_fragment>', m.vertexColors ? 'diffuseColor.rgb*=mix(vec3(dot(vColor.rgb,vec3(.2126,.7152,.0722))),vColor.rgb,.3);' : ''); };
+  m.customProgramCacheKey = () => 'leafy' + gain;
+  return m;
+}
 
 /* ---- Vegetation: sprites that turn to face the viewer, at LiDAR positions and heights ---- */
 // `still` ones mostly keep the way they were turned (woodland-edge cards along the boundary), so they don't swing out over the tarmac
@@ -231,10 +246,10 @@ function spriteMaterial(map, cols, rows, tilt, still) {
  vec3 up=normalize(mix(vec3(0.,1.,0.),${still ? 'vec3(0.,1.,0.)' : 'cross(vd,rt)'},${tilt.toFixed(2)})); if(up.y<0.)up=-up;
  vFace=.5+.5*dot(normalize(to.xz+1e-5),normalize(uSunD.xz+1e-5));   // sunlit when the sun is behind the viewer, in shade against the light
  vec4 mvPosition=viewMatrix*vec4(ip+rt*position.x*length(instanceMatrix[0].xyz)+up*position.y*instanceMatrix[1].y,1.); gl_Position=projectionMatrix*mvPosition;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmb; uniform vec3 uSunC; varying float vShade; varying float vUp; varying float vFace;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAmb; uniform vec3 uSunC; varying float vShade; varying float vUp; varying float vFace;' + LEAF)
       .replace('#include <map_fragment>', `#include <map_fragment>
  { vec2 d=fwidth(vMapUv*vec2(textureSize(map,0))); float l=max(0.,log2(max(d.x,d.y))); diffuseColor.a=clamp(diffuseColor.a*(1.+l*.2),0.,1.); ${LIGHT ? '' : 'if(diffuseColor.a<.12)discard; diffuseColor.a=smoothstep(.12,.75,diffuseColor.a);'} }
- diffuseColor.rgb*=vShade*mix(.62,1.08,smoothstep(0.,.55,vUp))*(uAmb+uSunC*mix(.35,1.35,vFace)*mix(.6,1.,vUp));`);
+ diffuseColor.rgb=leaf(diffuseColor.rgb)*vShade*mix(.62,1.08,smoothstep(0.,.55,vUp))*(uAmb+uSunC*mix(.35,1.35,vFace)*mix(.6,1.,vUp));`);
   };
   m.customProgramCacheKey = () => `sprite${cols}x${rows}${still ? 'still' : ''}`;
   return m;
@@ -283,7 +298,7 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   const group = new THREE.Group(); group.name = 'Vegetation'; group.visible = visible(); scene.add(group); parts.push(group);
   const batch = planter(group, heightAt), inside = within(boundary), rooted = l => l.filter(p => inside(p[0], p[1]));
   const trees = tex('trees.webp'), plants = tex('plants.webp');
-  const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 3, .5); tm.color.copy(LEAF); pm.color.copy(LEAF);
+  const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 3, .5);
   batch(rooted(plan.trees), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
   // Two drawings of each common plant, picked at random, and bramble spread wider than it is tall
   const twin = {0: 8, 1: 9, 7: 10, 4: 11}, wide = k => k < 2 || k > 6 && k < 11 ? 1.35 : 1;
@@ -293,12 +308,12 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   batch(mixed(rooted(plan.bankDeep || [])).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);
   // The belt just inside the boundary that hides the cut edge of the 3D map: see tools/realism/make-edge-belt.py
-  const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.color.copy(LEAF); em.userData.woodEdge = true;
+  const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.userData.woodEdge = true;
   batch(rooted(plan.belt || []), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
   batch(rooted(plan.beltUnder || []).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(rooted(plan.thicket || []).map(([x, z, h, k, turn]) => [x, z, h, k, undefined, turn]), em, 1, tops.thicket);
   // The bushes either side of the path to the gate, which turn to face you: tools/site-dressing/make-gate-path.py
-  if (plan.gap) { const gm = spriteMaterial(edge, 3, 1, 0); gm.color.copy(LEAF); batch(rooted(plan.gap), gm, 1, tops.thicket); }
+  if (plan.gap) { const gm = spriteMaterial(edge, 3, 1, 0); batch(rooted(plan.gap), gm, 1, tops.thicket); }
   return group;
 }
 
@@ -323,13 +338,13 @@ async function tufts(heightAt) {
 // Outside the boundary, when the 3D map is off: wooded slopes fading into the haze. Only suggested, not surveyed.
 export async function surroundings({group, heightAt, boundary, planes}) {
   const tops = await json('sprites.json'), mat = spriteMaterial(tex('trees.webp'), 6, 1, .22);
-  mat.color.copy(LEAF); const inside = within(boundary);
+  const inside = within(boundary);
   const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const H = (x, z) => { const k = smooth(110, 260, Math.hypot(x, z)), hill = x > 0 ? 40 * smooth(110, 480, x) : 38 * smooth(230, 520, -x); return (heightAt(x, z) - .5) * (1 - k) + (hill - 3 + 3 * Math.sin(x * .013) * Math.cos(z * .011)) * k; };
   const g = new THREE.RingGeometry(1, 900, 96, 70); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), k = (r / 900) ** .8; p.setXYZ(i, x * k, H(x * k, z * k), z * k); }
   g.computeVertexNormals();
-  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x4c5a30, roughness: 1, clippingPlanes: planes, clipIntersection: true})));
+  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x34492f, roughness: 1, clippingPlanes: planes, clipIntersection: true})));
   const field = within([[-18, 24], [-8, 24], [6, 44], [9, 26], [16, 26], [22, 55], [48, 105], [-4, 115], [-12, 60], [-6, 47]]);   // open ground in the LiDAR
   const rows = [], n = LIGHT ? 1100 : 3600;
   for (let i = 0; i < n; i++) {
@@ -344,7 +359,7 @@ export async function surroundings({group, heightAt, boundary, planes}) {
 const cards = {};
 export function standingPlant(kind, h, w) {
   const [file, cols, rows, cell, top] = kind === 'birch' ? ['trees.webp', 6, 1, 0, .984] : ['plants.webp', 4, 3, 0, .8];
-  cards[kind] ??= unlit(new THREE.MeshBasicMaterial({map: tex(file), alphaTest: .3, side: THREE.DoubleSide}));
+  cards[kind] ??= leafy(unlit(new THREE.MeshBasicMaterial({map: tex(file), alphaTest: .3, side: THREE.DoubleSide})));
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
     const p = new THREE.PlaneGeometry(w, h / top), uv = p.attributes.uv; p.translate(0, h / top / 2, 0);
@@ -382,7 +397,7 @@ export function wildClump(kind) {
   }
   for (let i = 0; i < (W.under || 0); i++) { const a = rnd() * 6.283, r = .3 + rnd() * W.spread, h = .3 + rnd() * .35; plant(Math.cos(a) * r, Math.sin(a) * r, h, h * 1.5, [2, 3, 4][i % 3], i % 2 ? [.5, .75, .42] : [1, 1, .9]); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
-  wildMat ??= unlit(new THREE.MeshBasicMaterial({map: tex('plants.webp'), alphaTest: .3, side: THREE.DoubleSide, vertexColors: true}));
+  wildMat ??= leafy(unlit(new THREE.MeshBasicMaterial({map: tex('plants.webp'), alphaTest: .3, side: THREE.DoubleSide, vertexColors: true})), 1.25);
   const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, wildMat)); return grp;
 }
 

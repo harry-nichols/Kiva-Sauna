@@ -132,17 +132,19 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   const ray = new THREE.Raycaster(), from = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
   const top = (x, z) => { const t = getTiles(); if (!t) return null; ray.set(from.set(x, 300, z), down); const h = ray.intersectObject(t, true)[0]; return h && Math.abs(h.point.y) < 120 ? h.point.y : null; };
   // Heights for the outside sheet, a few at a time so the page stays smooth. Tiles sharpen as they load, so it runs again until they settle.
+  let draping = false;
   function drape() {
-    const me = ++job, p = outer.geometry.attributes.position, tiles = getTiles(); let i = 0;
+    const me = ++job, p = outer.geometry.attributes.position, tiles = getTiles(); let i = 0; draping = true;
     (function some() {
-      if (me !== job || !on) return;
+      if (me !== job || !on) { if (me === job) draping = false; return; }
       const t0 = performance.now();
       while (i < p.count && performance.now() - t0 < 8) {
         const x = p.getX(i), z = p.getZ(i), y = tiles && !inside(x, z) ? top(x, z) : null;
         p.setY(i++, y === null ? heightAt(x, z) + .3 : y + 1);
       }
+      p.needsUpdate = true; // show what is done so far
       if (i < p.count) return void setTimeout(some);
-      p.needsUpdate = true; outer.geometry.computeBoundingSphere(); placePins();
+      draping = false; outer.geometry.computeBoundingSphere(); placePins();
     })();
   }
   const spots = {};
@@ -150,8 +152,9 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   let runs = 0, lastTiles;
   setInterval(() => {
     if (!on || !map) return;
-    const t = getTiles(); if (t !== lastTiles) { lastTiles = t; runs = 0; }
-    if (runs < (t ? 6 : 1)) { runs++; drape(); }
+    const t = getTiles(); if (t !== lastTiles) { lastTiles = t; runs = 0; draping = false; }
+    // Let a pass finish before starting the next, or slow ones would never get to the end
+    if (!draping && runs < (t ? 6 : 1)) { runs++; drape(); }
   }, 4000);
 
   // ---- pins ----
@@ -200,7 +203,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     return hits / n >= .25; // the map is a 2 m grid, so a corner over the line is not counted
   }
   const insideKnown = o => at(o.position.x, o.position.z) !== undefined;
-  let last = '';
+  let last = null; // null, not '', so an empty layout is checked too
   function check() {
     if (!on || !map || view !== 'stop') return;
     const sig = objects.map(o => [o.userData.kind, o.position.x.toFixed(1), o.position.z.toFixed(1), o.rotation.y.toFixed(2)].join()).join(';'); if (sig === last) return; last = sig;
@@ -214,7 +217,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     view = v; $('wheat').hidden = v !== 'heat'; $('wstop').hidden = v !== 'stop';
     panel.querySelectorAll('[data-v]').forEach(b => { const o = b.dataset.v === v; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
     $('wsum').textContent = v === 'heat' ? 'The darker the ground, the more it matters to wildlife. Tap a number to see what lives there.' : 'Building belongs on the hard ground that is already there.';
-    draw(); last = ''; check();
+    draw(); last = null; check();
   }
 
   async function toggle(want = !on) {
