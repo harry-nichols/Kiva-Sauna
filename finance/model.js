@@ -44,8 +44,8 @@ export function staff(running, organising) {
   const paid = running + organising;
   return {running, organising, paid, cost: payroll(paid)};
 }
-// The margin shown at the top of the panel: what is left of each pound of sales, leaving out VAT, which was never ours. Everything has come off first,
-// including both charities' ticket shares. Memberships go straight to the Trust, so they are neither sales nor left over. Nothing sold, no margin
+// The margin shown at the top of the panel: what is left of each pound of sales, leaving out VAT, which was never ours. Every running cost has come off first,
+// with wear and tear and both charities' ticket shares, but not the one-off set-up (Harry, 22 Dec 2026). Memberships go straight to the Trust, so they are neither sales nor left over. Nothing sold, no margin
 export const marginOf = (left, sales, vat = 0) => sales > 0 ? left / (sales - vat) : null;
 export const VAT_AT = 90000, VAT = 1 / 6; // 20% on top is one sixth of the price paid
 
@@ -93,10 +93,13 @@ export function popup({weekends, sessions, fill, cost, trust, friends}, once = F
   const running = costs.reduce((t, [, v]) => t + v, 0), spend = running + once, income = guests * cost, left = income - spend;
   // Cost share per guest that would break even, allowing for the card fee on it
   const need = guests ? cost - left / guests / .98 : null;
-  // The run is a one-off, so its margin counts all of the set-up. `marginRun` leaves the set-up out. Sales are far below the VAT line
   const takings = guests * price;
-  return {margin: marginOf(left, takings), marginRun: marginOf(left + once, takings), places, guests, price, seats, saunas, takings, trust: guests * trust, friends: guests * friends, costs, running, spend, income, left, budget: left + once, need, logs, team, weeks: weekends};
+  return {margin: marginOf(left + once, takings), kept: marginOf(left + once + guests * (trust + friends), takings), places, guests, price, seats, saunas, takings, trust: guests * trust, friends: guests * friends, costs, running, spend, income, left, budget: left + once, need, logs, team, weeks: weekends};
 }
+
+// The Pop-up's margin, which stays the same however many weekends are booked: the run Harry plans, START.weekends long, without its set-up.
+// Hire, delivery and pay are charged for every weekend, so the length of the run only changes the guessed discount on the hire
+export const typical = (run, there) => popup({...run, weekends: START.weekends}, 0, there);
 
 // ---- Cashflow: [{name, in, out, left, parts: [[what, pounds]]}], where money out is negative in `parts` and `left` is the running balance ----
 function flow(steps) {
@@ -184,6 +187,6 @@ function yearOf(plan, change = {}, on = all, more = []) {
   // Harry's rule: the profit pays back the set-up first, then all of it goes to the Trust. Profit is after wear and tear is set aside.
   const left = income - spend, trust = fromTickets + fromMembers, setUp = setup + saunas, payback = left > 0 ? setUp / left : null;
   const year = n => { const owed = Math.max(0, setUp - Math.max(0, left) * n), profit = Math.max(0, left * n - setUp) - Math.max(0, left * (n - 1) - setUp); return {year: n, owed, profit, trust: trust + profit}; };
-  return {margin: marginOf(left, sales, vat), v, time, open: setUp, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, saved, visitors, pitch, trust, fromTickets, fromMembers,
+  return {margin: marginOf(left, sales, vat), kept: marginOf(left + fromTickets + full * v.friends, sales, vat), v, time, open: setUp, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, saved, visitors, pitch, trust, fromTickets, fromMembers,
     friends: full * v.friends, costs, spend, income, left, setup, items: [...bought, ...items], upkeep, saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
 }
