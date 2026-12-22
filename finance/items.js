@@ -2,7 +2,7 @@
 // tools/finance/check.mjs fails when an object is added to or taken out of a layout without a look at this list.
 // Each row: name, cost in pounds, how we get it, whether the cost starts from a listed price (false means a guess),
 // and, in the Vision, how much of it the Pop-up's kit would save, at what the Pop-up paid. Volunteers do the building, so "Made" is materials only.
-const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice';
+const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice', GIVEN = 'Given by the Trust’s reserves', COMMUNITY = 'Built by schools and volunteers';
 
 // The Pop-up is costed as cheaply as it can sensibly be done (Harry, 22 Dec 2026): furniture free or second hand, no extra comforts,
 // everything built by volunteers and canvas for the changing areas. What keeps people safe is not cut.
@@ -14,10 +14,15 @@ export const POPUP_ITEMS = [
   ['Ground mats for the trailers’ way in', 300, HIRE, false, 'mats', true, 'give'],
   ['Two canvas changing areas on batten frames, with hooks and benches', 130, MAKE, true, 'changing', true, 'fund'],
   ['Two cold outdoor showers, from pallets, hose and fittings', 120, MAKE, false, 'showers', true, 'give'],
+  ['Seven warm hooded lamps with motion sensors, for the gate path, sauna steps, showers and toilet', 200, BUY, false, 'lamps', true, 'fund'],
   ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false, 'woodchip', false, 'give'],
   ['One 20 m string of festoon lights for the veranda', 100, BUY, true, 'festoon', false, 'fund'],
   ['Posters and flyers', 50, BUY, false, 'posters', false, 'give'],
-  ['Seven garden chairs', 70, USED, false, 'chairs', false, 'give'],
+  ['Two garden chairs', 20, USED, false, 'chairs', false, 'give'],
+  ['Five log seats, each from a different nature reserve, collected by van', 30, GIVEN, false, 'logs', false, 'give'],
+  ['Reserve map and sightings board from reclaimed boards', 40, COMMUNITY, false, 'map', false, 'give'],
+  ['Woven arch, screen and branch peg rail from coppiced wood', 40, COMMUNITY, false, 'woven', false, 'give'],
+  ['Bug hotel with painted tiles, two dead hedges, hedgehog home and bird box', 40, COMMUNITY, false, 'wildlife', false, 'give'],
   ['Fire bowl, and a log store from pallets', 50, USED, false, 'fire', false, 'give'],
   ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false, 'tea', false, 'give'],
   ['Two benches and a low table from scrap timber', 40, MAKE, false, 'benches', false, 'give'],
