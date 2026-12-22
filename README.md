@@ -104,7 +104,7 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 `npm install && npm run build` in that folder.
 
 The Vision's entrance path (woodchip between logs, from the car park steps round the willow wall) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
-its outline to `CHIP` and its logs to `LOGS` in `index.html`. The sign beside it is `wall_sign`; `tools/popup-models/make-wall-sign.cjs` draws its picture from `logo.svg`.
+its outline to `CHIP` and its logs to `LOGS` in `index.html`. The sign beside it is `wall_sign`; `tools/popup-models/make-signs.cjs` draws it and every other sign with the Sama name from `logo.svg`.
 
 ## Transformation plan
 
