@@ -44,7 +44,7 @@ export const WEAR = [
   ['Outdoor furniture, showers and lights', 'desk', [['check-in desk', 100, 7, .02]]],
   ['Paths, planting and mural', 'gatepath', [['gate path', 2000, 15, .03]]],
   ['Paths, planting and mural', 'boardwalk', [['boardwalk', 240, 12, .03]]],
-  ['Paths, planting and mural', 'woodchip', [['woodchip', 200, 1, 0]]],
+  ['Paths, planting and mural', 'woodchip', [['woodchip', 400, 1, 0]]],
   ['Paths, planting and mural', 'planting', [['planting', 550, 0, .1]]],
   ['Paths, planting and mural', 'mural', [['mural', 700, 8, .02]]]
 ];
@@ -77,7 +77,7 @@ export const GROWTH_WEAR = [
   ['Furniture, lights and signs', 'festoon', [['string lights', 60, 3, .05]]],
   ['Furniture, lights and signs', 'signs', [['signs', 60, 5, .02]]],
   ['Furniture, lights and signs', 'bikes', [['bike rack', 20, 4, .05]]],
-  ['Paths, planting and mural', 'woodchip', [['woodchip', 125, 1, 0]]],
+  ['Paths, planting and mural', 'woodchip', [['woodchip', 175, 1, 0]]],
   ['Paths, planting and mural', 'planting', [['planting', 80, 0, .1]]],
   ['Paths, planting and mural', 'mural', [['mural', 350, 8, .02]]],
   ['Safety', 'firstaid', [['safety kit', 290, 5, .05]]],
