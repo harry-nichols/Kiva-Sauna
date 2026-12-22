@@ -6,7 +6,7 @@
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {POPUP_ITEMS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=14';
+import {POPUP_ITEMS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=15';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
@@ -25,8 +25,8 @@ export const PLACED = {
     softs: {rug_kilim: 1, rug_berber: 1, armchair: 2, lowtable: 1}, lockers: {lockers: [1, 500], bookcase: [1, 300]}, decor: {pendant_lamp: [8, 50], floor_lamp: [1, 60], lantern_set: [1, 60], plant_pot: [1, 40], hanging_plant: [3, 20], wall_art: [1, 80]},
     welcome: {shoe_bench: 1, mirror_stand: 1, welcome_board: 1}, desk: {checkin_desk: 1},
     boardwalk: {boardwalk: 2}, lamps: {hooded_light: 15}, festoon: {festoon_bay: 10}, signs: {sign: [2, 100], signpost: [1, 100], menu_board: [1, 75], bin: [1, 75]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
-    willow: {earthcurve: 24}, discovery: {discovery_wall: 1}, viewing: {viewing_screen: [1, 150], trail_post: [5, 40]}, plantstall: {plant_stall: 1},
-    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 12, wild_hazel: 5, wild_dogwood: 18, wild_sedge: 17, wild_bush: [39, 0]}
+    willow: {earthcurve: 23}, discovery: {discovery_wall: 1}, viewing: {viewing_screen: [1, 150], trail_post: [5, 40]}, plantstall: {plant_stall: 1},
+    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 12, wild_hazel: 6, wild_dogwood: 10, wild_sedge: 10, wild_bush: [47, 0]}
   }
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item

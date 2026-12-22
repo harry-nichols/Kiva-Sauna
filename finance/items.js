@@ -46,7 +46,7 @@ export const VISION_ITEMS = [
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false, 0, 'snugin'],
   ['Water, power and drainage', 11000, FIT, false, 0, 'water'],
   ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
-  ['Double willow wall, 48 m, with soil', 7800, MAKE, true, 0, 'willow'],
+  ['Double willow wall, 46 m, with soil', 7500, MAKE, true, 0, 'willow'],
   ['Planning, ecology and design', 7500, PRO, false, 0, 'advice'],
   ['Two food stalls with turf roofs and solar panels', 6000, MAKE, true, 0, 'stalls'],
   ['Wood-fired hot tub for 5', 4500, BUY, true, 0, 'hottub'],
@@ -92,6 +92,6 @@ export const REUSED = reused(key => POPUP_BASIC.some(i => i[4] === key));
 export const FREE = {
   phase1: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. They are assumed to work: a hired toilet would add about £100 a week.',
     'The two saunas and the two plunge tubs come with the hire. Guests bring their own cars and bikes.'],
-  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 41 wild bushes are scrub left to grow, so they cost nothing.',
+  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 47 wild bushes are scrub left to grow, so they cost nothing.',
     'Guests bring their own cars and bikes.']
 };
