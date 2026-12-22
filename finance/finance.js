@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, typical, vision, growth, yearCash, times} from './model.js?v=48';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, popupProfit, yearProfit, evenAt, marginOf, vision, growth, yearCash, times} from './model.js?v=49';
 import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=31';
 import {GRANTS} from '../plan/permissions.js?v=5';
 import * as features from '../features/features.js?v=20';
@@ -52,7 +52,7 @@ const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="
 // The parts of the panel, in order: id, title, whether it starts open, and what is in it when that isn't redrawn. Each one collapses, and shows its main figure beside the title
 const PARTS = [
   ['run', 'Weekends, guests and ticket', true, `${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>${PRICE.map(slider).join('')}`],
-  ['margin', 'Margin by guest and session', false], ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['grants', 'Grants to try for', false], ['costs', 'Running costs', false],
+  ['margin', 'Profit and loss, all phases', true], ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['grants', 'Grants to try for', false], ['costs', 'Running costs', false],
   ['crew', 'Paid staff', false, '<div id="fincrew"></div>'],
   ['year', 'A normal year', false], ['pay', 'Paying back the set-up', false], ['wear', 'Wear and tear', false], ['notes', 'What is assumed', false, '<ul id="finnotes"></ul>']
 ];
@@ -96,8 +96,8 @@ export function initFinance() {
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
      <div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="growth">Growth</button><button data-fp="phase2">Vision</button></div>
      <button class="ghost icon" id="finx" aria-label="Close finances"><svg><use href="#i-x"/></svg></button></div>
-    <div class="fin-raised" aria-live="polite"><div class="lead"><span>Profit margin before set-up</span><strong id="finmargin"></strong><p id="finmarginnote"></p></div>
-     <div class="each"><div><span>Each guest</span><b id="fineach1"></b></div><div><span>Each session</span><b id="fineach2"></b></div><div><span id="fineachname"></span><b id="fineach3"></b></div></div>
+    <div class="fin-raised" aria-live="polite"><div class="lead"><span>Contribution margin</span><strong id="finmargin"></strong><p id="finmarginnote"></p></div>
+     <div class="each"><div><span>Operating margin</span><b id="finop"></b></div><div><span>After charities</span><b id="finafter"></b></div><div><span>Breaks even at</span><b id="fineven"></b></div></div>
      <div class="trust"><span id="fintrustname"></span><b id="fintrust"></b></div><div><span>For Old Sneed Park</span><b id="finfriends"></b></div><div><span id="finleftname"></span><b id="finleft"></b></div></div>
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
@@ -200,19 +200,37 @@ export function initFinance() {
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const yearText = y => `<b>Year ${y.year}: ${gbp(y.repairs + y.replace)}</b>. ${gbp(y.repairs)} of repairs and ${gbp(y.replace)} of replacements: ${names(y.due.slice(0, 3))}${y.due.length > 3 ? `, plus ${y.due.length - 3} smaller` : ''}.`;
   let wearAt = 5;
-  // What a guest, a session and a week or weekend bring in and cost, before set-up. The Pop-up's doesn't depend on how many weekends it runs
-  const pounds = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), pound = n => (Math.round(n) < 0 ? '−£' : '£') + Math.abs(Math.round(n)).toLocaleString('en-GB');
-  function drawMargin(r, u) {
-    const pop = phase === 'phase1', wk = pop ? 'weekend' : 'week', runs = pop ? u.weeks * DAYS * run.sessions : r.session.runs, least = pop ? popEven() : breaksEven(), seats = pop ? u.seats : r.v.seats;
-    const row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${u.guests ? pounds(v / u.guests) : '–'}</td><td>${pounds(v / runs)}</td><td>${pound(v / u.weeks)}</td></tr>`, left = u.left;
-    const now = pop ? popup(run, 0, there()) : u, price = pop && u.need !== null && left < 0 ? Math.ceil((u.need + run.trust + run.friends) * 2) / 2 : null;
-    fill('margin', `<p class="fin-note">An average session has ${Math.round(u.guests / runs)} guests. The one-off set-up is left out, and so are the charities’ shares of each ticket.</p>
-      <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">A guest</th><th scope="col">A session</th><th scope="col">A ${wk}</th></tr></thead><tbody>
-      ${row('Income', u.income, 'sum')}${u.costs.map(([n, c]) => row(n, c, n === 'Depreciation' ? 'dep' : '')).join('')}${row('Total costs', u.spend, 'sum')}${row('Margin', left, left < 0 ? 'sum short' : 'sum')}</tbody></table>
-      ${u.margin === null ? '' : `<p class="fin-note">As a share of sales${pop ? '' : ' without VAT'}, that is ${percent(u.margin)}, the margin at the top. Sales are the whole ticket, including the charities’ shares${pop ? '' : r.pitch ? ', plus our part of the tea and visiting saunas' : ', plus our part of the food'}. Before the charities’ shares come off, it is ${percent(u.kept)}.</p>`}
-      <p class="fin-note">${least ? `It breaks even at about ${least}% full, or ${(least / 100 * seats).toFixed(1).replace('.0', '')} guests a session.` : 'It would not break even with every place filled.'}${price ? ` At ${run.fill}% full, it would take a ticket of about ${pence(price)}, with the charities’ shares unchanged.` : ''}${pop ? '' : ' Depreciation is the same however many come, so fuller sessions spread it further.'}</p>
-      ${pop ? `<p class="fin-note">Hire, delivery and pay are charged for every weekend, so they are counted here. The hire is at the price for the planned ${START.weekends} weekends, with a guessed ${Math.round(discount(START.weekends) * 100)}% off.${run.weekends !== START.weekends && now.margin !== null ? ` Booking ${run.weekends} would change the discount, and the margin would be ${percent(now.margin)}.` : ''} A year’s insurance, training and any council fee are paid once, so they are in the set-up.</p>` : `<p class="fin-note">The set-up of ${gbp(r.open)} is under “Set-up costs”, and how long it takes to earn back is under “Paying back the set-up”.</p>`}`);
-    figure('margin', percent(u.margin), left < 0);
+  const pounds = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2);
+  // One phase's profit and loss with this share of places filled. Growth uses some of the Pop-up's kit again, so that part isn't worn out
+  const profit = (p, fill) => p === 'phase1' ? popupProfit({...run, fill}, there(), popupItems(P1, minePop()).items, reused(P1, GROWTH_ITEMS)) : yearProfit(yearIn(p, {fill}));
+  const NAMES = [['phase1', 'Pop-up'], ['growth', 'Growth'], ['phase2', 'Vision']], UNITS = [['guest', 'A guest'], ['session', 'A session'], ['all', 'In total']];
+  let unit = 'session';
+  // The three phases side by side, all with the same share of places filled as the one being shown
+  function drawProfit(fillAt) {
+    const all = NAMES.map(([p]) => profit(p, fillAt)), by = {guest: x => x.guests, session: x => x.sessions, all: () => 1}[unit];
+    const money = (x, v) => { const n = by(x); return n ? unit === 'all' ? gbp(v) : pounds(v / n) : '–'; };
+    const row = (name, cell, c = '') => `<tr class="${c}"><th scope="row">${name}</th>${all.map((x, i) => { const [t, bad] = [cell(x, i)].flat(); return `<td class="${NAMES[i][0] === phase ? 'now' : ''}${bad ? ' short' : ''}">${t}</td>`; }).join('')}</tr>`;
+    const line = (name, get, c) => row(name, x => [money(x, get(x)), get(x) < 0], c), share = (name, key) => row(name, x => [percent(marginOf(x[key], x.sales)), x[key] < 0], 'sum');
+    const lines = key => [...new Set(all.flatMap(x => x[key].map(l => l[0])))].map(n => row(n, x => { const v = x[key].find(l => l[0] === n)?.[1]; return v ? money(x, v) : '–'; })).join('');
+    const even = key => NAMES.map(([p]) => evenAt(f => profit(p, f), key)), direct = even('contribution'), total = even('left'), pc = v => v ? v + '% full' : 'Never';
+    const pop = all[0], price = pop.guests && pop.left < 0 ? Math.ceil((run.cost + run.trust + run.friends - pop.left / pop.guests / .98) * 2) / 2 : null;
+    fill('margin', `<div class="seg fin-units" role="group" aria-label="Show amounts for">${UNITS.map(([k, n]) => `<button data-unit="${k}" class="${k === unit ? 'on' : ''}" aria-pressed="${k === unit}">${n}</button>`).join('')}</div>
+      <p class="fin-note">All three with ${fillAt}% of places filled.${unit === 'all' ? ` The Pop-up is its run of ${run.weekends} weekend${run.weekends > 1 ? 's' : ''}, the others a year.` : ''}</p>
+      <table class="fin-per fin-pl"><thead><tr><th scope="col"></th>${NAMES.map(([, n]) => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>
+      ${line('Sales, without VAT', x => x.sales, 'sum')}${lines('direct')}${line('Contribution', x => x.contribution, 'sum')}${share('Contribution margin', 'contribution')}
+      ${lines('overheads')}${line('Operating profit', x => x.operating, 'sum')}${share('Operating margin', 'operating')}
+      ${line('Charities’ ticket shares', x => x.giving)}${line('Left after charity shares', x => x.left, 'sum')}${share('Margin after charity shares', 'left')}</tbody></table>
+      <h3>Set-up and breaking even</h3><table class="fin-per fin-pl"><thead><tr><th scope="col"></th>${NAMES.map(([, n]) => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>
+      ${row('Set-up investment', x => gbp(x.invest))}${row('Paid back in', x => x.repaid ? span(x.repaid) : ['Not paid back', true])}
+      ${row('Sessions cover their direct costs at', (x, i) => pc(direct[i]))}${row('Breaks even after charity shares at', (x, i) => [pc(total[i]), !total[i]])}</tbody></table>
+      <p class="fin-note">Direct costs come with every session. Overheads are paid to be open at all. Set-up is paid once, before opening, and counts here only through its wear. Tax on profit isn’t counted.</p>
+      <p class="fin-note">The charities’ shares are promised on every ticket, so the contribution alone doesn’t show that a phase pays its way. A typical UK sauna fills ${TYPICAL} of its places.</p>
+      <p class="fin-note">The Pop-up carries a full year’s insurance and its posters as overheads, though they are paid before opening and so are listed under its set-up costs too. Kit that Growth doesn’t use again counts as worn out.${price ? ` With ${fillAt}% of places filled, its tickets would have to be about ${pence(price)} to break even after the charities’ shares.` : ''}</p>`);
+    const me = all[NAMES.findIndex(n => n[0] === phase)], i = NAMES.findIndex(n => n[0] === phase), m = key => percent(marginOf(me[key], me.sales));
+    const put = (id, text, bad) => { $(id).textContent = text; $(id).className = bad ? 'short' : ''; };
+    put('finmargin', m('contribution'), me.contribution < 0); put('finop', m('operating'), me.operating < 0); put('finafter', m('left'), me.left < 0); put('fineven', pc(total[i]), !total[i]);
+    $('finmarginnote').textContent = !me.guests ? 'No tickets are sold with these settings.' : `Share of sales left after the direct cost of running sessions: ${pounds(me.contribution / me.guests)} a guest, or ${pounds(me.contribution / me.sessions)} a session. With ${fillAt}% of places filled, before set-up.`;
+    figure('margin', `${m('contribution')} contribution`, me.contribution < 0);
   }
   function drawWear(r) {
     const w = r.worn, top = Math.max(...w.years.map(y => y.repairs + y.replace)), h = n => (n / top * 100).toFixed(2) + '%';
@@ -235,14 +253,12 @@ export function initFinance() {
 
   // The lowest share of places filled, in whole percent, from which it never falls short again. Passing the VAT line can tip it back into a loss
   function breaksEven() { let f = 101; while (f > 1 && year({fill: f - 1}).left >= 0) f--; return f > 100 ? null : f; }
-  // The same for the Pop-up, before set-up
-  function popEven() { for (let f = 1; f <= 100; f++) { const u = typical({...run, fill: f}, there()); if (u.guests && u.left >= 0) return f; } return null; }
   // The week's sessions, and what the year comes to with fewer places filled
   function week(r) {
     const part = d => { const t = times(d); return `${t.n}<br>${t.from} to ${t.to}`; }, least = breaksEven();
     return `<h3>The week</h3><table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">Morning sessions</th><th scope="col">Evening sessions</th></tr></thead><tbody>${r.v.week.map(d => `<tr><th scope="row">${d.name}</th><td>${part(d.morning)}</td><td>${part(d.evening)}</td></tr>`).join('')}</tbody></table>
       <p class="fin-note">That is ${r.time.sessions} sessions a week, closed on one weekday. The times are a suggestion.</p>
-      <h3>If it is less full</h3><table class="fin-per"><thead><tr><th scope="col" style="text-align:left;padding-left:0">Places filled</th><th scope="col">To the Trust</th><th scope="col">After costs</th><th scope="col">Margin</th></tr></thead><tbody>${[40, 50, 60].map(f => { const x = year({fill: f}); return `<tr${x.left < 0 ? ' class="short"' : ''}><th scope="row">${f}%</th><td>${gbp(x.trust)}</td><td>${gbp(Math.abs(x.left))} ${x.left < 0 ? 'short' : 'over'}</td><td>${percent(x.margin)}</td></tr>`; }).join('')}</tbody></table>
+      <h3>If it is less full</h3><table class="fin-per"><thead><tr><th scope="col" style="text-align:left;padding-left:0">Places filled</th><th scope="col">To the Trust</th><th scope="col">After costs</th><th scope="col">Margin after shares</th></tr></thead><tbody>${[40, 50, 60].map(f => { const x = year({fill: f}); return `<tr${x.left < 0 ? ' class="short"' : ''}><th scope="row">${f}%</th><td>${gbp(x.trust)}</td><td>${gbp(Math.abs(x.left))} ${x.left < 0 ? 'short' : 'over'}</td><td>${percent(x.margin)}</td></tr>`; }).join('')}</tbody></table>
       <p class="fin-note">${least ? `It needs about <b>${least}% of places filled</b> to cover its costs.` : 'It would not cover its costs even with every place filled.'} A typical UK sauna fills ${TYPICAL}. The Trust’s share here is ${r.v.members ? 'from tickets and memberships' : 'from tickets'}, before any profit.</p>`;
   }
 
@@ -341,13 +357,8 @@ export function initFinance() {
         [`Cost of an hour<small>£${RATE.toFixed(2)} pay, plus holiday pay, pension and National Insurance</small>`, `£${(t.cost / t.paid).toFixed(2)}`], [pop ? 'Total for the run' : 'Total a year', gbp(t.cost * r.weeks), 'sum']])
       + `<p class="fin-note">${pop || phase === 'growth' ? 'One person is' : 'Two people are'} paid for every session${phase === 'growth' ? ' in our own sauna. Visiting saunas bring their own staff' : ''}. ${EXTRA}</p>`;
     figure('crew', `${gbp(t.cost * r.weeks)}${pop ? '' : ' a year'}`);
-    const per = pop ? '' : '<small> a year</small>', least = pop ? popEven() : breaksEven(), u = pop ? typical(run, there()) : r, short = u.left < 0 ? 'short' : '';
-    $('finmargin').textContent = percent(u.margin); $('finmargin').className = short;
-    $('finmarginnote').textContent = u.margin === null ? 'Nothing is sold with these settings, so there is no margin.'
-      : `Share of sales left after ${pop ? 'running costs' : 'VAT, running costs, wear and tear'} and both charities’ ticket shares, with ${pop ? run.fill : r.v.fill}% of places filled. ${least ? `It breaks even at about ${least}% full.` : 'It would not break even with every place filled.'}`;
-    const runs = pop ? u.weeks * DAYS * run.sessions : r.session.runs;
-    [u.guests ? pounds(u.left / u.guests) : '–', pound(u.left / runs), pound(u.left / u.weeks)].forEach((t, i) => { const b = $('fineach' + (i + 1)); b.textContent = t; b.className = short; });
-    $('fineachname').textContent = `Each ${wk}`; drawMargin(r, u);
+    const per = pop ? '' : '<small> a year</small>';
+    drawProfit(pop ? run.fill : r.v.fill);
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);
     $('fintrustname').textContent = pop ? 'Raised for Avon Wildlife Trust' : r.left > 0 ? 'For Avon Wildlife Trust at first' : 'For Avon Wildlife Trust';
     $('finleftname').textContent = pop ? r.left < 0 ? 'Short once set-up is paid' : 'Left once set-up is paid' : r.left < 0 ? 'Costs fall short by' : `To the Trust after ${span(r.payback)}`;
@@ -373,6 +384,7 @@ export function initFinance() {
   $('noisebtn').addEventListener('click', () => { if (!panel.hidden) toggle(false); }, true);
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.unit) { unit = b.dataset.unit; draw(); q(`[data-unit=${unit}]`).focus(); }
     if (b.dataset.wy) showYear(+b.dataset.wy);
     if (b.dataset.step) showStep(+b.dataset.step);
     if (b.id === 'finx') { toggle(false); btn.focus(); }
