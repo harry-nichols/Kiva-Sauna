@@ -73,6 +73,16 @@ def thumb(jpg):
     i = Image.open(io.BytesIO(jpg)); i.thumbnail((640, 640)); b = io.BytesIO(); i.save(b, 'JPEG', quality=80); return b.getvalue()
 
 
+def made_today(args, more=0):
+    """How many pictures this helper has started today, kept on its own disk so that nobody else can lower it."""
+    f, today = os.path.join(args.work, 'made-today.json'), utc().date().isoformat()
+    try: had = json.load(open(f))
+    except (OSError, ValueError): had = {}
+    n = (had['count'] if had.get('day') == today else 0) + more
+    if more: json.dump({'day': today, 'count': n}, open(f, 'w'))
+    return n
+
+
 def update_site(args):
     """Follow the live site, so its newest models and layouts are used. Without a connection the copy we have is good enough."""
     if args.follow and subprocess.run(['git', '-C', REPO, 'pull', '-q', '--ff-only']).returncode: say('Could not update the site copy; using the one here')
@@ -83,10 +93,9 @@ def one(db, doc, args):
     ref, r = doc.reference, doc.to_dict(); t = time.time()
     try:
         if len(list(db.collection('renders').where(filter=FieldFilter('uid', '==', r['uid'])).select(['status']).stream())) > KEEP: raise Refused(f'Your gallery is full ({KEEP} pictures). Delete some, then try again.')
-        since = utc() - datetime.timedelta(days=1)
-        if len(list(db.collection('renders').where(filter=FieldFilter('done', '>', since)).select(['status']).stream())) >= A_DAY: raise Refused('A lot of pictures were asked for today. Try again tomorrow.')
+        if made_today(args) >= A_DAY: raise Refused('A lot of pictures were asked for today. Try again tomorrow.')
         ask = check(r['ask']); tries = r.get('tries', 0) + 1
-        ref.update({'status': 'working', 'started': firestore.SERVER_TIMESTAMP, 'tries': tries}); say(doc.id, r['phase'], 'started')
+        ref.update({'status': 'working', 'started': firestore.SERVER_TIMESTAMP, 'tries': tries}); say(doc.id, r['phase'], 'started'); made_today(args, 1)
         update_site(args); jpg = picture(ask, os.path.join(args.work, 'job'), args); parts = [jpg[i:i + PART] for i in range(0, len(jpg), PART)]
         batch = db.batch()   # all or nothing: update fails if the request is gone, and then no parts are left behind
         for i, p in enumerate(parts): batch.set(ref.collection('parts').document(str(i)), {'data': p})

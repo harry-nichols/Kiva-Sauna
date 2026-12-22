@@ -75,7 +75,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await ada.js(() => document.querySelector('.rcard').click()); await ada.pg.waitForSelector('#gallerysave:not([hidden])', {timeout: 15000});
     const size = await ada.js(async () => { const i = document.getElementById('gallerybig'); await i.decode(); return [i.naturalWidth, i.naturalHeight]; }); check('full picture opens', size[0] === 640, size); await ada.snap('picture');
     const [d] = await Promise.all([ada.pg.waitForEvent('download'), ada.click('gallerysave')]); check('and saves', /^kiva-pop-up-render/.test(d.suggestedFilename()), d.suggestedFilename());
+    const again = await ada.js(() => kivaCloud.login.db().then(({db, fs}) => fs.getDocs(fs.query(fs.collection(db, 'renders'), fs.where('uid', '==', kivaCloud.login.user.uid)))).then(d => d.docs[0].id));
     await ada.click('gallerydelete'); await ada.click('gallerydelete'); await wait(1500); check('and deletes', await ada.js(() => !document.querySelector('.rcard')), await ada.text('galleryabout'));
+    t = await ada.js(async id => { const {db, fs} = await kivaCloud.login.db(); return fs.setDoc(fs.doc(db, 'renders', id), {uid: kivaCloud.login.user.uid, status: 'waiting', made: fs.serverTimestamp(), phase: 'phase1', hours: 14, ask: '{}', before: fs.Bytes.fromUint8Array(new Uint8Array(4))}).then(() => 'allowed', e => e.code); }, again);
+    check('refused: using a deleted request again without counting it', t === 'permission-denied', t);
     await bob.js(() => document.getElementById('gallerybtn').click()); await wait(1500); check('the bad request says it didn’t work', await bob.js(() => document.querySelectorAll('.rcard.failed').length === 1)); await bob.snap('gallery-phone'); await bob.js(() => document.getElementById('gallery').close());
 
     for (let i = 2; i <= 5; i++) t = await bob.ask(); check('five a day are fine', /^Sent/.test(t), t); await bob.js(() => document.getElementById('photo').close());

@@ -40,6 +40,8 @@ service cloud.firestore {
       allow read, delete: if request.auth != null && resource.data.uid == me();
       allow create: if request.auth != null && request.resource.data.uid == me()
         && getAfter(/databases/$(database)/documents/people/$(me())).data.render == id
+        // counted just now, not left over from an earlier request that was deleted
+        && (!exists(/databases/$(database)/documents/people/$(me())) || get(/databases/$(database)/documents/people/$(me())).data.render != id)
         && request.resource.data.keys().hasOnly(['uid', 'status', 'made', 'phase', 'hours', 'ask', 'before'])
         && request.resource.data.status == 'waiting' && request.resource.data.made == request.time
         && request.resource.data.phase in ['current', 'phase1', 'phase2'] && request.resource.data.hours is number
