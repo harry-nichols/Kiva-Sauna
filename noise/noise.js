@@ -162,7 +162,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     let s = STOPS[stop]; const own = built(), long = own.reduce((t, o) => t + (LIB[o.userData.kind].long ?? LIB[o.userData.kind].screen.L * o.scale.x), 0), road = own.some(o => LIB[o.userData.kind].long);
     if (!stop && own.length && own.every(o => SOIL.has(o.userData.kind))) {
       const w = STOPS.find(o => o.k === 'earthwall');
-      s = {...w, ...(road && {plan: 'Needs permission: over 1 m high beside a road', wild: 'A long corridor for insects, ferns and birds, but keep gaps for animals and stay off tree roots'}), n: `Built in: double willow wall, ${Math.round(long)} m${road ? ' along the road' : ''}`, cost: `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(long * .8)} m³ of soil`};
+      s = {...w, ...(road && {plan: 'Needs permission: over 1 m high beside a road', wild: 'A long corridor for insects, ferns and birds, but keep gaps for animals and stay off tree roots'}), n: `Built in: double willow wall, ${Math.round(long)} m${road ? ' along the road' : ''}`, cost: road ? 'About £132,000 with posts and soil, no quote yet. See Finances' : `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(long * .8)} m³ of soil`};
     }
     if (s.k === 'shield' && !trial) s = {...s, wild: 'The west end saunas already stand on the road side, so nothing moves.'};
     $('nname').textContent = s.n; $('nfacts').hidden = !s.k;
