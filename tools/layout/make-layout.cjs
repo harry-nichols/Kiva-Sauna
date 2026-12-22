@@ -50,8 +50,7 @@ const interior2=[...arrive,
 // The canopy floor is bare concrete today (Harry, 21 Dec 2026) and stays that way in the pop-up; only the Vision lays decking over it.
 const canopyDeck=[-7.7,-4.7,-1.7,1.3,4.3].map(x=>W('deck',x,4.4));
 const canopyLights=[-7.54,-4.32,-1.1,2.12,5.34].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.3)]);
-const oneString=[-7.54,-4.32,-1.1,2.12,5.34].map(x=>W('festoon_bay',x,5.3));// Growth: a single string along the front, to light the way to the sauna
-// Pop-up: one string of small warm bulbs wound round the veranda's six posts and front rail, instead of lamps (Harry, 22 Dec 2026: "like christmas lights")
+// Pop-up and Growth: one string of small warm bulbs wound round the veranda's six posts and front rail, instead of lamps (Harry, 22 Dec 2026: "like christmas lights")
 // Pop-up: plain canvas over the graffiti, four sheets along the north wall (Harry, 22 Dec 2026: "cover it with some canvas or something")
 const sheets=[-5.22,-1.74,1.74,5.22].map(x=>W('wall_canvas',x,-2.83,PI));
 const wound=[-9.15,-5.93,-2.71,.51,3.73,6.95].flatMap((x,i,a)=>[W('festoon_post',x,5.8),...(i<a.length-1?[W('festoon_rail',(x+a[i+1])/2,5.9)]:[])]);
@@ -154,29 +153,34 @@ const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWal
 // ---------- Growth, between the Pop-up and the Vision (Harry, 22 Dec 2026): "based off the vision, but with temporary elements that have naturally been
 // acquired, and where some of the work to make the site nice to be at have been done". It is what a summer of volunteer days can have ready for October 2027:
 // the Pop-up's kit kept in use, second-hand and home-made things, and the first of the Vision's features where the Vision has them, so nothing is moved later.
-// Not here, because they need money, trades or an ecologist first: soil in the willow wall, the other two barrels, the hot tub, the Snug, the taco stall,
+// Later that day: "maybe it has one second hand permanent but also some horse box ones to increase capacity, and any structures are temporary... projects that the
+// community can build on rather than an upscale commercial site". So two horse box saunas visit at weekends, and a tea table does for the stall.
+// Not here, because they need money, trades or an ecologist first: soil in the willow wall, the other two barrels, the hot tub, the Snug, the food stalls,
 // composting toilets, a boarded floor, built-in furniture and a step-free gate path.
 // One second-hand barrel sauna in the northernmost of the Vision's three places, off the wildlife stop ground.
-const saunasG=[saunas2[0]];
+// The visitors stand where the Vision's other two barrels will, on wheels, doors to the path and the fire. They come up the paved path from the field.
+const saunasG=[saunas2[0],W('trailer',5.1,14.5,-.06),W('trailer',-2.6,14.4,-H+.04)];
 // The first 12.6 m of the willow wall's line, as single woven panels on weighted feet. The yard side comes first: it hides the Portway from the tables.
 const hurdles=(()=>{const L=1.8,s=WILLOW.steps(WILLOW.curve(WILLOW.RUNS.yard),L).slice(2);return s.slice(1).map(([x1,z1],i)=>{const [x0,z0]=s[i];return['hurdle',+((x0+x1)/2).toFixed(2),+((z0+z1)/2).toFixed(2),+Math.atan2(z0-z1,x1-x0).toFixed(3)]}).slice(2)})();
 const sofa=[W('pallet_sofa',-3.6,5.1),W('chair',-5.55,5.15,H),W('chair',-1.65,5.15,-H)];
-// The yard: one tea and coffee stall, two picnic tables, the tool store and the wildflower stall, all where the Vision keeps them
-const yardG=[W('eco_stall_coffee',-4.65,-10.0),W('menu_board',-7.3,-7.4),W('bin',-7.6,-10.6),...[-8.2,-4.8].map(x=>W('table',x,-4.9)),
+// The yard: a tea table under a parasol, two picnic tables, the tool store and the wildflower stall, all where the Vision keeps them
+const yardG=[W('tea_table',-4.65,-8.8),W('parasol',-4.65,-9.5),W('menu_board',-6.6,-8.6),W('bin',-7.6,-10.6),...[-8.2,-4.8].map(x=>W('table',x,-4.9)),
  W('planter',-2.0,-7.35),W('planter',-7.0,-12.6),W('volunteer_base',2.3,-11.1),W('plant_stall',-1.2,-10.2)];
 const hubG=[W('discovery_wall',4.5,2.9),...hub.filter(o=>['trail_post','viewing_screen'].includes(o[0])),...only('reserve_board','bug_hotel','dead_hedge','hedgehog_home','bird_box')];
-const lampsG=[...safety().slice(0,4),W('hooded_light',-9.3,-4.4,PI),W('hooded_light',-2.0,-3.9,-H),['hooded_light',-16.7,-11.2,-H],W('hooded_light',3.0,7.4),W('hooded_light',7.4,6.8,H),W('hooded_light',7.45,3.3,H)];
+const lampsG=[...safety().filter((o,i)=>[0,2,3].includes(i)),W('hooded_light',-9.3,-4.4,PI),['hooded_light',-16.7,-11.2,-H],W('hooded_light',7.4,6.8,H),W('hooded_light',7.45,3.3,H)];
 // Inside: the Pop-up's canvas changing areas and benches, and a corner of given armchairs, a rug and shelves made from crates. The concrete and the old lights stay.
 const interiorG=[desk,...changing('changing_canvas'),W('shoe_bench',Wd(2.42),0,H),W('welcome_board',J(.55),HW+1.0,-H),
  W('crate_shelf',J(-.15),N(.3)),W('rug_berber',J(-.15),N(1.45)),W('armchair',J(-.88),N(1.6),H),W('armchair',J(.68),N(1.6),-H),W('lowtable',J(-.1),N(1.6),H),
  W('bench',TX+.2,N(.55)),W('bench',TX+.2,N(2.05)),W('lowtable',TX+.2,N(1.3))];
-// 27 people: ten in session and a host, eight arriving or leaving, and a volunteer morning: planting, at the tool store, at the wildflower stall
+// 29 people: a weekend session and two hosts, eight arriving or leaving, and a volunteer morning: planting, at the tool store, at the wildflower stall
 const gFire=a=>qs(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);   // Growth keeps the Pop-up's fire
-const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(2.0,10.4,H),Q(3.6,3.6),Q(5.6,6.4,PI-.4),Q(7.0,5.3,H),gFire(1.55),gFire(3.6),gFire(5.95),qs(-4.0,5.1),qs(-5.55,5.15,H),
+// one log seat moves round a little, to leave the way to the second visiting sauna's steps clear
+const fireG=[...fire.slice(0,5),W('reserve_log',C[0]+RR*Math.sin(5.5),C[1]+RR*Math.cos(5.5),5.5+PI),fire[6]];
+const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(2.0,10.4,H),Q(3.6,3.6),Q(5.6,6.4,PI-.4),Q(7.0,5.3,H),gFire(1.55),gFire(3.6),gFire(5.5),qs(-4.0,5.1),qs(-5.55,5.15,H),
  qs(TX-.3,N(.62)),Q(-2.6,-.7,PI),Q(-4.8,-7.2,PI),qs(-8.2,-5.58),qs(-4.8,-4.22,PI),Q(-11.0,-1.0,H),
  ['person_lite',-41,-28,H],['person_lite',-35.6,-28.6,H],['person_lite',-21.6,-22.9,-.2],['person_lite',-14.6,-11.4,2.2],
- Q(.9,-9.2,H),Q(-1.0,-8.8,PI),Q(1.6,-6.6,H),Q(-13.9,-5.2,-H),Q(-14.3,-7.4,-H+.4),Q(-2.6,13.0,.5)];
-const pG=[...oneString,...sofa,tubs[0],tubs[1],...saunasG,...buckets,...fire,...yardG,...hubG,...lampsG,...hurdles,signA,...bikes,
+ Q(.9,-9.2,H),Q(-1.0,-8.8,PI),Q(1.6,-6.6,H),Q(-13.9,-5.2,-H),Q(-14.3,-7.4,-H+.4),Q(1.2,14.4,H),Q(-.9,12.2,PI-.5),Q(1.7,12.6,.3)];
+const pG=[...wound,...sofa,tubs[0],tubs[1],...saunasG,...buckets,...fireG,...yardG,...hubG,...lampsG,...hurdles,signA,...bikes,
  ...bays([-45.5,-42.7,-39.9,-37.1],-33.0,H),...bays([-45.8,-43.2,-40.6,-38],-22.7,-H),...peopleG,...interiorG];
 // Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
 // Vision: kept close, the strip between canopy and saunas and the fire circle.
