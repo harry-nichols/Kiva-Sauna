@@ -84,9 +84,9 @@ export const VISION_ITEMS = [
   ['Native shrubs, sedges and meadow seed', 150, PLANTS, true, 0, 'planting'],
   ['30 m of festoon lights along the veranda', 340, BUY, true, 0, 'festoon'],
   ['Fire bowl and log store', 505, BUY, true, {fire: 40}, 'fire'],
-  ['Signs, menu board and bin', 450, MAKE, false, {signs: 20, signpost: 20}, 'signs'],
+  ['Signs, menu board and bin', 510, MAKE, false, {signs: 20, signpost: 20}, 'signs'],
   ['Bike rack for six', 200, BUY, true, 0, 'bikes'],
-  ['Woodchip, 85 m² laid 75 mm deep, about three loads', 75, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 100 m² laid 75 mm deep, about three loads, with fallen logs along the entrance path', 75, FREEBIE, false, 0, 'woodchip'],
   ['Check-in desk', 100, MAKE, false, {desk: 20}, 'desk']
 ];
 
