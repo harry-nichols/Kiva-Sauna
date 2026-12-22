@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, setupPlan, FULL_SETUP, vision, START, WAYS, FIVE, discount, wage, staff} from '../../finance/model.js';
 import {WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js?v=13';
+import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 // By hand: 4 weekends x 2 days x 6 sessions x 15 places at 60%
@@ -33,8 +34,8 @@ console.log(v.costs, 'saunas', v.saunas, 'site', v.setup);
 // Wear and tear: every item is covered, no part costs more than its item, and saving the average always covers the next bill
 const buys = [...SAUNAS, ...VISION_ITEMS], split = {};
 for (const [, item, list] of WEAR) split[item] = (split[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
-assert.deepEqual([...Object.keys(split), ...LASTING].sort(), buys.map(k => k[0]).sort(), 'finance/wear.js no longer matches finance/items.js');
-for (const [item, cost] of Object.entries(split)) near(cost, buys.find(k => k[0] === item)[1]);
+assert.deepEqual([...Object.keys(split), ...LASTING].sort(), buys.map(k => k[5]).sort(), 'finance/wear.js no longer matches finance/items.js');
+for (const [item, cost] of Object.entries(split)) near(cost, buys.find(k => k[5] === item)[1]);
 const w = wear(); near(v.bill, w.wear + w.repairs);
 near(w.groups.reduce((t, g) => t + g.wear + g.repairs, 0), v.bill);
 near(w.parts.find(k => k.name === 'sauna barrels').wear, 19500 / 8);
@@ -46,24 +47,20 @@ near(all / span, v.bill);   // the year-by-year bills average out to the yearly 
 console.log(w.groups.map(g => `${g.name}: £${Math.round(g.wear)} + £${Math.round(g.repairs)}`).join('\n'));
 console.log('wear', Math.round(w.wear), 'repairs', Math.round(w.repairs), 'bill', Math.round(v.bill), 'by year', w.years.map(y => Math.round(y.repairs + y.replace)).join(' '));
 
-// What stands in each layout, leaving out people, cars and bikes. When this fails, a layout has changed: look at
-// finance/items.js, change the costs to suit, then update the counts here.
-const COSTED = {
-  phase1: {reserve_log: 5, reserve_board: 1, bug_hotel: 1, hooded_light: 7, boardwalk_climb: 1, plunge: 2, sauna_black: 1, sauna_blue: 1, shower: 1, firepit: 1, woodstore: 1, sign: 1,
-    bikerack: 1, changing_canvas: 2, bench: 2},
-  phase2: {festoon_bay: 10, rug: 1, lowtable: 2, chair: 2, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 2, boardwalk_climb: 1, firepit: 1, reserve_log: 4, snug:
-    1, changing3: 1, compost_loo: 1, eco_stall_coffee: 1, eco_stall_taco: 1, menu_board: 1, bin: 1, table: 3, bikerack: 1, reserve_board: 1, bug_hotel: 1, slowworm_bank: 1, discovery_wall: 1,
-    trail_post: 5, viewing_screen: 1, bird_box: 1, volunteer_base: 1, plant_stall: 1, bat_box: 1, hedgehog_home: 1, hooded_light: 15, earthcurve: 24, sign: 2, checkin_desk: 1, changing_area: 2,
-    shoe_bench: 1, mirror_stand: 1, welcome_board: 1, lantern_set: 1, banquette: 1, rug_kilim: 1, long_table: 1, bench: 1, pendant_lamp: 8, wall_art: 1, hanging_plant: 3, bookcase: 1,
-    rug_berber: 1, armchair: 2, floor_lamp: 1, plant_pot: 1, lockers: 1, tea_bar: 1, stool: 2, wild_meadow: 13, wild_bush: 41, wild_hazel: 5, wild_dogwood: 18, wild_sedge: 17}
-};
-const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-for (const [phase, want] of Object.entries(COSTED)) {
-  const placed = {}, row = page.match(new RegExp(`^ ${phase}:(\\[\\[.*?\\]\\]),?$`, 'm'));
-  assert.ok(row, `can't find the ${phase} layout in index.html`);
-  for (const [kind] of JSON.parse(row[1])) if (!/^(person|car|bike$)/.test(kind)) placed[kind] = (placed[kind] || 0) + 1;
-  assert.deepEqual(placed, want, `the ${phase} layout no longer matches finance/items.js`);
+// What stands in each layout must be what features/features.js (PLACED) says each item is made of. When this fails, a layout has
+// changed: look at finance/items.js, change the costs to suit, then update PLACED.
+const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), layouts = {};
+const extras = JSON.parse(page.match(/^const EXTRAS=(.*);$/m)[1]), tally = kinds => { const n = {}; for (const k of kinds) n[k] = (n[k] || 0) + 1; return n; };
+for (const [phase, items] of Object.entries(features.PLACED)) {
+  const row = page.match(new RegExp(`^ ${phase}:(\\[\\[.*?\\]\\]),?$`, 'm')); assert.ok(row, `can't find the ${phase} layout in index.html`);
+  layouts[phase] = JSON.parse(row[1]).map(o => o[0]);
+  const want = {}; for (const [id, has] of Object.entries(items)) if (!(phase === 'phase1' && id in extras)) for (const [k, v] of Object.entries(has)) want[k] = (want[k] || 0) + (Array.isArray(v) ? v[0] : v);
+  assert.deepEqual(tally(layouts[phase].filter(k => !/^(person|car|bike$)/.test(k))), want, `the ${phase} layout no longer matches PLACED in features/features.js`);
 }
+for (const [id, rows] of Object.entries(extras)) assert.deepEqual(tally(rows.map(o => o[0])), features.PLACED.phase1[id], `the extra ${id} no longer matches PLACED`);
+// Every item has a name and a category in the Features panel, and every version of a shared file is asked for by the same address, or there would be two copies
+for (const [phase, rows] of [['phase1', POPUP_ITEMS.map(i => i[4])], ['phase2', buys.map(i => i[5]).filter(k => k !== 'contingency')]]) for (const id of rows) assert.ok(features.GROUPS.some(g => id in g[1]), `${phase} ${id} is in no category in features/features.js`);
+for (const file of ['features/features.js', 'finance/items.js']) { const seen = new Set(['index.html', 'features/panel.js', 'features/features.js', 'finance/finance.js', 'finance/model.js'].flatMap(f => [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(new RegExp(file.split('/')[1].replace('.', '\\.') + '\\?v=(\\d+)', 'g'))].map(m => m[1]))); assert.equal(seen.size, 1, `${file} is asked for as versions ${[...seen]}`); }
 for (const [name, cost, , , again] of VISION_ITEMS) assert.ok(cost > 0 && Object.values(again || {}).reduce((t, v) => t + v, 0) <= cost, name);
 near(p.cash[0], -FULL_SETUP); near(FULL_SETUP, sum(POPUP_BASIC) * 1.1);
 // Every row has its own key, what is reused comes from a Pop-up row that costs as much, and every optional extra stands somewhere or is named here
@@ -86,4 +83,21 @@ const mornings = way => popup({...START, days: 1, sessions: 3, way}, 0);
 { const m = mornings('both'); near(m.guests, 108); near(m.team.paid, 6.25); near(m.costs[0][1], 4 * 990 * .85); near(mornings('bothday').costs[0][1], 4 * 990 * .85 * .56); near(mornings('operator').costs[0][1], 108 * 9.5); assert.equal(mornings('operator').team.paid, 0); }
 console.log('budget', Math.round(p.budget), ' one morning', Object.keys(WAYS).map(w => `${w} ${Math.round(mornings(w).left)}`).join(', '), ' one day', Object.keys(WAYS).map(w => `${w} ${Math.round(popup({...START, days: 1, way: w}, 0).left)}`).join(', '));
 near(v.setup, sum(VISION_ITEMS));
-console.log('Pop-up set-up', FULL_SETUP, ' Vision set-up', sum(VISION_ITEMS) + sum(SAUNAS), ' reused', REUSED); console.log('all checks passed');
+console.log('Pop-up set-up', FULL_SETUP, ' Vision set-up', sum(VISION_ITEMS) + sum(SAUNAS), ' reused', REUSED); 
+// Switching things: the designs as they stand give the same sums with or without the Features list, and each switch moves the figures the right way
+features.connect({layout: p => layouts[p], name: k => k, restore() {}});
+const S1 = id => features.share('phase1', id), S2 = id => features.share('phase2', id), now = () => vision({}, S2);
+near(now().left, v.left); near(now().open, v.open); near(setupPlan(5000, {}, S1).spend, FULL_SETUP); near(setupPlan(5000).spend, FULL_SETUP);
+features.set('phase2', 'barrel2', false); { const n = now(); assert.equal(n.v.seats, 20); assert.equal(n.saunas, 16000); assert.ok(n.guests < v.guests && n.logs.kg < v.logs.kg && n.worn.wear < v.worn.wear); }
+features.set('phase2', 'saunas', false); { const n = now(); assert.equal(n.guests, 0); assert.ok(Number.isFinite(n.left) && n.payback === null); }
+features.set('phase2', 'saunas', true); assert.deepEqual(features.get(), {});
+features.set('phase2', 'hottub', false); near(now().open, v.open - 4500 - 450); near(v.upkeep - now().upkeep, 1500);
+features.set('phase2', 'snug', false); assert.ok(!features.isOn('phase2', 'snugin')); features.set('phase2', 'snugin', true); assert.ok(features.isOn('phase2', 'snug'));
+features.reset('phase2'); near(now().left, v.left);
+features.set('phase1', 'festoon', true); near(setupPlan(5000, {}, S1).spend, FULL_SETUP + 110); features.set('phase1', 'festoon', false); assert.deepEqual(features.get(), {});
+features.set('phase1', 'boardwalk', false); near(setupPlan(5000, {}, S1).spend, FULL_SETUP - 935); assert.equal(setupPlan(5000, {}, S1).rows.find(r => r.key === 'boardwalk').state, 'skip'); features.reset('phase1');
+// Deleting some, all or adding more by hand
+layouts.phase2 = layouts.phase2.filter((k, i, l) => k !== 'hooded_light' || l.indexOf(k) === i); features.recount(); near(S2('lamps'), 1 / 15);
+layouts.phase1 = [...layouts.phase1.filter(k => k !== 'firepit' && k !== 'woodstore'), 'hottub_wood', 'reserve_log', 'tree']; features.recount(); assert.equal(S1('fire'), 0); near(S1('logs'), 1.2);
+assert.deepEqual(features.added('phase1').map(a => [a.kind, a.cost]), [['hottub_wood', 4500], ['tree', null]]);
+console.log('all checks passed');

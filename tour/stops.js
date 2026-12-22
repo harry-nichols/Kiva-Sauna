@@ -57,7 +57,7 @@ export const TOURS = {
       text: 'A pair of composting toilets at the edge of the car park, well away from the newt pond. There is no sewer to dig and almost no water used.'},
     {key: 'boardwalk', label: 'Boardwalk', title: 'Up through the green', at: {kinds: ['boardwalk_climb'], up: .4}, cam: {deg: 288, dist: 6.4, up: 3.4, sweep: 20}, via: [[-32.5, 5, -21.5]],
       text: 'A boardwalk climbs from the car park to the yard, through planting left to grow wild.'},
-    {key: 'mural', label: 'Wildlife mural', title: 'The wildlife wall', at: S(-1, 2.5, -2.85), look: S(.4, 1.4, -2.8), cam: {from: S(-7.4, 2.3, -5.6), to: S(-4.8, 2.2, -6.2)}, via: [[-23.5, 7, -15.5], [-17, 6, -9.5]],
+    {key: 'mural', label: 'Wildlife mural', title: 'The wildlife wall', at: {...S(-1, 2.5, -2.85), on: 'mural'}, look: S(.4, 1.4, -2.8), cam: {from: S(-7.4, 2.3, -5.6), to: S(-4.8, 2.2, -6.2)}, via: [[-23.5, 7, -15.5], [-17, 6, -9.5]],
       text: 'Painted over today’s graffiti: badgers, bats, deer and slow worms, running from night at one end to day at the other. It is an idea for the Trust to shape.'},
     {key: 'food', label: 'Coffee and tacos', title: 'Eat outside', at: {kinds: ['eco_stall_coffee', 'eco_stall_taco'], up: 2.9}, lookUp: -1.6, cam: {from: S(-9, 2.5, -5.2), to: S(-6.4, 2.3, -4.2)}, gaze: 'target',
       text: 'Two timber stalls with turf roofs and solar panels, and picnic tables in the yard. You don’t need a sauna booking to stop for a coffee.'},

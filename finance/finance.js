@@ -1,6 +1,7 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, WAYS, DAY, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=24';
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=13';
+import {START, WAYS, DAY, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=25';
+import {POPUP_ITEMS, SPARE, FREE, reused, sum} from './items.js?v=13';
+import * as features from '../features/features.js?v=1';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -11,7 +12,7 @@ const WAGE = link('real Living Wage', 'https://www.livingwage.org.uk/calculating
 const TYPICAL = link('about a third', 'https://bookasession.org/guides/how-saunas-run-2026');
 
 const FIRE = (l, days, tub, stoves = 3) => [
-  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${['', 'One stove', 'Two stoves', 'Three stoves'][stoves]} over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
+  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${['No stoves', 'One stove', 'Two stoves', 'Three stoves'][stoves] || stoves + ' stoves'} over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
   `Each stove uses about ${WOOD.stove} kg an hour, worked out from ${link('one supplier’s guide', 'https://www.scandinaviansauna.dk/faq/wood-burner-oven')} and ${link('Finnish figures', 'https://www.homesaunatips.com/wood-saunas/')}. The fire pit is put at ${WOOD.fire} kg an hour while open${tub ? `, and the hot tub at ${WOOD.tubHeat} kg to heat (${link('one maker says 15 to 30', 'https://www.skargards.com/uk/customer-service/faq/usage/how-much-wood-do-i-need/')}) plus ${WOOD.tubHold} kg an hour. The Snug’s small stove averages ${WOOD.snug} kg an hour over the year` : ''}.`,
   `That is about ${l.kg >= 5000 ? `${Math.round(l.kg / 1000)} tonnes` : `${(Math.round(l.kg / 10) * 10).toLocaleString('en-GB')} kg`} of kiln-dried logs, or ${Math.round(l.kg / WOOD.density * 10) / 10} m³, at ${Math.round(PER_KG * 100)}p a kg. That is ${link(`£${WOOD.bag} for a ${WOOD.m3} m³ bag`, 'https://firewoodfund.co.uk/kiln-dried-logs-sale-bristol/')}, delivered to Bristol.`
 ];
@@ -48,21 +49,52 @@ const PLANS = [['Both days, hire both saunas', {days: 2, sessions: 6, way: 'both
 // What can happen to each set-up item. Anything not chosen by hand follows the budget
 const CHOICES = [['buy', 'Buy'], ['give', 'Donated'], ['fund', 'Funded'], ['skip', 'Leave out']];
 
+// The sums below follow the Features list: what is switched off there costs nothing here, and the other way round
+const has = (phase, id) => features.isOn(phase, id), P1 = id => features.share('phase1', id), P2 = id => features.share('phase2', id);
+// Things added by hand that have a price, as rows like those in items.js
+const mine = phase => features.added(phase).filter(a => a.on && a.cost);
+const minePop = () => mine('phase1').map(a => [`Added by you: ${a.name}${a.count > 1 ? `, ${a.count} of them` : ''}`, a.cost, '', false, a.id, false, 'fund', true]);
+const mineVision = () => mine('phase2').map(a => [`Added by you: ${a.name}${a.count > 1 ? `, ${a.count} of them` : ''}`, a.cost, 'Priced as in the Pop-up', false, 0, a.id]);
+const year = change => vision(change, P2, mineVision());
+
 export function initFinance() {
   const btn = $('financebtn'), panel = document.createElement('section');
   panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
   let picks = {};
+  // How the saunas are paid for: 'week', 'day' or 'operator'. Which saunas there are is the Features list's business, and the two together make a way in WAYS
+  let mode = 'week';
+  const way = (on = id => has('phase1', id)) => { const ten = on('sauna_blue'), five = on('sauna_black'), d = mode === 'day' ? 'day' : ''; return mode === 'operator' ? mode : ten && five ? 'both' + d : ten ? 'ten' + d : five ? 'five' + d : 'none'; };
+  const modeOf = w => w === 'operator' ? w : WAYS[w].day ? 'day' : 'week';
+  function setWay(w) { mode = modeOf(w); run.way = w; const {ten, five} = WAYS[w]; if (has('phase1', 'sauna_blue') !== !!ten) features.set('phase1', 'sauna_blue', !!ten); if (has('phase1', 'sauna_black') !== !!five) features.set('phase1', 'sauna_black', !!five); }
+  const there = () => ({ten: P1('sauna_blue'), five: P1('sauna_black'), fire: has('phase1', 'fire')});
   let yearPaid = VISION.paid;
   // Only sliders that were moved and items chosen by hand are saved, so the others follow the starting figures when those are updated
   const KEY = 'sauna-site-finance-v1';
-  const get = () => { const d = {}; for (const k in START) if (run[k] !== START[k]) d[k] = run[k]; if (yearPaid !== VISION.paid) d.yearPaid = yearPaid; if (Object.keys(picks).length) d.setup = {...picks}; return d; };
+  // Switches that were moved in the Features list are saved here too. The ones older versions of this page know, items left out of the Pop-up
+  // and which saunas are hired, keep the form they always had
+  const core = POPUP_ITEMS.filter(i => !i[7]).map(i => i[4]), TWO = ['sauna_blue', 'sauna_black'];
+  const get = () => {
+    const d = {}, f = features.get(), pop = {...f.phase1}, setup = {};
+    run.way = way(id => pop[id] !== false);
+    for (const k in START) if (run[k] !== START[k]) d[k] = run[k];
+    if (yearPaid !== VISION.paid) d.yearPaid = yearPaid;
+    for (const [, , , , key] of POPUP_ITEMS) if (core.includes(key) && pop[key] === false) { setup[key] = 'skip'; delete pop[key]; } else if (picks[key]) setup[key] = picks[key];
+    if (Object.keys(setup).length) d.setup = setup;
+    if (mode !== 'operator') TWO.forEach(id => delete pop[id]);
+    if (run.way === 'none' && mode === 'day') d.day = true;
+    f.phase1 = pop; const left = Object.fromEntries(Object.entries(f).filter(([, v]) => Object.keys(v || {}).length)); if (Object.keys(left).length) d.features = left;
+    return d;
+  };
   function set(d) {
     const num = (v, or, min, max) => typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : or;
     for (const [k, , min, max] of [...RUN, ...PRICE]) run[k] = num(d?.[k], START[k], min, max);
     run.way = Object.hasOwn(WAYS, d?.way) ? d.way : START.way; yearPaid = num(d?.yearPaid, VISION.paid, 0, 168);
-    // In list order, so the same choices always save as the same text
-    picks = {}; for (const [, , , , key] of POPUP_ITEMS) if (CHOICES.some(c => c[0] === d?.setup?.[key])) picks[key] = d.setup[key];
+    mode = d?.day ? 'day' : modeOf(run.way);
+    const pop = {...d?.features?.phase1};
+    if (mode !== 'operator') { if (!WAYS[run.way].ten) pop.sauna_blue = false; if (!WAYS[run.way].five) pop.sauna_black = false; }
+    picks = {}; for (const [, , , , key, , , extra] of POPUP_ITEMS) { const c = d?.setup?.[key]; if (c === 'skip') { if (!extra) pop[key] = false; } else if (CHOICES.some(o => o[0] === c)) picks[key] = c; }
+    features.load({...d?.features, phase1: pop});
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(get())); } catch (e) {} dispatchEvent(new Event('kiva-change')); };
   try { set(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
@@ -121,11 +153,11 @@ export function initFinance() {
     const top = Math.max(budget, plan.spend, 1), pc = n => (Math.max(0, n) / top * 100).toFixed(1) + '%';
     q('#finfill').innerHTML = budget <= 0 && !plan.spend ? '' : `<div class="fin-fill" role="img" aria-label="${gbp(plan.spend)} spent of a ${gbp(Math.max(0, budget))} budget"><i style="width:${pc(plan.spend)}" class="${over ? 'over' : ''}"></i>${over && budget > 0 ? `<u style="left:${pc(budget)}"></u>` : ''}</div>
       <p class="fin-note">${gbp(plan.spend)} to buy, including ${SPARE * 100}% for surprises. ${over ? `<b class="short">That is ${gbp(-plan.left)} more than the budget.</b>` : `${gbp(plan.left)} of the budget is left.`}</p>`;
-    const list = (must, title) => `<h4>${title}</h4>` + plan.rows.filter(i => i.must === must).map(i => `<div class="fin-item ${i.state}"><label for="fin-pick-${i.key}">${i.name}<small>${gbp(i.cost)}${i.own ? ', your choice' : ''}</small></label>
+    const list = (must, title, extra = false) => `<h4>${title}</h4>` + plan.rows.filter(i => i.must === must && i.extra === extra).map(i => `<div class="fin-item ${i.state}"><label for="fin-pick-${i.key}">${i.name}<small>${gbp(i.cost)}${i.own && !(i.extra && i.state === 'skip') ? ', your choice' : ''}</small></label>
       <select id="fin-pick-${i.key}" data-pick="${i.key}">${CHOICES.map(([k, n]) => `<option value="${k}"${k === i.state ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`).join('');
     const focus = document.activeElement?.dataset?.pick;
-    q('#finitems').innerHTML = `<p class="fin-note">Items are bought in this order while the budget lasts, and the rest go on the ask list. Change any of them.</p>` + list(true, 'Can’t open without') + list(false, 'Makes it work well')
-      + (Object.keys(picks).length ? '<button id="finreset" class="ghost">Undo my choices</button>' : '');
+    q('#finitems').innerHTML = `<p class="fin-note">Items are bought in this order while the budget lasts, and the rest go on the ask list. Change any of them. “Leave out” also takes it off the map, the same as switching it off in Features.</p>` + list(true, 'Can’t open without') + list(false, 'Makes it work well') + list(false, 'Optional extras', true)
+      + (Object.keys(picks).length || plan.rows.some(i => i.own && !(i.extra && i.state === 'skip')) ? '<button id="finreset" class="ghost">Undo my choices</button>' : '');
     if (focus) q(`[data-pick="${focus}"]`)?.focus();
     const gap = Math.max(0, -budget), total = gap + plan.give + plan.fund, row = i => [i.name, gbp(i.cost)];
     $('finaskname').textContent = total ? `Ask list: ${gbp(total)}` : 'Nothing to ask for';
@@ -142,26 +174,32 @@ export function initFinance() {
   // The same run opened in different ways, before any set-up. Pressing one sets the days, sessions and saunas
   function drawPlans() {
     q('#finplans').innerHTML = `<table class="fin-plans"><thead><tr><th scope="col"></th><th scope="col">For charity</th><th scope="col">Before set-up</th></tr></thead><tbody>${PLANS.map(([name, p], i) => {
-      const x = popup({...run, ...p}, 0), on = Object.keys(p).every(k => run[k] === p[k]), b = round(x.left);
+      const x = popup({...run, ...p}, 0, {fire: has('phase1', 'fire')}), on = Object.keys(p).every(k => run[k] === p[k]), b = round(x.left);
       return `<tr class="${on ? 'on' : ''}"><th scope="row"><button data-plan="${i}" aria-pressed="${on}">${name}</button></th><td>${gbp(x.trust + x.friends)}</td><td class="${b < 0 ? 'short' : ''}">${b < 0 ? gbp(-b) + ' short' : b ? gbp(b) + ' over' : 'breaks even'}</td></tr>`;
     }).join('')}</tbody></table>`;
-    const w = $('fin-way'); for (const o of w.options) o.disabled = !!WAYS[o.value].day && run.days > 1;
+    const w = $('fin-way'); for (const o of w.options) { o.disabled = !!WAYS[o.value].day && run.days > 1; o.hidden = o.value === 'none' && run.way !== 'none'; }
     w.value = run.way;
   }
 
+  // The Pop-up with what is switched on, and what that leaves to buy
+  function pop(more = {}) {
+    const now = {...run, way: way(), ...more}, budget = popup(now, 0, there()).budget, plan = setupPlan(budget, picks, P1, minePop());
+    return {budget, plan, r: popup(now, plan.spend, there())};
+  }
   function drawRun() {
-    const budget = popup(run, 0).budget, plan = setupPlan(budget, picks), r = popup(run, plan.spend);
+    run.way = way();
+    const {r, plan, budget} = pop();
     for (const [k, , min, max, , show] of [...RUN, ...PRICE]) {
       const el = $('fin-' + k); el.value = run[k]; el.style.setProperty('--p', (run[k] - min) / (max - min));
       el.setAttribute('aria-valuetext', show(run[k])); el.previousElementSibling.textContent = show(run[k]);
     }
     $('finprice').textContent = pence(r.price);
-    $('finguests').textContent = `${Math.round(r.guests).toLocaleString('en-GB')} bookings out of ${r.places.toLocaleString('en-GB')} places, with ${WAYS[run.way].seats} guests at once.`;
+    $('finguests').textContent = `${Math.round(r.guests).toLocaleString('en-GB')} bookings out of ${r.places.toLocaleString('en-GB')} places, with ${r.seats} guests at once.`;
     drawPlans();
     // Fewest filled places, in whole percent, that would cover the costs at this price
-    let full = null; for (let f = 1; f <= 100 && full === null; f++) if (popup({...run, fill: f}, 0).left >= 0) full = f;
+    let full = null; for (let f = 1; f <= 100 && full === null; f++) if (popup({...run, fill: f}, 0, there()).left >= 0) full = f;
     // The cost share that would leave nothing for set-up but no gap either
-    const even = popup(run, 0).need, ways = `${even === null ? '' : `Covering the running costs needs about ${pence(Math.ceil(even * 2) / 2)} of each ticket. `}${full ? `Or ${full}% of places filled at this price.` : 'Filling every place would not be enough at this price.'}`;
+    const even = popup(run, 0, there()).need, ways = `${even === null ? '' : `Covering the running costs needs about ${pence(Math.ceil(even * 2) / 2)} of each ticket. `}${full ? `Or ${full}% of places filled at this price.` : 'Filling every place would not be enough at this price.'}`;
     cover(r, `Cost share, ${pence(run.cost)} a booking`, r.left >= 0 ? `Costs and everything marked “Buy” are covered, with ${gbp(r.left)} left over to reinvest in the site.`
       : budget < 0 ? `${gbp(-r.left)} short${plan.spend ? `, counting ${gbp(plan.spend)} of set-up` : ' before any set-up'}, which someone would have to cover. ${ways}` : `${gbp(-r.left)} short, because more is marked “Buy” than the budget covers.`);
     drawBudget(r, budget, plan);
@@ -175,7 +213,7 @@ export function initFinance() {
       `Assumed sauna hire for a weekend: £${TEN} for the ten-seater, and about £${FIVE} for the five-seater, scaled from published hire prices for the two sizes. Neither is a quote.`,
       `Booking more weekends takes off 5% for each extra one, up to 20%${off ? ` (${off}% here)` : ''}. The size of the discount is a guess.`,
       'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge.',
-      ...(WAYS[run.way].saunas ? [...FIRE(r.logs, run.weekends * run.days, false, WAYS[run.way].saunas), 'The hire may come with some firewood, which would lower this. It is charged in full here.'] : ['The operator buys its own firewood. Only the fire pit’s is counted here.']),
+      ...(mode !== 'operator' ? [...FIRE(r.logs, run.weekends * run.days, false, r.saunas), 'The hire may come with some firewood, which would lower this. It is charged in full here.'] : ['The operator buys its own firewood. Only the fire pit’s is counted here.']),
       'The lamps need power at the shed, which hasn’t been checked.',
       TEAM,
       'Set-up prices are the least each thing can sensibly cost. They depend on finding cheap furniture, scrap timber and pallets. The shower is cold, and guests bring their own towels, drinks and flasks. Festoon lights, garden chairs, tea things, a check-in desk and most of the woven and wildlife features are optional extras and aren’t counted. Insurance, the first aid and fire kit, and mats to stop the trailers sinking are kept.', ...FREE.phase1,
@@ -196,12 +234,12 @@ export function initFinance() {
   function drawWear(r) {
     const w = r.worn, top = Math.max(...w.years.map(y => y.repairs + y.replace)), h = n => (n / top * 100).toFixed(2) + '%';
     const peak = w.years.find(y => y.repairs + y.replace === top), ten = w.years.slice(0, 10).reduce((t, y) => t + y.repairs + y.replace, 0);
-    const one = r.session, p = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${p(v)}</td><td>${p(v / one.guests)}</td></tr>`;
-    let least = null; for (let g = 1; g <= r.v.seats && least === null; g++) if (vision({fill: g / r.v.seats * 100, paid: yearPaid}).left >= 0) least = g;
+    const one = r.session, p = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${p(v)}</td><td>${one.guests ? p(v / one.guests) : '–'}</td></tr>`;
+    let least = null; for (let g = 1; g <= r.v.seats && least === null; g++) if (year({fill: g / r.v.seats * 100, paid: yearPaid}).left >= 0) least = g;
     q('#finwear').innerHTML = `<h3>Margin per session</h3>
       <p class="fin-note">An average session has ${Math.round(one.guests)} guests, and there are ${one.runs} a year. The charities’ shares aren’t included.</p>
       <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">A session</th><th scope="col">A guest</th></tr></thead><tbody>
-      ${row('Income', one.income, 'sum')}${one.costs.map(([n, c]) => row(n, c, n === 'Depreciation' ? 'dep' : '')).join('')}${row('Total costs', one.spend, 'sum')}${row(`Margin, ${Math.round(one.left / one.income * 100)}%`, one.left, one.left < 0 ? 'sum short' : 'sum')}</tbody></table>
+      ${row('Income', one.income, 'sum')}${one.costs.map(([n, c]) => row(n, c, n === 'Depreciation' ? 'dep' : '')).join('')}${row('Total costs', one.spend, 'sum')}${row(`Margin, ${one.income ? Math.round(one.left / one.income * 100) : 0}%`, one.left, one.left < 0 ? 'sum short' : 'sum')}</tbody></table>
       <p class="fin-note">${least ? `It breaks even at about ${least} guests a session.` : 'It would not break even with every seat filled.'} Depreciation is the same however many come, so fuller sessions spread it further.</p>
       <details><summary>Repairs and replacements, year by year</summary>
       <p class="fin-note">The bill averages ${gbp(r.bill)} a year: ${gbp(w.wear)} of depreciation and ${gbp(w.repairs)} of repairs. The real bill is uneven: the first ten years come to ${gbp(ten)}, then year ${peak.year} alone costs ${gbp(top)}, when the ${names(peak.due.slice(0, 2))} are due. Setting the average aside every year covers it.</p>
@@ -215,14 +253,14 @@ export function initFinance() {
     showYear(wearAt);
   }
   function showYear(n) {
-    wearAt = n; q('#finwearyear').innerHTML = yearText(vision().worn.years[n - 1]);
+    wearAt = n; q('#finwearyear').innerHTML = yearText(year().worn.years[n - 1]);
     panel.querySelectorAll('[data-wy]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wy === n));
   }
 
   // When the set-up is paid back, and what the Trust gets each year up to then and after
   const span = y => y === null ? 'payback' : y < 10 ? `${y.toFixed(1)} years` : `${Math.round(y)} years`;
   function paidBack(r) {
-    const head = '<h3>Paying back the set-up</h3>', rough = [40, 50].map(fill => [fill, vision({fill, paid: yearPaid})]);
+    const head = '<h3>Paying back the set-up</h3>', rough = [40, 50].map(fill => [fill, year({fill, paid: yearPaid})]);
     if (r.payback === null) return head + `<p class="fin-note">Costs aren’t covered, so the ${gbp(r.open)} of set-up is never paid back and no profit reaches the Trust.</p>`;
     const last = Math.min(Math.ceil(r.payback) + 1, 10), rows = Array.from({length: last}, (_, i) => r.year(i + 1));
     return head + `<p class="fin-note">The set-up costs about ${gbp(r.open)}. A profit of ${gbp(r.left)} a year pays it back in about <b>${span(r.payback)}</b>. After that all the profit goes to the Trust, on top of its £${r.v.trust} a ticket and the memberships.</p>
@@ -231,7 +269,7 @@ export function initFinance() {
   }
 
   function drawYear() {
-    const r = vision({paid: yearPaid}), v = r.v, low = vision({fill: 40, paid: yearPaid}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
+    const r = year({paid: yearPaid}), v = r.v, low = year({fill: 40, paid: yearPaid}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
     q('#finyear').innerHTML = paidBack(r) + `<h3>A normal year</h3>` + table([
       ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ['Trust members’ ticket', pence(v.memberPrice)],
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], [`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)],
@@ -239,14 +277,14 @@ export function initFinance() {
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`;
     cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`);
     q('#fincosts').innerHTML = table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']]);
-    items([...SAUNAS, ...VISION_ITEMS], `About ${gbp(REUSED)} of this could be reused from the Pop-up.`);
+    items(r.items, `About ${gbp(reused(id => has('phase1', id)))} of this could be reused from the Pop-up. Anything switched off in Features isn’t counted.`);
     drawWear(r);
     // Cash pays each year's real repairs and replacements, not the even share set aside
     const open = r.open; let run = -open;
     const after = r.worn.years.slice(0, 5).map(y => [`After year ${y.year}`, gbp(run += r.left + r.bill - y.repairs - y.replace - r.year(y.year).profit)]);
     q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Each year pays for the repairs and replacements that fall in it. Once the set-up is paid back the profit goes to the Trust, so what stays here is the fund for later replacements.</p>` + table([['Set-up and saunas', gbp(-open)], ...after]);
     q('#finnotes').innerHTML = [
-      `${v.seats} guests at once in three barrel saunas, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
+      `${v.seats} guests at once in ${v.stoves === 1 ? 'one barrel sauna' : `${['no', '', 'two', 'three'][v.stoves] ?? v.stoves} barrel saunas`}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
       ...WEAR_NOTES,
       `The saunas are second hand, at about £8,000 each: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. The barrel is half the price of a new one, listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}. ${link('A US guide', 'https://restoresuite.com/blogs/blog/what-is-a-used-sauna-worth')} says used ones fetch 30% to 50% after 3 to 5 years. No UK price for a used 10-seater was found. New ones would be about £11,000 each.`,
@@ -261,7 +299,7 @@ export function initFinance() {
       `The willow wall is about £4,950 of hurdles, £450 of posts and 38 m³ of soil at ${link('£25 to £60 a tonne', 'https://topsoilfinder-co-uk.pages.dev/areas/bristol')}. Clean spare soil from a local building job could be much cheaper.`,
       `The mural is paint only, with a volunteer artist. A paid one, at ${link('£130 to £150 a m²', 'https://www.checkatrade.com/blog/cost-guides/mural-painting-cost/')}, would cost about £5,500.`,
       ...FIRE(r.logs, v.weeks * v.days, true),
-      `Hot tub water treatment and emptying the toilets are put at ${gbp(v.upkeep)} a year.`,
+      `Hot tub water treatment and emptying the toilets are put at ${gbp(r.upkeep)} a year.`,
       'Profit is what is left after all costs, including the money set aside for wear and tear. It pays back the set-up first, then all of it goes to the Trust. Grants or gifts towards the set-up would bring that forward. Tax on profit isn’t counted.',
       'Not included: rent, business rates, loan interest and grants.'
     ].map(t => `<li>${t}</li>`).join('');
@@ -311,8 +349,8 @@ export function initFinance() {
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.wy) showYear(+b.dataset.wy);
-    if (b.dataset.plan) { Object.assign(run, PLANS[b.dataset.plan][1]); draw(); save(); q(`[data-plan="${b.dataset.plan}"]`).focus(); }
-    if (b.id === 'finreset') { picks = {}; draw(); save(); q('#finitems select').focus(); }
+    if (b.dataset.plan) { const p = PLANS[b.dataset.plan][1]; Object.assign(run, p); setWay(p.way); draw(); save(); q(`[data-plan="${b.dataset.plan}"]`).focus(); }
+    if (b.id === 'finreset') { picks = {}; features.reset('phase1', POPUP_ITEMS.map(i => i[4])); draw(); save(); q('#finitems select').focus(); }
     if (b.id === 'fincopy') navigator.clipboard.writeText(asks).then(() => { $('fincopied').textContent = 'Copied. Paste it into an email.'; }, () => { $('fincopied').textContent = 'Couldn’t copy here.'; });
     if (b.id === 'finx') { toggle(false); btn.focus(); }
     // The map follows the panel, so the figures and the layout always match
@@ -320,11 +358,17 @@ export function initFinance() {
   });
   panel.addEventListener('input', e => {
     if (e.target.id === 'fin-paid') { yearPaid = +e.target.value; draw(); save(); return; }
-    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; if (run.days > 1) run.way = run.way.replace('day', ''); draw(); save(); }
+    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; if (run.days > 1 && mode === 'day') mode = 'week'; draw(); save(); }
   });
-  panel.addEventListener('change', e => { if (e.target.id === 'fin-way') { run.way = e.target.value; draw(); save(); return; } const k = e.target.dataset.pick; if (k) { set({...get(), setup: {...picks, [k]: e.target.value}}); draw(); save(); } });
+  panel.addEventListener('change', e => { if (e.target.id === 'fin-way') { setWay(e.target.value); draw(); save(); return; } const k = e.target.dataset.pick; if (k) { const v = e.target.value; if (v === 'skip') delete picks[k]; else { picks[k] = v; if (POPUP_ITEMS.some(i => i[4] === k)) picks = Object.fromEntries(POPUP_ITEMS.filter(i => picks[i[4]]).map(i => [i[4], picks[i[4]]])); } features.set('phase1', k, v !== 'skip'); draw(); save(); } });
   for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p === 'phase2') && p !== phase) { phase = p; draw(); } });
-  window.kivaFinance = {get, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
+  // Switched in the Features list, or something was added or deleted on the map
+  addEventListener('kiva-features', () => { if (!panel.hidden) draw(); save(); });
+  // The few figures the Features panel shows under its title
+  const summary = p => { if (p === 'phase2') { const r = year({paid: yearPaid}); return {setup: r.open, trust: r.trust, left: r.left, payback: r.payback}; }
+    if (p !== 'phase1') return null;
+    const {r, plan} = pop(), on = plan.rows.filter(i => i.state !== 'skip'); return {setup: on.reduce((t, i) => t + i.cost, 0), trust: r.trust, before: r.left + plan.spend, states: Object.fromEntries(plan.rows.map(i => [i.key, i.state]))}; };
+  window.kivaFinance = {get, summary, gbp, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
 }
