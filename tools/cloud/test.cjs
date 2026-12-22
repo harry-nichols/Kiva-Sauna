@@ -1,16 +1,19 @@
 // Tests saving with Firebase's own emulator and the real rules. Nothing here touches the live project.
 // Needs Java, playwright, and firebase-tools (14 for Java 21; newer ones need Java 25), firebase@13.5.1, three@0.187.0 and 3d-tiles-renderer@0.5.5 installed in one folder:
 //   NM=/tmp/kiva-test/node_modules node tools/cloud/test.cjs [folder for screenshots]
+// It has two parts, about a minute each. PART=1 is signing in and sharing, PART=2 is changes surviving a reload; run both at once to save time.
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), {spawn} = require('child_process');
 const NM = process.env.NM, repo = path.join(__dirname, '../..'), shots = process.argv[2];
-const P = 'demo-kiva', AUTH = 'http://127.0.0.1:9099', DATA = 'http://127.0.0.1:8085', MAIL = 'owner@example.com';
+const PART = +process.env.PART || 0, port = n => n + PART * 20; // PART=1 and PART=2 can run at the same time
+const P = 'demo-kiva', AUTH = `http://127.0.0.1:${port(9099)}`, DATA = `http://127.0.0.1:${port(8085)}`, MAIL = 'owner@example.com';
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'};
+let redesign = null; // stands in for an update to the site that changes the layouts
 let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : (JSON.stringify(got) || '').slice(0, 300)); if (!ok) bad++; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiva-cloud-'));
   fs.copyFileSync(path.join(__dirname, 'firestore.rules'), path.join(dir, 'firestore.rules'));
-  fs.writeFileSync(path.join(dir, 'firebase.json'), JSON.stringify({firestore: {rules: 'firestore.rules'}, emulators: {auth: {port: 9099}, firestore: {port: 8085}, ui: {enabled: false}, hub: {port: 4411}, logging: {port: 4511}}}));
+  fs.writeFileSync(path.join(dir, 'firebase.json'), JSON.stringify({firestore: {rules: 'firestore.rules'}, emulators: {auth: {port: port(9099)}, firestore: {port: port(8085), websocketPort: port(9150)}, ui: {enabled: false}, hub: {port: port(4411)}, logging: {port: port(4511)}}}));
   const emu = spawn(path.join(NM, '.bin/firebase'), ['emulators:start', '--project', P], {cwd: dir, detached: true}); let log = '';
   emu.stdout.on('data', d => log += d); emu.stderr.on('data', d => log += d);
   let browser, srv;
@@ -33,7 +36,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
       if (p === '/blank') return r.end('x');
       if (p === '/config.js') return r.end(`window.KIVA_CLOUD=${JSON.stringify({projectId: P, apiKey: 'x', emulator: {auth: AUTH, data: DATA}})}`);
-      fs.readFile(path.join(repo, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type': mime[path.extname(p)] || 'application/octet-stream'}); r.end(d); });
+      fs.readFile(path.join(repo, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); }
+        if (p === '/index.html' && redesign) d = redesign(d.toString()); r.writeHead(200, {'content-type': mime[path.extname(p)] || 'application/octet-stream'}); r.end(d); });
     });
     await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/`;
     browser = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
@@ -59,6 +63,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     }
     const DESK = {width: 1280, height: 800}, PHONE = {width: 390, height: 780};
 
+    let d;
+    if (PART !== 2) {
     const mac = await device(DESK), start = await mac.n();
     check('nothing saved yet: site layout shows', start > 20, start);
     await mac.add(); await wait(1600);
@@ -70,7 +76,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check('edits made before signing in are saved', (await savedDoc())?.layouts.phase1?.length === start + 1, await mac.text('cloudstate'));
     check('menu says saved', /All changes saved/.test(await mac.text('cloudstate')), await mac.text('cloudstate'));
     await mac.pg.evaluate(() => { const e = document.getElementById('fin-fill'); e.value = 75; e.dispatchEvent(new Event('input', {bubbles: true})); kivaLabels.set([...kivaLabels.get(), {text: 'Harry label', x: 1, y: 1, z: 1, h: 2}]); });
-    await wait(2200); let d = await savedDoc();
+    await wait(2200); d = await savedDoc();
     check('finance slider and label saved', d.finance.fill === 75 && d.labels.some(l => l.text === 'Harry label'), d);
 
     const guest = await device(PHONE);
@@ -90,7 +96,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check('visitor keeps own edit, nothing sent', await guest.n() === start + 3 && (await savedDoc()).layouts.phase1.length === start + 2 && !await guest.shown('newer'), await guest.n());
     await mac.add(); await wait(2000); await guest.open();
     check('visitor with edits is offered the newer one', await guest.shown('newer') && await guest.n() === start + 3);
-    await guest.click('newerGo'); check('and can take it', await guest.n() === start + 3 && await guest.pg.evaluate(() => !Object.keys(kivaLayout.get().layouts).length));
+    await guest.click('newerGo'); check('and can take it, with their own chair still there', await guest.n() === start + 4 && await guest.pg.evaluate(() => kivaLayout.get().layouts.phase1.length) === start + 4, await guest.n());
 
     // Phone is now behind; it edits before looking
     await phone.add(); await phone.add(); await wait(2200);
@@ -98,7 +104,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     if (shots) await phone.pg.screenshot({path: path.join(shots, 'choose-version-phone.png')});
     await phone.click('cloudkeep'); await wait(1500);
     check('keep this device: saved', (await savedDoc()).layouts.phase1.length === start + 4 && !await phone.shown('cloudbar'), (await savedDoc()).layouts.phase1.length);
-    await mac.add(); await wait(2200); check('laptop asks in turn', await mac.shown('cloudbar'));
+    await mac.pg.evaluate(() => document.querySelector('#lib button[data-k=chair]').click()); await wait(2200); check('laptop asks in turn', await mac.shown('cloudbar'));
     await mac.click('cloudtake'); await wait(800); check('use saved: taken, own copy kept', await mac.n() === start + 4 && await mac.shown('earlier'), await mac.n());
 
     await mac.c.setOffline(true); await mac.add(); await wait(2500);
@@ -115,10 +121,51 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     // A browser that already held edits from before this feature
     const list = (await savedDoc()).layouts.phase1.slice(0, 10), stampless = JSON.stringify({v: 2, phase: 'phase2', layouts: {phase2: list}, base: {phase2: 5}});
     const old = await device(DESK, {'sauna-site-layout-v5': stampless});
-    check('old edits still show', await old.n() === 10, await old.n());
-    await old.signIn(); check('old edits: asks before anything is replaced', await old.shown('cloudbar') && await old.n() === 10);
+    const vision = () => old.pg.evaluate(() => kivaLayout.get().layouts.phase2?.length);
+    check('old edits still show', await vision() === 10, await vision());
+    await old.signIn(); check('old edits: asks before anything is replaced', await old.shown('cloudbar') && await vision() === 10);
     await old.click('cloudkeep'); await wait(1500); d = await savedDoc();
     check('old edits join the saved version', d.layouts.phase2?.length === 10 && d.layouts.phase1.length === start + 5, Object.keys(d.layouts));
+    }
+    if (PART !== 1) {
+    // ---- What Harry and visitors change is still there after a reload, also when the site's own design is updated in between ----
+    const stays = async (who, dev, signedIn) => {
+      const state = () => dev.pg.evaluate(() => { const {layouts} = kivaLayout.get(), at = (p, k) => (layouts[p] || []).filter(o => o.kind === k).map(o => [o.x, o.z, o.r]); return {logs: at('phase1', 'log_stack'), hosts: at('phase1', 'person_host').length, tables: at('growth', 'table').length, vision: at('phase2', 'hottub_wood'), money: kivaFinance.get()}; });
+      const phase = p => dev.pg.evaluate(p => document.querySelector(`#phases [data-p=${p}]`).click(), p);
+      const move = (kind, x, z) => dev.pg.evaluate(([kind, x, z]) => { const o = kivaDebug.objects.find(o => o.userData.kind === kind); o.position.x = x; o.position.z = z; kivaDebug.persist(); }, [kind, x, z]);
+      await phase('phase1'); await move('log_stack', -4, 8.5);
+      await dev.pg.evaluate(() => { const o = kivaDebug.objects.find(o => o.userData.kind === 'person_host'); kivaDebug.select(o); document.getElementById('del').click(); });
+      await phase('growth'); await dev.pg.evaluate(() => { kivaDebug.select(kivaDebug.objects.find(o => o.userData.kind === 'table')); document.getElementById('dup').click(); });
+      await phase('phase2'); await move('hottub_wood', 20, 12);
+      await dev.pg.evaluate(() => { const v = {weekends: 5, sessions: 7, fill: 45, cost: 12.5, trust: 2, friends: .5, paid: 1.5}; for (const k in v) { const e = document.getElementById('fin-' + k); e.value = v[k]; e.dispatchEvent(new Event('input', {bubbles: true})); } kivaFeatures.set('phase1', 'bughotel', false); kivaFeatures.set('growth', 'mural', false); });
+      const before = await state();
+      check(who + ': the changes were made', before.logs[0]?.[0] === -4 && before.hosts === 0 && before.tables === 3 && before.vision[0]?.[0] === 20 && before.money.features?.phase1?.bughotel === false && before.money.people === 1.5, before);
+      await dev.open(); // straight away, before the save has had time to finish
+      check(who + ': reload at once keeps everything', JSON.stringify(await state()) === JSON.stringify(before), await state());
+      check(who + ': and asks nothing', !await dev.shown('cloudbar') && !await dev.shown('newer'), [await dev.shown('cloudbar'), await dev.shown('newer')]);
+      await wait(1500); await dev.open();
+      check(who + ': and again later', JSON.stringify(await state()) === JSON.stringify(before) && !await dev.shown('cloudbar') && !await dev.shown('newer'), await state());
+      if (signedIn) check('and says it is saved', /All changes saved/.test(await dev.text('cloudstate')), await dev.text('cloudstate'));
+      // The site's own Pop-up changes: the firewood and the plunge tub move, the bike rack goes, a bin arrives
+      redesign = t => { const n = t.replace(/^ phase1:\[.*$/m, l => l.replace(/\["log_stack",[^\]]*\]/, '["log_stack",1,1,0]').replace(/\["plunge",[^\]]*\]/, '["plunge",6,3,0.5]').replace(/\["bikerack",[^\]]*\],/, '').replace(/^ phase1:\[/, ' phase1:[["bin",5,-20,0],')); if (n === t) throw new Error('design not changed'); return n; };
+      await dev.open();
+      check(who + ': a new design leaves the changes alone', JSON.stringify(await state()) === JSON.stringify(before) && await dev.shown('newer'), await state());
+      if (shots) await dev.pg.screenshot({path: path.join(shots, `newer-layout-${signedIn ? 'phone' : 'desk'}.png`)});
+      await dev.click('newerGo'); await wait(200);
+      const now = await dev.pg.evaluate(() => { const l = kivaLayout.get().layouts.phase1 || [], n = k => l.filter(o => o.kind === k); return {bins: n('bin').length, racks: n('bikerack').length, tub: n('plunge')[0]?.x, twice: l.length - new Set(l.map(o => o.id)).size}; });
+      check(who + ': taking the new design keeps what was changed', JSON.stringify(await state()) === JSON.stringify(before), await state());
+      check(who + ': and brings in the rest', now.bins === 1 && now.racks === 0 && now.tub === 6 && now.twice === 0, now);
+      await dev.open(); check(who + ': and that stays too', JSON.stringify(await state()) === JSON.stringify(before) && !await dev.shown('newer') && !await dev.shown('cloudbar'), await state());
+      if (signedIn) { // saved, but the page is reloaded before it hears back, and changed again meanwhile
+        await dev.pg.route(/documents:commit/, async rt => { await rt.fetch(); await rt.abort(); }); await phase('phase2'); await move('hottub_wood', 21, 12); await wait(2200); await move('hottub_wood', 22, 12);
+        await dev.pg.unroute(/documents:commit/); await dev.open(); check('a save cut off by a reload asks nothing', !await dev.shown('cloudbar') && (await state()).vision[0][0] === 22, await state()); }
+      if (signedIn) { await wait(1500); d = await savedDoc(); check(who + ': all in the saved version', d.layouts.phase1.some(o => o.kind === 'log_stack' && o.x === -4) && d.layouts.phase1.some(o => o.kind === 'bin') && d.layouts.growth && d.layouts.phase2 && d.finance.people === 1.5, d); }
+      redesign = null;
+    };
+    await fetch(base + 'site/live', {method: 'DELETE', headers: {authorization: 'Bearer owner'}});
+    const [out, inn] = await Promise.all([device(DESK), device(PHONE)]); await inn.signIn();
+    await stays('signed out', out); await stays('signed in', inn, true);
+    }
   } catch (e) { console.error(e); bad++; }
   finally { await browser?.close(); srv?.close(); try { process.kill(-emu.pid, 'SIGINT'); } catch (e) {} }
   console.log(bad ? bad + ' failed' : 'all passed'); setTimeout(() => process.exit(bad ? 1 : 0), 3000);
