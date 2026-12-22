@@ -48,8 +48,8 @@ export function initPlan() {
     const n = s.to - s.from, at = m => ((m - s.from) / n * 100).toFixed(2) + '%', every = n > 12 ? 6 : 1, ticks = [];
     for (let m = Math.ceil(s.from / every) * every; m < s.to; m += every) ticks.push(m);
     q('#planbars').innerHTML = `<div class="plan-axis" aria-hidden="true">${ticks.map(m => `<span style="left:${at(m)}">${month(m)}${every > 1 ? ` ${String(YEAR + Math.floor(m / 12)).slice(2)}` : ''}</span>`).join('')}</div>
-      <div class="plan-rows">${ticks.map(m => `<i style="left:${at(m)}"></i>`).join('')}${s.marks.map(([m]) => `<u style="left:${at(m)}"></u>`).join('')}
-      ${r.projects.map(p => { const [a, b] = p.bar, left = (a - s.from) / n > .5; return `<button data-go="${p.id}" class="${p.off ? 'off' : p.desk ? 'desk' : ''}" title="${p.name}, ${span(p.bar)}"><em style="left:${at(a)};width:${((b - a) / n * 100).toFixed(2)}%"></em><span class="${left ? 'left' : ''}" style="${left ? `right:calc(100% - ${at(a)})` : `left:${at(b)}`}">${p.name}</span></button>`; }).join('')}</div>
+      <div class="plan-rows"><div class="plan-grid" aria-hidden="true">${ticks.map(m => `<i style="left:${at(m)}"></i>`).join('')}${s.marks.map(([m]) => `<u style="left:${at(m)}"></u>`).join('')}</div>
+      ${r.projects.map(p => { const [a, b] = p.bar; return `<button data-go="${p.id}" class="${p.off ? 'off' : p.desk ? 'desk' : ''}" title="${p.name}, ${span(p.bar)}"><span>${p.name}</span><b><em style="left:${at(a)};width:${((b - a) / n * 100).toFixed(2)}%"></em></b></button>`; }).join('')}</div>
       <p class="plan-note"><i class="plan-key"></i>${{phase1: 'The four April weekends the Pop-up is open.', growth: 'The October launch.', phase2: 'The Vision opens.'}[phase]}</p>`;
   }
 
@@ -70,7 +70,7 @@ export function initPlan() {
     const s = STEPS[phase], r = now = plan(phase, people, on), key = document.activeElement?.closest?.('#plan [data-step], #plan [data-go]');
     panel.querySelectorAll('[data-step]').forEach(b => { b.classList.toggle('on', b.dataset.step === phase); b.setAttribute('aria-pressed', b.dataset.step === phase); });
     $('planhours').textContent = (r.site + r.desk).toLocaleString('en-GB'); $('plandays').textContent = r.need; $('plancost').textContent = gbp(r.cost);
-    $('plandaysname').textContent = `work days of ${people}`;
+    $('plandaysname').textContent = `work days, ${people} people`;
     $('plantitle').textContent = s.title; $('planwhen').textContent = s.when; $('plantext').textContent = s.text;
     $('planpeople').value = people; $('planpeople').style.setProperty('--p', (people - 4) / 21); $('planpeopleout').textContent = people;
     $('planfit').innerHTML = r.fits ? `${r.site.toLocaleString('en-GB')} hours on site is ${saysDays(r.need)}. There is room for ${r.days}, at ${s.pace}. The fewest people that would do it is ${r.least} a day, with no bad weather.`

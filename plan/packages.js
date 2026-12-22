@@ -14,13 +14,13 @@ export const WHO = {young: 'Scouts and schools', all: 'Community volunteers', sk
 export const STEPS = {
   phase1: {name: 'Pop-up', from: 0, to: 4, days: 12, when: 'January to March 2027', title: 'From today’s site to the Pop-up',
     text: 'Three months to get ready, then four weekends open: 3, 10, 17 and 24 April. Everything stands on the ground, so nothing is dug and it can all be taken away.',
-    marks: [[3.07, 'Open'], [3.3], [3.53], [3.77]], pace: 'one work day each weekend'},
+    marks: [[3.07], [3.3], [3.53], [3.77]], pace: 'one work day each weekend'},
   growth: {name: 'Growth', from: 3, to: 10, days: 22, when: 'May to September 2027', title: 'From the Pop-up to Growth',
     text: 'The community builds over the summer, using what has been given, borrowed or bought second hand. The first proper parts of the site open in October 2027.',
-    marks: [[9, 'Launch']], pace: 'one work day each weekend'},
+    marks: [[9]], pace: 'one work day each weekend'},
   phase2: {name: 'Vision', from: 10, to: 34, days: 50, when: 'November 2027 to autumn 2029', title: 'From Growth to the Vision',
     text: 'Two to three years, one part at a time, as money and permissions arrive. Most of it needs planning permission and an ecologist’s agreement first.',
-    marks: [[33, 'Vision']], pace: 'one work day every other weekend'}
+    marks: [[33]], pace: 'one work day every other weekend'}
 };
 
 const job = (item, h, name, need = '', full) => ({item, h, name, need, full: full ?? h});
