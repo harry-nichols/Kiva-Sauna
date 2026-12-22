@@ -150,13 +150,18 @@ The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, men
 
 Buttons are grouped by what they are for, and a new one goes in the group it belongs to (each needs only an icon and a `span`, no position of its own):
 
-- `#menu`, behind the menu button: where the site is, signing in, saving, loading, adding labels, credits.
+- `#menu`, behind the menu button: where the site is, the authors, signing in, saving, loading, adding labels, credits.
 - `#plans`, beneath the phases: money and plans for the phase being shown (Finances). Give the button class `glass`.
 - `#quick`, top right: showing the site off (Tour, Photo view, Gallery), and the user guide. On phones `ui.js` moves this group into the menu.
 - `#build`, the left column: changing the layout (Add). On phones it stacks up from the bottom right corner. Its panels start at `--buildtop`.
 - `#dock`, the bar at the bottom: moving about, Layers, time, sound, Reset. Anything drawn over the site is a switch in `#layers`.
 
 Panels on the right leave `--foot` free at the bottom so they never cover the dock.
+
+## The authors
+
+**The authors**, in the menu, opens a short page on who is behind the project and why. It is all in `authors/`: the photo, names and words are the
+three constants at the top of `authors.js`. Raise its `?v=` in `index.html` after a change.
 
 ## Where the site is
 

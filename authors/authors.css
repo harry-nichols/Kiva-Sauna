@@ -1,0 +1,21 @@
+/* The authors page. Uses the colours and dialog style from ui.css. */
+#authors{width:min(920px,calc(100vw - 28px));padding:0;overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 28px)}
+#authorsx{position:absolute;z-index:1;top:14px;right:14px;width:40px;height:40px;padding:0}
+#authorspic img{display:block;width:100%;height:auto}
+#authorswords{padding:32px 30px 30px}
+#authorswords h2{padding-right:40px;font-size:32px}
+#authorswords p{margin-top:14px;font-size:15.5px;line-height:1.55;color:var(--ink)}
+#authorswords #authorsnames{font-weight:600}
+@media(min-width:721px){
+ #authors[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+ /* On short screens the photo fills the height and stays put while the words scroll. Both faces are near its middle, so neither is cropped */
+ #authorspic{position:sticky;top:0;align-self:start}
+ #authorspic img{max-height:calc(100dvh - 28px);object-fit:cover}
+ #authors #authorswords{padding-top:64px}
+}
+@media(max-width:720px){
+ #authorsx{width:48px;height:48px}
+ #authors #authorsx{background:var(--solid);box-shadow:var(--shadow)}
+ #authorswords{padding:24px 20px 24px}
+ #authorswords h2{font-size:28px}
+}
