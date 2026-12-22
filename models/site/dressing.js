@@ -3,6 +3,7 @@
 // Each model is loaded once and drawn as one InstancedMesh per part, so a few hundred plants stay light on a phone.
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {LIGHT} from '../realism/detail.js?v=1';
 
 const BASE = new URL('./', import.meta.url);
 
@@ -20,7 +21,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   const layout = await fetch(new URL('layout.json?v=12', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
-  const light = matchMedia('(pointer: coarse)').matches;
+  const light = LIGHT;
   let skip = 0;
   for (const [m, x, z, r, s, fill] of layout.items) {
     if (PLANTS.has(m)) continue;

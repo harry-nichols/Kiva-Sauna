@@ -1,13 +1,20 @@
 // Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
 // green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
-import {DAY, unlit} from './daylight.js?v=26';
+import {DAY, unlit} from './daylight.js?v=27';
+import {LIGHT, WEAK} from './detail.js?v=1';
 
-const url = f => new URL(f + '?v=28', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
-// Phones get half-size ground textures, fewer texture reads and less undergrowth
-export const LIGHT = matchMedia('(pointer: coarse)').matches;
+const url = f => new URL(f + '?v=29', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+// Phones and slower computers (LIGHT, in detail.js) get half-size ground textures, fewer texture reads and less undergrowth
+export {LIGHT};
 const loader = new THREE.TextureLoader();
+const SMALL = new Set(['trees.webp', 'plants.webp', 'thicket.webp']);   // half-size copies (tools/realism/make-small.py) for WEAK devices
+const kept = {};   // each picture is loaded and held in memory once, however many things use it
 const tex = (f, srgb = true) => {
+  if (WEAK && SMALL.has(f)) f = f.replace('.webp', '-s.webp');
+  return kept[f] ??= fresh(f, srgb);
+};
+const fresh = (f, srgb) => {
   const t = loader.load(url(f));
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = 8;
@@ -46,7 +53,7 @@ async function layers(file, srgb, size) {
 }
 
 export async function groundMaterial(t) {
-  const [col, nrm] = await Promise.all([layers('ground-col.webp', true, LIGHT ? 512 : 1024), layers('ground-nrm.webp', false, LIGHT ? 256 : 512)]);
+  const [col, nrm] = await Promise.all([layers(LIGHT ? 'ground-col-s.webp' : 'ground-col.webp', true, LIGHT ? 512 : 1024), layers(LIGHT ? 'ground-nrm-s.webp' : 'ground-nrm.webp', false, LIGHT ? 256 : 512)]);
   const a = tex('ground-a.png', false), b = tex('ground-b.png', false); a.anisotropy = b.anisotropy = 4;
   const m = new THREE.MeshStandardMaterial({roughness: 1, metalness: 0});
   if (!LIGHT) m.defines = {...m.defines, RICH: 1};
@@ -399,18 +406,4 @@ export function wildClump(kind) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
   wildMat ??= leafy(unlit(new THREE.MeshBasicMaterial({map: tex('plants.webp'), alphaTest: .3, side: THREE.DoubleSide, vertexColors: true})), 1.25);
   const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, wildMat)); return grp;
-}
-
-/* ---- Keeps movement smooth: lowers the render resolution a step on a device that can't hold about 24 frames a second ----
-   Displays and embedded views capped at 30 frames a second are not slow, and loading stutters don't count. */
-export function keepSmooth(renderer) {
-  const start = performance.now(); let last = start, slow = 0, n = 0;
-  return () => {
-    const now = performance.now(), dt = now - last; last = now;
-    if (now - start < 15000 || dt > 250) return;
-    n++; if (dt > 42) slow++;
-    if (n < 90) return;
-    if (slow > 60 && renderer.getPixelRatio() > .8) renderer.setPixelRatio(Math.max(.75, renderer.getPixelRatio() - .25));
-    n = slow = 0;
-  };
 }

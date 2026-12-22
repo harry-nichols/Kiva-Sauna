@@ -3,8 +3,9 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather, standingPlant} from '../realism/realism.js?v=35';
-import {lamp} from '../realism/daylight.js?v=26';
+import {WEAK} from '../realism/detail.js?v=1';
+import {weather, standingPlant} from '../realism/realism.js?v=36';
+import {lamp} from '../realism/daylight.js?v=27';
 import {POPUP_MODELS as KIT} from './manifest.js?v=39';
 import {PEOPLE} from './people.js?v=34';
 export const POPUP_MODELS = [...KIT, ...PEOPLE];
@@ -19,12 +20,15 @@ const UV_SPAN = 4, SKINS = {
   skin_bark: {tex: 'oak', tile: .6, bump: 2.5}, skin_endgrain: {tex: 'oak', tile: .6, bump: .4},
   skin_linen: {tex: 'weave', tile: .1, bump: .5}, skin_canvas: {tex: 'weave', tile: .08, bump: .5}, skin_cloth: {tex: 'weave', tile: .04, bump: .35}, skin_jute: {tex: 'weave', tile: .3, bump: 1}, skin_jute2: {tex: 'weave', tile: .3, bump: 1},
 };
-const maps = {};
+const maps = {}, sheets = {};
 function skin(m, THREE) {
   if (m.vertexColors && !m.userData.skinned) { m.userData.skinned = true; m.color.multiplyScalar(1.3); }   // baked shading is stored / 1.3
   const k = SKINS[m.name.split('.')[0]]; if (!k || m.map) return;
   const get = (f, srgb) => maps[f + k.tile] ??= (() => {
-    const t = new THREE.TextureLoader().load(new URL(`tex/${f}.webp${V}`, BASE).href);
+    // One picture in memory for every tile size it is used at
+    const first = sheets[f] ??= new THREE.TextureLoader().load(new URL(`tex/${f}.webp${V}`, BASE).href, p => p.userData.also.forEach(t => { t.needsUpdate = true; }));
+    const t = first.clone(); if (!first.image) t.version = 0;   // nothing to send to the graphics card yet
+    (first.userData.also ??= []).push(t);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(UV_SPAN / k.tile); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t; })();
   m.map = get(k.tex + '-col', true); m.normalMap = get(k.tex + '-nrm', false); m.normalScale.setScalar(k.bump); m.needsUpdate = true;
@@ -64,7 +68,7 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     }};
     // Each file is fetched the first time a copy of it is placed, so a phase only downloads what stands in it
     const asked = files.map(() => false);
-    const load = f => { if (asked[f]) return; asked[f] = true; const file = files[f]; loader.load(new URL(file + V, BASE).href, gltf => {
+    const load = f => { if (asked[f]) return; asked[f] = true; const file = WEAK && /^person_(sit_)?[a-h]\.glb$/.test(files[f]) ? files[f].replace('.glb', '_lite.glb') : files[f]; loader.load(new URL(file + V, BASE).href, gltf => {
       const t = tmpl[f] = gltf.scene;   // materials named glow_in... are lamps indoors, half lit by day
       t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name.startsWith('glow')) { if (!o.material.userData.lamp) lamp(o.material, o.material.name.startsWith('glow_in') ? .45 : .06); } else weather(o.material); } });
       if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; t.add(p); }

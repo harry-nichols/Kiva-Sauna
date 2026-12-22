@@ -1,3 +1,5 @@
+import {drawn} from './models/realism/detail.js?v=1';
+
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
 //
 // Two sorts of label:
@@ -113,9 +115,12 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
     controls = [...document.querySelectorAll(CONTROLS)].filter(n => !n.checkVisibility || n.checkVisibility({opacityProperty: true, visibilityProperty: true}))
       .map(n => n.getBoundingClientRect()).filter(c => c.width && c.height);
   }
+  let nudged = false, placedAt = -1e9, frame = -1;
   function place(now = 0) {
     requestAnimationFrame(place);
-    if (!show) return;
+    // Nothing to move unless the picture or the pointer did
+    if (!show || (frame === drawn.count && !nudged && now - placedAt < 250)) return;
+    frame = drawn.count; nudged = false; placedAt = now;
     const w = innerWidth, h = innerHeight, small = phone.matches, top = small ? 146 : 96, foot = small ? 84 : 12;
     const taken = [];
     lookAtControls(now); hover();
@@ -184,6 +189,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   }
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
+    nudged = true;
     const over = e.target instanceof Element && e.target.closest('#view, #labels');
     mouse = over && !e.buttons ? {x: e.clientX, y: e.clientY} : null; tapped = null; // not while turning the view or over the controls
   });
