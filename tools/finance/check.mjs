@@ -32,7 +32,7 @@ assert.deepEqual([...Object.keys(split), ...LASTING].sort(), buys.map(k => k[0])
 for (const [item, cost] of Object.entries(split)) near(cost, buys.find(k => k[0] === item)[1]);
 const w = wear(); near(v.bill, w.wear + w.repairs);
 near(w.groups.reduce((t, g) => t + g.wear + g.repairs, 0), v.bill);
-near(w.parts.find(k => k.name === 'sauna barrels').wear, 28500 / 12);
+near(w.parts.find(k => k.name === 'sauna barrels').wear, 19500 / 8);
 assert.equal(v.session.runs, 48 * 4 * 5); near(v.session.guests, 18); near(v.session.left * 960, v.left); near(v.session.costs.find(c => c[0] === 'Depreciation')[1] * 960, w.wear);
 console.log('a session', v.session);
 let pot = 0, all = 0; const span = 4200;   // years after which every life has come round a whole number of times

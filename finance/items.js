@@ -2,7 +2,7 @@
 // tools/finance/check.mjs fails when an object is added to or taken out of a layout without a look at this list.
 // Each row: name, cost in pounds, how we get it, whether the cost starts from a listed price (false means a guess),
 // and, in the Vision, whether the Pop-up already has one. Volunteers do the building, so "Made" is materials only.
-const BUY = 'Bought', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice';
+const BUY = 'Bought', USED = 'Bought second hand', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice';
 
 export const POPUP_ITEMS = [
   ['Two outdoor showers with gas water heaters, and hoses', 840, MAKE, true],
@@ -25,7 +25,7 @@ export const POPUP_ITEMS = [
   ['First aid and fire safety kit', 150, BUY, false]
 ];
 
-export const SAUNAS = [['Three 10-seat barrel saunas, with stoves', 33000, BUY, true]];
+export const SAUNAS = [['Three second-hand 10-seat barrel saunas, with new stoves', 24000, USED, false]];
 export const VISION_ITEMS = [
   ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000, MAKE, false],
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false],

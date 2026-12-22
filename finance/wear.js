@@ -4,8 +4,8 @@
 // saunas, stoves, hot tub and willow start from published figures (see "What is assumed" in the panel); the rest, and all
 // the repair shares, are guesses. tools/finance/check.mjs fails when an item in the Vision has no entry.
 export const WEAR = [
-  ['Sauna stoves', 'Three 10-seat barrel saunas, with stoves', [['sauna stoves', 4500, 5, .1]]],
-  ['Sauna barrels', 'Three 10-seat barrel saunas, with stoves', [['sauna barrels', 28500, 12, .025]]],
+  ['Sauna stoves', 'Three second-hand 10-seat barrel saunas, with new stoves', [['sauna stoves', 4500, 5, .1]]],
+  ['Sauna barrels', 'Three second-hand 10-seat barrel saunas, with new stoves', [['sauna barrels', 19500, 8, .05]]],
   ['Hot tub and plunge tubs', 'Wood-fired hot tub for 5', [['hot tub', 4500, 10, .05]]],
   ['Hot tub and plunge tubs', 'Three metal plunge tubs with steps', [['plunge tubs', 2100, 8, .03]]],
   ['Willow wall', 'Double willow wall, 54 m, with soil', [['willow panels', 5550, 6, .02], ['posts', 500, 12, 0], ['soil', 2700, 0, .02]]],

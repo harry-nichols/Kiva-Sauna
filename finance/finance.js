@@ -1,6 +1,6 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=12';
-import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=3';
+import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=13';
+import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=4';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -28,8 +28,8 @@ const TEAM = `The paid person earns the ${WAGE} of £${RATE.toFixed(2)} an hour,
 
 const WEAR_NOTES = [
   `Depreciation spreads the cost of each thing evenly over the years it lasts, in today’s prices. Repairs start small and build up as things age. The lives start from published figures where there are some, but the repair costs are guesses.`,
-  `Barrel saunas last ${link('10 to 20 years', 'https://sweatdecks.com/blogs/sauna-blog/how-long-does-sauna-last')}, so 12 is used for a busy public site. The barrels need oiling ${link('once or twice a year', 'https://www.oceanic-saunas.co.uk/knowledge-hub/sauna-living-advice/how-long-do-timber-saunas-last-in-british-weather')}.`,
-  `Sauna stoves are listed at ${link('15 to 25 years', 'https://teloswellness.co.uk/blogs/journal/sauna-heater-guide')}, which we take to mean home use. These burn about 1,300 hours a year, perhaps four times as much, so 5 years is assumed. Three stoves and flues are put at £4,500 of the £33,000. Stones need changing ${link('at least once a year', 'https://huum.eu/education/how-frequently-should-sauna-rocks-be-replaced')}.`,
+  `Barrel saunas last ${link('10 to 20 years', 'https://sweatdecks.com/blogs/sauna-blog/how-long-does-sauna-last')}, so about 12 new on a busy public site. Second-hand ones are taken to be about 4 years old, leaving 8, and to need twice the repairs. The barrels need oiling ${link('once or twice a year', 'https://www.oceanic-saunas.co.uk/knowledge-hub/sauna-living-advice/how-long-do-timber-saunas-last-in-british-weather')}.`,
+  `Sauna stoves are listed at ${link('15 to 25 years', 'https://teloswellness.co.uk/blogs/journal/sauna-heater-guide')}, which we take to mean home use. These burn about 1,300 hours a year, perhaps four times as much, so 5 years is assumed. Three new stoves and flues are put at £4,500 of the £24,000. Stones need changing ${link('at least once a year', 'https://huum.eu/education/how-frequently-should-sauna-rocks-be-replaced')}.`,
   `A wood-fired hot tub lasts ${link('10 to 20 years', 'https://baltresto.com/blog/how-long-does-a-wood-fired-hot-tub-last-maintenance-care-guide')} and willow hurdles ${link('5 to 7', 'https://wovenwood.co.uk/collections/willow-fencing')}. We use 10 and 6.`,
   'Volunteers do the repairs and general rebuilding, so those count materials only. The shed’s own roof, walls and veranda aren’t included, because who looks after them isn’t settled.',
   'An earlier version had £14,000 for insurance, marketing, utilities and repairs together. Repairs are now counted separately, so £11,000 is left for the rest. That split is a guess.'
@@ -166,7 +166,7 @@ export function initFinance() {
       `${v.seats} guests at once in three barrel saunas, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
       ...WEAR_NOTES,
-      `A barrel sauna for 8 to 10 is listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}, so £11,000 each allows for the stove, flue, base and delivery.`,
+      `The saunas are second hand, at about £8,000 each: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. The barrel is half the price of a new one, listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}. ${link('A US guide', 'https://restoresuite.com/blogs/blog/what-is-a-used-sauna-worth')} says used ones fetch 30% to 50% after 3 to 5 years. No UK price for a used 10-seater was found. New ones would be about £11,000 each.`,
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
       `${CREW} people on every shift, plus ${v.organising} hours a week of organising. Volunteers cover what the paid person doesn’t, and build the site on top. Their travel and food aren’t counted.`,
       TEAM,
