@@ -66,6 +66,7 @@ const LIGHT = [   // up to this hour: what the light is like. The sky follows a 
 const PLACE = {
   current: 'an old yard and shed on a nature reserve as it is today, before any project starts. There is no sauna here yet, so do not add one',
   phase1: 'a small pop-up sauna that has been set up for a few weekends in an old yard on a nature reserve',
+  growth: 'a small community sauna run by volunteers and one member of staff, with home-made and second-hand things, in an old yard on a nature reserve',
   phase2: 'a small, permanent community sauna and food yard in an old yard on a nature reserve',
 };
 
@@ -199,7 +200,7 @@ export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, fo
       const copied = png ? copyPicture(true) : copyPrompt(); jpg = await shot.jpg;
       if (url) URL.revokeObjectURL(url);
       const d = new Date(), two = n => String(n).padStart(2, '0');
-      url = URL.createObjectURL(jpg); name = `kiva-${{current: 'today', phase1: 'pop-up', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
+      url = URL.createObjectURL(jpg); name = `kiva-${{current: 'today', phase1: 'pop-up', growth: 'growth', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
       $('photoimg').src = url; $('photogo').textContent = canShare ? 'Send to Gemini' : 'Open Gemini'; $('photocopyimg').hidden = !png;
       if (canShare) {
         say(await copied ? 'Your picture is ready and the prompt is copied.' : 'Your picture is ready.');

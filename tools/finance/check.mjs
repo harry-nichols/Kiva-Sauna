@@ -1,9 +1,9 @@
 // Checks the sums behind the Finances panel: node tools/finance/check.mjs
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {popup, setupPlan, FULL_SETUP, vision, START, WAYS, FIVE, discount, wage, staff} from '../../finance/model.js';
-import {WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js?v=13';
+import {popup, setupPlan, FULL_SETUP, vision, growth, START, WAYS, FIVE, discount, wage, payroll, staff} from '../../finance/model.js';
+import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=14';
 import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -11,7 +11,7 @@ const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b
 const p = popup(START);
 assert.equal(p.guests, 432); near(p.trust, 1296); near(p.friends, 432); near(p.income, 4752); assert.equal(FIVE, 440);
 near(p.costs[0][1], 4 * 990 * .85); near(p.cash.at(-1), p.left); near(discount(1), 0); near(discount(6), .2);
-near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.paid, 20); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(staff(5, 4, 16, 99).paid, 37.5); near(p.takings, p.trust + p.friends + p.income);
+near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.paid, 18.75); near(p.team.gap, 1.25); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(payroll(2), 2 * wage(37.5)); near(payroll(1.5), wage(37.5) + wage(18.75)); near(staff(5, 4, 16, 2).paid, 75); near(staff(5, 4, 16, 2).gap, 0); near(staff(5, 4, 16, 2).rest, 11); near(staff(5, 4, 16, 1).gap, 32.5); near(staff(5, 4, 16, 9).paid, 86); near(p.takings, p.trust + p.friends + p.income);
 for (let w = 1; w <= 6; w++) for (const [days, sessions, way] of [[2, 6, 'both'], [2, 8, 'both'], [1, 3, 'bothday'], [2, 6, 'staffed'], [1, 2, 'tenday'], [2, 6, 'ten'], [1, 3, 'operator']]) for (const fill of [20, 60, 100]) {
   const i = {...START, weekends: w, days, sessions, way, fill}, r = popup(i);
   near(popup({...i, cost: r.need}).left, 0, 1e-6);   // the break-even share really does break even
@@ -24,8 +24,8 @@ near(v.trust + v.friends + v.income - v.fromMembers, v.sales);   // every pound 
 near(v.open, sum(VISION_ITEMS) + sum(SAUNAS)); near(v.year(1).trust, v.trust); near(v.year(1).owed, v.open - v.left); near(v.year(9).trust, v.trust + v.left); assert.equal(v.year(9).owed, 0);
 { let given = 0; for (let y = 1; y <= 9; y++) given += v.year(y).profit; near(given + v.open, v.left * 9); }
 assert.equal(vision({fill: 10}).payback, null); assert.equal(vision({fill: 10}).year(5).profit, 0);
-console.log('payback', v.payback.toFixed(2), 'years; Trust', [1, 2, 3].map(y => Math.round(v.year(y).trust)).join(', '), '; at 40 and 50%', [40, 50].map(fill => vision({fill})).map(x => `${x.payback.toFixed(1)} then ${Math.round(x.trustAfter)}`).join(', '));
-const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}  paid ${r.team.paid} (£${Math.round(r.team.cost * r.weeks)}) volunteers ${r.team.volunteer ?? 0} running  wood ${Math.round(r.logs.kg)} kg £${Math.round(r.logs.cost)}`);
+console.log('payback', v.payback.toFixed(2), 'years; Trust', [1, 2, 3].map(y => Math.round(v.year(y).trust)).join(', '), '; at 40 and 50%', [40, 50].map(fill => vision({fill})).map(x => `${x.payback?.toFixed(1) ?? "never"} then ${Math.round(x.trustAfter)}`).join(', '));
+const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}  paid ${r.team.paid} (£${Math.round(r.team.cost * r.weeks)}) unpaid running hours ${r.team.gap}  wood ${Math.round(r.logs.kg)} kg £${Math.round(r.logs.cost)}`);
 for (const w of [1, 2, 4, 6]) show(`${w} weekends`, popup({...START, weekends: w}));
 show('6 wk, 8, 100%', popup({...START, weekends: 6, sessions: 8, fill: 100})); console.log('need', p.need.toFixed(2));
 for (const fill of [40, 50, 60]) show(`Vision ${fill}%`, vision({fill}));
@@ -36,6 +36,15 @@ const buys = [...SAUNAS, ...VISION_ITEMS], split = {};
 for (const [, item, list] of WEAR) split[item] = (split[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
 assert.deepEqual([...Object.keys(split), ...LASTING].sort(), buys.map(k => k[5]).sort(), 'finance/wear.js no longer matches finance/items.js');
 for (const [item, cost] of Object.entries(split)) near(cost, buys.find(k => k[5] === item)[1]);
+// Growth: one normal year, the same wear cover, and what it keeps for the Vision is in Growth and never worth more than it cost
+const g = growth(), gRows = [...GROWTH_SAUNAS, ...GROWTH_ITEMS], gWear = {};
+near(g.guests, 40 * 4 * 5 * 10 * .6); near(g.trust, g.guests * 3); near(g.friends, g.guests); near(g.trust + g.friends + g.income, g.sales); near(g.open, sum(gRows)); near(g.upkeep, 0); assert.ok(g.sales < 90000);
+for (const [, item, list] of GROWTH_WEAR) gWear[item] = (gWear[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
+assert.deepEqual([...Object.keys(gWear), ...LASTING].sort(), gRows.map(k => k[5]).sort(), 'GROWTH_WEAR no longer matches GROWTH_ITEMS');
+for (const [id, cost] of Object.entries({...gWear})) near(cost, gRows.find(k => k[5] === id)[1]);
+for (const [id, n] of Object.entries(GROWTH_KEPT)) assert.ok(gRows.find(k => k[5] === id)?.[1] >= n, `Growth keeps too much of ${id}`);
+for (const fill of [40, 50, 60]) show(`Growth ${fill}%`, growth({fill}));
+console.log('Growth set-up', g.open, ' from the Pop-up', reused(id => POPUP_BASIC.some(i => i[4] === id), GROWTH_ITEMS), ' kept for the Vision', kept(() => true), ' payback', g.payback?.toFixed(1), g.costs);
 const w = wear(); near(v.bill, w.wear + w.repairs);
 near(w.groups.reduce((t, g) => t + g.wear + g.repairs, 0), v.bill);
 near(w.parts.find(k => k.name === 'sauna barrels').wear, 19500 / 8);
@@ -59,7 +68,7 @@ for (const [phase, items] of Object.entries(features.PLACED)) {
 }
 for (const [id, rows] of Object.entries(extras)) assert.deepEqual(tally(rows.map(o => o[0])), features.PLACED.phase1[id], `the extra ${id} no longer matches PLACED`);
 // Every item has a name and a category in the Features panel, and every version of a shared file is asked for by the same address, or there would be two copies
-for (const [phase, rows] of [['phase1', POPUP_ITEMS.map(i => i[4])], ['phase2', buys.map(i => i[5]).filter(k => k !== 'contingency')]]) for (const id of rows) assert.ok(features.GROUPS.some(g => id in g[1]), `${phase} ${id} is in no category in features/features.js`);
+for (const [phase, rows] of [['phase1', POPUP_ITEMS.map(i => i[4])], ['growth', gRows.map(i => i[5]).filter(k => k !== 'contingency')], ['phase2', buys.map(i => i[5]).filter(k => k !== 'contingency')]]) for (const id of rows) assert.ok(features.GROUPS.some(g => id in g[1]), `${phase} ${id} is in no category in features/features.js`);
 for (const file of ['features/features.js', 'finance/items.js']) { const seen = new Set(['index.html', 'features/panel.js', 'features/features.js', 'finance/finance.js', 'finance/model.js'].flatMap(f => [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(new RegExp(file.split('/')[1].replace('.', '\\.') + '\\?v=(\\d+)', 'g'))].map(m => m[1]))); assert.equal(seen.size, 1, `${file} is asked for as versions ${[...seen]}`); }
 for (const [name, cost, , , again] of VISION_ITEMS) assert.ok(cost > 0 && Object.values(again || {}).reduce((t, v) => t + v, 0) <= cost, name);
 near(p.cash[0], -FULL_SETUP); near(FULL_SETUP, sum(POPUP_BASIC) * 1.1);
@@ -81,7 +90,7 @@ near(setupPlan(FULL_SETUP).spend, FULL_SETUP); assert.equal(setupPlan(sum(musts)
 { const s = setupPlan(0, {insurance: 'buy', bikes: 'skip', woodchip: 'fund'}); near(s.spend, 440); near(s.left, -440); near(s.give + s.fund, sum(POPUP_BASIC) - 400 - POPUP_ITEMS.find(i => i[4] === 'bikes')[1]); }
 { const s = popup({...START, way: 'staffed'}, 0); assert.equal(s.team.paid, 0); near(s.costs.find(c => c[0] === 'Supplier’s host')[1], 4 * 20 * 15); near(s.left - p.budget, p.team.cost * 4 - 1200); console.log('both days, staffed hire', Math.round(s.left)); }
 const mornings = way => popup({...START, days: 1, sessions: 3, way}, 0);
-{ const m = mornings('both'); near(m.guests, 108); near(m.team.paid, 6.25); near(m.costs[0][1], 4 * 990 * .85); near(mornings('bothday').costs[0][1], 4 * 990 * .85 * .56); near(mornings('operator').costs[0][1], 108 * 9.5); assert.equal(mornings('operator').team.paid, 0); }
+{ const m = mornings('both'); near(m.guests, 108); near(m.team.paid, 6.25); near(m.team.gap, 0); near(m.costs[0][1], 4 * 990 * .85); near(mornings('bothday').costs[0][1], 4 * 990 * .85 * .56); near(mornings('operator').costs[0][1], 108 * 9.5); assert.equal(mornings('operator').team.paid, 0); }
 console.log('budget', Math.round(p.budget), ' one morning', Object.keys(WAYS).map(w => `${w} ${Math.round(mornings(w).left)}`).join(', '), ' one day', Object.keys(WAYS).map(w => `${w} ${Math.round(popup({...START, days: 1, way: w}, 0).left)}`).join(', '));
 near(v.setup, sum(VISION_ITEMS));
 console.log('Pop-up set-up', FULL_SETUP, ' Vision set-up', sum(VISION_ITEMS) + sum(SAUNAS), ' reused', REUSED); 

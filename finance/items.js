@@ -82,17 +82,60 @@ export const VISION_ITEMS = [
   ['Woodchip, 85 m² laid 75 mm deep', 200, BUY, false, 0, 'woodchip'],
   ['Check-in desk', 100, MAKE, false, {desk: 20}, 'desk']
 ];
+
+// ---- Growth: what a summer of volunteer days adds by October 2027 ----
+// Rows as in VISION_ITEMS, with the same keys. The fifth entry is what is already there from the Pop-up, at what the Pop-up paid.
+export const GROWTH_SAUNAS = [['One second-hand 10-seat barrel sauna, with a new stove', 8000, 'Bought second hand', false, 0, 'saunas']];
+export const GROWTH_ITEMS = [
+  ['Newt and bat surveys, and planning advice', 2500, PRO, false, 0, 'advice'],
+  ['One tea and coffee stall from reclaimed timber, with a turf roof', 3000, MAKE, true, 0, 'stalls'],
+  ['Woven willow panels on weighted feet, 12.6 m', 800, MAKE, true, 0, 'willow'],
+  ['Discovery wall, with a nest box camera and screen', 750, MAKE, false, 0, 'discovery'],
+  ['Paint for the 39 m² wildlife mural', 700, MAKE, false, 0, 'mural'],
+  ['Volunteers’ tool store and workbench from reclaimed timber', 600, COMMUNITY, false, 0, 'toolstore'],
+  ['Two second-hand metal plunge tubs, with home-made steps', 500, USED, false, 0, 'plunge'],
+  ['Wildlife viewing screen and five nature trail posts', 350, COMMUNITY, false, 0, 'viewing'],
+  ['Ten warm hooded lamps with motion sensors', 290, BUY, false, {lamps: 200}, 'lamps'],
+  ['Wildflower stall and its first plants', 150, COMMUNITY, false, 0, 'plantstall'],
+  ['Pallet sofa with cushions, two armchairs, two garden chairs, a rug and two low tables', 150, USED, false, {chairs: 20, lowtable: 10}, 'softs'],
+  ['Two canvas changing areas on batten frames', 130, MAKE, true, {changing: 130}, 'changing'],
+  ['Woodchip, 175 m² laid 75 mm deep, about five loads', 125, FREEBIE, false, 0, 'woodchip'],
+  ['Wildflowers and sedges grown in pots, seed, and two planters', 120, COMMUNITY, false, 0, 'planting'],
+  ['Two picnic tables from reclaimed timber', 120, MAKE, false, 0, 'picnic'],
+  ['Painted sign, menu board and bin', 120, MAKE, false, {signs: 20}, 'signs'],
+  ['Two cold bucket showers with pull cords', 110, MAKE, false, {showers: 60, shower2: 50}, 'showers'],
+  ['20 m of festoon lights along the veranda', 100, BUY, true, {festoon: 100}, 'festoon'],
+  ['Boot bench and welcome board', 60, MAKE, false, 0, 'welcome'],
+  ['Shelves made from old crates, for books and games', 40, MAKE, false, 0, 'lockers'],
+  ['Reserve map and sightings board from reclaimed boards', 40, COMMUNITY, false, {map: 40}, 'map'],
+  ['Second-hand fire bowl, and a tarpaulin for the log stack', 40, USED, false, {fire: 40}, 'fire'],
+  ['Five log seats, each from a different nature reserve', 30, GIVEN, false, {logs: 30}, 'logs'],
+  ['Two benches from scrap timber', 30, MAKE, false, {benches: 30}, 'benches'],
+  ['Two dead hedges, hedgehog home and bird box', 25, COMMUNITY, false, {wildlife: 25}, 'wildlife'],
+  ['Check-in desk from scrap timber', 20, MAKE, false, {desk: 20}, 'desk'],
+  ['Bike rack for six from pallets', 20, MAKE, false, {bikes: 20}, 'bikes'],
+  ['Bug hotel with painted tiles', 15, COMMUNITY, false, {bughotel: 15}, 'bughotel']
+];
+// What each thing in Growth saves the Vision, in pounds, by its key in GROWTH_ITEMS. Things the Vision replaces with something else save nothing.
+export const GROWTH_KEPT = {saunas: 8000, advice: 2500, stalls: 3000, willow: 650, discovery: 750, mural: 700, toolstore: 600, plunge: 500, viewing: 350, lamps: 290, plantstall: 150,
+  softs: 100, planting: 120, signs: 100, festoon: 100, welcome: 60, map: 40, fire: 40, logs: 30, wildlife: 15, bughotel: 15, desk: 20};
+export const kept = has => Object.entries(GROWTH_KEPT).reduce((t, [key, v]) => t + (has(key) ? v : 0), 0);
+
 export const sum = list => list.reduce((t, [, v]) => t + v, 0);
-VISION_ITEMS.push(['Contingency, 10%', Math.round(sum(VISION_ITEMS) * .1 / 50) * 50, '', false, 0, 'contingency']);
-VISION_ITEMS.sort((a, b) => (a[2] ? 0 : 1) - (b[2] ? 0 : 1) || b[1] - a[1]);
-// What the Pop-up's kit saves the Vision, counting only what the Pop-up has
-export const reused = has => VISION_ITEMS.reduce((t, i) => t + Object.entries(i[4] || {}).reduce((u, [key, v]) => u + (has(key) ? v : 0), 0), 0);
+for (const items of [VISION_ITEMS, GROWTH_ITEMS]) {
+  items.push(['Contingency, 10%', Math.round(sum(items) * .1 / 50) * 50, '', false, 0, 'contingency']);
+  items.sort((a, b) => (a[2] ? 0 : 1) - (b[2] ? 0 : 1) || b[1] - a[1]);
+}
+// What the Pop-up's kit saves a later phase, counting only what the Pop-up has
+export const reused = (has, items = VISION_ITEMS) => items.reduce((t, i) => t + Object.entries(i[4] || {}).reduce((u, [key, v]) => u + (has(key) ? v : 0), 0), 0);
 export const REUSED = reused(key => POPUP_BASIC.some(i => i[4] === key));
 
 // Placed in the layouts or standing on the site, but not a set-up cost
 export const FREE = {
   phase1: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. They are assumed to work: a hired toilet would add about £100 a week.',
     'The two saunas and the two plunge tubs come with the hire. Guests bring their own cars and bikes.'],
+  growth: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site and are assumed to work. New water and power wait for the Vision, so the showers are cold and filled by hose.',
+    'The sofa, armchairs and rug are assumed to be mostly given. Guests bring their own cars and bikes.'],
   phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 41 wild bushes are scrub left to grow, so they cost nothing.',
     'Guests bring their own cars and bikes.']
 };

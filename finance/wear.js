@@ -44,13 +44,44 @@ export const WEAR = [
   ['Paths, planting and mural', 'planting', [['planting', 550, 0, .1]]],
   ['Paths, planting and mural', 'mural', [['mural', 700, 8, .02]]]
 ];
+// Growth: home-made and second-hand things, on a site open 160 days a year. Shorter lives, except the stove, which burns about half as long a year as each of the Vision's
+export const GROWTH_WEAR = [
+  ['Sauna', 'saunas', [['sauna stove', 1500, 8, .1], ['sauna barrel', 6500, 8, .05]]],
+  ['Tea and coffee stall', 'stalls', [['stall', 3000, 15, .03]]],
+  ['Washing, changing and cold water', 'plunge', [['plunge tubs', 500, 6, .03]]],
+  ['Washing, changing and cold water', 'showers', [['bucket showers', 110, 3, .1]]],
+  ['Washing, changing and cold water', 'changing', [['canvas changing areas', 130, 2, .1]]],
+  ['Willow panels', 'willow', [['willow panels', 650, 6, .02], ['feet and stakes', 150, 12, 0]]],
+  ['Community and wildlife', 'discovery', [['discovery wall', 500, 10, .02], ['camera and screen', 250, 5, .05]]],
+  ['Community and wildlife', 'toolstore', [['tool store', 600, 12, .03]]],
+  ['Community and wildlife', 'viewing', [['viewing screen and trail', 350, 12, .03]]],
+  ['Community and wildlife', 'plantstall', [['wildflower stall', 150, 8, .05]]],
+  ['Community and wildlife', 'map', [['reserve map', 40, 5, .05]]],
+  ['Community and wildlife', 'wildlife', [['wildlife homes', 25, 5, .05]]],
+  ['Community and wildlife', 'bughotel', [['bug hotel', 15, 5, .05]]],
+  ['Furniture, lights and signs', 'softs', [['sofa, armchairs and rug', 150, 3, .02]]],
+  ['Furniture, lights and signs', 'picnic', [['picnic tables', 120, 6, .05]]],
+  ['Furniture, lights and signs', 'benches', [['benches', 30, 5, .05]]],
+  ['Furniture, lights and signs', 'lockers', [['crate shelves', 40, 5, .02]]],
+  ['Furniture, lights and signs', 'welcome', [['boot bench', 60, 6, .02]]],
+  ['Furniture, lights and signs', 'desk', [['check-in desk', 20, 4, .02]]],
+  ['Furniture, lights and signs', 'logs', [['log seats', 30, 6, 0]]],
+  ['Furniture, lights and signs', 'fire', [['fire bowl', 40, 3, .02]]],
+  ['Furniture, lights and signs', 'lamps', [['hooded lamps', 290, 5, .05]]],
+  ['Furniture, lights and signs', 'festoon', [['festoon lights', 100, 4, .05]]],
+  ['Furniture, lights and signs', 'signs', [['signs', 120, 5, .02]]],
+  ['Furniture, lights and signs', 'bikes', [['bike rack', 20, 4, .05]]],
+  ['Paths, planting and mural', 'woodchip', [['woodchip', 125, 1, 0]]],
+  ['Paths, planting and mural', 'planting', [['planting', 120, 0, .1]]],
+  ['Paths, planting and mural', 'mural', [['mural', 700, 8, .02]]]
+];
 export const LASTING = ['advice', 'contingency'];   // set-up costs with nothing to wear out
 
 // Straight-line depreciation: an even share of the replacement cost for each year a part lasts. Repairs average the share
 // given above, but build up in a straight line as a part ages, from almost nothing when new to double the average at the end.
 // Replacements fall in the last year of a part's life. All in today's prices.
 // `share(id)` says how much of each item is there: 0 when it is switched off in the Features list. `more` holds the cost of things added by hand.
-const split = (share, more) => [...WEAR, ...(more ? [['Added by you', 'added', [['things you added', more, 10, .03]]]] : [])].flatMap(([group, id, list]) => list.map(([name, cost, life, repair]) => {
+const split = (share, more, list = WEAR) => [...list, ...(more ? [['Added by you', 'added', [['things you added', more, 10, .03]]]] : [])].flatMap(([group, id, list]) => list.map(([name, cost, life, repair]) => {
   const c = cost * (id === 'added' ? 1 : share(id)); return {group, name, cost: c, life, repair: c * repair, wear: life ? c / life : 0}; })).filter(p => p.cost > 0);
 const total = (list, key) => list.reduce((t, p) => t + p[key], 0), all = () => 1;
 export function wearYear(year, parts = split(all, 0)) {
@@ -58,8 +89,8 @@ export function wearYear(year, parts = split(all, 0)) {
   const repairs = parts.reduce((t, p) => t + p.repair * (p.life ? 2 * ((year - 1) % p.life + .5) / p.life : 1), 0);
   return {year, repairs, replace: total(due, 'cost'), due};
 }
-export function wear(share = all, more = 0, years = 15) {
-  const parts = split(share, more), groups = [...new Set(parts.map(p => p.group))].map(name => {
+export function wear(share = all, more = 0, years = 15, list = WEAR) {
+  const parts = split(share, more, list), groups = [...new Set(parts.map(p => p.group))].map(name => {
     const list = parts.filter(p => p.group === name);
     return {name, wear: total(list, 'wear'), repairs: total(list, 'repair'), lives: list.filter(p => p.life)};
   }).sort((a, b) => b.wear + b.repairs - a.wear - a.repairs);

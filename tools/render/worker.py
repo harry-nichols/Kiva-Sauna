@@ -37,7 +37,7 @@ def check(text):
         return float(v)
     try:
         a = json.loads(text); phase, cam, ratio = a['phase'], a['camera'], a['ratio']
-        if phase not in ('current', 'phase1', 'phase2') or len(a['layout']) > 900 or len(ratio) != 2: raise ValueError(phase)
+        if phase not in ('current', 'phase1', 'growth', 'phase2') or len(a['layout']) > 900 or len(ratio) != 2: raise ValueError(phase)
         ratio = [int(num(v, 1, 21)) for v in ratio]
         if not .4 <= ratio[0] / ratio[1] <= 2.5: raise ValueError(ratio)
         point = lambda p: [num(p[0], -400, 400), num(p[1], -60, 400), num(p[2], -400, 400)]
