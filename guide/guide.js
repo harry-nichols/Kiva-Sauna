@@ -1,5 +1,5 @@
 // The user guide: a window with a picture and a few words for each main feature, and what has been added lately.
-// It opens by itself the first time someone visits (once per browser), before the map can be seen. After that it is behind the User guide button (#guidebtn).
+// It opens by itself the first time someone visits (once per browser), before the map can be seen but after the authors page (authors/authors.js). After that it is behind the User guide button (#guidebtn).
 // Adding ?guide to the address opens it for anyone.
 //
 // To add a feature: a line in GUIDE, and a picture from tools/guide/pictures.cjs. When something new goes live, put it at the top of NEW and
@@ -43,7 +43,7 @@
     ['hub', 'A community hub in the Vision', 'More from Avon Wildlife Trust to see and do, including a wildlife wall, a bug hotel and a nature trail.', '22 December'],
     ['tour', 'Guided tours', 'A tour each for the Pop-up, Growth and the Vision.', '22 December']
   ];
-  const ALSO = 'Also new: a map of Bristol that shows where the site is (in the menu, top left), the Sound button, the Wildlife map, a simpler Finances panel with a cashflow chart, and tidier buttons on phones and computers.';
+  const ALSO = 'Also new: a page on who is behind this and why (in the menu, top left), a map of Bristol that shows where the site is (also in the menu), the Sound button, the Wildlife map, a simpler Finances panel with a cashflow chart, and tidier buttons on phones and computers.';
 
   // Lazy, so nothing downloads on visits where the guide stays shut
   const pic = name => `<img src="guide/pics/${name}.webp?v=${PICS}" alt="" width="860" height="538" loading="lazy" decoding="async">`;
@@ -94,5 +94,8 @@
   $('guidetour').onclick = () => { dlg.close(); $('tourpick').showPopover(); };
 
   // Scripts that test the site or take its pictures would find the guide in their way, so it only opens for them when asked
-  if (new URLSearchParams(location.search).has('guide') || !seen() && !navigator.webdriver) open(!seen());
+  if (new URLSearchParams(location.search).has('guide') || !seen() && !navigator.webdriver) {
+    const before = $('authors');   // the authors page comes first, when it is showing
+    if (before?.open) before.addEventListener('close', () => open(true), {once: true}); else open(!seen());
+  }
 })();

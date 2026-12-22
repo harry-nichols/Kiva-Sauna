@@ -1,10 +1,18 @@
 /* The authors page. Uses the colours and dialog style from ui.css. */
 #authors{width:min(920px,calc(100vw - 28px));padding:0;overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 28px)}
 #authorsx{position:absolute;z-index:1;top:14px;right:14px;width:40px;height:40px;padding:0}
+/* On a first visit the map stays out of sight, and a button leads on */
+#authors.first::backdrop{background:light-dark(#e9e6df,#0d0f10);-webkit-backdrop-filter:none;backdrop-filter:none}
+#authors:not(.first) #authorsfoot{display:none}
+#authorsfoot{position:sticky;bottom:0;margin-top:8px;padding:12px 0 14px;background:var(--solid)}
+#authorsgo{width:100%;background:#b94a26;color:#fff}
+@media(hover:hover){#authorsgo:hover{background:#b94a26;filter:brightness(1.07)}}
 #authorspic img{display:block;width:100%;height:auto}
-#authorswords{padding:32px 30px 30px}
-#authorswords h2{padding-right:40px;font-size:32px}
+#authorswords{padding:32px 30px 30px;outline:0}
+#authors.first #authorswords{padding-bottom:0}
+#authorswords h2{margin-top:20px;font-size:32px}
 #authorswords p{margin-top:14px;font-size:15.5px;line-height:1.55;color:var(--ink)}
+#authorswords #authorswhat{margin-top:0}
 #authorswords #authorsnames{font-weight:600}
 @media(min-width:721px){
  #authors[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
@@ -16,6 +24,7 @@
 @media(max-width:720px){
  #authorsx{width:48px;height:48px}
  #authors #authorsx{background:var(--solid);box-shadow:var(--shadow)}
- #authorswords{padding:24px 20px 24px}
+ #authorspic img{max-height:max(230px,34dvh);object-fit:cover;object-position:50% 55%}
+ #authorswords{padding:20px 20px 18px}
  #authorswords h2{font-size:28px}
 }

@@ -42,7 +42,7 @@ The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node to
 ## User guide
 
 The first time someone opens the site, a guide to the main features opens before the map can be seen, with a picture of each and a "Recently added" part.
-Closing it is remembered in the browser. After that it is behind the question mark at the top right, or **User guide** in the menu on phones, and
+Closing it is remembered in the browser. The authors page comes before it (see The authors). After that it is behind the question mark at the top right, or **User guide** in the menu on phones, and
 adding `?guide` to the address opens it for anyone. It stays shut for automated browsers, so it doesn't get in the way of tests.
 
 The words are in `GUIDE` and `NEW` at the top of `guide/guide.js`. When something new goes live, add it to the top of `NEW`. The pictures are taken from the
@@ -160,8 +160,9 @@ Panels on the right leave `--foot` free at the bottom so they never cover the do
 
 ## The authors
 
-**The authors**, in the menu, opens a short page on who is behind the project and why. It is all in `authors/`: the photo, names and words are the
-three constants at the top of `authors.js`. Raise its `?v=` in `index.html` after a change.
+**The authors**, in the menu, opens a short page on what this is, who is behind the project and why. It also opens by itself the first
+time someone visits, once per browser, and closing it leads on to the user guide. It is all in `authors/`: the photo, names and words are the
+constants at the top of `authors.js`. Raise its `?v=` in `index.html` after a change.
 
 ## Where the site is
 
