@@ -161,10 +161,10 @@ export function openShed({SHED, DOORWAY, TOILET, P, shed, southWall, doors, roof
   /* The Vision boards the floor over and swaps the batten lights for pendant lamps (placed as objects in the layout); the Pop-up
      keeps the bare concrete and the old lights, as nothing there is fixed. */
   let boarded = null;
-  const concrete = floor.material, lifted = () => !roofG.visible, setPhase = k => {
+  const concrete = floor.material, lifted = () => !roofG.visible, setPhase = (k, boards = true) => {
     const vision = k === 'phase2';
     if (vision && !boarded) { const t = boardTexture(); t.rotation = Math.PI / 2; t.repeat.set(W / 2.4, L / 2.4); boarded = std({map: t, color: 0xc9b08f, roughness: .8}); }
-    floor.material = vision ? boarded : concrete;
+    floor.material = vision && boards ? boarded : concrete;
     lights.visible = !vision; lights.userData.kind = vision ? null : 'shed';
     tubes.forEach(o => { o.userData.gone = vision; if (vision) o.visible = false; else if (!lifted()) o.visible = true; });
   };
