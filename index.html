@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=15">
-<link rel="stylesheet" href="noise/noise.css?v=4">
-<link rel="stylesheet" href="finance/finance.css?v=8">
-<link rel="stylesheet" href="photo/photo.css?v=3">
+<link rel="stylesheet" href="ui.css?v=16">
+<link rel="stylesheet" href="noise/noise.css?v=5">
+<link rel="stylesheet" href="finance/finance.css?v=9">
+<link rel="stylesheet" href="photo/photo.css?v=4">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -74,9 +74,12 @@
   <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
  </div>
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
- <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
- <button id="financebtn" class="glass" aria-pressed="false" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
- <button id="photobtn" class="glass" hidden title="Take a clean picture of this view, with a prompt for Gemini that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
+ <div id="quick">
+  <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
+  <button id="financebtn" class="glass" aria-pressed="false" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
+  <button id="resetview" class="glass" aria-label="Reset view" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
+  <button id="photobtn" class="glass" hidden title="Take a clean picture of this view, with a prompt for Gemini that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
+ </div>
 </header>
 
 <div id="menu" class="glass" popover>
@@ -139,7 +142,6 @@
  </div>
 </section>
 <div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
-<button id="resetview" class="glass" aria-label="Reset view" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
 <div id="attr"></div>
 <div id="cloudbar" class="glass" role="status" hidden><span>This device and your saved version are different.</span><button id="cloudtake" class="go">Use the saved version</button><button id="cloudkeep">Keep this device's</button></div>
 <div id="newer" class="glass" role="status" hidden><span>You are seeing your own saved version. The site has a newer layout.</span><button id="newerGo" class="go">Show the new layout</button><button id="newerNo">Keep mine</button></div>
@@ -161,14 +163,14 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="ui.js?v=26"></script>
+<script src="ui.js?v=27"></script>
 <script src="config.js?v=3"></script>
 <script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=15').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=9';
+import {initLabels} from './labels.js?v=10';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';

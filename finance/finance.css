@@ -1,6 +1,5 @@
 /* Finances button and panel. Uses the colours and glass style from ui.css. */
 :root{--trust:light-dark(#1f7a4d,#5cc48d)}
-#financebtn{position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 248px);top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 20px 0 16px;font:600 14px/1 var(--sans)}
 #financebtn.on{background:var(--on)}
 #finance{--finw:380px;position:fixed;z-index:3;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);width:var(--finw);max-height:calc(100dvh - var(--st) - var(--sb) - var(--bar) - var(--gap)*2 - 10px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;background:light-dark(rgba(250,249,246,.93),rgba(22,24,26,.92))}
 #finance[hidden],#finance [hidden]{display:none}
@@ -50,7 +49,6 @@
 #finnotes li+li{margin-top:6px}
 .finance-open #note{visibility:hidden}
 @media(max-width:720px){
- #financebtn{left:calc(var(--sl) + var(--gap) + 140px);top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px;padding:0 16px 0 13px}
  #finance{left:calc(var(--sl) + var(--gap));width:auto;top:auto;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-height:52dvh}
  .fin-head{padding:6px 4px 4px 14px}#finance h2{font-size:21px}
  .fin-head .seg button{height:38px}#finance .icon{width:44px;height:44px}
@@ -60,8 +58,6 @@
  .fin-raised strong{font-size:29px}.fin-raised strong small{display:none}
  .fin-raised b{font-size:18px}
  .fin-body{padding:10px 14px 14px}
- /* Room for Reset view beside this button */
- #resetview{width:44px;padding:0!important}#resetview span{display:none}
  /* A selected object's bar takes the panel's place until it is deselected */
  body:has(#sel[style*="block"]) #finance{display:none}
 }

@@ -100,6 +100,17 @@
   setTimeout(hide, 14000);
   $('view').addEventListener('pointerdown', hide, { once: true });
 
+  // The row of buttons under the top bar always fits on one line: try each size in ui.css (data-fit) until one does
+  const row = $('quick');
+  const fitRow = () => {
+    const fits = () => row.scrollWidth <= row.clientWidth + 1;
+    for (let k = 0; k < 5; k++) { row.dataset.fit = k; if (fits()) break; }
+  };
+  new ResizeObserver(fitRow).observe(row);
+  new MutationObserver(fitRow).observe(row, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  document.fonts?.ready.then(fitRow); document.fonts?.addEventListener('loadingdone', fitRow);
+  fitRow();
+
   // Reset view: shows once the camera has left the starting view, and goes back in one tap
   const reset = $('resetview'); let home = null;
   setInterval(() => {
