@@ -38,10 +38,12 @@ export const TEN = 550;                                       // assumed hire of
 export const FIVE = Math.round(TEN * 195 / 245 / 10) * 10;    // scaled by published list prices, £195 and £245
 const TRIP = 32 * .9;                                         // one trailer, about 32 road miles, 90p a mile
 export const DAY = .56;                                       // one day's hire as a share of a weekend's, from one published price list
+export const HOST = 15;                                       // an hour, for a self-employed sauna host sent by the hire company
 export const OPERATOR = 9.5;                                  // what a visiting sauna operator would keep of each ticket
 // Ways to get the saunas. A day price only applies when the run opens one day a weekend
 export const WAYS = {
   both: {name: 'Hire both, weekend price', hire: TEN + FIVE, saunas: 2, seats: 15},
+  staffed: {name: 'Hire both, with the supplier’s staff', hire: TEN + FIVE, saunas: 2, seats: 15, host: true},
   bothday: {name: 'Hire both, one-day price', hire: TEN + FIVE, saunas: 2, seats: 15, day: true},
   ten: {name: 'Hire the ten-seater, weekend price', hire: TEN, saunas: 1, seats: 10},
   tenday: {name: 'Hire the ten-seater, one-day price', hire: TEN, saunas: 1, seats: 10, day: true},
@@ -54,12 +56,13 @@ export const FULL_SETUP = sum(POPUP_BASIC) * (1 + SPARE);   // buying the whole 
 // `once` is what is spent on set-up. `budget` is the most it could be without the run losing money, so it doesn't depend on `once`.
 
 export function popup({weekends, days, sessions, fill, cost, trust, friends, way}, once = FULL_SETUP) {
-  const {hire, saunas, seats, day} = WAYS[way], open = weekends * days, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
-  const logs = wood(sessions, saunas, open), hours = saunas ? days * shift(sessions) : 0, team = {paid: hours, cost: wage(hours)};
+  const {hire, saunas, seats, day, host} = WAYS[way], open = weekends * days, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
+  const logs = wood(sessions, saunas, open), hours = saunas ? days * shift(sessions) : 0, team = {paid: host ? 0 : hours, cost: host ? 0 : wage(hours), host: host ? hours : 0};
   const costs = [
     ['Sauna hire', weekends * hire * (day && days === 1 ? DAY : 1) * (1 - discount(weekends))],
     ['Sauna operator’s share', saunas ? 0 : guests * OPERATOR],
     ['Paid person', weekends * team.cost],
+    ['Supplier’s host', weekends * team.host * HOST],
     ['Cleaning and supplies', open * sessions * saunas * 3],
     ['Sauna delivery', weekends * saunas * TRIP],
     ['Firewood', logs.cost],
