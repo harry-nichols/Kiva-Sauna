@@ -39,6 +39,7 @@ export const PLACED = {
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
 const SAME = {shower: 'bucket_shower', woodstore: 'log_stack', checkin_desk: 'basic_desk'};
 const knows = (phase, kind) => Object.values(PLACED[phase] || {}).some(has => kind in has), as = (phase, kind) => !knows(phase, kind) && knows(phase, SAME[kind]) ? SAME[kind] : kind;
+export const asNow = as;   // for bringing layout updates into a saved layout
 // People, cars and visitors' bikes, however many there are
 const LOOSE = [['people', /^person/], ['cars', /^(car|van)$/], ['guestbikes', /^bike$/]];
 // Items the scene draws without an object: the woodchip on the ground, the mural, the shed's new floor and the solar panels on its roof

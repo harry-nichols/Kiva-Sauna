@@ -233,8 +233,8 @@
 <script src="where/where.js?v=3"></script>
 <script src="config.js?v=4"></script>
 <script type="module">import('./plan/plan.js?v=19').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=53').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
-<script type="module">import('./features/panel.js?v=20').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=54').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./features/panel.js?v=21').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
@@ -252,7 +252,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {openShed} from './models/site/shed-inside.js?v=10';
 import {solarRoof} from './models/site/solar.js?v=1';
 import {registerScreens} from './noise/screens.js?v=28';
-import * as features from './features/features.js?v=20';
+import * as features from './features/features.js?v=21';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -749,18 +749,23 @@ function keepBackup(txt){try{const b=localStorage.getItem(BACKUP);if(b&&!localSt
 const same=(a,b)=>a.kind===b.kind&&Math.abs(a.x-b.x)<.02&&Math.abs(a.z-b.z)<.02&&Math.abs(a.r-b.r)<.005&&a.s.every((n,i)=>Math.abs(n-b.s[i])<.002);
 // The site's current layout with the viewer's own changes on top: what they moved, turned or resized stays where they put it, what they deleted
 // stays deleted and what they added stays. Everything they left alone follows the site. Their changes are the difference from `from`, the layout they started with.
-const merged=k=>around(layouts[k],from[k],rows(k));
+const merged=k=>around(layouts[k],from[k],rows(k),k);
 // Moves that Harry then asked us to work out afresh: 22 Dec 2026, 15:44, the taco stall, dragged just before "this is all looking a bit cramped too"
 // and 16:08, the log store and a bush, moved in the older layout to where the third sauna now stands. The log store is now in the gap next to that spot
 const REDONE=[['eco_stall_taco',-.35,-8.22],['woodstore',9.77,13.55],['wild_bush',10.10,14.63]];
-function around(list,start,site){const read=([kind,x,z,r=0,s])=>({kind,x,z,r,s:s||ONE}),was=start.map(read),now=site.map(read);
+function around(list,start,site,k){const read=([kind,x,z,r=0,s])=>({kind,x,z,r,s:s||ONE}),was=start.map(read),now=site.map(read);
  const mine=list.map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE,...(REDONE.some(([k,x,z])=>o.kind===k&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02)?(({x,z,r})=>({x,z,r}))(was.filter(w=>w.kind===o.kind).sort((p,q)=>Math.hypot(p.x-o.x,p.z-o.z)-Math.hypot(q.x-o.x,q.z-o.z))[0]||o):{})}));
  // Which object in one list is which in the other: first those that haven't moved, then the nearest of the same kind
  const pair=(a,b)=>{const m=new Map(),used=new Set(),put=(o,q)=>{if(!m.has(o)&&!used.has(q)){m.set(o,q);used.add(q)}};
   a.forEach(o=>{const q=b.find(q=>!used.has(q)&&same(o,q));if(q)put(o,q)});
   a.filter(o=>!m.has(o)).flatMap(o=>b.filter(q=>!used.has(q)&&q.kind===o.kind).map(q=>[Math.hypot(o.x-q.x,o.z-q.z),o,q])).sort((x,y)=>x[0]-y[0]).forEach(([,o,q])=>put(o,q));return m};
- const own=pair(was,mine),next=pair(was,now),old=new Map([...next].map(([w,n])=>[n,w])),ofSite=new Set(own.values());let id=Math.max(0,...mine.map(o=>+o.id||0));
- const out=now.flatMap(n=>{const w=old.get(n),m=own.get(w);return w&&!m?[]:m&&!same(w,m)?[m]:[{...n,id:++id}]});
+ // A thing the site has since swapped for another kind (the Pop-up's check-in desk for the basic one) is still that thing: features.js knows which
+ const newer=o=>features.asNow(k,o.kind),own=pair(was,mine),next=pair(was,now);
+ was.filter(w=>!next.has(w)&&newer(w)!==w.kind).forEach(w=>{const n=now.find(n=>n.kind===newer(w)&&![...next.values()].includes(n));if(n)next.set(w,n)});
+ const old=new Map([...next].map(([w,n])=>[n,w])),ofSite=new Set(own.values());let id=Math.max(0,...mine.map(o=>+o.id||0));
+ // Something new on the site that it has only one of, when they already have one of their own: theirs is the one that stays
+ for(const n of now)if(!old.has(n)&&now.filter(q=>q.kind===n.kind).length===1){const m=mine.find(m=>!ofSite.has(m)&&newer(m)===n.kind);if(m){const w={...n,gone:true};old.set(n,w);own.set(w,m);ofSite.add(m)}}
+ const out=now.flatMap(n=>{const w=old.get(n),m=own.get(w);return w&&!m?[]:m&&(w.gone||Math.hypot(w.x-m.x,w.z-m.z)>=.02||!same({...w,kind:m.kind},m))?[{...m,kind:n.kind}]:[{...n,id:++id}]});
  was.forEach(w=>{const m=own.get(w);if(m&&!next.has(w)&&!same(w,m))out.push(m)});// moved by them, since dropped by the site
  return out.concat(mine.filter(m=>!ofSite.has(m)&&!out.some(o=>same(o,m))))}
 // Changes saved before 22 Dec 2026 only have a stamp of the layout they started from. Find that layout among those the site has had
@@ -792,8 +797,12 @@ function offerLatest(){for(const k in from){if(!layouts[k])continue;const f=true
  $('newerGo').onclick=()=>{keepBackup(dump());
   const now=phase;layouts[now]=snap();old.forEach(k=>{const l=from[k]&&layouts[k]?merged(k):null;delete layouts[k];delete base[k];delete from[k];if(l)layouts[k]=l});show(layouts[now]??fromDefault(now));persist();bar.hidden=true};
  $('newerNo').onclick=()=>{old.forEach(k=>{base[k]=stamp(k)});persist();bar.hidden=true}}
+// Before 22 Dec 2026, 20:40 an update could leave a second check-in desk beside a desk the viewer had moved. Once per browser: keep one basic desk, theirs if they moved it
+function oneDesk(d){const K='sauna-site-one-desk',l=d.layouts?.phase1;try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}
+ if(!Array.isArray(l))return;const desks=l.filter(o=>/^(basic|checkin)_desk$/.test(o.kind)),at=DEFAULTS.phase1.find(o=>o[0]==='basic_desk');if(desks.length<2||!at)return;
+ const keep=desks.filter(o=>Math.hypot(o.x-at[1],o.z-at[2])>.02).pop()||desks[0];keep.kind='basic_desk';d.layouts.phase1=l.filter(o=>o===keep||!desks.includes(o))}
 // Every visit opens on the Pop-up, whichever phase was showing last time
-try{if(saved){const d=JSON.parse(saved);d.phase='phase1';for(const k in d.layouts||{})if(k in DEFAULTS){base[k]=d.base?.[k]??0;if(Array.isArray(d.from?.[k]))from[k]=d.from[k]}restore(newSaunas(JSON.stringify(d)),false);offerLatest()}else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
+try{if(saved){const d=JSON.parse(saved);d.phase='phase1';oneDesk(d);for(const k in d.layouts||{})if(k in DEFAULTS){base[k]=d.base?.[k]??0;if(Array.isArray(d.from?.[k]))from[k]=d.from[k]}restore(newSaunas(JSON.stringify(d)),false);offerLatest()}else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
  if(old){layouts.phase1=JSON.parse(old).objects;}setPhase('phase1')}}catch(e){setPhase('phase1')}
 
 // What cloud.js needs to save layouts and bring them back
@@ -805,7 +814,7 @@ window.kivaLayout={
  // Say what the site's own layout is. The viewer's edited phases stay as they are; the rest follow it
  // Phases saved before the latest update to DEFAULTS (`b` and `f` are their base and from) get that update too, around the saved changes
  publish:function publish(l,b={},f={}){layouts[phase]=snap();const mine=edited(),was=JSON.stringify(siteLayout(phase));for(const k in layouts)if(!mine[k])delete layouts[k];
-  published={};for(const k in DEFAULTS)if(Array.isArray(l?.[k])){const s=trueStart(k,l[k],f[k],()=>publish(l,b,f)),now=Array.isArray(s)&&(b[k]!==stamp(k)||s!==f[k])?around(l[k],s,DEFAULTS[k]):l[k];if(!untouched(k,now))published[k]=now}
+  published={};for(const k in DEFAULTS)if(Array.isArray(l?.[k])){const s=trueStart(k,l[k],f[k],()=>publish(l,b,f)),now=Array.isArray(s)&&(b[k]!==stamp(k)||s!==f[k])?around(l[k],s,DEFAULTS[k],k):l[k];if(!untouched(k,now))published[k]=now}
   if(!mine[phase]&&JSON.stringify(siteLayout(phase))!==was)show(siteLayout(phase));persist();offerLatest()},
  dump,backup:keepBackup};
 
