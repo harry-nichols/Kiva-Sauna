@@ -224,10 +224,10 @@
 </dialog>
 <script src="ui.js?v=34"></script>
 <!-- Before the scene, so that a first visit opens on the guide and not on the map -->
-<script src="guide/guide.js?v=3"></script>
+<script src="guide/guide.js?v=4"></script>
 <script src="where/where.js?v=1"></script>
 <script src="config.js?v=4"></script>
-<script type="module">import('./plan/plan.js?v=9').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
+<script type="module">import('./plan/plan.js?v=10').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
 <script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=38').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <script type="module">import('./features/panel.js?v=10').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
