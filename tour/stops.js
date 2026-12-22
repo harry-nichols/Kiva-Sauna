@@ -53,6 +53,8 @@ export const TOURS = {
   phase2: {name: 'Vision', blurb: 'The bigger idea: a wild, warm place for 30 guests.', stops: [
     {key: 'parking', label: 'Parking', title: 'Arrive', at: {x: -41, z: -31, up: 1.7}, cam: {deg: 148, dist: 14.5, up: 6.2, sweep: 20},
       text: 'One group is leaving as the next arrives. There is room for 30 cars on the old tarmac, so nothing new needs paving.'},
+    {key: 'loo', label: 'Composting toilets', title: 'No drains needed', at: {kinds: ['compost_loo'], up: 2.9}, lookUp: -1.6, cam: {deg: 318, dist: 8, up: 2.6, sweep: 18}, gaze: 'target',
+      text: 'A pair of composting toilets at the edge of the car park, well away from the newt pond. There is no sewer to dig and almost no water used.'},
     {key: 'boardwalk', label: 'Boardwalk', title: 'Up through the green', at: {kinds: ['boardwalk'], one: 4, up: .4}, cam: {deg: 300, dist: 9, up: 4.2, sweep: 22}, via: [[-31, 6, -23]],
       text: 'A boardwalk climbs from the car park to the yard, through planting left to grow wild.'},
     {key: 'mural', label: 'Wildlife mural', title: 'The wildlife wall', at: S(-1, 2.5, -2.85), look: S(.4, 1.4, -2.8), cam: {from: S(-7.4, 2.3, -5.6), to: S(-4.8, 2.2, -6.2)}, via: [[-23.5, 7, -15.5], [-17, 6, -9.5]],
@@ -77,8 +79,6 @@ export const TOURS = {
       text: 'Wood-fired barrels spaced along the path, each seating ten, so 30 people can be in the heat at once with room to breathe between them.'},
     {key: 'hottub', label: 'Wood-fired hot tub · 5', title: 'A slower soak', at: {kinds: ['hottub_wood'], up: 1.2}, cam: {deg: 52, dist: 4.8, up: 2.2, sweep: 40}, gaze: 'target',
       text: 'A wooden tub for five, heated by its own fire and set apart in the planting.'},
-    {key: 'loo', label: 'Composting toilets', title: 'No drains needed', at: {kinds: ['compost_loo'], up: 2.9}, lookUp: -1.6, cam: {deg: 28, dist: 6.4, up: 3, sweep: 14}, gaze: 'target',
-      text: 'A pair of composting toilets beside the paved path, so there is no sewer to dig and almost no water used.'},
     {key: 'reserve', label: 'Towards Old Sneed Park', title: 'The view to the reserve', at: {x: 110, z: 2, up: 8}, look: {x: 70, z: 2, up: 8}, cam: {from: S(1.4, 5.6, 14), to: S(2.8, 7, 11.5)},
       text: 'Meadow, sedges, dogwood and hazel grow right up to the saunas, and the trees open towards the wooded slopes of the next reserve.'},
     {key: 'plunge', label: 'Cold plunge and showers', title: 'Then the cold', at: {kinds: ['plunge', 'plunge_round'], up: .8}, cam: {from: S(5.6, 1.9, 7.4), to: S(1.4, 1.8, 7.3)}, gaze: 'target',
