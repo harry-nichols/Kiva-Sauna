@@ -1,9 +1,10 @@
 // Saves the live site's own scene as GLB files for Blender: objects, shed, props and road, plus where everything stands.
 // node export.cjs <repo> <work>/exp/<phase> <phase>     phase1 = Pop-up, phase2 = Vision
+// A fourth argument names a request file (see request.py): its phase, layout and lifted roof are used instead of the site's own.
 // Needs Playwright, and three and 3d-tiles-renderer in the node_modules folder named by MODULES.
 // Nothing from Google's 3D map is loaded: the map token is blanked and other hosts are blocked.
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
-const [repo,out,phase]=process.argv.slice(2);const NM=path.resolve(process.env.MODULES||'node_modules')+'/';
+const [repo,out,phaseArg,ask]=process.argv.slice(2);const want=ask?JSON.parse(require('fs').readFileSync(ask,'utf8')):null,phase=want?want.phase:phaseArg;const NM=path.resolve(process.env.MODULES||'node_modules')+'/';
 fs.mkdirSync(out,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';
@@ -16,8 +17,10 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await pg.route('**/*',rt=>{const u=rt.request().url();const m=u.match(/cdn\.jsdelivr\.net\/npm\/([^@\/]+(?:\/[^@\/]+)?)@[^\/]+\/(.*)$/);
   if(m){const f=NM+m[1]+'/'+m[2];return fs.existsSync(f)?rt.fulfill({path:f,contentType:'text/javascript'}):rt.abort()}
   return u.startsWith('http://localhost')?rt.continue():rt.abort()});
+ if(want)await pg.addInitScript(w=>{localStorage.setItem('sauna-site-layout-v5',JSON.stringify({v:2,phase:w.phase,layouts:{[w.phase]:w.layout}}))},want);
  await pg.goto(`http://localhost:${port}/`);await pg.waitForFunction(()=>window.kivaDebug);
  await pg.evaluate(p=>{document.querySelector(`#phases button[data-p="${p}"]`)?.click()},phase);
+ if(want?.cutaway)await pg.evaluate(()=>document.getElementById('inside').click());
  await pg.waitForLoadState('networkidle').catch(()=>{});await pg.waitForFunction(()=>{const g=kivaDebug.scene.children.find(o=>o.name==='Existing site scenery');const n=g?g.children.length:0;const ok=n>5&&n===window.__n;window.__n=n;return ok},null,{polling:1500,timeout:60000}).catch(()=>console.log('scenery wait timed out'));
  await pg.evaluate(()=>kivaDebug.renderer.setAnimationLoop(null));
  console.log(await pg.evaluate(async()=>{

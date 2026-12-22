@@ -1,5 +1,6 @@
 """Photoreal still of the site with Blender's Cycles.
    python render.py --work <folder with exp/ and ph/> --phase phase1 --view saunas --width 960 --samples 48 --out still.png
+   python render.py --work <folder> --request request.json --out still.png     (a visitor's own view and layout, see request.py)
 See README.md in this folder for the whole run."""
 import argparse
 import json
@@ -18,20 +19,28 @@ import plants as P
 from ground import REPO, Site, signed, smooth
 
 ap = argparse.ArgumentParser()
-for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', '')):
+for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', ''), ('request', '')):
     ap.add_argument('--' + a, default=d)
 ap.add_argument('--width', type=int, default=960); ap.add_argument('--samples', type=int, default=48); ap.add_argument('--exposure', type=float, default=.95)
-args = ap.parse_args(); W = os.path.abspath(args.work); TEX = W + '/ph'; EXP = f'{W}/exp/{args.phase}'
+args = ap.parse_args(); ASK = json.load(open(args.request)) if args.request else None
+if ASK: args.phase = ASK['phase']
+W = os.path.abspath(args.work); TEX = W + '/ph'; EXP = f'{W}/exp/{args.phase}'
 T0 = time.time(); say = lambda *a: print(f'>> {time.time() - T0:5.0f}s', *a, flush=True)
 rng = np.random.default_rng(42)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene; root = scene.collection
 site = Site(args.phase); masks = site.masks(W); say('masks')
-view = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'views.json')))[args.view]
 B = lambda x, z, y: Vector((x, -z, y))                      # site metres to Blender (z up)
-cx, cz = site.local(view['camera'][0], view['camera'][2]); tx, tz = site.local(view['target'][0], view['target'][2])
-cy, ty = float(site.height(cx, cz)) + view['camera'][1], float(site.height(tx, tz)) + view['target'][1]
+if ASK:                                                      # the website's camera is already in site metres
+    (cx, cy, cz), (tx, ty, tz) = ASK['camera']['from'], ASK['camera']['to']; rw, rh = ASK['ratio']
+    up = cy - float(site.height(cx, cz)); half = math.tan(math.radians(ASK['camera']['fov']) / 2) * max(1., rw / rh)   # fov is top to bottom; Blender's lens is for the longer side
+    view = {'lens': 18 / half, 'clear': 0. if up > 3 else 2.5}
+else:
+    view = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'views.json')))[args.view]
+    cx, cz = site.local(view['camera'][0], view['camera'][2]); tx, tz = site.local(view['target'][0], view['target'][2]); rw, rh, up = 16, 9, view['camera'][1]
+    cy, ty = float(site.height(cx, cz)) + view['camera'][1], float(site.height(tx, tz)) + view['target'][1]
+HIGH = up > 3                                                # looking down from above: what is in view is no longer simply what is ahead
 layout = json.load(open(EXP + '/layout.json'))               # [kind, x, y, z, turn]
 
 
@@ -42,14 +51,24 @@ def add(name, data, coll=root):
 # ---- Camera
 cam = add('camera', bpy.data.cameras.new('camera')); scene.camera = cam; cam.location = B(cx, cz, cy)
 cam.rotation_euler = (B(tx, tz, ty) - cam.location).to_track_quat('-Z', 'Y').to_euler()
-cam.data.lens = view['lens']; cam.data.dof.use_dof = True; cam.data.dof.focus_distance = view.get('focus', (B(tx, tz, ty) - cam.location).length); cam.data.dof.aperture_fstop = 5.6
-look = np.array([tx - cx, tz - cz]); look = look / np.linalg.norm(look)
+cam.data.lens = view['lens']; cam.data.dof.use_dof = not HIGH; cam.data.dof.focus_distance = view.get('focus', (B(tx, tz, ty) - cam.location).length); cam.data.dof.aperture_fstop = 5.6
+look = np.array([tx - cx, tz - cz]); look = look / max(np.linalg.norm(look), 1e-9); bpy.context.view_layer.update()
+if np.linalg.norm(look) < .5: look = np.array([0., -1.])      # straight down, north at the top
+EYE = np.array(cam.matrix_world.to_3x3()); SIDE = 18 / view['lens']; WIDE, TALL = (SIDE, SIDE * rh / rw) if rw >= rh else (SIDE * rw / rh, SIDE)   # half the picture at one metre
+
+
+def ahead(x, z, y=None):
+    """Distance in front of the camera, and how far across and up, for points on the ground."""
+    d = np.stack([x - cx, -(z - cz), (site.height(x, z) if y is None else y) - cy], -1) @ EYE
+    return -d[..., 2], d[..., 0], d[..., 1]
 
 
 def seen(x, z, margin=1.5, behind=0.):
     """Keep only what is in or close to the picture: small things out of view cost memory and add nothing."""
+    if HIGH:
+        f, s, u = ahead(x, z); m = margin + 3; return (f > -m) & (np.abs(s) < f * WIDE * 1.05 + m) & (np.abs(u) < f * TALL * 1.05 + m)
     dx, dz = x - cx, z - cz; f = dx * look[0] + dz * look[1]; s = np.abs(dx * -look[1] + dz * look[0])
-    return (f > behind) & (s < f * (18 / view['lens']) * 1.08 + margin)
+    return (f > behind) & (s < f * WIDE * 1.08 + margin)
 
 
 # ---- Ground
@@ -119,6 +138,7 @@ for m in mats:
         continue
     if m.name in varnished and n.startswith('skin_') and n != 'skin_paint': continue
     if n == 'glow': set_emission(m, (1., .40, .09), 11.)
+    elif n.startswith('glow_in'): set_emission(m, (1., .52, .20), 6.)
     elif n == 'ember': set_emission(m, (1., .20, .03), 9.)
     elif n in ('lightW', 'lightR'): set_emission(m, (1, 1, 1), 0.)
     elif n in ('skin_furn', 'skin_timber', 'skin_oak'): tone(m, .72, .62); b.inputs['Roughness'].default_value = .72
@@ -244,7 +264,7 @@ while len(far) < 9000:                                          # wooded slopes 
     if site.x0 + 4 < x < site.x0 + site.t['w'] - 4 and site.z0 + 4 < z < site.z0 + site.t['d'] - 4 or -215 < x < -100: continue
     far.append((x, z, rng.uniform(7, 14), rng.choice([0, 2, 2, 4, 4, 4, 5])))
 R = np.array(rows + far, float); R = R[~((np.arange(len(R)) >= len(plan['trees'])) & (site.at(0, 0, R[:, 0], R[:, 1]) > .3))]
-keep = ~bare(R[:, 0], R[:, 1], .9) & (np.hypot(R[:, 0] - cx, R[:, 1] - cz) > 5.); f = (R[:, 0] - cx) * look[0] + (R[:, 1] - cz) * look[1]; R = R[keep & ((f > -45) | (np.hypot(R[:, 0] - cx, R[:, 1] - cz) < 45))]
+keep = ~bare(R[:, 0], R[:, 1], .9) & ((np.hypot(R[:, 0] - cx, R[:, 1] - cz) > (5. if up < 3 else 6.)) | (R[:, 2] < up - 2)); f = (R[:, 0] - cx) * look[0] + (R[:, 1] - cz) * look[1]; R = R[keep & ((f > -45 - 2 * up) | (np.hypot(R[:, 0] - cx, R[:, 1] - cz) < 45))]
 idx = np.array([rng.integers(*group[int(k)]) for k in R[:, 3]]); s = R[:, 2] / 10.
 scatter('trees', trees, R[:, 0], site.height(R[:, 0], R[:, 1]), R[:, 1], rng.uniform(0, 6.28, len(R)), np.stack([s ** .8, s ** .8, s], 1), idx, .03); say('trees', len(R))
 
@@ -270,7 +290,11 @@ if roofs: v = np.concatenate(roofs); scatter('roof plants', tufts, v[:, 0], v[:,
 
 def points(n, reach):
     """Random points in front of the camera, denser close by."""
-    r = reach * rng.random(n) ** .62 + .25; a = rng.uniform(-1, 1, n) * math.atan(18 / view['lens'] * 1.12) + math.atan2(look[1], look[0]); return cx + np.cos(a) * r, cz + np.sin(a) * r, r
+    if HIGH:                                                  # evenly over the picture, then dropped on to the ground
+        a, b = rng.uniform(-1.04, 1.04, n) * WIDE, rng.uniform(-1.04, 1.04, n) * TALL; d = np.stack([a, b, -np.ones(n)], -1) @ EYE.T; d = d[d[:, 2] < -.02]; t = up / -d[:, 2]
+        for _ in range(3): t = np.maximum((cy - site.height(cx + d[:, 0] * t, cz - d[:, 1] * t)) / -d[:, 2], .5)   # settles on sloping ground
+        k = t < max(reach, up * 4); d, t = d[k], t[k]; return cx + d[:, 0] * t, cz - d[:, 1] * t, t
+    r = reach * rng.random(n) ** .62 + .25; a = rng.uniform(-1, 1, n) * math.atan(WIDE * 1.12) + math.atan2(look[1], look[0]); return cx + np.cos(a) * r, cz + np.sin(a) * r, r
 
 
 x, z, r = points(90000, 42); hard, litter, trail = site.at(0, 0, x, z), site.at(0, 2, x, z), site.at(2, 1, x, z); edge = (hard > .08) & (hard < .8)
@@ -283,12 +307,19 @@ cm = MAT.scattered('woodchip', ((.0, (.085, .050, .027)), (.3, (.20, .125, .068)
 x, z, r = points(900000 if site.chips else 0, 19) if site.chips else (np.empty(0),) * 3; q = rng.random(len(x)) < smooth(.25, .75, site.at(1, 0, x, z)) + .0; x, z = x[q], z[q]
 scatter('woodchip', chips, x, ground_y(x, z) + rng.uniform(.0, .014, len(x)), z, rng.uniform(0, 6.28, len(x)), rng.uniform(.8, 1.7, len(x)), None, .38); say('woodchip', len(x))
 
-# ---- Light: a real winter-afternoon sky (Poly Haven, CC0), a low sun in the south-west, the fire and the lamps
-w = bpy.data.worlds.new('sky'); scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); az, el = math.radians(238), math.radians(27); sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
+# ---- Light: a real afternoon sky (Poly Haven, CC0), a low sun in the south-west, the fire and the lamps
+SUN = dict(az=238., el=27., colour=(1., .76, .51), energy=6.5, sky=.75, tint=(1., 1., 1.), exposure=args.exposure, lamps=1.)
+if ASK:                                                      # the sun of the time chosen on the website: same path as sunAt in models/realism/daylight.js
+    ha = math.radians((ASK['hours'] - (12 + 2.65 / 15 + .125)) * 15); lat = math.radians(51.475); e, n, u = -math.sin(ha), -math.sin(lat) * math.cos(ha), math.cos(lat) * math.cos(ha)
+    el = math.degrees(math.asin(u)); mix = lambda *keys: [float(np.interp(el, [k[0] for k in keys], [k[1][i] for k in keys])) for i in range(len(keys[0][1]))]
+    r_, g_, b_, energy, sky, tr, tg, tb, ex = mix((-9, (1., .5, .3, 0, .018, .32, .48, 1., 1.6)), (-4, (1., .45, .2, 0, .07, .45, .55, 1., 1.3)), (0, (1., .42, .16, .6, .22, 1., .72, .62, .75)), (6, (1., .55, .26, 3.6, .48, 1., .88, .76, .35)), (15, (1., .69, .42, 5.6, .66, 1., .97, .93, .05)), (27, (1., .78, .55, 6.5, .75, 1., 1., 1., 0.)), (39, (1., .90, .78, 6.8, .80, .96, .98, 1., -.05)))
+    SUN = dict(az=math.degrees(math.atan2(e, n)), el=max(el, 1.5), colour=(r_, g_, b_), energy=energy, sky=sky, tint=(tr, tg, tb), exposure=args.exposure + ex + (.9 if ASK.get('inside') else 0.), lamps=1.)
+w = bpy.data.worlds.new('sky'); scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); az, el = math.radians(SUN['az']), math.radians(SUN['el']); sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
 co, mp, env, bg, wo = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexEnvironment', 'Background', 'OutputWorld')); env.image = bpy.data.images.load(TEX + '/wasteland_clouds_puresky.exr')
-mp.inputs['Rotation'].default_value[2] = -(.59875 - .5) * 2 * math.pi - math.atan2(sun_dir.y, sun_dir.x); bg.inputs['Strength'].default_value = .75
-for a, b in ((co.outputs[0], mp.inputs[0]), (mp.outputs[0], env.inputs[0]), (env.outputs[0], bg.inputs[0]), (bg.outputs[0], wo.inputs[0])): t.links.new(a, b)
-sun = add('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 6.5; sun.data.angle = math.radians(1.2); sun.data.color = (1., .76, .51); sun.rotation_euler = sun_dir.to_track_quat('Z', 'Y').to_euler()
+mp.inputs['Rotation'].default_value[2] = -(.59875 - .5) * 2 * math.pi - math.atan2(sun_dir.y, sun_dir.x); bg.inputs['Strength'].default_value = SUN['sky']
+tn = t.nodes.new('ShaderNodeMix'); tn.data_type = 'RGBA'; tn.blend_type = 'MULTIPLY'; tn.inputs[0].default_value = 1.; tn.inputs[7].default_value = (*SUN['tint'], 1.)
+for a, b in ((co.outputs[0], mp.inputs[0]), (mp.outputs[0], env.inputs[0]), (env.outputs[0], tn.inputs[6]), (tn.outputs[2], bg.inputs[0]), (bg.outputs[0], wo.inputs[0])): t.links.new(a, b)
+sun = add('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = SUN['energy']; sun.data.angle = math.radians(1.2); sun.data.color = SUN['colour']; sun.rotation_euler = sun_dir.to_track_quat('Z', 'Y').to_euler()
 
 
 def light(x, z, y, watts, colour, size=.12):
@@ -307,6 +338,10 @@ for a in (-5.2, -2.6, .2, 3.): lx, lz = site.local(a, -.3); light(lx, lz, 2.75, 
 for kind, x, y, z, turn in layout:                              # lamplight inside the saunas
     if kind == 'barrel_sauna': light(x, z, y + 1.9, 14, (1., .52, .22), .08)
     if kind == 'snug' or kind.startswith('eco_stall'): light(x, z, y + 2.1, 26, (1., .60, .30), .12)
+    if kind == 'floor_lamp': light(x, z, y + 1.35, 12, (1., .60, .30), .14)
+    if kind == 'pendant_lamp': light(x, z, y + 1.85, 14, (1., .60, .30), .12)
+    if kind == 'lantern_set': light(x, z, y + .45, 4, (1., .55, .24), .06)
+    if kind.startswith('festoon'): light(x, z, y + 2.05, 9, (1., .60, .28), .2)
     if kind == 'hottub_wood': volume('steam', x, z, y + .8, 1.5, 1.7, MAT.smoke('steam', .9))
     if kind.startswith('sauna_'):
         for d in (-.9, .5): light(x + math.cos(turn) * d, z - math.sin(turn) * d, y + 2.15, 16, (1., .52, .22), .08)
@@ -321,8 +356,9 @@ for kind, x, y, z, turn in layout:
 # ---- Render
 s = scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = args.samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .02 if args.samples >= 60 else .04; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
 c.max_bounces = 7; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 4; c.transparent_max_bounces = 16; c.volume_bounces = 1; c.sample_clamp_indirect = 6.; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True
-s.render.resolution_x = args.width; s.render.resolution_y = round(args.width * 9 / 16); s.render.use_persistent_data = False; s.render.threads_mode = 'AUTO'
-s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = args.exposure
+# --width is the longer side
+s.render.resolution_x, s.render.resolution_y = (args.width, round(args.width * rh / rw)) if rw >= rh else (round(args.width * rw / rh), args.width); s.render.use_persistent_data = False; s.render.threads_mode = 'AUTO'
+s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = SUN['exposure']
 s.view_layers[0].use_pass_z = True; s.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER' if args.out.endswith('.exr') else 'PNG'; s.render.filepath = os.path.abspath(args.out)
 if args.blend:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend)); say('saved', args.blend)
