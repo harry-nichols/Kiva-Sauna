@@ -296,7 +296,7 @@ export function initFinance() {
   // Grants that could fit this phase. None is counted in the sums above
   function drawGrants() {
     const list = GRANTS.filter(g => g[6].includes(phase)), cap = s => s[0].toUpperCase() + s.slice(1);
-    fill('grants', `<p class="fin-note">None of these is counted in the figures, because nobody has applied yet. Most need a not-for-profit group with a constitution, and none pays for anything bought before it says yes.</p>`
+    fill('grants', `<p class="fin-note">None of these is counted in the figures, because nobody has applied yet. Most need a not-for-profit group with a constitution, and grants don’t pay for anything bought before they say yes.</p>`
       + list.map(([name, much, what, when, but, url]) => `<div class="fin-grant"><b>${link(name, url)}</b><span>${cap(much)}</span><p>${what}. ${when}.</p><p class="fin-note">${but}.</p></div>`).join('')
       + '<p class="fin-note">A defibrillator, timber, tools and professional time are better asked for as gifts. What the law needs in each phase is in the Transformation plan.</p>');
     figure('grants', `${list.length} to try`);

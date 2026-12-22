@@ -21,8 +21,8 @@ export const NEEDS = {
       need('The Trust’s written agreement', 'It reportedly holds the site on an 848-year lease, so its own lease has to allow a sauna too.', 'Free', 'The Trust', LEASE),
       need('The council’s answer on planning', 'The 28-day rule leaves out land within the grounds of a building, and the saunas stand in the shed’s yard. If it says permission is needed, a temporary one could cover Growth too.', 'Asking Planning Aid is free. An application is £732', 'The council', CLASSB),
       need('Employers’ liability cover of at least £5 million', 'It is compulsory as soon as one person is paid, unless the hire company employs them.', 'In the insurance line. It may cost less on the Trust’s policy', 'The insurer', EL),
-      need('Risk assessment for guests, staff and volunteers', 'Volunteers doing the same work as staff need the same protection.', 'Free: we write it', 'The insurer reads it', HSE),
-      need('Written fire risk assessment', 'A small, simple site can do its own.', 'Free: we write it', 'The insurer reads it', FIRE),
+      need('Risk assessment for guests, staff and volunteers', 'Volunteers doing the same work as staff need the same protection.', 'Free: we write it', 'The insurer', HSE),
+      need('Written fire risk assessment', 'A small, simple site can do its own.', 'Free: we write it', 'The insurer', FIRE),
       need('No harm to newts, bats, slow worms or nests', 'This is the law whether or not planning is needed. Nothing is dug and no scrub is cleared.', 'Free: a walk round with one of the Trust’s ecologists', 'The Trust', SPECIES),
       need('First aid cover', 'An employer has to provide enough for the work and the risks.', 'About £190 for one course and fire training')],
     wise: [
@@ -45,6 +45,8 @@ export const NEEDS = {
       need('Food registration', 'For regular teas or a stall, 28 days before it opens.', 'Free', 'The council', ['Food business registration', 'https://gov.uk/guidance/food-business-registration'])],
     wise: [
       need('A newt DNA test in spring 2027', 'The Vision’s application needs it, and it can only be done from mid-April to the end of June. A missed spring costs a year.', 'About £450, or free if the Trust has a licensed surveyor', 'The Trust', SPECIES),
+      need('Certificates from the visiting sauna owners', 'They insure and run their own saunas. Ask each for its public liability certificate and risk assessment before it comes.', 'Free', 'The insurer'),
+      need('A separate not-for-profit to run it', 'A charity’s tax-free side trading stops at £80,000 a year, and Growth’s sales come to about that. It would also be the group that applies for grants.', '', 'An accountant', ['Charities and trading', 'https://gov.uk/guidance/charities-and-trading']),
       need('Two trained first aiders and a work-day leader', 'So a volunteer day never depends on one person.', 'About £320')],
     skip: [
       need('A full ecology report', 'Everything stands on the ground, so the Trust’s ecologist can agree it, unless the council asks for more.', 'Saves £750 to £1,200 plus VAT', 'The council', SPECIES),
