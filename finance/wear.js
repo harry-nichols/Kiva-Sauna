@@ -8,7 +8,7 @@ export const WEAR = [
   ['Sauna barrels', 'Three second-hand 10-seat barrel saunas, with new stoves', [['sauna barrels', 19500, 8, .05]]],
   ['Hot tub and plunge tubs', 'Wood-fired hot tub for 5', [['hot tub', 4500, 10, .05]]],
   ['Hot tub and plunge tubs', 'Three metal plunge tubs with steps', [['plunge tubs', 2100, 8, .03]]],
-  ['Willow wall', 'Double willow wall, 48 m, with soil', [['willow panels', 4950, 6, .02], ['posts', 450, 12, 0], ['soil', 2400, 0, .02]]],
+  ['Willow wall', 'Double willow wall, 46 m, with soil', [['willow panels', 4750, 6, .02], ['posts', 450, 12, 0], ['soil', 2300, 0, .02]]],
   ['Toilets, water and power', 'Twin composting toilets', [['composting toilets', 9500, 15, .03]]],
   ['Toilets, water and power', 'Water, power and drainage', [['pipes and wiring', 11000, 25, .02]]],
   ['The Snug', 'The Snug, a 6 × 3.6 m warm cabin with stove', [['cabin', 9500, 25, .02], ['Snug stove', 1500, 12, .04]]],

@@ -3,11 +3,11 @@
 // so people can walk round but sound has no straight way in.
 //   yard      round the west side of the food yard, ending beside the gate path
 //   garden    starts set back inside the yard's end, covering the gap there, then runs along the edge of the trees, round the fire,
-//             past the hot tub, and stops just short of the paved path. The path is the only way a trailer can
-//             reach the slab, so nothing stands across it, and nothing stands behind the saunas, which face away from the Portway
+//             behind the third sauna, and stops there: further south is within 50 m of the newt pond. The paved path is the only way a trailer
+//             can reach the slab, so nothing stands across it
 const RUNS = {
   yard: [[-10.6, -12.2], [-13.6, -12.3], [-16.3, -10.6], [-17.7, -7.6], [-17.7, -4.2], [-17, -1.2], [-15.8, 1.4]],
-  garden: [[-11.3, -1.8], [-12.5, 0], [-12.9, 2.2], [-11.6, 4.5], [-8.9, 5.5], [-6.3, 6.9], [-3.7, 6.7], [-1.6, 7.9], [0.25, 11.0], [0.86, 13.32], [1.9, 15.52], [3.02, 17.28], [4.72, 18.15]]
+  garden: [[-11.3, -1.8], [-12.5, 0], [-12.9, 2.2], [-11.6, 4.5], [-8.9, 5.5], [-6.3, 6.9], [-3.7, 6.7], [-1.6, 7.9], [0.25, 11.0], [0.86, 13.32], [1.9, 15.52], [2.45, 16.5]]
 };
 // The way in, between the two and round the garden wall's end, for the walking-room check. Joins the mapped gate path at both ends
 const WAY_IN = [[-20.5, 2.3], [-17.5, 2.9], [-15.4, 3.2], [-14.3, 1.6], [-14.1, -1], [-12.8, -2.9], [-11, -3.3], [-9.6, -2.1], [-9, 0.4], [-8.1, 2.4], [-7, 3.6]];

@@ -92,14 +92,14 @@ const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byF
 const everyone=[W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),sit(LX+.7,N(.62)),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
 const people1=[...everyone.map(o=>o[0]==='person_seated'&&o[1]===W('',-4.85,5.1)[1]?P(-6.1,5.0,-H):o),P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),H),P(-10.9,-1.6,H),P(6.6,3.6,H),P(-7.0,5.0,H),byFire(5.95)];
 // ---------- Phase 2, the eco Vision for 30 guests (Harry, 21 Dec 22:12) ----------
-// Three matching 10-seat barrel saunas (Harry, 21 Dec 23:15), 30 seats, in place of the hired trailers. They lie side by side along the east side of the
-// paved path, 2.15 m apart with planting between, turned a little so every door faces the path and shows from the veranda (Harry picked this on 22 Dec:
-// the U they stood in before was "too cramped"). The wood-fired hot tub (5) has its own spot across the path, south of the fire and about 4 m from any sauna.
-// The path itself stays open, and everything is west of the bramble LIMIT.
-const saunas2=[9.75,14.45,19.15].map(z=>W('barrel_sauna',5.9,z,-.2));
-const HT=[-2.35,14.6];
-const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',...HT,H),W('woodstore',-4.6,7.3,H)];
-const fire2=[W('firepit',...C),...[2.5,3.6,4.8,5.95].map(a=>W('reserve_log',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI))];
+// Three matching 10-seat barrel saunas (Harry, 21 Dec 23:15), 30 seats, in place of the hired trailers. Harry, 22 Dec: "Keep the newt pond away", so they and
+// the hot tub all stand more than 50 m from the pond's edge, which here is about 17 m south of the shed's middle; and not "too cramped", so they don't stand
+// in a row. Two lie side by side along the east side of the paved path, doors to it; the third is across the path with its door to the fire. The hot tub (5)
+// is in front of the veranda by the plunge tubs and showers. The path stays open, and everything is west of the bramble LIMIT.
+const saunas2=[W('barrel_sauna',5.6,10.75,-.06),W('barrel_sauna',5.6,14.85,-.06),W('barrel_sauna',-2.6,14.75,-H+.04)];
+const HT=[5.9,7.2],C2=[-1.75,8.65];   // the Vision's fire is half a metre nearer the veranda than the Pop-up's, to leave room at the third sauna's door
+const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',...HT),W('woodstore',-4.6,7.3,H)];
+const FA=[1.5,2.6,3.6,4.7],fire2=[W('firepit',...C2),...FA.map(a=>W('reserve_log',C2[0]+RR*Math.sin(a),C2[1]+RR*Math.cos(a),a+PI))];
 // Behind the shed (the graffiti side) the yard becomes a small court: the coffee stall on the north side and the taco stall on the east, both reclaimed
 // timber with green roofs in place of the truck and trailer; the Snug, a small warm cabin, on the west side facing them; tables in the middle.
 // Three more changing booths stand in the lane behind the Snug. The composting toilets stand on the car park's tarmac at the foot of the
@@ -108,12 +108,12 @@ const fire2=[W('firepit',...C),...[2.5,3.6,4.8,5.95].map(a=>W('reserve_log',C[0]
 const yard2=[W('snug',-12.7,-8.7,H),W('changing3',-16.35,-7.9,H),['compost_loo',-26.8,-22.3,PI],W('eco_stall_coffee',-4.65,-10.0),W('eco_stall_taco',0.1,-7.2,-H),
  W('menu_board',-7.3,-7.4),W('bin',-7.6,-10.6),...[-8.2,-5.9,-3.6].flatMap(x=>[W('table',x,-4.7)]),W('bikerack',-8.7,-1.6),W('bike',-8.7,-2.1),W('bike',-8.7,-1.1,PI)];
 // 50 people (Harry, 21 Dec 22:14): 30 from the session under way, and 20 arriving from the car park for the changeover. Lighter figures keep phones quick.
-const Q=(x,z,r=0)=>W('person_lite',x,z,r),qs=(x,z,r=0)=>W('person_seated_lite',x,z,r),qFire=a=>qs(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
+const Q=(x,z,r=0)=>W('person_lite',x,z,r),qs=(x,z,r=0)=>W('person_seated_lite',x,z,r),qFire=a=>qs(C2[0]+RR*Math.sin(a),C2[1]+RR*Math.cos(a),a+PI);
 const session=[
- Q(1.9,7.2,H),Q(3.6,7.0,-2.2),Q(5.8,7.0,-.6),Q(7.3,7.0,PI),Q(0.6,9.0,.4),         // on the strip between the first sauna and the tubs
- Q(1.9,12.0,2.6),Q(2.0,16.6,H),Q(-.6,13.4,-H),                              // on the path by the saunas, and by the hot tub
+ Q(1.9,7.2,H),Q(3.3,7.9,-2.2),Q(1.3,8.7,.4),                                 // on the strip between the first sauna and the tubs
+ Q(1.7,11.2,H),Q(1.9,13.2,2.6),Q(1.4,15.6,H),Q(.3,12.6,-H),Q(-2.5,10.95,0),        // on the path and at the sauna doors
  Q(2.0,3.6),Q(3.1,3.55,PI-.4),Q(6.0,3.7,.3),Q(7.3,5.3,H),                                // plunge tubs and showers
- qFire(2.5),qFire(3.6),qFire(5.95),Q(-0.3,6.6,PI+.6),                             // round the fire
+ qFire(2.6),qFire(3.6),qFire(4.7),Q(.2,6.6,PI+.6),                             // round the fire
  qs(-4.85,5.1,H),qs(-2.35,5.1,-H),Q(-6.6,4.9,H),                                  // under the veranda
  qs(TX-.6,N(.62)),qs(TX+.5,N(2.12),PI),Q(Ea(2.9),S(1.15),H),                       // at the long table and the tea bar inside
  Q(-9.2,-7.3,-H),Q(-8.9,-9.3,-H+.5),Q(-15.4,-5.9,PI),                            // at the Snug and the changing booths
@@ -133,7 +133,7 @@ const hub=[W('reserve_board',-9.05,1.25,-H),W('bug_hotel',-10.9,-1.6),W('slowwor
 // Hooded lamps: the gate path, the boardwalk and toilets, arrivals, the yard, the sauna doors, the hot tub, showers and toilet door.
 // None by the bird and bat boxes, the viewing screen or the scrub, which stay dark.
 const lamps2=[beside('hooded_light',5,.6,1.45),beside('hooded_light',7,.4,1.25),beside('hooded_light',3,.6,-1.0),['hooded_light',-24.0,-22.6,-H],['hooded_light',-16.7,-11.2,-H],W('hooded_light',-9.2,3.3,-H),W('hooded_light',-9.3,-3.6,PI),
- W('hooded_light',-8.1,-7.4),W('hooded_light',-2.0,-4.2,-H),W('hooded_light',3.0,7.4),...[12.1,16.0].map(z=>W('hooded_light',3.4,z,-H)),W('hooded_light',-.3,15.9,-H),W('hooded_light',7.4,6.3,H),W('hooded_light',8.65,3.4,PI)];
+ W('hooded_light',-8.1,-7.4),W('hooded_light',-2.0,-4.2,-H),W('hooded_light',3.0,7.4),...[12.8,16.7].map(z=>W('hooded_light',3.1,z,-H)),W('hooded_light',-.7,12.6,-H),W('hooded_light',7.8,6.6,H),W('hooded_light',8.65,3.4,PI)];
 const people2=[...session,...arriving,W('person_host',-2.6,-2.25)];
 // 30 cars on the paved area (Harry): 12 on the T-arm in two rows with a 6 m aisle, and 18 nose-in along the west edge of the strip.
 // The east side of the strip stays clear to drive and walk; the boardwalk's foot stays clear at the east end of the arm.
@@ -161,13 +161,13 @@ const arrival=[[-9.75,6.1],[-9.75,2.6],[-7.4,2.4],[-7.4,-4],[-11.2,-4],[-12.6,-1
 const WOOD=[[-20,4.1],[-18,3.1],[-16,4.8],[-14,5.4],[-12,5.2],[-10,5.6],[-8,6],[-6,7.2],[-4,7.2],[-2,8.4],[0,10.6],[2,15.4],[2,30],[-20,30]];
 // and the gate path, 1.8 m wide, from the veranda to the tarmac at the Portway gate
 const pathChip=(half=>{const side=k=>GATE.map(([x,z],i)=>{const a=GATE[Math.max(0,i-1)],b=GATE[Math.min(GATE.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1]);return toLocal(x-k*half*(b[1]-a[1])/d,z+k*half*(b[0]-a[0])/d)});return[...side(1),...side(-1).reverse()]})(.9);
-// Vision: nothing ruled. Rounded patches at the fire, the hot tub and each sauna door, joined by a winding strip beside the paved path;
+// Vision: nothing ruled. Rounded patches at the fire, each sauna door, joined by a winding strip beside the paved path;
 // a wavy-edged strip along the veranda. Everything else is left to grow.
 const blob=(cx,cz,r,k)=>Array.from({length:28},(_,i)=>{const a=i/28*2*PI,q=r*(1+.1*Math.sin(3*a+k)+.06*Math.sin(5*a+2*k));return[cx+q*Math.cos(a),cz+q*Math.sin(a)]});
 const ribbon=(pts,hw)=>{const l=WILLOW.curve(pts).filter((_,i)=>i%8===0),side=k=>l.map(([x,z],i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1]),w=hw*(1+.18*Math.sin(i*.9+k));return[x-k*w*(b[1]-a[1])/d,z+k*w*(b[0]-a[0])/d]});return[...side(1),...side(-1).reverse()]};
 const strip=[[-4.8,5.8],[6.6,5.8],[6.7,4.3],[7.6,4.3],[7.7,6.2],[8.6,6.2],...Array.from({length:28},(_,i)=>{const x=8.7-13.5*i/27;return[x,(x>.6?8.05:7.1)+.3*Math.sin(x*1.3)+.15*Math.sin(x*2.9+1)]})];
-const paths2=[ribbon([[.2,8.4],[1.0,11],[1.5,14.5],[1.6,18.4]],1.0),blob(-1.6,14.4,1.9,3),blob(1.7,9.3,1.5,1),blob(1.7,14,1.4,2),blob(1.7,18.6,1.5,4)];
-const chip2=[strip,blob(...C,2.7,1),...paths2];
+const paths2=[ribbon([[.2,8.4],[.9,10.5],[1.3,13],[1.4,15.2]],1.0),blob(1.5,10.8,1.4,1),blob(1.5,14.9,1.4,2),blob(-2.4,11.2,1.3,3)];
+const chip2=[strip,blob(...C2,2.7,1),...paths2];
 const chip={phase1:[wide,arrival,pathChip],phase2:chip2};
 const rings=p=>typeof p[0][0]==='number'?[p]:p;
 const toPath=(x,z,way=GATE)=>Math.min(...way.slice(1).map(([c,e],i)=>{const [a,b]=way[i],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));return Math.hypot(x-a-t*(c-a),z-b-t*(e-b))}));
@@ -236,7 +236,7 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
 // Nothing is planted on woodchip, across the sauna doors, on the ways in, on the yard where people queue and sit, within reach of a door, or in the bramble.
 const wild2=(()=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)];
  const solid=p2.filter(o=>SZ[o[0]]&&!/^person|festoon|rug|earthcurve/.test(o[0])).map(rect),chips=chip2.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));
- const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6),boxL(.8,-10.6,5.2,-3.6)];
+ const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6),boxL(-4,10.4,-.6,12),boxL(3.6,5.6,8.6,9.2),boxL(.8,-10.6,5.2,-3.6)];
  const near=(x,z,l,d)=>l.some(q=>Math.hypot(q[0]-x,q[1]-z)<d),out=[];
  const tryAt=(kind,x,z)=>{const [lx,lz]=toLocal(x,z),q=sq(x,z,kind==='wild_hazel'?.7:.4);
   if(x>3&&/hazel/.test(kind))kind='wild_bush';   // nothing tall on the east side: it would hide the Old Sneed Park hillside
