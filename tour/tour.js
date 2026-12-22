@@ -3,7 +3,7 @@
 //
 // index.html calls frame() before drawing. While it returns true the tour owns the camera; when paused it hands the camera back to
 // OrbitControls, so anyone can look around and then carry on from where the tour was.
-import {TOURS} from './stops.js?v=24';
+import {TOURS} from './stops.js?v=25';
 
 const RAMP = 1.6;     // seconds the hover takes to get up to speed, and to settle
 const OVERLAP = 1.3;  // seconds of hover blended into the end of each glide, so the camera never stops dead

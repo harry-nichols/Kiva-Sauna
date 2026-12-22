@@ -117,11 +117,11 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
   from('phase1', 'veranda', {text: 'A sofa made from pallets, two garden chairs and the pop-up’s string of lights. It is dry out here whatever the weather.'}),
   from('phase2', 'discovery', {text: 'Other nature reserves to visit, what is in season and how to join in, on a wall that volunteers built.'}),
   from('phase1', 'plunge', {text: 'Two second-hand metal tubs of cold water, now here to stay.'}),
-  from('phase2', 'showers', {title: 'Bucket or shower', text: 'The pop-up’s bucket now has a screened cold shower beside it, made from old boards. The ground falls away toward the trees here, so the water drains off.'}),
+  from('phase2', 'showers', {title: 'Bucket or shower', text: 'The pop-up’s bucket now has a screened cold shower beside it, made from old boards. They stand on the grass bank across the path from the saunas, over a bed of stones.'}),
   {key: 'ownsauna', label: 'Our blue sauna · seats 10', title: 'A sauna of our own', at: {kinds: ['sauna_blue'], up: 2.7}, lookUp: -1.4, cam: {from: S(-1.3, 2.5, 7.8), to: S(-1.2, 2.5, 8.8), fov: 60}, via: [S(2.4, 2.4, 7)], gaze: 'target',
     text: 'Over the summer, volunteers turned a second-hand horse box into this wood-fired sauna for ten. It is the biggest thing the site has paid for, and it is still on wheels.'},
-  {key: 'visitors', label: 'Visiting saunas · seat 15', title: 'Weekend visitors', at: {kinds: ['sauna_black'], up: 2.7}, lookUp: -1.4, cam: {from: S(1.4, 2.9, 7.6), to: S(2, 2.9, 9), fov: 66}, gaze: 'target',
-    text: 'At weekends, two more come and share their takings: this black one for five and a second blue one for ten, across the path. They more than double the places without buying anything.'},
+  {key: 'visitors', label: 'Visiting saunas · seat 15', title: 'Weekend visitors', at: {kinds: ['sauna_black'], up: 2.7}, lookUp: -1.4, look: {kinds: ['sauna_black'], up: 1.2}, cam: {from: S(-1.4, 3.6, 23.6), to: S(-1.2, 3.2, 22.2), fov: 62}, gaze: 'target', via: [S(.6, 2.8, 11), S(.2, 3.4, 18)],
+    text: 'At weekends, two more come and share their takings: this black one for five, and a second blue one for ten next to ours. They more than double the places without buying anything.'},
   from('phase1', 'fire', {cam: {from: S(1.0, 2.3, 6.9), to: S(-.6, 2.4, 6.4), fov: 62}, text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
   from('phase1', 'end', {label: 'SAMA in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, all of it movable, and open most of the year. From here the Vision takes two or three more years.'})
 ]};

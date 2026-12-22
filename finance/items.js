@@ -110,7 +110,7 @@ export const GROWTH_ITEMS = [
   ['Woven panels on weighted feet, 12.6 m, from willow and hazel cut on the reserves', 200, COMMUNITY, false, 0, 'willow'],
   ['Discovery wall from old boards, with printed panels', 150, COMMUNITY, false, 0, 'discovery'],
   ['Two canvas changing areas on batten frames', 130, MAKE, true, {changing: 130}, 'changing'],
-  ['Woodchip, 270 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 290 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
   ['Cold shower with a screen from old boards, fed by hose, over a bed of stones', 120, MAKE, false, 0, 'shower_cold'],
   ['Cold bucket shower with a pull cord', 60, MAKE, false, {showers: 60}, 'showers'],
   ['Tea table with an urn and mugs, under a second-hand parasol', 100, USED, false, {tea: 50}, 'stalls'],
