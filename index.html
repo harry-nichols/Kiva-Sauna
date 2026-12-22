@@ -244,7 +244,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Road noise heatmap and before/after panel
  import('./noise/noise.js?v=11').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
  // Wildlife heatmap, stop lines, key areas and panel
- import('./wildlife/wildlife.js?v=1').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
+ import('./wildlife/wildlife.js?v=2').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
