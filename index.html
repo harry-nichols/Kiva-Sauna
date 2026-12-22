@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=13">
+<link rel="stylesheet" href="ui.css?v=14">
 <link rel="stylesheet" href="noise/noise.css?v=4">
 <link rel="stylesheet" href="finance/finance.css?v=7">
 <link rel="stylesheet" href="photo/photo.css?v=2">
@@ -80,6 +80,10 @@
 </header>
 
 <div id="menu" class="glass" popover>
+ <p id="cloudstate" role="status" hidden></p>
+ <button id="cloudin" hidden title="Sign in with Google"><svg><use href="#i-key"/></svg>Sign in</button>
+ <button id="cloudout" hidden><svg><use href="#i-key"/></svg>Sign out</button>
+ <hr id="cloudrule" hidden>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
  <button id="load"><svg><use href="#i-load"/></svg>Load layout</button>
  <button id="earlier" style="display:none" title="Swap back to the layout this browser had saved before the site's layouts were updated"><svg><use href="#i-load"/></svg>Restore my earlier layout</button>
@@ -137,8 +141,16 @@
 <div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
 <button id="resetview" class="glass" aria-label="Reset view" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
 <div id="attr"></div>
+<div id="cloudbar" class="glass" role="status" hidden><span>This device and your saved version are different.</span><button id="cloudtake" class="go">Use the saved version</button><button id="cloudkeep">Keep this device's</button></div>
 <div id="newer" class="glass" role="status" hidden><span>You are seeing your own saved version. The site has a newer layout.</span><button id="newerGo" class="go">Show the new layout</button><button id="newerNo">Keep mine</button></div>
 <div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there. The white dots are labels: point at one, or tap it on a phone.</div>
+
+<dialog id="signin" aria-labelledby="signinT">
+ <h2 id="signinT">Sign in</h2>
+ <p>Use your Google account. Nothing is posted or shared, and we only see your name, email address and picture.</p>
+ <p id="signinmsg" class="msg" role="alert"></p>
+ <div class="dlgrow"><button id="signinx" class="ghost">Cancel</button><button id="signingo" class="on" disabled>Continue with Google</button></div>
+</dialog>
 
 <dialog id="dlg">
  <h2 id="dlgT">Layout</h2>
@@ -150,13 +162,13 @@
  </div>
 </dialog>
 <script src="ui.js?v=26"></script>
-<script src="config.js?v=2"></script>
-<script type="module">import('./finance/finance.js?v=14').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script src="config.js?v=3"></script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=15').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initLabels} from './labels.js?v=8';
+import {initLabels} from './labels.js?v=9';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -479,12 +491,16 @@ const snap=()=>objects.filter(o=>LIB[o.userData.kind]).map(o=>({id:o.userData.id
 const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()},labels:window.kivaLabels?.get()});
 // Only phases the viewer has changed are saved. An untouched phase always follows the site's current layout, so updating
 // the layouts here never overwrites someone's own arrangement and needs no change of storage key.
-const untouched=(k,list)=>{const d=DEFAULTS[k];return !!d&&Array.isArray(list)&&list.length===d.length&&list.every((o,i)=>{const [kind,x,z,r=0]=d[i];
- return o.kind===kind&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02&&Math.abs((+o.r||0)-r)<.005&&(!Array.isArray(o.s)||o.s.every(n=>Math.abs(n-1)<.002))})};
+// The site's layout is DEFAULTS, unless cloud.js has fetched the version Harry saved: then a visitor sees that one (`published`).
+let published={};const ONE=[1,1,1];
+const siteLayout=k=>published[k]?published[k].map(({kind,x,z,r=0,s})=>({kind,x,z,r,s})):DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
+const untouched=(k,list)=>{if(!(k in DEFAULTS)||!Array.isArray(list))return false;const d=siteLayout(k);return list.length===d.length&&list.every((o,i)=>{const {kind,x,z,r}=d[i],t=d[i].s||ONE,s=Array.isArray(o.s)?o.s:ONE;
+ return o.kind===kind&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02&&Math.abs((+o.r||0)-r)<.005&&s.every((n,j)=>Math.abs(n-t[j])<.002)})};
 // Each saved phase remembers which site layout it was made from, so we can say when the site has a newer one
-const stamp=k=>{let h=0;for(const c of JSON.stringify(DEFAULTS[k]))h=(h*31+c.charCodeAt(0))|0;return h},base={};
-function persist(){clearPlants();layouts[phase]=snap();const mine={};for(const k in layouts)if(!untouched(k,layouts[k])){mine[k]=layouts[k];base[k]??=stamp(k)}else delete base[k];
- try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts:mine,base}))}catch(e){}}
+const stamp=k=>{let h=0;for(const c of JSON.stringify(published[k]??DEFAULTS[k]))h=(h*31+c.charCodeAt(0))|0;return h},base={};
+function persist(){clearPlants();layouts[phase]=snap();const mine=edited();
+ try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts:mine,base}))}catch(e){}dispatchEvent(new Event('kiva-change'))}
+function edited(){const mine={};for(const k in DEFAULTS)if(layouts[k]&&!untouched(k,layouts[k])){mine[k]=layouts[k];base[k]??=stamp(k)}else delete base[k];return mine}
 function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
  (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants();showMural(phase==='phase2');inShed.setPhase(phase);liftRoofs();}
 /* ---- Woodchip ground for the pop-up phases, the veranda floor, and clearing: no grass or undergrowth pokes through woodchip or pop-up objects ---- */
@@ -548,7 +564,7 @@ function clearPlants(){if(!plantGroup)return;const bare=[SLAB,...outlines(CHIP[p
    const gone=onBare(x,z)||(w>.4&&[[w,0],[-w,0],[0,w],[0,-w]].some(([a,b])=>onBare(x+a,z+b)))||boxes.some(b=>x>b[0]-w&&x<b[1]+w&&z>b[2]-w&&z<b[3]+w);
    if(gone)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);if(phase==='phase2'&&im.material.userData.woodEdge&&inPoly(x,z,RESERVE_VIEW))pM.elements[5]*=.4;im.setMatrixAt(i,pM)}}
   im.instanceMatrix.needsUpdate=true})}
-const fromDefault=k=>DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
+const fromDefault=siteLayout;
 function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
  document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));persist()}
 $('phases').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!==phase)setPhase(b.dataset.p)});
@@ -578,12 +594,25 @@ function newSaunas(txt){const d=JSON.parse(txt);if(d.base||!d.layouts)return txt
  for(const l of Object.values(d.layouts))if(Array.isArray(l)&&!l.some(o=>/^sauna_/.test(o.kind)))l.filter(o=>o.kind==='trailer').slice(0,2).forEach((o,i)=>{o.kind=['sauna_blue','sauna_black'][i]});
  return JSON.stringify(d)}
 // A phase the viewer changed keeps their version. If the site's own layout has moved on since, offer it; theirs then goes to the backup.
-function offerLatest(){const old=Object.keys(base).filter(k=>base[k]!==stamp(k)),bar=$('newer');if(!old.length)return;bar.hidden=false;
- $('newerGo').onclick=()=>{try{const b=localStorage.getItem(BACKUP);if(b&&!localStorage.getItem(BACKUP+'-older'))localStorage.setItem(BACKUP+'-older',b);localStorage.setItem(BACKUP,dump());$('earlier').style.display=''}catch(e){}
+function keepBackup(txt){try{const b=localStorage.getItem(BACKUP);if(b&&!localStorage.getItem(BACKUP+'-older'))localStorage.setItem(BACKUP+'-older',b);localStorage.setItem(BACKUP,txt);$('earlier').style.display=''}catch(e){}}
+function offerLatest(){const old=Object.keys(base).filter(k=>base[k]!==stamp(k)),bar=$('newer');bar.hidden=true;if(!old.length)return;bar.hidden=false;
+ $('newerGo').onclick=()=>{keepBackup(dump());
   const now=phase;layouts[now]=snap();old.forEach(k=>{delete layouts[k];delete base[k]});show(layouts[now]??fromDefault(now));persist();bar.hidden=true};
  $('newerNo').onclick=()=>{old.forEach(k=>{base[k]=stamp(k)});persist();bar.hidden=true}}
 try{if(saved){const d=JSON.parse(saved);for(const k in d.layouts||{})if(k in DEFAULTS)base[k]=d.base?.[k]??0;restore(newSaunas(saved));offerLatest()}else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
  if(old){layouts.phase1=JSON.parse(old).objects;}setPhase('phase1')}}catch(e){setPhase('phase1')}
+
+// What cloud.js needs to save layouts and bring them back
+window.kivaLayout={
+ get(){layouts[phase]=snap();const l=edited();return{layouts:l,base:{...base}}},
+ // Swap in a set of edited phases; the others go back to the site's layout
+ set({layouts:l={},base:b={}}={}){for(const k in layouts)delete layouts[k];for(const k in base)delete base[k];
+  for(const k in DEFAULTS)if(Array.isArray(l[k])){layouts[k]=l[k];base[k]=b[k]??0}show(layouts[phase]??siteLayout(phase));persist();offerLatest()},
+ // Say what the site's own layout is. The viewer's edited phases stay as they are; the rest follow it
+ publish(l){layouts[phase]=snap();const mine=edited(),was=JSON.stringify(siteLayout(phase));for(const k in layouts)if(!mine[k])delete layouts[k];
+  published={};for(const k in DEFAULTS)if(Array.isArray(l?.[k]))published[k]=l[k];
+  if(!mine[phase]&&JSON.stringify(siteLayout(phase))!==was)show(siteLayout(phase));persist();offerLatest()},
+ dump,backup:keepBackup};
 
 /* ---- Photoreal 3D map: Google Photorealistic 3D Tiles via Cesium ion (same set-up as the NextMove app) ---- */
 const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
@@ -758,6 +787,8 @@ const toiletDoor=new THREE.Group();toiletDoor.name='Toilet door';
   {key:'portway',text:'The Portway (A4)',x:-79,z:-5,up:.1,h:3},
   {key:'railway',text:'Railway',x:28,z:-10,up:.2,h:3}
  ]})}
+
+import('./cloud.js?v=1').then(m=>m.initCloud()).catch(e=>console.warn('Saving to the site did not load',e));
 
 // For checking the scene from the browser console
 window.kivaDebug={day,objects,orbit,scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
