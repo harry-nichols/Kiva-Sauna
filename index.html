@@ -561,7 +561,9 @@ function buildSlab(){slabGroup.children.forEach(m=>m.geometry.dispose());slabGro
 let plantGroup=null;const plantHome=new WeakMap(),pM=new THREE.Matrix4(),pZero=new THREE.Matrix4().makeScale(0,0,0),pBox=new THREE.Box3();
 const RESERVE_VIEW=[[8,-14],[30,-9],[30,29],[9,29],[6,10]];// site metres: east of the shed and saunas, out to the boundary by the railway
 // The steps to the car park and the paving that leads to them (tools/site-dressing/make-stairs.mjs). The Vision's boardwalk takes their place
-const STAIRS=[[-15.3,-12.2],[-16.4,-11.9],[-17.9,-14.6],[-21.6,-14.6],[-21.6,-17.7],[-19.8,-17.7],[-19.8,-16.5],[-16.7,-16.5]];
+const STAIRS=[[-15.3,-12.2],[-16.4,-11.9],[-17.9,-14.6],[-21.6,-14.6],[-21.6,-17.7],[-22.6,-20.6],[-21,-20.6],[-19.8,-17.7],[-19.8,-16.5],[-16.7,-16.5]];
+// Shrubs (not grass) also stay back here, so the steps show from the car park
+const STAIRS_VIEW=[[-19.6,-16.4],[-21.4,-14.4],[-24.4,-15],[-25,-20.5],[-20.4,-20.5]];
 let dressed=null;const showStairs=()=>dressed?.children.forEach(m=>{if(m.name==='stairs')m.visible=phase!=='phase2'});
 // The shipping container (models/site/layout.json) with a little room round it: nothing grows through it, and the leafy screens along the boundary (6 m wide or more) stay back so it can be seen
 const CONTAINER=[[-3.6,-1.8],[3.6,-1.8],[3.6,1.8],[-3.6,1.8]].map(([u,v])=>[-15.77+u*Math.cos(.585)+v*Math.sin(.585),-22.15-u*Math.sin(.585)+v*Math.cos(.585)]);
@@ -573,7 +575,7 @@ function clearPlants(){if(!plantGroup)return;const bare=[CONTAINER,...(phase==='
   if(!plantHome.has(im))plantHome.set(im,im.instanceMatrix.array.slice());const home=plantHome.get(im);
   for(let i=0;i<im.count;i++){const x=home[i*16+12],z=home[i*16+14];
    // young growth (under about 5 m) gives way to woodchip, paths, walls and buildings; tall surveyed trees never do
-   const young=home[i*16+5]<5&&(onBare(x,z)||boxes.some(b=>x>b[0]-.6&&x<b[1]+.6&&z>b[2]-.6&&z<b[3]+.6));
+   const young=home[i*16+5]<5&&(onBare(x,z)||phase!=='phase2'&&inPoly(x,z,STAIRS_VIEW)||boxes.some(b=>x>b[0]-.6&&x<b[1]+.6&&z>b[2]-.6&&z<b[3]+.6));
    if(young||inPoly(x,z,CONTAINER)||phase==='phase2'&&inPoly(x,z,RESERVE_VIEW)&&Math.floor(Math.abs(x*7.3+z*3.1))%12)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);im.setMatrixAt(i,pM)}}
   im.instanceMatrix.needsUpdate=true});
  plantGroup.children.forEach(im=>{if(!im.isInstancedMesh||im.material===trees)return;
