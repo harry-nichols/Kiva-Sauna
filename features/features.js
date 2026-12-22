@@ -23,7 +23,7 @@ export const PLACED = {
     logs: {reserve_log: 5}, benches: {bench: 2}, softs: {pallet_sofa: [1, 50], armchair: [2, 20], chair: [2, 10], rug_berber: [1, 20], lowtable: [2, 10]}, lockers: {crate_shelf: 1}, welcome: {shoe_bench: 1, welcome_board: 1}, desk: {checkin_desk: 1},
     lamps: {hooded_light: 10}, festoon: {festoon_bay: 5}, signs: {sign: [1, 20], menu_board: [1, 50], bin: [1, 50]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
     willow: {hurdle: 7}, discovery: {discovery_wall: 1}, viewing: {viewing_screen: [1, 150], trail_post: [5, 40]}, plantstall: {plant_stall: 1}, bughotel: {bug_hotel: 1},
-    wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}, planting: {planter: [2, 10], wild_meadow: 18, wild_sedge: 8, wild_bush: [3, 0]}
+    wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}, planting: {planter: [2, 10], wild_meadow: 19, wild_sedge: 10, wild_bush: [1, 0]}
   },
   phase2: {
     saunas: {barrel_sauna: 3}, hottub: {hottub_wood: 1}, plunge: {plunge: 3}, showers: {shower: 2}, fire: {firepit: [1, 430], woodstore: [1, 75]},
