@@ -21,7 +21,7 @@ When `firestore.rules` changes, step 4 has to be done again by hand.
 - One document, `site/live`, holds the phases that differ from `DEFAULTS`, plus changed labels and moved finance sliders. A phase Harry has not
   touched follows the code. For a phase Harry has edited, a newer layout in the code is offered to Harry in the bar at the bottom. Taking it brings in the updates around what Harry
   moved, added or deleted (`merged` in index.html), and never undoes those changes. Changes saved before 22 Dec 2026
-  don't say which layout they started from, so it is looked up in `tools/layout/history.json`.
+  don't say which layout they started from, so it is looked up in `tools/layout/history.json`. Visitors get the update at once, around Harry's saved changes.
 - A device saves only over the version it last saw. If another device saved in between, it asks which to keep, and the other goes to "Restore my earlier layout".
 - Visitors' own changes stay in their browser, signed in or not. Models loaded from a `.glb` file are not saved.
 
