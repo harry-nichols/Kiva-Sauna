@@ -9,7 +9,7 @@
   const POSTCODE = 'BS9 1RQ';
   // 'right' puts the words on the left of the dot, clear of the site's own label and the map's "Bristol"
   const PLACES = [
-    ['Sea Mills station', [-2.6500, 51.4799], 'right'],
+    ['Sea Mills station', [-2.6497, 51.4795], 'right'],
     ['Clifton Suspension Bridge', [-2.6279, 51.4549], 'right'],
     ['Bristol Temple Meads station', [-2.5806, 51.4491]]
   ];

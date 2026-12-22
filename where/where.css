@@ -33,6 +33,7 @@
 .wheremark.flip{flex-direction:row-reverse}
 #wheremap:not(.near) .gate{display:none}
 #where .maplibregl-ctrl-group button{height:36px;width:36px;padding:0;border-radius:0;background-color:#fff}
+#where .maplibregl-ctrl-attrib,#where .maplibregl-ctrl-scale{color:#333}
 
 @media(max-width:720px){
  #where{width:100vw;height:100dvh;border-radius:0}
