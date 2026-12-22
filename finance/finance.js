@@ -1,7 +1,7 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=31';
-import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=18';
-import * as features from '../features/features.js?v=6';
+import {START, DAYS, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=32';
+import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=19';
+import * as features from '../features/features.js?v=7';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -236,10 +236,11 @@ export function initFinance() {
     fill('year', table([
       ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ...(v.members ? [['Trust members’ ticket', pence(v.memberPrice)]] : []),
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], ...(v.members ? [[`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)]] : []),
-      [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)]]) +
+      [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)],
+      ...(r.pitch ? [['Guests of the visiting horse box saunas', n(r.visitors)], [`${v.visiting.cut * 100}% of their £${v.visiting.rate} tickets, towards our costs`, gbp(r.pitch)]] : [])]) +
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`);
     fill('costs', table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']])
-      + cover(r, G ? 'Cost share and the stall' : 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`));
+      + cover(r, G ? 'Cost share, tea and visiting saunas' : 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`));
     figure('costs', `${gbp(r.spend)} a year`);
     drawSetup(r.items, `About ${gbp(G ? reused(id => has('phase1', id), GROWTH_ITEMS) : kept(id => has('growth', id)))} of this is already there from ${G ? 'the Pop-up' : 'Growth'}. Anything switched off in Features isn’t counted.`);
     drawWear(r);
@@ -249,17 +250,19 @@ export function initFinance() {
       (s, i) => !i ? 'Set-up' : i === 1 && every === 1 || i > 1 && i % every === 0 || every === 1 ? String(i) : '');
     figure('cash', r.payback === null ? 'Never paid back' : `Paid back in ${span(r.payback)}`, r.payback === null);
     if (G) { q('#finnotes').innerHTML = [
-      'Growth is what a summer of volunteer days could have ready for October 2027. It runs until the Vision is built, two or three years later.',
-      `${v.seats ? `${v.seats} guests at once in one barrel sauna` : 'No sauna'}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
+      'Growth is what a summer of volunteer days could have ready for October 2027. It runs until the Vision is built, two or three years later. Nothing is dug in or fixed down, and most of it is given or home-made.',
+      `${v.seats ? `${v.seats} guests at once in one barrel sauna` : 'No sauna of our own'}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
       TEAM,
       'Volunteers build, plant and maintain. Their travel and food aren’t counted.',
       'The barrel sauna is second hand, at about £8,000: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. No UK price for a used 10-seater was found.',
-      `The willow panels are seven ${link('hurdles at about £92 each', 'https://wovenwood.co.uk/collections/willow-fencing')}, plus about £150 of feet and stakes. They stand on the ground and hold no soil, so nothing is dug near the newt pond. They hide the road but hardly quieten it. The soil goes in for the Vision, once an ecologist has agreed.`,
-      `The stall takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
+      ...(r.visitors ? [`At weekends ${v.visiting.boxes} horse box saunas come too, with ${v.visiting.seats} seats each. Their owners bring, heat, staff and insure them, and keep the rest of each £${v.visiting.rate} ticket. Paying us ${v.visiting.cut * 100}% is the top of the ${link('10% to 15% landowners usually get', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}. No owner has been asked, and we assume they fill as well as our own. Without them there would be ${gbp(r.pitch)} a year less.`,
+        'Nothing from the visiting saunas’ tickets is set aside for either charity. The Trust gains through the profit.'] : []),
+      `The woven panels are made from willow and hazel cut on the reserves, with a weaver to teach the first day. Bought ${link('hurdles are about £92 each', 'https://wovenwood.co.uk/collections/willow-fencing')}, or £650 for the seven. They stand on the ground and hold no soil, so nothing is dug near the newt pond. They hide the road but hardly quieten it. The soil goes in for the Vision, once an ecologist has agreed.`,
+      `A local trader or the volunteers run the tea table. It takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
       `Insurance, marketing and utilities are put at ${gbp(v.fixed)} a year, a guess.`,
-      'Surveys and planning advice are put at £2,500, a guess. A site open all year may need planning permission, which a few pop-up weekends may not.',
+      `The £1,200 for permission is the ${link('£732 council fee for a change of use', 'https://assets.publishing.service.gov.uk/media/6af1a985bdaa07fdf9470e18/Planning_fees_national_increases_from_8_December_2026.pdf')} and a guess for an ecologist’s visit and a pond water test. A sauna that stays probably needs permission even though it can be moved. Full surveys are left to the Vision, the first phase that digs.`,
       ...FIRE(r.logs, v.weeks * v.days, false, v.stoves),
-      `VAT isn’t charged below ${link('£90,000 of sales a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. Sales here are ${gbp(r.sales)}.`,
+      `${r.sales > 90000 ? 'VAT takes a sixth of sales above' : 'VAT isn’t charged below'} ${link('£90,000 of sales a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. Sales here are ${gbp(r.sales)}, not counting what the visiting saunas’ owners keep.`,
       WEAR_NOTES[0], TAGS,
       'Profit pays back this set-up first, then goes to the Trust, the same rule as in the Vision. Anything saved towards building the Vision would come out of that.',
       'Not included: rent, business rates, loan interest and grants.'
@@ -295,7 +298,7 @@ export function initFinance() {
     const t = r.team, el = $('fin-paid');
     $('finhours').hidden = phase !== 'phase2';   // only the Vision's staffing can be changed
     if (pop) $('fincrew').innerHTML = t.paid ? `<b>Half a full-time person runs the sessions.</b> That is ${t.paid} paid hours a weekend, about ${gbp(t.cost * r.weeks)} for the run. ${t.gap ? `The other ${t.gap} hour${t.gap === 1 ? '' : 's'} of the ${t.running} needed ${t.gap === 1 ? 'is' : 'are'} for one of us to cover. ` : ''}Volunteers build, maintain and improve the site.` : 'No sauna is switched on, so nobody is needed to run it.';
-    else if (phase === 'growth') $('fincrew').innerHTML = `<b>One full-time person runs every session.</b> That takes ${t.running} of the ${FULL_TIME} hours in their week, and costs ${gbp(t.cost * r.weeks)} a year. Volunteers build, maintain and improve the site.`;
+    else if (phase === 'growth') $('fincrew').innerHTML = `<b>One full-time person runs every session in our own sauna.</b> Visiting saunas bring their own staff. That takes ${t.running} of the ${FULL_TIME} hours in their week, and costs ${gbp(t.cost * r.weeks)} a year. Volunteers build, maintain and improve the site.`;
     else {
       el.value = t.people; el.style.setProperty('--p', t.people / el.max); el.previousElementSibling.textContent = t.people;
       el.setAttribute('aria-valuetext', `${t.people} full time, ${t.paid} hours a week`);
