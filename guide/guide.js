@@ -6,7 +6,7 @@
 // drop the oldest. Raise the ?v= for this file in index.html, and PICS when pictures change.
 // The realistic pictures (Gallery) are left out on purpose: only Harry's account can ask for them.
 (() => {
-  const $ = id => document.getElementById(id), KEY = 'sauna-site-guide-v1', PICS = 2;
+  const $ = id => document.getElementById(id), KEY = 'sauna-site-guide-v1', PICS = 3;
 
   // [picture, title, words, where to find it as [icon, name of the button]]. `alt` text is the title, as the words beside each picture describe it
   const GUIDE = [
@@ -43,7 +43,7 @@
     ['hub', 'A community hub in the Vision', 'More from Avon Wildlife Trust to see and do, including a wildlife wall, a bug hotel and a nature trail.', '22 December'],
     ['tour', 'Guided tours', 'A tour each for the Pop-up, Growth and the Vision.', '22 December']
   ];
-  const ALSO = 'Also new: the Sound button, the Wildlife map, a simpler Finances panel with a cashflow chart, and tidier buttons on phones and computers.';
+  const ALSO = 'Also new: a map of Bristol that shows where the site is (in the menu, top left), the Sound button, the Wildlife map, a simpler Finances panel with a cashflow chart, and tidier buttons on phones and computers.';
 
   // Lazy, so nothing downloads on visits where the guide stays shut
   const pic = name => `<img src="guide/pics/${name}.webp?v=${PICS}" alt="" width="860" height="538" loading="lazy" decoding="async">`;

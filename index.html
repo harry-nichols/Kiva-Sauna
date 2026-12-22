@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=24">
+<link rel="stylesheet" href="ui.css?v=25">
 <link rel="stylesheet" href="noise/noise.css?v=6">
 <link rel="stylesheet" href="finance/finance.css?v=15">
 <link rel="stylesheet" href="plan/plan.css?v=3">
@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="tour/tour.css?v=2">
 <link rel="stylesheet" href="wildlife/wildlife.css?v=2">
 <link rel="stylesheet" href="guide/guide.css?v=1">
+<link rel="stylesheet" href="where/where.css?v=1">
 <link rel="stylesheet" href="gallery/gallery.css?v=3">
 </head>
 <body>
@@ -30,6 +31,7 @@
  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-25 12 12)"/></symbol>
  <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="12.5" cy="4.5" r="1.8"/><path d="M12 8.5l-3 2.5v3M12 8.5v5.5l3 2.5 1 4M12 14l-2 2.5-2.5 4M12.5 9.5l3 2.5h2.5"/></symbol>
  <symbol id="i-top" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.5-4.6 6.8-8.2 6.8-11a6.8 6.8 0 0 0-13.6 0c0 2.8 2.3 6.4 6.8 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5l-6-2zM9 4.5v13M15 6.5v13"/></symbol>
  <symbol id="i-inside" viewBox="0 0 24 24"><path d="M3.5 11L12 4.5l8.5 6.5M5.5 9.5V19.5h13V9.5M9.5 19.5v-5.5h5v5.5" stroke-dasharray="none"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
@@ -78,9 +80,9 @@
      (#quick; ui.js moves it into the menu on phones). Changing the layout, the left column (#build). Moving about and what is drawn, the bar at the bottom (#dock) -->
 <header class="chrome">
  <div class="brand glass">
-  <button id="morebtn" class="icon" popovertarget="menu" aria-label="Menu" title="Menu: sign in, save, load and labels"><svg><use href="#i-menu"/></svg></button>
+  <button id="morebtn" class="icon" popovertarget="menu" aria-label="Menu" title="Menu: where the site is, sign in, save, load and labels"><svg><use href="#i-menu"/></svg></button>
   <svg class="logo" viewBox="20 24 240 552" aria-hidden="true"><path d="M138.9 501.0C135.2 499.8 134.4 496.8 136.5 492.2C138.8 487.0 141.4 477.6 142.6 470.1C142.8 468.8 143.2 466.4 143.4 465.0C144.9 455.2 143.3 441.4 139.3 431.0C135.1 419.9 129.5 411.8 119.3 401.9C111.8 394.6 107.4 391.2 86.7 376.6C69.3 364.3 58.0 354.5 50.5 345.1C49.1 343.3 47.7 341.5 47.3 341.0C45.0 338.1 39.9 329.8 38.2 326.0C36.1 321.5 35.8 320.8 34.6 317.4C28.3 300.1 27.4 282.7 31.8 264.3C32.5 261.2 35.2 252.8 36.2 250.8C36.5 250.1 37.3 248.3 38.0 246.8C44.5 232.0 63.7 209.6 67.0 213.1C68.3 214.5 67.9 215.1 61.7 222.5C56.6 228.7 51.6 236.3 47.9 243.6C42.4 254.8 39.2 267.6 38.9 280.5C38.0 308.7 49.7 333.8 72.0 352.4C74.3 354.4 79.4 358.5 81.1 359.9C83.6 361.9 91.3 367.5 96.5 371.1C113.7 383.0 122.4 390.0 130.1 398.2C149.1 418.4 156.1 439.7 153.3 468.8C153.1 471.3 154.3 471.1 155.6 468.5C155.9 468.0 156.7 466.6 157.4 465.4C159.1 462.7 162.4 455.9 163.5 453.1C163.9 452.0 164.6 450.2 165.0 449.1C166.2 446.1 167.2 441.9 168.5 435.2C169.7 428.7 169.7 417.8 168.5 411.5C165.1 394.4 159.8 384.7 143.7 365.6C141.3 362.8 134.7 354.9 132.8 352.5C128.5 347.2 122.8 338.7 120.7 334.5C116.7 326.4 115.2 321.6 113.4 312.3C112.8 309.2 112.6 308.5 110.7 304.6C108.4 299.8 106.4 295.3 106.1 294.5C106.0 294.1 105.4 292.5 104.7 290.9C104.0 289.2 103.2 287.2 103.0 286.4C102.7 285.6 102.1 283.4 101.5 281.5C100.1 277.1 99.2 273.6 98.4 269.8C98.0 268.0 97.6 266.3 97.5 266.0C94.1 254.9 93.6 223.4 96.7 210.3C97.1 208.2 98.0 204.4 98.9 200.9C104.7 176.5 123.2 148.4 145.4 130.5C146.5 129.6 148.1 128.3 149.0 127.5C149.9 126.7 151.7 125.3 152.9 124.4C154.1 123.4 155.5 122.3 156.0 121.9C156.5 121.4 157.3 120.8 157.9 120.4C158.4 120.0 160.6 118.3 162.7 116.6C164.8 115.0 167.4 113.0 168.4 112.2C170.3 110.8 174.6 107.4 179.9 103.2C191.9 93.7 198.7 87.2 207.2 77.2C210.9 73.0 217.4 63.7 219.9 59.0C221.9 55.3 223.8 51.8 224.2 50.6C224.5 49.9 225.0 48.8 225.3 48.0C226.5 45.4 226.8 44.6 227.9 41.3C230.3 34.1 231.9 32.4 235.6 33.1C238.2 33.6 240.0 37.5 242.5 48.5C242.8 49.8 243.2 51.4 243.4 52.0C243.8 53.5 244.8 58.0 245.5 61.5C245.8 63.1 246.3 65.4 246.5 66.6C247.2 70.2 248.0 74.3 248.1 75.8C248.2 76.5 248.4 78.3 248.6 79.8C249.0 82.6 249.8 90.0 250.4 97.1C251.2 106.0 251.1 119.4 250.3 128.7C250.1 130.2 249.9 132.7 249.8 134.4C249.4 138.7 247.8 150.6 247.6 151.0C247.6 151.1 247.0 153.4 246.5 156.0C245.9 158.7 245.3 161.6 245.1 162.6C244.9 163.5 244.5 165.2 244.1 166.3C243.8 167.5 243.1 169.9 242.5 171.8C241.5 175.1 241.0 176.6 238.5 183.1C234.0 195.2 225.5 210.9 218.6 220.0C218.1 220.8 216.9 222.3 216.1 223.4C210.3 231.3 201.1 240.9 192.0 248.7C183.7 255.9 181.5 257.4 161.2 271.2C152.2 277.4 145.0 282.7 140.8 286.4C128.4 297.4 123.0 307.2 124.7 315.8C126.9 326.5 133.6 338.1 145.2 351.6C162.3 371.3 170.1 382.8 174.2 394.1C174.7 395.4 175.3 396.9 175.5 397.6C179.1 407.4 180.6 421.9 179.2 432.5C176.4 453.0 167.8 471.7 152.4 490.5C145.3 499.2 141.8 501.9 138.9 501.0zM127.5 285.0C131.4 280.9 134.9 277.8 141.4 272.8C143.6 271.1 145.3 269.8 153.1 264.3C154.2 263.5 158.2 260.8 161.9 258.3C171.0 252.2 177.9 247.2 181.4 244.3C193.2 234.4 198.8 228.7 208.4 216.5C209.9 214.5 210.6 213.7 213.8 208.9C223.1 195.1 230.7 178.1 234.7 161.9C236.6 154.1 237.0 152.3 237.5 149.8C241.4 128.8 241.9 108.7 239.2 87.0C238.1 78.0 237.1 70.9 236.4 68.3C236.2 67.5 235.6 64.7 235.1 62.1C233.8 55.4 233.5 55.2 231.5 59.0C226.5 68.7 221.0 77.0 214.5 84.5C209.1 90.8 200.3 99.5 195.3 103.9C194.0 105.0 192.3 106.4 191.5 107.1C189.9 108.6 183.2 113.9 180.0 116.2C178.8 117.1 176.7 118.7 175.5 119.7C174.2 120.7 172.1 122.2 170.9 123.2C168.6 124.9 162.9 129.4 158.7 132.8C156.5 134.6 154.8 136.0 150.3 139.7C130.9 156.1 115.1 179.9 109.5 201.2C106.9 210.9 106.5 213.3 105.5 220.5C103.8 233.5 104.8 253.7 107.6 264.8C107.8 265.5 108.5 268.2 109.1 270.8C111.8 281.6 112.7 283.1 113.6 277.6C114.6 271.6 117.0 261.6 118.5 257.0C119.1 255.4 119.9 252.9 120.4 251.5C121.2 249.2 122.3 246.3 124.7 240.6C131.1 225.6 140.9 210.1 152.3 197.0C153.6 195.6 155.0 194.0 155.5 193.4C156.5 192.1 161.5 186.8 169.0 179.0C179.8 167.8 181.9 165.5 189.6 155.7C191.9 152.9 198.4 143.5 199.2 141.8C199.4 141.4 200.2 140.2 200.9 139.0C201.6 137.8 203.0 135.4 204.0 133.5C207.0 127.9 207.5 127.3 208.9 128.0C210.3 128.6 209.9 130.8 207.3 137.1C202.0 149.9 193.1 163.5 180.8 177.9C179.7 179.1 178.4 180.6 177.8 181.4C177.1 182.1 174.6 184.9 172.1 187.6C169.7 190.4 167.1 193.2 166.5 193.9C159.6 202.1 159.3 202.4 154.6 208.8C148.6 216.7 142.2 227.4 137.6 237.0C132.6 247.1 129.2 256.5 126.7 266.0C124.8 273.5 124.2 276.7 123.1 286.2C123.0 287.5 123.3 288.5 123.8 288.5C123.9 288.5 125.6 286.9 127.5 285.0z"/><circle cx="139.8" cy="547.8" r="19.5"/></svg>
-  <h1><span class="wm">Sama</span><small>Bennett's Patch <i>·</i> site model</small></h1>
+  <h1><span class="wm">Sama</span></h1>
  </div>
  <div class="mid">
   <div id="phases" class="seg glass" role="group" aria-label="Site phase">
@@ -138,6 +140,8 @@
 
 <div id="menu" class="glass" popover>
  <hr id="quickrule">
+ <button id="wherebtn" aria-haspopup="dialog" title="A map of Bristol with the site marked, its postcode and coordinates"><svg><use href="#i-pin"/></svg><span>Where the site is<small>Bennett's Patch, Bristol</small></span></button>
+ <hr>
  <p id="cloudstate" role="status" hidden></p>
  <button id="cloudin" hidden title="Sign in with Google"><svg><use href="#i-key"/></svg>Sign in</button>
  <button id="cloudout" hidden><svg><use href="#i-key"/></svg>Sign out</button>
@@ -149,7 +153,7 @@
  <button id="labadd"><svg><use href="#i-tag"/></svg>Add a label</button>
  <button id="labback" style="display:none" title="Bring back the site labels you deleted"><svg><use href="#i-tag"/></svg>Bring back site labels</button>
  <hr>
- <p class="credit">Music: <a href="https://chriszabriskie.com" target="_blank" rel="noopener">Chris Zabriskie</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/harry-nichols/Kiva-Sauna/blob/main/sound/CREDITS.md" target="_blank" rel="noopener">All sounds</a></p>
+ <p class="credit"><a href="https://github.com/harry-nichols/Kiva-Sauna/blob/main/models/CREDITS.md" target="_blank" rel="noopener">Model credits</a> · Music: <a href="https://chriszabriskie.com" target="_blank" rel="noopener">Chris Zabriskie</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/harry-nichols/Kiva-Sauna/blob/main/sound/CREDITS.md" target="_blank" rel="noopener">All sounds</a></p>
 </div>
 
 <div id="time" class="glass" popover>
@@ -220,9 +224,10 @@
 </dialog>
 <script src="ui.js?v=34"></script>
 <!-- Before the scene, so that a first visit opens on the guide and not on the map -->
-<script src="guide/guide.js?v=2"></script>
+<script src="guide/guide.js?v=4"></script>
+<script src="where/where.js?v=1"></script>
 <script src="config.js?v=4"></script>
-<script type="module">import('./plan/plan.js?v=9').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
+<script type="module">import('./plan/plan.js?v=10').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
 <script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=38').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <script type="module">import('./features/panel.js?v=10').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
@@ -302,7 +307,7 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=20').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=21').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(()=>{});
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -577,7 +582,9 @@ const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()},lab
 // The site's layout is DEFAULTS, unless cloud.js has fetched the version Harry saved: then a visitor sees that one (`published`).
 let published={};const ONE=[1,1,1];
 const siteLayout=k=>published[k]?published[k].map(({kind,x,z,r=0,s})=>({kind,x,z,r,s})):DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
-const untouched=(k,list)=>{if(!(k in DEFAULTS)||!Array.isArray(list))return false;const d=siteLayout(k);return list.length===d.length&&list.every((o,i)=>{const {kind,x,z,r}=d[i],t=d[i].s||ONE,s=Array.isArray(o.s)?o.s:ONE;
+// Objects the page has no model for can't be shown, so their absence isn't a change
+const known=l=>l.filter(o=>LIB[o.kind]);
+const untouched=(k,list)=>{if(!(k in DEFAULTS)||!Array.isArray(list))return false;const d=known(siteLayout(k));list=known(list);return list.length===d.length&&list.every((o,i)=>{const {kind,x,z,r}=d[i],t=d[i].s||ONE,s=Array.isArray(o.s)?o.s:ONE;
  return o.kind===kind&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02&&Math.abs((+o.r||0)-r)<.005&&s.every((n,j)=>Math.abs(n-t[j])<.002)})};
 // Each saved phase remembers which site layout it was made from, so we can say when the site has a newer one
 const stamp=k=>{let h=0;for(const c of JSON.stringify(published[k]??DEFAULTS[k]))h=(h*31+c.charCodeAt(0))|0;return h},base={};
@@ -718,10 +725,10 @@ function newSaunas(txt){const d=JSON.parse(txt);if(d.base||!d.layouts)return txt
  return JSON.stringify(d)}
 // A phase the viewer changed keeps their version. If the site's own layout has moved on since, offer it; theirs then goes to the backup.
 function keepBackup(txt){try{const b=localStorage.getItem(BACKUP);if(b&&!localStorage.getItem(BACKUP+'-older'))localStorage.setItem(BACKUP+'-older',b);localStorage.setItem(BACKUP,txt);$('earlier').style.display=''}catch(e){}}
+const same=(a,b)=>a.kind===b.kind&&Math.abs(a.x-b.x)<.02&&Math.abs(a.z-b.z)<.02&&Math.abs(a.r-b.r)<.005&&a.s.every((n,i)=>Math.abs(n-b.s[i])<.002);
 // The site's current layout with the viewer's own changes on top: what they moved, turned or resized stays where they put it, what they deleted
 // stays deleted and what they added stays. Everything they left alone follows the site. Their changes are the difference from `from`, the layout they started with.
 function merged(k){const read=([kind,x,z,r=0,s])=>({kind,x,z,r,s:s||ONE}),mine=layouts[k].map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE})),was=from[k].map(read),now=rows(k).map(read);
- const same=(a,b)=>a.kind===b.kind&&Math.abs(a.x-b.x)<.02&&Math.abs(a.z-b.z)<.02&&Math.abs(a.r-b.r)<.005&&a.s.every((n,i)=>Math.abs(n-b.s[i])<.002);
  // Which object in one list is which in the other: first those that haven't moved, then the nearest of the same kind
  const pair=(a,b)=>{const m=new Map(),used=new Set(),put=(o,q)=>{if(!m.has(o)&&!used.has(q)){m.set(o,q);used.add(q)}};
   a.forEach(o=>{const q=b.find(q=>!used.has(q)&&same(o,q));if(q)put(o,q)});
@@ -730,8 +737,22 @@ function merged(k){const read=([kind,x,z,r=0,s])=>({kind,x,z,r,s:s||ONE}),mine=l
  const out=now.flatMap(n=>{const w=old.get(n),m=own.get(w);return w&&!m?[]:m&&!same(w,m)?[m]:[{...n,id:++id}]});
  was.forEach(w=>{const m=own.get(w);if(m&&!next.has(w)&&!same(w,m))out.push(m)});// moved by them, since dropped by the site
  return out.concat(mine.filter(m=>!ofSite.has(m)&&!out.some(o=>same(o,m))))}
-function offerLatest(){const old=Object.keys(base).filter(k=>base[k]!==stamp(k)),bar=$('newer');bar.hidden=true;if(!old.length)return;bar.hidden=false;
- const keeps=old.every(k=>from[k]);// not known for changes saved before 22 Dec 2026, so those can only be swapped for the new layout
+// Changes saved before 22 Dec 2026 only have a stamp of the layout they started from. Find that layout among those the site has had
+// (tools/layout/history.cjs), or else the one most like the saved layout, if at least half of it is the same.
+let past=null;
+function startedFrom(k){const mine=layouts[k].map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE})),all=past[k]||[];let v=all.find(v=>v.stamp===base[k]);
+ if(!v){let best=.5;for(const c of all){const left=[...mine];let n=0;for(const [kind,x,z,r] of c.rows){const i=left.findIndex(o=>same(o,{kind,x,z,r,s:ONE}));if(i>=0){left.splice(i,1);n++}}
+  const like=2*n/(c.rows.length+mine.length);if(like>best){best=like;v=c}}}
+ // Kinds the page had no model for yet were never on screen, so they weren't deleted
+ if(v)from[k]=v.rows.filter(([kind])=>!v.late.includes(kind)||mine.some(o=>o.kind===kind))}
+function offerLatest(){const behind=()=>Object.keys(base).filter(k=>base[k]!==stamp(k)&&(k===phase||layouts[k])),bar=$('newer');let old=behind();bar.hidden=true;if(!old.length)return;
+ layouts[phase]=snap();
+ if(old.some(k=>!from[k])){if(!past){if(past===null){past=0;fetch('./tools/layout/history.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})).then(h=>{past=h;offerLatest()})}return}
+  old.filter(k=>!from[k]).forEach(startedFrom)}
+ // Nothing of their own is left once the update is in: just show the site's layout
+ const none=old.filter(k=>from[k]&&untouched(k,merged(k)));
+ if(none.length){none.forEach(k=>{delete layouts[k];delete base[k];delete from[k]});if(none.includes(phase))show(siteLayout(phase));persist();old=behind();if(!old.length)return}
+ bar.hidden=false;const keeps=old.every(k=>from[k]);// otherwise it can only be swapped for the new layout
  bar.firstChild.textContent=keeps?'The site’s layout has been updated. Your own changes stay either way.':'You are seeing your own saved version. The site has a newer layout, which would replace it.';
  $('newerGo').textContent=keeps?'Add the updates around my changes':'Replace mine with the new layout';$('newerNo').textContent=keeps?'Leave it as it is':'Keep mine';
  $('newerGo').onclick=()=>{keepBackup(dump());
