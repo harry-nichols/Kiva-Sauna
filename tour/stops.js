@@ -119,6 +119,6 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
     text: 'One second-hand, wood-fired barrel for ten is the only big thing the site has bought. It stands on pads, so it can move.'},
   {key: 'horsebox', label: 'Visiting horse boxes · seat 6 each', title: 'Weekend visitors', at: {kinds: ['trailer'], up: 2.7}, lookUp: -1.4, cam: {from: S(-1.0, 2.8, 8.4), to: S(-.4, 2.8, 10), fov: 64}, gaze: 'target',
     text: 'At weekends, people who own horse box saunas bring them here and share their takings. That more than doubles the places without buying anything.'},
-  from('phase1', 'fire', {text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
+  from('phase1', 'fire', {cam: {from: S(1.0, 2.3, 6.9), to: S(-.6, 2.4, 6.4), fov: 62}, text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
   from('phase1', 'end', {label: 'Kiva in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, all of it movable, and open most of the year. From here the Vision takes two or three more years.'})
 ]};
