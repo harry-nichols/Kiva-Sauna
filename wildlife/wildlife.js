@@ -239,8 +239,8 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   for (const id of ['noisebtn', 'financebtn']) $(id).addEventListener('click', () => { if (on) toggle(false); }, true);
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'wx') { toggle(false); btn.focus(); } else if (b.dataset.v) { if (map) show(b.dataset.v); } else if (map) open(b.dataset.a);
+    if (b.id === 'wx') { toggle(false); $('layersbtn').focus(); } else if (b.dataset.v) { if (map) show(b.dataset.v); } else if (map) open(b.dataset.a);
   });
   pins.addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.a, false); });
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); $('layersbtn').focus(); } });
 }
