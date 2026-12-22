@@ -324,15 +324,15 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
 // ---------- Vision planting: wild clumps round the foot of the willow wall, the saunas, the cabins and the paths, and loose in the open grass ----------
 // Native and suited to a Bristol reserve on made ground: meadow tussocks left standing, sedge and fern, leafy bushes, dogwood, and hazel on the outside of the wall.
 // Nothing is planted on woodchip, across the sauna doors, on the ways in, on the yard where people queue and sit, within reach of a door, or in the bramble.
-// place(tryAt,rnd,pick,chips) sets out a phase's plants, and clear is ground that phase needs kept open; the other ground rules above are the same for all of them.
-const wild=(L,chipL,clear,place)=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)];
+// place(tryAt,rnd,pick,chips) sets out a phase's plants (tryAt says whether there was room), there is what already grows, and clear is ground that phase needs kept open; the other ground rules above are the same for all of them.
+const wild=(L,chipL,clear,place,there=[])=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)];
  const solid=L.filter(o=>SZ[o[0]]&&!/^person|festoon|rug|earthcurve/.test(o[0])).map(rect),chips=chipL.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));
  const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6),boxL(.8,-10.6,5.2,-3.6),...clear];
  const near=(x,z,l,d)=>l.some(q=>Math.hypot(q[0]-x,q[1]-z)<d),out=[];
  const tryAt=(kind,x,z)=>{const [lx,lz]=toLocal(x,z),q=sq(x,z,kind==='wild_hazel'?.7:.4);
   if(x>3&&/hazel/.test(kind))kind='wild_bush';   // nothing tall on the east side: it would hide the Old Sneed Park hillside
-  if(lx>LIMIT(lx,lz)-.4||near(x,z,way,1.5)||near(x,z,out.map(o=>o.slice(1)),.95)||chips.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45))||keep.some(p=>inPoly([x,z],p))||solid.some(p=>sat(p,q))||(BOUND&&!inPoly([x,z],BOUND)))return;
-  out.push([kind,+x.toFixed(2),+z.toFixed(2),+(rnd()*6.28).toFixed(2)])};
+  if(lx>LIMIT(lx,lz)-.4||near(x,z,way,1.5)||near(x,z,[...there,...out].map(o=>o.slice(1)),.95)||chips.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45))||keep.some(p=>inPoly([x,z],p))||solid.some(p=>sat(p,q))||(BOUND&&!inPoly([x,z],BOUND)))return false;
+  out.push([kind,+x.toFixed(2),+z.toFixed(2),+(rnd()*6.28).toFixed(2)]);return true};
  place(tryAt,rnd,pick,chips);
  // The car park steps, the way on from them round the end of the wall, and the sign, which a bush would grow over from either side of the wall. Taken out last, so the rest of the planting stays as it was
  const UP=WILLOW.steps([[-21.8,-21],[-21.3,-18],[-20.6,-15.8],[-17.4,-15.4],...ENTRY],.5);
@@ -373,7 +373,11 @@ const offChip=(l,polys)=>{const ps=polys.map(p=>p.map(([x,z])=>W('',x,z).slice(1
 // room round what moved, and clear ground in front of the showers and the third sauna's door
 const room=[...WAS.keys()].map(o=>{const [k,x,z,t]=o,[w,d,ox,oz]=SZ[k];SZ._=[w+.5,d+.5,ox,oz];return rect(['_',x,z,t])}),front2=[boxL(-3.9,11.8,-.6,17.4),boxL(-.6,16,3.4,20.6),boxL(-2.6,-10.6,3.4,-9)];
 const set2=offChip(wild2,[...paths2,...later.phase2]).filter(([,x,z])=>!room.some(p=>sat(p,sq(x,z,.4)))&&!front2.some(p=>inPoly([x,z],p))),setG=offChip(wildG,later.growth);console.log('plants moved off the added woodchip:',wild2.length-set2.length,'Vision,',wildG.length-setG.length,'Growth');
-p2.push(...set2);pG.push(...setG);
+// Nothing is lost when something is moved on to it: each plant that made room in front of the shed goes to the nearest free ground (Harry, 22 Dec 2026: "why has vision lost loads of shrubbery")
+const lost=offChip(wild2,later.phase2).filter(o=>!set2.includes(o)&&toLocal(o[1],o[2])[1]>0),again=wild(p2,[...chip2,...soft2],front2,tryAt=>{
+ for(const [k,x,z] of lost)for(let d=.5,done=false;d<14&&!done;d+=.5)for(let a=0;a<24&&!done;a++)done=tryAt(k,x+d*Math.cos(a*PI/12),z+d*Math.sin(a*PI/12))},set2);
+console.log(lost.length,'plants made room,',again.length,'planted again');
+p2.push(...set2,...again);pG.push(...setG);
 // Square metres of woodchip a phase, not counting overlaps or the veranda's concrete, for finance/items.js; and metres of logs
 for(const k in chip){const ps=cw(chip[k]),slab=boxL(-HL-VW-.6,HW-.6,HL+.4,HW+VD+.45);let n=0,stop=0,wood=0;for(let x=-60;x<20;x+=.2)for(let z=-30;z<25;z+=.2)if(!inPoly([x,z],slab)&&ps.some(p=>inPoly([x,z],p))){n++;if(STOP&&STOP(x,z))stop++;if(BOUND&&!inPoly([x,z],BOUND))wood++}
  console.log(k,'woodchip',Math.round(n*.04),'m²,',Math.round(stop*.04),'m² on wildlife stop ground,',wood,'cells outside the boundary; logs',Math.round((LOGS[k]||[]).reduce((t,l)=>t+l.slice(1).reduce((u,p,i)=>u+Math.hypot(p[0]-l[i][0],p[1]-l[i][1]),0),0)),'m')}

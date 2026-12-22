@@ -33,7 +33,7 @@ export const PLACED = {
     welcome: {shoe_bench: 1, mirror_stand: 1, welcome_board: 1}, desk: {checkin_desk: 1},
     boardwalk: {boardwalk: 2}, lamps: {hooded_light: 15}, festoon: {festoon_bay: 10}, signs: {sign: [1, 100], wall_sign: [1, 60], signpost: [1, 100], menu_board: [1, 75], bin: [1, 75]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
     willow: {earthcurve: 23}, discovery: {discovery_wall: 1}, viewing: {trail_post: 5}, plantstall: {plant_stall: 1},
-    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 11, wild_hazel: 6, wild_dogwood: 8, wild_sedge: 8, wild_bush: [36, 0]}
+    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 11, wild_hazel: 6, wild_dogwood: 8, wild_sedge: 9, wild_bush: [44, 0]}
   }
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
