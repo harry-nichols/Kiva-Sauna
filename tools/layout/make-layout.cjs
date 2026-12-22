@@ -83,7 +83,7 @@ const bikesYard=[W('bikerack',-14.9,-8.6),W('bike',-14.9,-9.1),W('bike',-14.9,-8
 // The yard has no made-up vehicle way in yet: see the note in the pull request.
 const food=[W('coffee_truck',-10.6,-10.4),W('taco_trailer',-4.9,-10.6),W('menu_board',-7.6,-9.3),W('bin',-1.9,-9.4),
  ...[-13.2,-10.1,-7,-3.9,-0.8].flatMap((x,i)=>[W('table',x,-5.5),...(i%2?[]:[W('parasol',x,-5.5)])]),W('festoon',-8.5,-7.0),W('planter',-15.0,-5.5,H),W('planter',1.2,-5.8,H)];
-// Double willow wall packed with soil, against the Portway noise: two flowing curves with one covered way in between them. The line is in willow-wall.cjs
+// Double willow wall packed with soil, against the Portway noise: flowing curves with two covered ways in, from the Portway gate and from the meadow. The line is in willow-wall.cjs
 const WILLOW=require('./willow-wall.cjs'),wall=WILLOW.pieces();
 const signA=['sign',-22.5,-13.5,-2.36];
 // The Vision's way in on foot, SITE metres: from the paving at the top of the car park steps, along the outside of the willow wall and round its end into the
@@ -246,7 +246,8 @@ const softG=[byTub(8.7),blob(-6.5,-5.0,3.1,1),ribbon([[-5.2,-6.2],[-4.4,-7.4],[-
 // booths, and from the coffee and taco stand to the wildflower stall and tool store. The tarmac in front of the stand and the Snug stays bare, so there is a firm way for wheelchairs.
 const gateIn=GATE.slice(GATE.findIndex(p=>p[0]===-20.5)),wayIn=[...WILLOW.WAY_IN].reverse();
 const gateChip=ribbon([...wayIn.slice(2,-1),...gateIn].map(p=>toLocal(...p)),.8);
-const soft2=[foot,byTub(9.4),gatePad,gateChip,ribbon([[-8.2,-11.9],[-8.7,-10],[-8.8,-8.2],[-8.9,-6.4],[-8.6,-5]],.7),blob(-7.6,-4.6,1.9,1),blob(-5.0,-4.6,1.9,2),blob(-3.2,-4.5,1.5,3),
+const meadowWay=WILLOW.curve(WILLOW.MEADOW_WAY),meadowChip=site(WILLOW.MEADOW_WAY,.8);   // the same round the wall's meadow entrance
+const soft2=[foot,byTub(9.4),gatePad,gateChip,meadowChip,ribbon([[-8.2,-11.9],[-8.7,-10],[-8.8,-8.2],[-8.9,-6.4],[-8.6,-5]],.7),blob(-7.6,-4.6,1.9,1),blob(-5.0,-4.6,1.9,2),blob(-3.2,-4.5,1.5,3),
  ribbon([[-9.2,-4.4],[-10.4,-3.2],[-10.7,-1.4],[-10.2,.8],[-9.9,2.6]],.95),site([wayIn[6],[-14.4,-3.2],[-14.9,-5.0]],.8),
  ribbon([[-1.5,-9.6],[.2,-9.8],[2.0,-9.95],[3.2,-9.9]],.55),blob(1.2,12.9,1.7,2)];
 // Logs. Pop-up: only the first stretch from the steps. Growth: both sides of the yard path, open where people cross it. Vision: the entrance path, and the gate path
@@ -254,7 +255,8 @@ const soft2=[foot,byTub(9.4),gatePad,gateChip,ribbon([[-8.2,-11.9],[-8.7,-10],[-
 const edge=(line,half,keep)=>[1,-1].map(k=>WILLOW.steps(beyond(line,k*(half+.1)).filter(([x,z])=>keep(x,z,k)),1.2)).filter(l=>l.length>1);
 LOGS.phase1=edge(yardLine,YARD_HALF,(x,z)=>z>-10.7&&z<-6.9);
 LOGS.growth=[...LOGS.phase1,...edge(yardLine,YARD_HALF,(x,z,k)=>z>-4.4&&z<1.6)];
-LOGS.phase2.push(...[1,-1].flatMap(k=>WILLOW.steps(beyond(WILLOW.curve(gateIn),k*.95),1.2).slice(k>0?1:2,-3)).reduce((l,p,i,a)=>i%2||!a[i+1]||Math.hypot(a[i+1][0]-p[0],a[i+1][1]-p[1])>1.3?l:[...l,[p,a[i+1]]],[]));
+const spaced=(line,a,b)=>[1,-1].flatMap(k=>WILLOW.steps(beyond(line,k*.95),1.2).slice(k>0?a:a+1,b)).reduce((l,p,i,q)=>i%2||!q[i+1]||Math.hypot(q[i+1][0]-p[0],q[i+1][1]-p[1])>1.3?l:[...l,[p,q[i+1]]],[]);
+LOGS.phase2.push(...spaced(WILLOW.curve(gateIn),1,-3),...spaced(meadowWay,1,-2));
 for(const k in LOGS)LOGS[k]=LOGS[k].map(l=>l.map(p=>p.map(v=>+(+v).toFixed(2))));
 const chip={phase1:[wide,arrival,pathChip,...around],growth:[...chipG,...around,...softG],phase2:[...chip2,entryChip,...soft2]};
 // the woodchip added after the planting was set out: plants on it are taken out, and the rest stay where they were
@@ -311,6 +313,7 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
  items.forEach(it=>{if(!it.P)return;const M=it.P.flatMap((p,i)=>{const q=it.P[(i+1)%4];return[p,[(p[0]+q[0])/2,(p[1]+q[1])/2]]}).concat([it.o.slice(1,3)]);
   if(!['tree','festoon_bay','festoon_post','festoon_rail','deck','earthcurve'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
   if(!['person','person_seated','person_lite','person_seated_lite','boardwalk','deck','festoon_bay','willow_arch'].includes(it.k)&&M.some(p=>toPath(...p,way)<.75))out.push(`on the gate path: ${tag(it)}`)});
+ if(name==='phase2')for(const s2 of solids)if(!PPL.has(s2.k)&&meadowWay.some(([x,z])=>sat(s2.P,sq(x,z,.7))))out.push(`on the way in from the meadow: ${tag(s2)}`);
  if(name==='phase2')for(const s2 of solids)if(!PPL.has(s2.k)&&WILLOW.steps(entry,.25).some(([x,z])=>sat(s2.P,sq(x,z,ENTRY_HALF-.1))))out.push(`on the entrance path: ${tag(s2)}`);
  for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&!PPL.has(s2.k)){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
@@ -348,7 +351,7 @@ const chipWas=[strip,blob(...C2,2.7,1),ribbon([[.2,8.4],[.9,10.5],[1.3,13],[1.4,
 SZ.was_stall=[4.74,3.97,0,.26];
 const p2was=p2.flatMap(o=>o[0]==='eco_stall_taco'?[W('was_stall',-4.65,-10.0),W('was_stall',.1,-7.2,-H)]:[WAS.get(o)||o]),wild2=wild(p2was,chipWas,[boxL(-4,10.4,-.6,12),boxL(3.6,5.6,8.6,9.2)],(tryAt,rnd,pick,chips)=>{
  // both sides of the wall, taller on the outside
- for(const pts of Object.values(WILLOW.RUNS)){const l=WILLOW.steps(WILLOW.curve(pts),1.5);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b),nx=-(z-b)/d,nz=(x-a)/d;
+ for(const pts of Object.values(WILLOW.PLANTED)){const l=WILLOW.steps(WILLOW.curve(pts),1.5);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b),nx=-(z-b)/d,nz=(x-a)/d;
   for(const k of[1,-1]){const off=k*(.75+rnd()*.5),kind=rnd()<.3?'wild_bush':rnd()<.25?'wild_dogwood':rnd()<.25?'wild_hazel':rnd()<.4?'wild_sedge':'wild_meadow';tryAt(kind,x+nx*off+(rnd()-.5)*.5,z+nz*off+(rnd()-.5)*.5)}})}
  // round the saunas, hot tub, cabins and stalls
  for(const o of p2was.filter(o=>/sauna|hottub|snug|stall|changing3|woodstore/.test(o[0]))){const P=rect(o),c=[0,1].map(j=>(P[0][j]+P[2][j])/2);
@@ -381,8 +384,11 @@ const set2=offChip(wild2,[...paths2,...later.phase2]).filter(([,x,z])=>!room.som
 // Nothing is lost when something is moved on to it: each plant that made room in front of the shed goes to the nearest free ground (Harry, 22 Dec 2026: "why has vision lost loads of shrubbery")
 const lost=offChip(wild2,later.phase2).filter(o=>!set2.includes(o)&&toLocal(o[1],o[2])[1]>0),again=wild(p2,[...chip2,...soft2],front2,tryAt=>{
  for(const [k,x,z] of lost)for(let d=.5,done=false;d<14&&!done;d+=.5)for(let a=0;a<24&&!done;a++)done=tryAt(k,x+d*Math.cos(a*PI/12),z+d*Math.sin(a*PI/12))},set2);
-console.log(lost.length,'plants made room,',again.length,'planted again');
-p2.push(...set2,...again);pG.push(...setG);
+// Both sides of the wall's newer length round the meadow side, where nothing grew before. The two ways past it stay clear
+const SIDE=[WILLOW.RUNS.garden.slice(10),WILLOW.RUNS.meadow],skirts=wild(p2,[...chip2,...soft2],[...front2,...WILLOW.steps(meadowWay,.5).map(([x,z])=>sq(x,z,1.05))],(tryAt,rnd,pick)=>{
+ for(const pts of SIDE){const l=WILLOW.steps(WILLOW.curve(pts),1.05);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b);for(const k of[1,-1]){const kind=pick(['wild_meadow','wild_meadow','wild_sedge','wild_bush','wild_dogwood']);[.7,.95,1.2,1.5].some(o=>tryAt(kind,x-(z-b)/d*o*k,z+(x-a)/d*o*k))}})}},[...set2,...again]);
+console.log(lost.length,'plants made room,',again.length,'planted again,',skirts.length,'along the meadow side of the wall');
+p2.push(...set2,...again,...skirts);pG.push(...setG);
 // Square metres of woodchip a phase, not counting overlaps or the veranda's concrete, for finance/items.js; and metres of logs
 for(const k in chip){const ps=cw(chip[k]),slab=boxL(-HL-VW-.6,HW-.6,HL+.4,HW+VD+.45);let n=0,stop=0,wood=0;for(let x=-60;x<20;x+=.2)for(let z=-30;z<25;z+=.2)if(!inPoly([x,z],slab)&&ps.some(p=>inPoly([x,z],p))){n++;if(STOP&&STOP(x,z))stop++;if(BOUND&&!inPoly([x,z],BOUND))wood++}
  console.log(k,'woodchip',Math.round(n*.04),'m²,',Math.round(stop*.04),'m² on wildlife stop ground,',wood,'cells outside the boundary; logs',Math.round((LOGS[k]||[]).reduce((t,l)=>t+l.slice(1).reduce((u,p,i)=>u+Math.hypot(p[0]-l[i][0],p[1]-l[i][1]),0),0)),'m')}
