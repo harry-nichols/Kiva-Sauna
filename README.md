@@ -48,6 +48,14 @@ sunset the festoon bulbs, sauna windows, fire pit and lighting columns come on. 
 light, and only the nearest 8 (4 on phones) light their surroundings, so night costs little more than day. To give a new
 model lights, add it to `KIND` in that file; a GLB material named `glow` lights up by itself.
 
+## Sound
+
+The Sound button plays what the site would sound like from wherever the camera is: the Portway, birds (owls after dark), people, the fire, the saunas
+and ambient music. Zooming in moves you closer, so the road and the site trade places. `sound/sound.js` works out each sound's level in dB at the camera.
+The road uses the noise layer's map and walls, so the Road noise slider can be heard as it moves. The other levels are typical figures (`DB` at the top
+of the file), not measurements. The seven loops are 5 minutes each, about 13.5 MB in all, and nothing downloads until the button is pressed.
+`tools/sound/make-loops.py` builds them, `tools/sound/check.cjs` tests them, and sources and licences are in `sound/CREDITS.md`.
+
 ## Pop-up models
 
 The Add library loads real-size GLB models of the pop-up elements from `models/popup/` (about 500 KB in all,
@@ -81,7 +89,7 @@ Every phase shows the site as it is today. Trees and undergrowth now come from `
 (`models/site/`, about 930 KB). They are drawn as instanced meshes in 40 m tiles, and phones draw half of the infill.
 Sources and how things were placed are in `models/CREDITS.md`. To move things, edit
 `tools/site-dressing/make-layout.py` and run `python3 make-layout.py` there; to rebuild the models, run
-`npm install`, then `node make-trees.mjs`, `node make-props.mjs`, `node make-container.mjs` (the green shipping container by the car park stairs) and `bash polyhaven.sh`.
+`npm install`, then `node make-trees.mjs`, `node make-props.mjs`, `node make-container.mjs` (the green shipping container), `node make-stairs.mjs` (the steps to the car park) and `bash polyhaven.sh`.
 
 ## Interface
 
@@ -109,6 +117,21 @@ screens in the layout. Everything is in `noise/`:
   wildlife notes. Everything on the slider is a preview until it is kept. If the layout has its own
   solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
+
+## Wildlife
+
+**Wildlife** (beside Finances) shows two maps of the ground: how much each spot matters to wildlife, and where building should stop. It has
+numbered key areas, checks whether the layout on screen stands on stop ground, and lists what the project could do for the reserve.
+It rests on published surveys and sightings, but it is not an ecologist's survey. Everything is in `wildlife/`:
+
+- `map.json`: scores and stop zones on a 2 m grid, and the outlines of the key areas, made by `tools/wildlife/make-map.py`. Its header
+  says what each score rests on and lists the sources: Natural England's Priority Habitats Inventory and Environment Agency LiDAR
+  (Open Government Licence v3.0), and one pond from OpenStreetMap (© OpenStreetMap contributors, ODbL).
+- `wildlife.js`, `wildlife.css`: the maps, pins and panel. The words are in `AREAS` and `HELP`; `ev` says whether an area has records.
+  Many of the sightings are CC BY-NC, so they are described and linked, never copied in here. A solid outline follows a published map; a
+  dashed one is ours. With the 3D map on, the sheet outside the boundary is laid over the map's own surface.
+
+The site is public. Never add badger setts, bat roosts, nests or the places of rare species.
 
 ## Finances
 

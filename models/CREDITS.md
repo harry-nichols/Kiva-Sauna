@@ -54,6 +54,7 @@ The trees, scrub and props drawn in every phase to show the site as it is today 
 | `birch_a/b/c`, `scrub_a/b`, `ivy_trunk`, `bramble_a/b` | Generated for this project by `tools/site-dressing/make-trees.mjs` | Original work |
 | `gate_portway`, `chainlink_fence`, `lamp_column`, `info_board`, `timber_pile`, `mural_wall` | Generated for this project by `tools/site-dressing/make-props.mjs` | Original work |
 | `container` | Generated for this project by `tools/site-dressing/make-container.mjs`, with the graffiti from Harry's own photo of 22 Dec 2026 | Original work |
+| `stairs` | Generated for this project by `tools/site-dressing/make-stairs.mjs`, from Harry's photos and Environment Agency LiDAR | Original work |
 | `realism/mural-north.webp`, `realism/mural-west.webp` (the Vision's wildlife mural) | Drawn for this project by `tools/mural`, over Harry's photos of the shed | Original work; a proposal, not agreed with Avon Wildlife Trust |
 
 Poly Haven models are CC0, so no credit is required; it is given here with thanks. They were cut down for phones
