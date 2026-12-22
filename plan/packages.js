@@ -67,8 +67,8 @@ export const PROJECTS = [
     job('bughotel', 5, 'Build and fill the bug hotel', 'Pallets or boards, bamboo, straw, bricks, eight tiles painted at school'),
     job('wildlife', 8, 'Make dead hedges, a hedgehog home and a bird box', 'Cut branches, untreated boards')],
     care: 'Bring materials in. Don’t gather logs or leaves from the reserve.'},
-  {id: 'p-woodchip', step: 'phase1', stage: 2, name: 'Woodchip paths', bar: [2, 2.8], who: ['young', 'all'], goal: 'Dry, soft ground from the gate to the saunas.', see: ['firepit'], jobs: [
-    job('woodchip', 25, 'Barrow and rake 17 m³ of woodchip', 'Six loads from tree surgeons, about 245 barrow loads at ten an hour. Six barrows, shovels and rakes'),
+  {id: 'p-woodchip', step: 'phase1', stage: 2, name: 'Woodchip paths', bar: [2, 2.8], who: ['young', 'all'], goal: 'Dry, soft ground from the gate and the car park steps to the saunas.', see: ['firepit'], jobs: [
+    job('woodchip', 31, 'Barrow and rake 21 m³ of woodchip', 'Seven loads from tree surgeons, about 300 barrow loads at ten an hour, and 7 m of trunks from them to edge the path by the steps. Six barrows, shovels and rakes'),
     job('mats', 2, 'Lay the ground mats for the trailers', 'Hired or borrowed track mats, laid the day before delivery')],
     first: 'Clearing the yard', care: 'Tip the loads on the hard yard. Keep chip 1 m from tree trunks.'},
   {id: 'p-fire', step: 'phase1', stage: 2, name: 'Fire circle and seats', bar: [2, 2.9], who: ['young', 'all'], goal: 'The place where people sit, warm up and talk.', see: ['firepit'], jobs: [
@@ -140,7 +140,7 @@ export const PROJECTS = [
     job('fire', 1, 'Repair the fire circle', '', 2), job('logs', 1, 'Turn and treat the log seats', '', 5)],
     first: 'The insurer agreeing how visiting saunas are covered'},
   {id: 'g-paths', step: 'growth', stage: 3, name: 'Paths after the Pop-up', bar: [8, 9], who: ['young', 'all'], goal: 'Safe, dry paths before the wet months.', see: ['firepit'], jobs: [
-    job('woodchip', 19, 'Top up the woodchip', 'About five free loads, or 190 barrow loads at ten an hour'),
+    job('woodchip', 33, 'Top up the woodchip, and lay it round the picnic tables', 'About seven free loads, or 295 barrow loads at ten an hour, and 19 m of trunks to edge the yard path'),
     task(2, 'Scrub and check the green steps', 'Stiff brooms, non-slip strips')]},
   {id: 'g-launch', step: 'growth', stage: 3, name: 'Ready for the October launch', bar: [8.2, 9], who: ['team', 'all'], goal: 'A trained team and a tested site, ready for a free open day where the people who built it show it off.', see: ['firepit'], jobs: [
     task(12, 'Train the volunteers who look after the site', 'Six people for two hours'), task(12, 'Hold a practice day', 'Four people for three hours'), task(5, 'Plan the open day', 'Guided walks, tea, taster sessions'), task(3, 'Invite neighbours, funders and the press')]},
@@ -170,7 +170,7 @@ export const PROJECTS = [
     job('toilets', 32, 'Build the composting toilets', 'A kit, delivered to the car park. The maker of a similar one says two days for two people'), job('lamps', 6, 'Help wire in the lamps', 'An electrician makes the connections', 8)],
     first: 'Planning permission and the ecologist on site for any trench', care: 'Trenches only when the ecologist says so. Cover or ramp them every night so animals can get out.'},
   {id: 'v-path', step: 'phase2', stage: 2, name: 'Step-free path from the gate', bar: [18, 20], who: ['trade', 'all'], goal: 'Wheelchairs and pushchairs can reach the shed.', see: {at: [-34, 9]}, jobs: [
-    job('gatepath', 8, 'Regrade and surface the path', 'A contractor with a small digger, about 2 weeks. Volunteers edge and seed the sides'), job('boardwalk', 7, 'Add the yard boardwalks', 'Two pieces, 2.4 m each')],
+    job('gatepath', 8, 'Regrade and surface the path', 'A contractor with a small digger, about 2 weeks. Volunteers edge and seed the sides. Finish with fine woodchip rolled firm: loose chip is hard going for wheelchairs'), job('boardwalk', 7, 'Add the yard boardwalks', 'Two pieces, 2.4 m each')],
     first: 'The same permission as the water and power, so do both together'},
   {id: 'v-snug', step: 'phase2', stage: 2, name: 'The Snug', bar: [18, 23], who: ['skilled', 'trade'], goal: 'A warm cabin for quiet days, talks and school visits.', see: ['snug'], jobs: [
     {...job('snug', 260, 'Build the 6 × 3.6 m cabin', 'Timber frame, insulation, larch boards, second-hand windows, roof, stove'), parts: ['About three weeks’ work for two people', 'Pads and floor frame, 30 h', 'Wall and roof frames, 65 h', 'Boards, insulation and windows, 100 h', 'Roof and deck, 45 h', 'Lining and finish, 20 h', 'A qualified fitter fits the stove']},
@@ -188,7 +188,7 @@ export const PROJECTS = [
     job('discovery', 12, 'Refresh the panels and add a nest box camera and screen', 'Oak frame, new panels, camera, screen', 26), job('viewing', 3, 'Repaint the screen and trail', '', 16), job('map', 2, 'Repaint the map', '', 6), job('mural', 7, 'Touch up the mural', 'Paint', 60),
     job('plantstall', 2, 'Mend and restock the plant stall', '', 7), job('toolstore', 24, 'Rebuild the tool store in reclaimed timber', 'Boards, posts, roof sheet', 28)]},
   {id: 'v-open', step: 'phase2', stage: 3, name: 'Ready to open the Vision', bar: [31, 33.5], who: ['team', 'all'], goal: 'The whole site working together.', see: ['firepit'], jobs: [
-    task(12, 'Train the team', 'Six people for two hours'), task(16, 'Hold two practice days', 'Four people for two hours each'), job('woodchip', 15, 'Relay the woodchip, and edge the entrance path with logs', 'About three free loads, or 110 barrow loads at ten an hour, and 20 m of fallen trunks'), task(5, 'Plan the opening')]}
+    task(12, 'Train the team', 'Six people for two hours'), task(16, 'Hold two practice days', 'Four people for two hours each'), job('woodchip', 34, 'Relay the woodchip, and edge the paths with logs', 'About six free loads, or 250 barrow loads at ten an hour, and 44 m of fallen trunks'), task(5, 'Plan the opening')]}
 ];
 
 // Dates that can’t move, or that decide other dates

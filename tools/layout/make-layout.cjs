@@ -216,7 +216,38 @@ const chipG=[strip,blob(...C,2.7,1),ribbon([[.2,8.4],[1.0,11]],1.0),blob(1.5,10.
 const entry=WILLOW.curve(ENTRY),entryChip=[...beyond(entry,ENTRY_HALF),...beyond(entry,-ENTRY_HALF).reverse()].filter((_,i)=>i%8===0).map(p=>toLocal(...p));
 // The logs along both sides, end to end, as lines of SITE points. They stop where the path reaches the tarmac of the yard
 const LOGS={phase2:[[1,-15.1],[-1,-15.7]].map(([side,from])=>WILLOW.steps(beyond(entry,side*(ENTRY_HALF+.1)).filter(([x,z])=>x>from&&!(x>-11.5&&z>-11.3)),1.2).map(p=>p.map(v=>+v.toFixed(2))))};
-const chip={phase1:[wide,arrival,pathChip],growth:chipG,phase2:[...chip2,entryChip]};
+// ---------- More woodchip across the site (Harry, 22 Dec 2026: "make those more prevalent across the rest of the site, and more woodchip on the ground in places") ----------
+// Laid on top, never dug in, and kept off the scrub, the paved strip for cars, and the ground within 50 m of the newt pond.
+const site=(pts,hw)=>ribbon(pts.map(p=>toLocal(...p)),hw),spot=(x,z,r,k)=>blob(...toLocal(x,z),r,k);
+// Every phase: from the car park's tarmac to the foot of the steps, and a wider pad where the gate path meets the tarmac at the Portway gate
+const foot=site([[-22.6,-21.9],[-22.3,-20.6],[-21.6,-19.2],[-21.1,-17.9]],1.0),gatePad=spot(-49.2,12.2,1.7,2);
+// Pop-up and Growth: from the top of the steps down the west side of the yard to the gate path, 1.8 m wide, with a branch to the bikes and the shed. It is as
+// wide where it crosses the yard as the entrance path is in the Vision, and the middle of the yard stays bare for tipping loads and turning.
+const YARD=[[-15.9,-12.3],[-14.7,-10.6],[-13.9,-8.2],[-13.6,-5.6],[-13.9,-2.6],[-14.3,.6],[-14.3,3.6]],YARD_HALF=.9;
+const yardLine=WILLOW.curve(YARD),yardChip=[...beyond(yardLine,YARD_HALF),...beyond(yardLine,-YARD_HALF).reverse()].filter((_,i)=>i%8===0).map(p=>toLocal(...p));
+const toBikes=site([[-13.6,-6.2],[-11.8,-5.4],[-10,-4.6],[-8.4,-3.4]],.85),stepsTop=spot(-15.2,-11.3,1.3,3);
+const around=[foot,gatePad,stepsTop,yardChip,toBikes];
+// Growth and Vision: the bare tarmac between the veranda and the first sauna, up to the sauna's side
+const byTub=z=>[[1.8,7],[8.6,6],[8.55,z],[1.8,z]];
+// Growth: a soft floor under the picnic tables, on to the tea table, the wildflower stall and the viewing screen, and along the paved path to both visiting saunas
+const softG=[byTub(8.7),blob(-6.5,-5.0,3.1,1),ribbon([[-5.2,-6.2],[-4.4,-7.4],[-2.4,-8.6],[-.2,-8.7],[1.4,-8.2],[2.3,-6.7]],.85),blob(.2,-8.7,1.5,2),ribbon([[1.0,11],[1.3,13],[1.4,15]],1.15),blob(1.6,14.4,1.4,2),blob(-2.3,11.3,1.4,3)];
+// Vision: the entrance path carries on through the yard to the tables, past the bikes to the veranda, and out along the gate path; side paths to the changing
+// booths and the viewing screen. The tarmac in front of the stalls and the Snug stays bare, so there is a firm way for wheelchairs.
+const gateIn=GATE.slice(GATE.findIndex(p=>p[0]===-20.5)),wayIn=[...WILLOW.WAY_IN].reverse();
+const gateChip=ribbon([...wayIn.slice(2,-1),...gateIn].map(p=>toLocal(...p)),.8);
+const soft2=[foot,byTub(9.4),gatePad,gateChip,ribbon([[-7.9,-11.6],[-8.3,-10],[-8.8,-8.2],[-8.9,-6.4],[-8.6,-5]],.7),blob(-7.6,-4.6,1.9,1),blob(-5.0,-4.6,1.9,2),blob(-3.2,-4.5,1.5,3),
+ ribbon([[-9.2,-4.4],[-10.4,-3.2],[-10.7,-1.4],[-10.2,.8],[-9.9,2.6]],.95),site([wayIn[6],[-14.4,-3.2],[-14.9,-5.0]],.8),
+ ribbon([[-3.0,-4.3],[-.8,-3.9],[1.4,-3.9],[2.5,-4.9],[2.65,-6.6]],.65),blob(2.6,-6.7,1.1,2),blob(1.2,12.9,1.7,2)];
+// Logs. Pop-up: only the first stretch from the steps. Growth: both sides of the yard path, open where people cross it. Vision: the entrance path, and the gate path
+// marked with single logs, a gap after each so that small animals and water get through.
+const edge=(line,half,keep)=>[1,-1].map(k=>WILLOW.steps(beyond(line,k*(half+.1)).filter(([x,z])=>keep(x,z,k)),1.2)).filter(l=>l.length>1);
+LOGS.phase1=edge(yardLine,YARD_HALF,(x,z)=>z>-10.7&&z<-6.9);
+LOGS.growth=[...LOGS.phase1,...edge(yardLine,YARD_HALF,(x,z,k)=>z>-4.4&&z<1.6)];
+LOGS.phase2.push(...[1,-1].flatMap(k=>WILLOW.steps(beyond(WILLOW.curve(gateIn),k*.95),1.2).slice(k>0?1:2,-3)).reduce((l,p,i,a)=>i%2||!a[i+1]||Math.hypot(a[i+1][0]-p[0],a[i+1][1]-p[1])>1.3?l:[...l,[p,a[i+1]]],[]));
+for(const k in LOGS)LOGS[k]=LOGS[k].map(l=>l.map(p=>p.map(v=>+(+v).toFixed(2))));
+const chip={phase1:[wide,arrival,pathChip,...around],growth:[...chipG,...around,...softG],phase2:[...chip2,entryChip,...soft2]};
+// the woodchip added after the planting was set out: plants on it are taken out, and the rest stay where they were
+const later={growth:[...around,...softG],phase2:soft2};
 const rings=p=>typeof p[0][0]==='number'?[p]:p;
 const toPath=(x,z,way=GATE)=>Math.min(...way.slice(1).map(([c,e],i)=>{const [a,b]=way[i],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));return Math.hypot(x-a-t*(c-a),z-b-t*(e-b))}));
 // Harry, 21 Dec: nothing east of the old plunge tubs, it is bramble. Outside the toilet door only a 1.8 m strip is clear.
@@ -322,7 +353,12 @@ console.log('phase2 planting:',wild2.length,'clumps; growth',wildG.length);
 for(const [k,p] of Object.entries(chip))if(rings(p).flat().some(([x,z])=>x>LIMIT(x,z)))console.log(k,'woodchip past the eastern limit');
 const bad=check('phase1',p1)+check('phase1',[...p1,...Object.values(EXTRAS).flat()])+check('growth',pG)+check('phase2',p2);
 const cw=p=>typeof p[0][0]==='number'?p.map(([x,z])=>W('',x,z).slice(1,3)):p.map(cw);
-p2.push(...wild2);pG.push(...wildG);
+const offChip=(l,polys)=>{const ps=polys.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));return l.filter(([,x,z])=>!ps.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45)))};
+const set2=offChip(wild2,later.phase2),setG=offChip(wildG,later.growth);console.log('plants moved off the added woodchip:',wild2.length-set2.length,'Vision,',wildG.length-setG.length,'Growth');
+p2.push(...set2);pG.push(...setG);
+// Square metres of woodchip a phase, not counting overlaps or the veranda's concrete, for finance/items.js; and metres of logs
+for(const k in chip){const ps=cw(chip[k]),slab=boxL(-HL-VW-.6,HW-.6,HL+.4,HW+VD+.45);let n=0,stop=0,wood=0;for(let x=-60;x<20;x+=.2)for(let z=-30;z<25;z+=.2)if(!inPoly([x,z],slab)&&ps.some(p=>inPoly([x,z],p))){n++;if(STOP&&STOP(x,z))stop++;if(BOUND&&!inPoly([x,z],BOUND))wood++}
+ console.log(k,'woodchip',Math.round(n*.04),'m²,',Math.round(stop*.04),'m² on wildlife stop ground,',wood,'cells outside the boundary; logs',Math.round((LOGS[k]||[]).reduce((t,l)=>t+l.slice(1).reduce((u,p,i)=>u+Math.hypot(p[0]-l[i][0],p[1]-l[i][1]),0),0)),'m')}
 fs.writeFileSync(path.join(__dirname,'defaults.txt'),' phase1:'+JSON.stringify(p1)+',\n growth:'+JSON.stringify(pG)+',\n phase2:'+JSON.stringify(p2));
 fs.writeFileSync(path.join(__dirname,'extras.txt'),JSON.stringify(EXTRAS));
 fs.writeFileSync(path.join(__dirname,'chip.txt'),JSON.stringify({phase1:cw(chip.phase1),growth:cw(chip.growth),phase2:cw(chip.phase2)}));

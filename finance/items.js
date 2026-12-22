@@ -24,7 +24,7 @@ export const POPUP_ITEMS = [
   ['One cold bucket shower with a pull cord, on scrap timber posts, filled by hose', 60, MAKE, false, 'showers', true, 'give'],
   ['Plain cotton canvas over the graffiti, four sheets with eyelets, cord and battens', 85, MAKE, true, 'canvas', false, 'give'],
   ['String lights, 50 m, 500 small warm bulbs on a timer, wound round the veranda’s posts and rail', 60, BUY, false, 'festoon', false, 'give'],
-  ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false, 'woodchip', false, 'give'],
+  ['Woodchip, 280 m² laid 75 mm deep, about seven loads, with a few logs by the steps', 175, FREEBIE, false, 'woodchip', false, 'give'],
   ['Posters and flyers', 50, BUY, false, 'posters', false, 'give'],
   ['Five log seats, each from a different nature reserve, collected by van', 30, GIVEN, false, 'logs', false, 'give'],
   ['Second-hand fire bowl, and a tarpaulin for the log stack', 40, USED, false, 'fire', false, 'give'],
@@ -86,7 +86,7 @@ export const VISION_ITEMS = [
   ['Fire bowl and log store', 505, BUY, true, {fire: 40}, 'fire'],
   ['Signs, menu board and bin', 410, MAKE, false, {signs: 20, signpost: 20}, 'signs'],
   ['Bike rack for six', 200, BUY, true, 0, 'bikes'],
-  ['Woodchip, 100 m² laid 75 mm deep, about three loads, with fallen logs along the entrance path', 75, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 235 m² laid 75 mm deep, about six loads, with fallen logs along the paths', 150, FREEBIE, false, 0, 'woodchip'],
   ['Check-in desk', 100, MAKE, false, {desk: 20}, 'desk']
 ];
 
@@ -108,7 +108,7 @@ export const GROWTH_ITEMS = [
   ['Woven panels on weighted feet, 12.6 m, from willow and hazel cut on the reserves', 200, COMMUNITY, false, 0, 'willow'],
   ['Discovery wall from old boards, with printed panels', 150, COMMUNITY, false, 0, 'discovery'],
   ['Two canvas changing areas on batten frames', 130, MAKE, true, {changing: 130}, 'changing'],
-  ['Woodchip, 175 m² laid 75 mm deep, about five loads', 125, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 275 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
   ['Two cold bucket showers with pull cords', 110, MAKE, false, {showers: 60, shower2: 50}, 'showers'],
   ['Tea table with an urn and mugs, under a second-hand parasol', 100, USED, false, {tea: 50}, 'stalls'],
   ['Wildlife viewing screen and five nature trail posts, from old boards', 100, COMMUNITY, false, 0, 'viewing'],
