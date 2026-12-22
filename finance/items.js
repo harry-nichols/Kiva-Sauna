@@ -6,16 +6,20 @@ const BUY = 'Bought', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualif
 
 export const POPUP_ITEMS = [
   ['Two outdoor showers with gas water heaters, and hoses', 840, MAKE, true],
-  ['Seven chairs, four beanbags, two rugs and two low tables', 890, BUY, true],
-  ['39 m of festoon lights along the veranda', 540, BUY, true],
+  ['Seven garden chairs, a rug and a low table', 570, BUY, true],
+  ['Inside lounge: pallet sofa, two second-hand armchairs, floor cushions, beanbags and a low table', 540, BUY, true],
+  ['Kilim rug, floor lamp, lanterns, bunting and two plants', 475, BUY, false],
+  ['Six robes, towels and blankets, with a rail', 330, BUY, true],
+  ['Tea table with a 10-litre urn, water dispenser and mugs', 250, BUY, true],
+  ['Crate shelves, shoe bench and mirror', 160, MAKE, false],
+  ['39 m of festoon lights, veranda and inside', 540, BUY, true],
   ['Fire bowl and log store', 505, BUY, true],
   ['Woodchip, 230 m² laid 75 mm deep', 450, BUY, false],
   ['Two curtained changing areas', 400, MAKE, false],
   ['Ground mats for the trailers’ way in', 300, HIRE, false],
   ['Bike rack for six', 200, BUY, true],
   ['Check-in desk', 100, MAKE, false],
-  ['Kettles, cups and water jugs', 100, BUY, false],
-  ['Two signs', 100, MAKE, false],
+  ['Two signs and a welcome board', 140, MAKE, false],
   ['Insurance', 400, BUY, false],
   ['Launch marketing', 300, BUY, false],
   ['First aid and fire safety kit', 150, BUY, false]
@@ -34,17 +38,24 @@ export const VISION_ITEMS = [
   ['Making the gate path step-free', 2000, FIT, false],
   ['Two curtained changing areas and three booths', 900, MAKE, false, 400],
   ['Boardwalk, 20 m²', 850, MAKE, false],
-  ['Six chairs, four beanbags, two rugs and two low tables', 820, BUY, true, 820],
+  ['Boarded floor over the shed’s concrete, 66 m²', 3500, MAKE, true],
+  ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, 150],
+  ['Lockers and bookcase', 800, MAKE, false],
+  ['Eight pendant shades, floor lamp, lanterns, plants and prints', 700, BUY, false, 170],
+  ['Six garden chairs, a rug and a low table', 500, BUY, true, 500],
+  ['Two wool rugs, two second-hand armchairs and a low table', 450, BUY, false, 300],
+  ['Robes, towels and blankets', 230, BUY, true, 230],
+  ['Shoe bench, mirror and welcome board', 130, MAKE, false, 130],
   ['Three picnic tables', 780, BUY, true],
   ['Two outdoor showers', 740, MAKE, true, 740],
   ['Paint for the 39 m² wildlife mural', 700, MAKE, false],
   ['Native shrubs, sedges and meadow seed', 550, BUY, true],
-  ['39 m of festoon lights along the veranda', 540, BUY, true, 540],
+  ['30 m of festoon lights along the veranda', 340, BUY, true, 340],
   ['Fire bowl and log store', 505, BUY, true, 505],
   ['Signs, menu board and bin', 450, MAKE, false, 100],
   ['Bike rack for six', 200, BUY, true, 200],
   ['Woodchip, 54 m² laid 75 mm deep', 150, BUY, false],
-  ['Check-in desk, kettles and cups', 200, MAKE, false, 200]
+  ['Check-in desk', 100, MAKE, false, 100]
 ];
 export const sum = list => list.reduce((t, [, v]) => t + v, 0);
 for (const list of [POPUP_ITEMS, VISION_ITEMS]) {
@@ -57,6 +68,6 @@ export const REUSED = VISION_ITEMS.reduce((t, [, , , , again = 0]) => t + again,
 export const FREE = {
   phase1: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. They are assumed to work: a hired toilet would add about £100 a week.',
     'The two saunas and the two plunge tubs come with the hire. Guests bring their own cars and bikes.'],
-  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 46 wild bushes are scrub left to grow, so they cost nothing.',
+  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 43 wild bushes are scrub left to grow, so they cost nothing.',
     'Guests bring their own cars and bikes.']
 };

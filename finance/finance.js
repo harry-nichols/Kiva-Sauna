@@ -1,6 +1,6 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=8';
-import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=1';
+import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=9';
+import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=2';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -19,7 +19,8 @@ const FIRE = (l, days, tub) => [
 // Where the listed prices in items.js come from, checked in December 2026
 const LISTED = [link('Adirondack chair, £70', 'https://www.thompson-morgan.com/p/wooden-adirondack-chair/d8637TM'), link('25 m of festoon lights, £268', 'https://lights4fun.co.uk/products/ultimate-connect-25m-50-warm-white-festoon-lights-black-cable'),
   link('fire bowl, £425', 'https://www.blackcountrymetalworks.co.uk/classic-steel-fire-pit-80cm.htm'), link('gas shower heater, £218', 'https://ukcampingandleisure.co.uk/products/kampa-geyser-lpg-gas-hot-water-system-water-heater-shower-1'),
-  link('bike stand, £50', 'https://cyclehoop.com/product/sheffield-stand/')].join('; ');
+  link('10-litre urn, £102', 'https://www.nextdaycatering.co.uk/product/72344/buffalo-manual-fill-water-boiler-10ltr'), link('pallet sofa cushions, £50 a set', 'https://opalretail.co.uk/products/light-grey-pallet-cushion-set-garden-seating-comfort-outsunny'),
+  link('cotton robe, £12', 'https://www.absolutehometextiles.co.uk/100-cotton-value-range-kimono-bathrobes/'), link('bike stand, £50', 'https://cyclehoop.com/product/sheffield-stand/')].join('; ');
 const CHIP = m2 => `Woodchip is costed as loose chip from tree surgeons, which is a guess. In ${link('500-litre bags at £128', 'https://www.screwfix.com/p/hallstone-play-grade-wood-chippings-500ltr/583HA')}, the same ${m2} m² would cost about ${gbp(Math.ceil(m2 * .075 / .5) * 128)}.`;
 const TAGS = 'Items marked “from a listed price” start from a price on a UK shop’s site, with a guess on top for fixings or delivery. The rest are guesses. None is a quote.';
 
@@ -95,6 +96,7 @@ export function initFinance() {
       'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge.',
       ...FIRE(r.logs, run.weekends * 2, false),
       'The hire may come with some firewood, which would lower this. It is charged in full here.',
+      'The lights and the tea urn need power at the shed, which hasn’t been checked.',
       `${CREW} people on every shift, plus 5 hours of organising a weekend. Volunteers cover what the paid person doesn’t, and do the set-up on top. Their travel and food aren’t counted.`,
       TEAM,
       TAGS, `Listed prices used: ${LISTED}.`, CHIP(230),
@@ -124,10 +126,10 @@ export function initFinance() {
       `${CREW} people on every shift, plus ${v.organising} hours a week of organising. Volunteers cover what the paid person doesn’t, and build the site on top. Their travel and food aren’t counted.`,
       TEAM,
       `One person can work up to ${FULL_TIME} hours a week here, and is paid for the ${v.weeks} weeks it is open.`,
-      'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice. Water and power are the least certain: it depends on what already reaches the shed.',
+      'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice. Water and power are the least certain: it depends on what already reaches the shed. The lamps and the tea urn need power.',
       `The two food stalls take £${v.foodTakings} a day between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
       TAGS,
-      `Listed prices used: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}; ${link('metal plunge tub, £599', 'https://www.decathlon.co.uk/p/mp/steel-ice-bath-5ft-galvanised-stock-tank/5b2cab6a-c157-4e41-8bc3-73b73b293832/c249')}; ${link('picnic table, £264', 'https://charlesbentley.com/garden-living/superior-wooden-picnic-table-fscr-certified.html')}; ${link('native shrubs, £1.91 each', 'https://www.grasslands.co.uk/products/dogwood-hedging-bare-root-60-100-cm-delivery-jan-feb')}; ${LISTED}.`,
+      `Listed prices used: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}; ${link('metal plunge tub, £599', 'https://www.decathlon.co.uk/p/mp/steel-ice-bath-5ft-galvanised-stock-tank/5b2cab6a-c157-4e41-8bc3-73b73b293832/c249')}; ${link('picnic table, £264', 'https://charlesbentley.com/garden-living/superior-wooden-picnic-table-fscr-certified.html')}; ${link('native shrubs, £1.91 each', 'https://www.grasslands.co.uk/products/dogwood-hedging-bare-root-60-100-cm-delivery-jan-feb')}; ${link('floorboards, £44 a m²', 'https://www.wickes.co.uk/Wickes-PTG-Floorboards-21-x-137-x-3000mm-Pack-5/p/178237')}; ${LISTED}.`,
       `The willow wall is about £5,550 of hurdles, £500 of posts and 43 m³ of soil at ${link('£25 to £60 a tonne', 'https://topsoilfinder-co-uk.pages.dev/areas/bristol')}. Clean spare soil from a local building job could be much cheaper.`,
       `The mural is paint only, with a volunteer artist. A paid one, at ${link('£130 to £150 a m²', 'https://www.checkatrade.com/blog/cost-guides/mural-painting-cost/')}, would cost about £5,500.`,
       ...FIRE(r.logs, v.weeks * v.days, true),

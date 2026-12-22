@@ -27,11 +27,13 @@ console.log(v.costs, 'saunas', v.saunas, 'site', v.setup, 'wear', v.wear); ;
 // What stands in each layout, leaving out people, cars and bikes. When this fails, a layout has changed: look at
 // finance/items.js, change the costs to suit, then update the counts here.
 const COSTED = {
-  phase1: {festoon_bay: 13, rug: 2, lowtable: 2, chair: 7, plunge: 2, signpost: 1, sauna_black: 1, sauna_blue: 1, shower: 2, firepit: 1, woodstore: 1,
-    sign: 1, bikerack: 1, checkin_desk: 1, changing_area: 2, beanbag: 4},
-  phase2: {festoon_bay: 13, rug: 2, lowtable: 2, chair: 6, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 7,
-    firepit: 1, snug: 1, changing3: 1, compost_loo: 1, eco_stall_coffee: 1, eco_stall_taco: 1, menu_board: 1, bin: 1, table: 3, bikerack: 1, earthcurve: 27,
-    sign: 2, checkin_desk: 1, changing_area: 2, beanbag: 4, wild_meadow: 11, wild_bush: 46, wild_hazel: 5, wild_dogwood: 17, wild_sedge: 19}
+  phase1: {festoon_bay: 13, rug: 1, lowtable: 2, chair: 7, plunge: 2, signpost: 1, sauna_black: 1, sauna_blue: 1, shower: 2, firepit: 1, woodstore: 1,
+    sign: 1, bikerack: 1, checkin_desk: 1, changing_area: 2, shoe_bench: 1, mirror_stand: 1, welcome_board: 1, lantern_set: 2, rug_kilim: 1,
+    pallet_sofa: 1, armchair: 2, floor_cushion: 1, beanbag: 2, floor_lamp: 1, blanket_basket: 1, plant_pot: 2, crate_shelf: 1, robe_rail: 1,
+    tea_table: 1, bunting: 3},
+  phase2: {festoon_bay: 10, rug: 1, lowtable: 2, chair: 6, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 7, firepit: 1, snug: 1, changing3: 1, compost_loo: 1, eco_stall_coffee: 1, eco_stall_taco: 1, menu_board: 1, bin: 1, table: 3, bikerack: 1, earthcurve: 27, sign: 2, checkin_desk: 1, changing_area: 2, shoe_bench: 1, mirror_stand: 1, welcome_board: 1, lantern_set: 1,
+    banquette: 1, rug_kilim: 1, long_table: 1, bench: 1, pendant_lamp: 8, wall_art: 1, hanging_plant: 3, bookcase: 1, rug_berber: 1,
+    armchair: 2, floor_lamp: 1, plant_pot: 1, lockers: 1, tea_bar: 1, stool: 2, wild_meadow: 10, wild_bush: 43, wild_hazel: 5, wild_dogwood: 16, wild_sedge: 24}
 };
 const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 for (const [phase, want] of Object.entries(COSTED)) {
