@@ -66,7 +66,7 @@ const LIGHT = [   // up to this hour: what the light is like. The sky follows a 
 const PLACE = {
   current: 'an old yard and shed on a nature reserve as it is today, before any project starts. There is no sauna here yet, so do not add one',
   phase1: 'a small pop-up sauna that has been set up for a few weekends in an old yard on a nature reserve',
-  growth: 'a small community sauna run by volunteers and one member of staff, with home-made and second-hand things, in an old yard on a nature reserve',
+  growth: 'a small community sauna run by volunteers and one member of staff, with one second-hand barrel sauna, visiting saunas converted from horsebox trailers, and home-made and second-hand things, in an old yard on a nature reserve',
   phase2: 'a small, permanent community sauna and food yard in an old yard on a nature reserve',
 };
 
