@@ -103,7 +103,7 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 `models/popup/manifest.js`. To change a model, edit `tools/popup-models/models.mjs`, then run
 `npm install && npm run build` in that folder.
 
-The Vision's entrance path (woodchip between logs, from the car park steps round the willow wall) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
+The Vision's entrance path (woodchip between logs, from the car park steps to the yard) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
 its outline to `CHIP` and its logs to `LOGS` in `index.html`. The paths and patches added to every phase on 22 Dec 2026 are under "More woodchip across the site"
 in the same script, which also prints each phase's square metres of woodchip and metres of logs for `finance/items.js` and `plan/packages.js`. The sign beside it is `wall_sign`; `tools/popup-models/make-signs.cjs` draws it and every other sign with the Sama name from `logo.svg`.
 
@@ -179,8 +179,9 @@ screens in the layout. Everything is in `noise/`:
 - `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
   along the whole road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it, including against Defra's map.
   `node tools/noise/line.mjs` prints the drops, length and cost of the Vision's wall, or of a line you pass it.
-- The Vision's willow wall is drawn as curves in `tools/layout/willow-wall.cjs`, which `tools/layout/make-layout.cjs` cuts into
-  2 m pieces. Run it on its own for the length and the clear width of the way in.
+- `road-wall.js`: the line of the Vision's willow wall, about 800 m along the whole Portway edge. Made by `tools/noise/make-road-wall.py` from the reserve's outline
+  in OpenStreetMap (© OpenStreetMap contributors, ODbL) and the LiDAR. It leaves the gate open and overlaps itself at the footpath. In the layout it is one object,
+  `road_wall`, always at 0, 0: it can't be moved, only switched off in Features. It is the only thing allowed outside the site boundary.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
 - `noise.js`, `noise.css`: the heatmap, the panel and its small map of where the road sound comes from. The slider's options are in `STOPS`, in order of what the model says
   they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and

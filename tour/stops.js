@@ -16,7 +16,7 @@ const S = (x, y, z) => ({shed: [x, y, z]});
 // The way in, up over the bank beside the steps, then round to the veranda and in by the open doors
 const OVER = [[-25.5, 7.5, -16.5]];
 const FRONT = [[-12.5, 2.6, 1.5], S(-6.6, 1.9, 8), S(-4.7, 1.55, 6.2)];
-// In the Vision the willow wall wraps round that corner, so the way in is along under the veranda
+// In the Vision there is more standing at that corner, so the way in is along under the veranda
 const UNDER = [[-9.6, 2.2, .8], S(-8.4, 2, 5.3), S(-6.4, 1.95, 5.3), S(-4.3, 1.7, 3.5)];
 
 export const TOURS = {
