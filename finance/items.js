@@ -46,7 +46,7 @@ export const VISION_ITEMS = [
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false, 0, 'snugin'],
   ['Water, power and drainage', 11000, FIT, false, 0, 'water'],
   ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
-  ['Double willow wall, 48 m, with soil', 7800, MAKE, true, 0, 'willow'],
+  ['Double willow wall, 46 m, with soil', 7500, MAKE, true, 0, 'willow'],
   ['Planning, ecology and design', 7500, PRO, false, 0, 'advice'],
   ['Two food stalls with turf roofs and solar panels', 6000, MAKE, true, 0, 'stalls'],
   ['Wood-fired hot tub for 5', 4500, BUY, true, 0, 'hottub'],
@@ -135,6 +135,6 @@ export const FREE = {
     'The two saunas and the two plunge tubs come with the hire. Guests bring their own cars and bikes.'],
   growth: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site and are assumed to work. New water and power wait for the Vision, so the showers are cold and filled by hose.',
     'The sofa, armchairs and rug are assumed to be mostly given. Guests bring their own cars and bikes.'],
-  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 41 wild bushes are scrub left to grow, so they cost nothing.',
+  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 47 wild bushes are scrub left to grow, so they cost nothing.',
     'Guests bring their own cars and bikes.']
 };
