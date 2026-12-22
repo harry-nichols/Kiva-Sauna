@@ -97,7 +97,7 @@ const people1=[...everyone,P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),
 const saunas2=[9.75,14.45,19.15].map(z=>W('barrel_sauna',5.9,z,-.2));
 const HT=[-2.35,14.6];
 const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',...HT,H),W('woodstore',-4.6,7.3,H)];
-const fire2=[W('firepit',...C),...[2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI))];
+const fire2=[W('firepit',...C),...[2.5,3.6,4.8,5.95].map(a=>W('reserve_log',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI))];
 // Behind the shed (the graffiti side) the yard becomes a small court: the coffee stall on the north side and the taco stall on the east, both reclaimed
 // timber with green roofs in place of the truck and trailer; the Snug, a small warm cabin, on the west side facing them; tables in the middle.
 // Three more changing booths stand in the lane behind the Snug. The composting toilets stand on the car park's tarmac at the foot of the
@@ -121,6 +121,17 @@ const arriving=[
  ['person_lite',-41,-28,H],['person_lite',-36.5,-27.6,H],['person_lite',-35.6,-28.6,H],['person_lite',-29.5,-26.5,H-.3],['person_lite',-24.3,-25.3,H-.4],
  ['person_lite',-22.3,-20.3,2.07],['person_lite',-20.6,-17.2,2.07],['person_lite',-18.9,-14.0,2.07],
  Q(-12.9,-15.1,H),Q(-10.2,-14.9,H),Q(-7.7,-13.0,.6),Q(-7.8,-9.4,0),Q(-10.3,0.2,.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
+// The community hub (Harry, 22 Dec 2026: "more ambitious", Trust things to see and do, enough light). What the Pop-up's volunteers and schools built carries
+// over: reserve map, bug hotel, log seats, hedgehog and bird homes. New: the discovery wall with the nest box camera under the veranda; a five-post
+// nature trail from the gate path to the yard; a screen at the yard's east edge for watching the scrub and the Old Sneed Park side; the volunteers' tool store and
+// a wildflower stall; a slow worm bank on the hard ground by the way in; bat boxes on the dark side. All of it is off the wildlife stop ground, north of z 16.
+const hub=[W('reserve_board',-9.05,1.25,-H),W('bug_hotel',-10.9,-1.6),W('slowworm_bank',-12.2,1.5),W('discovery_wall',4.5,2.9),
+ beside('trail_post',7,.5,1.15),beside('trail_post',5,.7,1.15),W('trail_post',-9.2,3.6,-H),W('trail_post',.6,8.1,H),W('trail_post',2.6,-4.2,PI),
+ W('viewing_screen',3.3,-6.6,H),W('bird_box',3.3,-9.2,-H),W('volunteer_base',2.3,-11.1),W('plant_stall',-1.2,-10.2),W('bat_box',-16.6,-12.8),W('hedgehog_home',-4.8,-13.2)];
+// Hooded lamps: the gate path, the boardwalk and toilets, arrivals, the yard, the sauna doors, the hot tub, showers and toilet door.
+// None by the bird and bat boxes, the viewing screen or the scrub, which stay dark.
+const lamps2=[beside('hooded_light',5,.6,1.45),beside('hooded_light',7,.4,1.25),beside('hooded_light',3,.6,-1.0),['hooded_light',-24.0,-22.6,-H],['hooded_light',-16.7,-11.2,-H],W('hooded_light',-9.2,3.3,-H),W('hooded_light',-9.3,-3.6,PI),
+ W('hooded_light',-8.1,-7.4),W('hooded_light',-2.0,-4.2,-H),W('hooded_light',3.0,7.4),...[12.1,16.0].map(z=>W('hooded_light',3.4,z,-H)),W('hooded_light',-.3,15.9,-H),W('hooded_light',7.4,6.3,H),W('hooded_light',8.65,3.4,PI)];
 const people2=[...session,...arriving,W('person_host',-2.6,-2.25)];
 // 30 cars on the paved area (Harry): 12 on the T-arm in two rows with a 6 m aisle, and 18 nose-in along the west edge of the strip.
 // The east side of the strip stays clear to drive and walk; the boardwalk's foot stays clear at the east end of the arm.
@@ -129,7 +140,7 @@ const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45
 const p1=[...oneString,...chairs,...tubs,...saunas,...showers,...fire,signA,...bikes,...community(),...safety(),...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
-const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...wall,
+const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
  signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),...cars2,...people2,...interior2];
 // Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
 // Vision: kept close, the strip between canopy and saunas and the fire circle.
