@@ -1,9 +1,8 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, ONCE, WAGE as PAY, CREW, WOOD, PER_KG, SAUNAS, KIT, discount, popup, vision} from './model.js?v=6';
+import {START, SEATS, TEN, FIVE, ONCE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, SAUNAS, KIT, discount, popup, vision} from './model.js?v=7';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
-const hours = n => (Math.round(n / 10) * 10).toLocaleString('en-GB');
 const gbp = n => { const r = round(n); return (r < 0 ? '−£' : '£') + Math.abs(r).toLocaleString('en-GB'); };
 const pence = n => '£' + (Number.isInteger(n) ? n : n.toFixed(2));
 const link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -16,6 +15,8 @@ const FIRE = (l, days, tub) => [
   `That is about ${l.kg >= 5000 ? `${Math.round(l.kg / 1000)} tonnes` : `${(Math.round(l.kg / 10) * 10).toLocaleString('en-GB')} kg`} of kiln-dried logs, or ${Math.round(l.kg / WOOD.density * 10) / 10} m³, at ${Math.round(PER_KG * 100)}p a kg. That is ${link(`£${WOOD.bag} for a ${WOOD.m3} m³ bag`, 'https://firewoodfund.co.uk/kiln-dried-logs-sale-bristol/')}, delivered to Bristol.`
 ];
 
+const TEAM = `The paid person earns the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out on a normal week. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
+
 // key, label, min, max, step, how to show it
 const RUN = [['weekends', 'Weekends', 1, 6, 1, v => v], ['sessions', 'Sessions a day, Saturday and Sunday', 6, 8, 1, v => v], ['fill', 'Places filled', 0, 100, 1, v => v + '%']];
 const PRICE = [['cost', 'To cover costs', 0, 30, .5, pence], ['trust', 'To Avon Wildlife Trust', 0, 15, .5, pence], ['friends', 'To Old Sneed Park', 0, 15, .5, pence]];
@@ -26,6 +27,7 @@ export function initFinance() {
   const btn = $('financebtn'), panel = document.createElement('section');
   panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
+  let yearPaid = VISION.paid;
   let phase = 'phase1';
 
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
@@ -35,7 +37,8 @@ export function initFinance() {
      <div><span>For Old Sneed Park</span><b id="finfriends"></b></div><div><span id="finleftname"></span><b id="finleft"></b></div></div>
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
-     <p class="fin-note fin-crew" id="fincrew"></p>
+     <div class="fin-crew"><div class="fin-in"><label for="fin-paid" id="finpaidname"></label><output for="fin-paid"></output>
+      <input type="range" id="fin-paid" min="0" step="0.5" aria-describedby="fincrew"></div><p id="fincrew" class="fin-note"></p></div>
      <div id="finrun">
       ${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>
       <h3 class="fin-ticket">Ticket price <output id="finprice"></output></h3>${PRICE.map(slider).join('')}
@@ -77,7 +80,8 @@ export function initFinance() {
       'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge.',
       ...FIRE(r.logs, run.weekends * 2, false),
       'The hire may come with some firewood, which would lower this. It is charged in full here.',
-      `${CREW} volunteers on every shift, plus 5 hours of organising a weekend. Setting up beforehand is extra. Volunteers’ travel and food aren’t counted.`,
+      `${CREW} people on every shift, plus 5 hours of organising a weekend. Volunteers cover what the paid person doesn’t, and do the set-up on top. Their travel and food aren’t counted.`,
+      TEAM,
       `One-off set-up of ${gbp(ONCE.reduce((t, [, v]) => t + v, 0))}: ${ONCE.map(([n, v]) => `${n.toLowerCase()} £${v}`).join(', ')}.`,
       `A typical UK sauna fills ${TYPICAL} of its places over a year, so 60% is hopeful, though weekends do better.`,
       'Not included: business rates, parking changes, the road noise wall, or any planning or ecology work.'
@@ -86,7 +90,7 @@ export function initFinance() {
   }
 
   function drawYear() {
-    const r = vision(), v = r.v, low = vision({fill: 40}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
+    const r = vision({paid: yearPaid}), v = r.v, low = vision({fill: 40, paid: yearPaid}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
     q('#finyear').innerHTML = `<h3>A normal year</h3>` + table([
       ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ['Trust members’ ticket', pence(v.memberPrice)],
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], [`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)],
@@ -102,7 +106,9 @@ export function initFinance() {
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
       `The saunas are bought and wear out over 10 years. A barrel sauna for 8 to 10 is listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}, so £11,000 each allows for the stove, flue, base and delivery.`,
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
-      `${CREW} volunteers on every shift, plus ${v.organising} hours a week of organising. Building the site is extra. Volunteers’ travel and food aren’t counted.`,
+      `${CREW} people on every shift, plus ${v.organising} hours a week of organising. Volunteers cover what the paid person doesn’t, and build the site on top. Their travel and food aren’t counted.`,
+      TEAM,
+      `One person can work up to ${FULL_TIME} hours a week here, and is paid for the ${v.weeks} weeks it is open.`,
       'Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so does planning and ecology advice.',
       `The two food stalls take £${v.foodTakings} a day between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
       `No set-up cost has a quote. Listed prices behind some of them: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}. Bases, delivery and other materials are guesses on top.`,
@@ -119,7 +125,12 @@ export function initFinance() {
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('finrun').hidden = !pop; $('finyear').hidden = pop; $('finkit').hidden = pop;
     const r = pop ? drawRun() : drawYear();
-    $('fincrew').innerHTML = `<b>Relies on volunteers:</b> about ${hours(r.hours)} hours${pop ? '' : ` a year, or ${Math.round(r.hours / r.v.weeks)} each open week`}. Paid at the ${WAGE}, that would cost ${gbp(r.hours * PAY)}.`;
+    const t = r.team, per7 = pop ? 'weekend' : 'week', el = $('fin-paid');
+    $('finpaidname').textContent = `Paid person’s hours a ${per7}`;
+    el.max = t.most; el.value = t.paid; el.style.setProperty('--p', t.paid / t.most); el.previousElementSibling.textContent = t.paid;
+    el.setAttribute('aria-valuetext', `${t.paid} paid, ${t.volunteer} volunteer`);
+    $('fincrew').innerHTML = t.paid ? `<b>Volunteers do the other ${t.volunteer}</b> of ${t.total} hours a ${per7}. The paid person costs ${gbp(t.cost * r.weeks)} ${pop ? 'for the run' : 'a year'}.`
+      : `<b>Volunteers do all ${t.total} hours</b> a ${per7}, and no one is paid.`;
     const per = pop ? '' : '<small> a year</small>';
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);
     $('finleftname').textContent = r.left < 0 ? 'Costs fall short by' : 'Reinvested in the site';
@@ -149,7 +160,10 @@ export function initFinance() {
     // The map follows the panel, so the figures and the layout always match
     if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); q('.fin-body').scrollTop = 0; }
   });
-  panel.addEventListener('input', e => { const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); } });
+  panel.addEventListener('input', e => {
+    if (e.target.id === 'fin-paid') { if (phase === 'phase1') run.paid = +e.target.value; else yearPaid = +e.target.value; draw(); return; }
+    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); }
+  });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p === 'phase2') && p !== phase) { phase = p; draw(); } });
 }
