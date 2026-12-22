@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, WAYS, DAY, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=21';
+import {START, WAYS, DAY, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=22';
 import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=10';
 
 const $ = id => document.getElementById(id);
@@ -71,7 +71,7 @@ export function initFinance() {
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
      <div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="phase2">Vision</button></div>
      <button class="ghost icon" id="finx" aria-label="Close finances"><svg><use href="#i-x"/></svg></button></div>
-    <div class="fin-raised" aria-live="polite"><div class="lead"><span>Raised for Avon Wildlife Trust</span><strong id="fintrust"></strong></div>
+    <div class="fin-raised" aria-live="polite"><div class="lead"><span id="fintrustname"></span><strong id="fintrust"></strong></div>
      <div><span>For Old Sneed Park</span><b id="finfriends"></b></div><div><span id="finleftname"></span><b id="finleft"></b></div></div>
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
@@ -211,7 +211,7 @@ export function initFinance() {
       <p class="fin-note" id="finwearyear" aria-live="polite"></p></details>
       <details><summary>What wears out, and how fast</summary>
       <p class="fin-note">The average for each year, repairs and replacements together.</p>${table([...w.groups.map(g => [`${g.name}<small>${cap(g.lives.map(p => `${p.name} ${p.life} year${p.life > 1 ? 's' : ''}`).join(', '))}</small>`, gbp(g.wear + g.repairs)]), ['Total a year', gbp(r.bill), 'sum']])}
-      <p class="fin-note">If everything wore out a third faster, the bill would be about ${gbp(r.bill * 4 / 3)} a year, leaving ${gbp(r.left - r.bill / 3)} to reinvest.</p></details>`;
+      <p class="fin-note">If everything wore out a third faster, the bill would be about ${gbp(r.bill * 4 / 3)} a year, leaving ${gbp(r.left - r.bill / 3)} of profit.</p></details>`;
     showYear(wearAt);
   }
   function showYear(n) {
@@ -219,21 +219,32 @@ export function initFinance() {
     panel.querySelectorAll('[data-wy]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wy === n));
   }
 
+  // When the set-up is paid back, and what the Trust gets each year up to then and after
+  const span = y => y === null ? 'payback' : y < 10 ? `${y.toFixed(1)} years` : `${Math.round(y)} years`;
+  function paidBack(r) {
+    const head = '<h3>Paying back the set-up</h3>', rough = [40, 50].map(fill => [fill, vision({fill, paid: yearPaid})]);
+    if (r.payback === null) return head + `<p class="fin-note">Costs aren’t covered, so the ${gbp(r.open)} of set-up is never paid back and no profit reaches the Trust.</p>`;
+    const last = Math.min(Math.ceil(r.payback) + 1, 10), rows = Array.from({length: last}, (_, i) => r.year(i + 1));
+    return head + `<p class="fin-note">The set-up costs about ${gbp(r.open)}. A profit of ${gbp(r.left)} a year pays it back in about <b>${span(r.payback)}</b>. After that all the profit goes to the Trust, on top of its £${r.v.trust} a ticket and the memberships.</p>
+      <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">Still to pay back</th><th scope="col">To the Trust</th></tr></thead><tbody>${rows.map(y => `<tr class="${y.owed ? '' : 'sum'}"><th scope="row">Year ${y.year}${y.year - 1 >= r.payback ? ' onwards' : ''}</th><td>${gbp(y.owed)}</td><td>${gbp(y.trust)}</td></tr>`).join('')}</tbody></table>
+      <p class="fin-note">${rough.map(([f, x]) => x.payback === null ? `At ${f}% full it is never paid back` : `At ${f}% full it takes about ${span(x.payback)}, then the Trust gets ${gbp(x.trustAfter)} a year`).join('. ')}.</p>`;
+  }
+
   function drawYear() {
     const r = vision({paid: yearPaid}), v = r.v, low = vision({fill: 40, paid: yearPaid}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
-    q('#finyear').innerHTML = `<h3>A normal year</h3>` + table([
+    q('#finyear').innerHTML = paidBack(r) + `<h3>A normal year</h3>` + table([
       ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ['Trust members’ ticket', pence(v.memberPrice)],
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], [`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)],
       [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)]]) +
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`;
-    cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year is reinvested in the site. That is after depreciation and repairs.`} It also needs about ${gbp(r.setup + r.saunas)} to set up, which no part of the ticket pays for.`);
+    cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`);
     q('#fincosts').innerHTML = table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']]);
     items([...SAUNAS, ...VISION_ITEMS], `About ${gbp(REUSED)} of this could be reused from the Pop-up.`);
     drawWear(r);
     // Cash pays each year's real repairs and replacements, not the even share set aside
-    const open = r.setup + r.saunas; let run = -open;
-    const after = r.worn.years.slice(0, 5).map(y => [`After year ${y.year}`, gbp(run += r.left + r.bill - y.repairs - y.replace)]);
-    q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Each year pays for the repairs and replacements that fall in it.</p>` + table([['Set-up and saunas', gbp(-open)], ...after]);
+    const open = r.open; let run = -open;
+    const after = r.worn.years.slice(0, 5).map(y => [`After year ${y.year}`, gbp(run += r.left + r.bill - y.repairs - y.replace - r.year(y.year).profit)]);
+    q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Each year pays for the repairs and replacements that fall in it. Once the set-up is paid back the profit goes to the Trust, so what stays here is the fund for later replacements.</p>` + table([['Set-up and saunas', gbp(-open)], ...after]);
     q('#finnotes').innerHTML = [
       `${v.seats} guests at once in three barrel saunas, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
@@ -251,7 +262,7 @@ export function initFinance() {
       `The mural is paint only, with a volunteer artist. A paid one, at ${link('£130 to £150 a m²', 'https://www.checkatrade.com/blog/cost-guides/mural-painting-cost/')}, would cost about £5,500.`,
       ...FIRE(r.logs, v.weeks * v.days, true),
       `Hot tub water treatment and emptying the toilets are put at ${gbp(v.upkeep)} a year.`,
-      'Any money left after costs is reinvested in the site.',
+      'Profit is what is left after all costs, including the money set aside for wear and tear. It pays back the set-up first, then all of it goes to the Trust. Grants or gifts towards the set-up would bring that forward. Tax on profit isn’t counted.',
       'Not included: rent, business rates, loan interest and grants.'
     ].map(t => `<li>${t}</li>`).join('');
     return r;
@@ -275,8 +286,9 @@ export function initFinance() {
     }
     const per = pop ? '' : '<small> a year</small>';
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);
-    $('finleftname').textContent = r.left < 0 ? 'Costs fall short by' : 'Reinvested in the site';
-    $('finleft').textContent = gbp(Math.abs(r.left)); $('finleft').className = r.left < 0 ? 'short' : '';
+    $('fintrustname').textContent = pop ? 'Raised for Avon Wildlife Trust' : r.left > 0 ? 'For Avon Wildlife Trust at first' : 'For Avon Wildlife Trust';
+    $('finleftname').textContent = r.left < 0 ? 'Costs fall short by' : pop ? 'Reinvested in the site' : `To the Trust after ${span(r.payback)}`;
+    $('finleft').textContent = gbp(pop || r.left < 0 ? Math.abs(r.left) : r.trustAfter); $('finleft').className = r.left < 0 ? 'short' : '';
   }
 
   const mapPhase = () => document.querySelector('#phases button.on')?.dataset.p;
