@@ -47,7 +47,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   const plain = () => list.map(l => l.f
     ? {key: l.f.key, ...(l.text !== l.f.text && {text: l.text}), ...(l.h !== (l.f.h ?? 2) && {h: r2(l.h)}), ...(l.off && {off: l.off.map(r2)}), ...(l.gone && {gone: true})}
     : {text: l.text, x: r2(l.x), y: r2(l.y), z: r2(l.z), h: r2(l.h), ...(l.kind && {kind: l.kind, off: l.off.map(r2)})});
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({show, all, list: plain()})); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({show, all, list: plain()})); } catch (e) {} dispatchEvent(new Event('kiva-change')); };
   const load = () => {
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (d) { show = d.show !== false; all = d.all === true; }
@@ -106,7 +106,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   const rank = l => l === active ? -3 : l === near ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
   // Where the buttons and open panels are, looked up a few times a second
-  const CONTROLS = '.brand, #phases, .tools, #libtoggle, #noisebtn, #financebtn, #wildbtn, #photobtn, #resetview, #noise, #finance, #wild, #lib, #sel, #labedit, #note, #attr';
+  const CONTROLS = '.brand, #phases, .tools, #libtoggle, #noisebtn, #financebtn, #wildbtn, #photobtn, #resetview, #noise, #finance, #wild, #lib, #sel, #labedit, #note, #attr, #newer, #cloudbar';
   let controls = [], looked = -1e9;
   function lookAtControls(now) {
     if (now - looked < 250) return; looked = now;
@@ -261,6 +261,6 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   list = load(); build(); requestAnimationFrame(place);
   return {
     get: () => plain(),
-    set: a => { list = read(a); active = null; bar.hidden = true; show = true; build(); save(); }
+    set: (a, keep) => { list = read(a); active = null; bar.hidden = true; if (!keep) show = true; build(); save(); }
   };
 }

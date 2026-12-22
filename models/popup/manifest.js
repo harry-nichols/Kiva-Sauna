@@ -290,6 +290,22 @@ export const POPUP_MODELS = [
   "kb": 126.6
  },
  {
+  "key": "changing_canvas",
+  "file": "changing_canvas.glb",
+  "n": "Changing area, canvas",
+  "s": "2.55 × 1.8 m",
+  "size": [
+   2.55,
+   2,
+   1.8
+  ],
+  "spec": "Shared open-topped changing space, 2.55 W x 1.8 D x 2.0 H m: cotton canvas tied to a batten frame, plank bench on crates and 8 hooks. Home-made, for indoors",
+  "facing": "Way in (a canvas flap) faces +Z; bench and hooks at -Z; canvas ends at +X and -X. Origin: ground, centre of the footprint.",
+  "replaces": null,
+  "tris": 6892,
+  "kb": 107.3
+ },
+ {
   "key": "woodstore",
   "file": "woodstore.glb",
   "n": "Wood store",
