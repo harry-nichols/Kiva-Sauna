@@ -31,7 +31,7 @@ export const VISION_ITEMS = [
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false],
   ['Water, power and drainage', 11000, FIT, false],
   ['Twin composting toilets', 9500, BUY, true],
-  ['Double willow wall, 54 m, with soil', 8750, MAKE, true],
+  ['Double willow wall, 48 m, with soil', 7800, MAKE, true],
   ['Planning, ecology and design', 7500, PRO, false],
   ['Two food stalls with turf roofs and solar panels', 6000, MAKE, true],
   ['Wood-fired hot tub for 5', 4500, BUY, true],
@@ -55,7 +55,7 @@ export const VISION_ITEMS = [
   ['Fire bowl and log store', 505, BUY, true, 505],
   ['Signs, menu board and bin', 450, MAKE, false, 100],
   ['Bike rack for six', 200, BUY, true, 200],
-  ['Woodchip, 54 m² laid 75 mm deep', 150, BUY, false],
+  ['Woodchip, 85 m² laid 75 mm deep', 200, BUY, false],
   ['Check-in desk', 100, MAKE, false, 100]
 ];
 export const sum = list => list.reduce((t, [, v]) => t + v, 0);
@@ -69,6 +69,6 @@ export const REUSED = VISION_ITEMS.reduce((t, [, , , , again = 0]) => t + again,
 export const FREE = {
   phase1: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. They are assumed to work: a hired toilet would add about £100 a week.',
     'The two saunas and the two plunge tubs come with the hire. Guests bring their own cars and bikes.'],
-  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 43 wild bushes are scrub left to grow, so they cost nothing.',
+  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 42 wild bushes are scrub left to grow, so they cost nothing.',
     'Guests bring their own cars and bikes.']
 };

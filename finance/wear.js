@@ -8,7 +8,7 @@ export const WEAR = [
   ['Sauna barrels', 'Three second-hand 10-seat barrel saunas, with new stoves', [['sauna barrels', 19500, 8, .05]]],
   ['Hot tub and plunge tubs', 'Wood-fired hot tub for 5', [['hot tub', 4500, 10, .05]]],
   ['Hot tub and plunge tubs', 'Three metal plunge tubs with steps', [['plunge tubs', 2100, 8, .03]]],
-  ['Willow wall', 'Double willow wall, 54 m, with soil', [['willow panels', 5550, 6, .02], ['posts', 500, 12, 0], ['soil', 2700, 0, .02]]],
+  ['Willow wall', 'Double willow wall, 48 m, with soil', [['willow panels', 4950, 6, .02], ['posts', 450, 12, 0], ['soil', 2400, 0, .02]]],
   ['Toilets, water and power', 'Twin composting toilets', [['composting toilets', 9500, 15, .03]]],
   ['Toilets, water and power', 'Water, power and drainage', [['pipes and wiring', 11000, 25, .02]]],
   ['The Snug', 'The Snug, a 6 × 3.6 m warm cabin with stove', [['cabin', 9500, 25, .02], ['Snug stove', 1500, 12, .04]]],
@@ -32,7 +32,7 @@ export const WEAR = [
   ['Outdoor furniture, showers and lights', 'Check-in desk', [['check-in desk', 100, 7, .02]]],
   ['Paths, planting and mural', 'Making the gate path step-free', [['gate path', 2000, 15, .03]]],
   ['Paths, planting and mural', 'Boardwalk, 20 m²', [['boardwalk', 850, 12, .03]]],
-  ['Paths, planting and mural', 'Woodchip, 54 m² laid 75 mm deep', [['woodchip', 150, 1, 0]]],
+  ['Paths, planting and mural', 'Woodchip, 85 m² laid 75 mm deep', [['woodchip', 200, 1, 0]]],
   ['Paths, planting and mural', 'Native shrubs, sedges and meadow seed', [['planting', 550, 0, .1]]],
   ['Paths, planting and mural', 'Paint for the 39 m² wildlife mural', [['mural', 700, 8, .02]]]
 ];

@@ -82,27 +82,25 @@ const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byF
 const everyone=[W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),sit(LX+.15,N(.9)),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
 const people1=[...everyone,P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),H),P(-10.9,-1.6,H),P(6.6,3.6,H),sit(-2.35,5.1,-H),byFire(5.95)];
 // ---------- Phase 2, the eco Vision for 30 guests (Harry, 21 Dec 22:12) ----------
-// Three matching 10-seat barrel saunas (Harry, 21 Dec 23:15), 30 seats, in place of the hired trailers. They make a U open to the veranda:
-// two stand end-on to it, doors and porches facing the plunge tubs, and the third lies across behind them with its door on the paved path.
-// The wood-fired hot tub (5) sits in the court between them. Everything is within 11 m of the veranda, east of the paved path that runs south
-// from the slab (kept 1.5 m clear either side) and west of the bramble LIMIT.
-const DOORS=7.9,BX=[3.0,7.6];
-const saunas2=[W('barrel_sauna',BX[0],DOORS+3.07,-H),W('barrel_sauna',BX[1],DOORS+3.07,-H),W('barrel_sauna',5.17,DOORS+5.57+.35+1.225,0)];
-const HT=[5.3,10.9];
+// Three matching 10-seat barrel saunas (Harry, 21 Dec 23:15), 30 seats, in place of the hired trailers. They lie side by side along the east side of the
+// paved path, 2.15 m apart with planting between, turned a little so every door faces the path and shows from the veranda (Harry picked this on 22 Dec:
+// the U they stood in before was "too cramped"). The wood-fired hot tub (5) has its own spot across the path, south of the fire and about 4 m from any sauna.
+// The path itself stays open, and everything is west of the bramble LIMIT.
+const saunas2=[9.75,14.45,19.15].map(z=>W('barrel_sauna',5.9,z,-.2));
+const HT=[-2.35,14.6];
 const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',...HT,H),W('woodstore',-4.6,7.3,H)];
 const fire2=[W('firepit',...C),...[2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI))];
 // Behind the shed (the graffiti side) the yard becomes a small court: the coffee stall on the north side and the taco stall on the east, both reclaimed
 // timber with green roofs in place of the truck and trailer; the Snug, a small warm cabin, on the west side facing them; tables in the middle.
-// Three more changing booths stand in the lane behind the Snug. The composting toilets are tucked into the bank south-east of the saunas,
-// where their chambers can sit in the slope; a woodchip path leads to them from the court.
+// Three more changing booths stand in the lane behind the Snug. The composting toilets stand west of the paved path, past the end of the willow wall.
 // The way in from the car park boardwalk is the gap between the end of the willow wall and the coffee stall.
-const yard2=[W('snug',-12.7,-8.7,H),W('changing3',-16.35,-7.9,H),W('compost_loo',5.3,20.9,PI+.4),W('eco_stall_coffee',-4.65,-10.0),W('eco_stall_taco',0.1,-7.2,-H),
+const yard2=[W('snug',-12.7,-8.7,H),W('changing3',-16.35,-7.9,H),W('compost_loo',-3.0,23.0,H-.15),W('eco_stall_coffee',-4.65,-10.0),W('eco_stall_taco',0.1,-7.2,-H),
  W('menu_board',-7.3,-7.4),W('bin',-7.6,-10.6),...[-8.2,-5.9,-3.6].flatMap(x=>[W('table',x,-4.7)]),W('bikerack',-8.7,-1.6),W('bike',-8.7,-2.1),W('bike',-8.7,-1.1,PI)];
 // 50 people (Harry, 21 Dec 22:14): 30 from the session under way, and 20 arriving from the car park for the changeover. Lighter figures keep phones quick.
 const Q=(x,z,r=0)=>W('person_lite',x,z,r),qs=(x,z,r=0)=>W('person_seated_lite',x,z,r),qFire=a=>qs(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
 const session=[
- Q(1.9,6.9,H),Q(3.3,7.3,-2.2),Q(4.6,7.6,2.6),Q(6.0,7.0,-.6),Q(7.2,6.9,PI),         // on the strip between the saunas and the tubs
- Q(5.3,8.6,0),Q(1.2,15.2,H),Q(0.4,8.6,.4),                                  // by the hot tub
+ Q(1.9,7.2,H),Q(3.6,7.0,-2.2),Q(5.8,7.0,-.6),Q(7.3,7.0,PI),Q(0.6,9.0,.4),         // on the strip between the first sauna and the tubs
+ Q(1.9,12.0,2.6),Q(2.0,16.6,H),Q(-.6,13.4,-H),                              // on the path by the saunas, and by the hot tub
  Q(2.0,3.6),Q(4.0,3.6),Q(6.0,3.7,.3),Q(7.3,5.3,H),                                // plunge tubs and showers
  qFire(2.5),qFire(3.6),qFire(5.95),Q(-0.3,6.6,PI+.6),                             // round the fire
  qs(-4.85,5.1,H),qs(-2.35,5.1,-H),Q(-6.6,4.9,H),                                  // under the veranda
@@ -137,13 +135,13 @@ const WOOD=[[-20,4.1],[-18,3.1],[-16,4.8],[-14,5.4],[-12,5.2],[-10,5.6],[-8,6],[
 const GATE=[[-6.4,5.4],[-10,4.5],[-14,4],[-17.5,2.6],[-20.5,2.3],[-24.3,3.7],[-29.5,5.6],[-33,8.2],[-39,12.2],[-46,13.3],[-50.2,11.8]];
 // and the gate path, 1.8 m wide, from the veranda to the tarmac at the Portway gate
 const pathChip=(half=>{const side=k=>GATE.map(([x,z],i)=>{const a=GATE[Math.max(0,i-1)],b=GATE[Math.min(GATE.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1]);return toLocal(x-k*half*(b[1]-a[1])/d,z+k*half*(b[0]-a[0])/d)});return[...side(1),...side(-1).reverse()]})(.9);
-// Vision: nothing ruled. Rounded patches at the fire, the court between the saunas and the hot tub, joined by winding paths, one of them on to the
-// composting toilets; a wavy-edged strip along the veranda. Everything else is left to grow.
+// Vision: nothing ruled. Rounded patches at the fire, the hot tub and each sauna door, joined by a winding strip beside the paved path;
+// a wavy-edged strip along the veranda. Everything else is left to grow.
 const blob=(cx,cz,r,k)=>Array.from({length:28},(_,i)=>{const a=i/28*2*PI,q=r*(1+.1*Math.sin(3*a+k)+.06*Math.sin(5*a+2*k));return[cx+q*Math.cos(a),cz+q*Math.sin(a)]});
 const ribbon=(pts,hw)=>{const l=WILLOW.curve(pts).filter((_,i)=>i%8===0),side=k=>l.map(([x,z],i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1]),w=hw*(1+.18*Math.sin(i*.9+k));return[x-k*w*(b[1]-a[1])/d,z+k*w*(b[0]-a[0])/d]});return[...side(1),...side(-1).reverse()]};
 const strip=[[-4.8,5.8],[6.6,5.8],[6.7,4.3],[7.6,4.3],[7.7,6.2],[8.6,6.2],...Array.from({length:28},(_,i)=>{const x=8.7-13.5*i/27;return[x,(x>.6?8.05:7.1)+.3*Math.sin(x*1.3)+.15*Math.sin(x*2.9+1)]})];
-const paths2=[ribbon([[5.3,7.8],[5.3,8.8],[5.3,9.6]],.6)];
-const chip2=[strip,blob(...C,2.7,1),blob(HT[0],HT[1]-.6,1.25,3),...paths2];
+const paths2=[ribbon([[.2,8.4],[1.0,11],[1.5,14.5],[1.6,18.4]],1.0),blob(-1.6,14.4,1.9,3),blob(1.7,9.3,1.5,1),blob(1.7,14,1.4,2),blob(1.7,18.6,1.5,4)];
+const chip2=[strip,blob(...C,2.7,1),...paths2];
 const chip={phase1:[wide,arrival,pathChip],phase2:chip2};
 const rings=p=>typeof p[0][0]==='number'?[p]:p;
 const toPath=(x,z,way=GATE)=>Math.min(...way.slice(1).map(([c,e],i)=>{const [a,b]=way[i],t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2)));return Math.hypot(x-a-t*(c-a),z-b-t*(e-b))}));
@@ -206,10 +204,10 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
  console.log(name,L.length,'objects;',out.length?out.join('\n  '):'no clashes');return out.length}
 // ---------- Vision planting: wild clumps round the foot of the willow wall, the saunas, the cabins and the paths, and loose in the open grass ----------
 // Native and suited to a Bristol reserve on made ground: meadow tussocks left standing, sedge and fern, leafy bushes, dogwood, and hazel on the outside of the wall.
-// Nothing is planted on woodchip, on the ways in, on the yard where people queue and sit, within reach of a door, or in the bramble.
+// Nothing is planted on woodchip, across the sauna doors, on the ways in, on the yard where people queue and sit, within reach of a door, or in the bramble.
 const wild2=(()=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=l=>l[Math.floor(rnd()*l.length)];
  const solid=p2.filter(o=>SZ[o[0]]&&!/^person|festoon|rug|earthcurve/.test(o[0])).map(rect),chips=chip2.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));
- const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3)];
+ const PAVED=[[4.7,8.6],[8.3,20],[11.8,31.5]],way=[...WILLOW.curve(WILLOW.WAY_IN),...GATE,...WILLOW.steps(PAVED,.8)],keep=[boxL(-HL-VW-.8,-3.2,HL+2,6.2),boxL(-10.4,-9.4,-2.3,-3),boxL(-9.2,-14.6,-6.2,-9),boxL(-17,-5.4,-9.6,3),boxL(-.6,7.5,3.6,20.6)];
  const near=(x,z,l,d)=>l.some(q=>Math.hypot(q[0]-x,q[1]-z)<d),out=[];
  const tryAt=(kind,x,z)=>{const [lx,lz]=toLocal(x,z),q=sq(x,z,kind==='wild_hazel'?.7:.4);
   if(x>3&&/hazel/.test(kind))kind='wild_bush';   // nothing tall on the east side: it would hide the Old Sneed Park hillside
