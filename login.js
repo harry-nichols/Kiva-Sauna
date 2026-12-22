@@ -22,7 +22,8 @@ export const login = {
   dataUrl: cfg.emulator ? cfg.emulator.data : 'https://firestore.googleapis.com',
   onChange(fn) { heard.add(fn); return () => heard.delete(fn); },
   load, signIn, signOut: async () => { const {auth, m} = await load(); await m.signOut(auth); },
-  token: async () => { const {auth} = await load(); if (!auth.currentUser) throw Object.assign(new Error('Signed out'), {code: 'auth/signed-out'}); return auth.currentUser.getIdToken(); },
+  // A page just opened takes a moment to find out who is signed in, so wait for that
+  token: async () => { const {auth} = await load(); await auth.authStateReady(); if (!auth.currentUser) throw Object.assign(new Error('Signed out'), {code: 'auth/signed-out'}); return auth.currentUser.getIdToken(); },
   db: () => lite ||= (async () => {
     const [{app}, fs] = await Promise.all([load(), import(SDK + 'firebase-firestore-lite.js')]), db = fs.getFirestore(app);
     if (cfg.emulator) { const u = new URL(cfg.emulator.data); fs.connectFirestoreEmulator(db, u.hostname, +u.port); }

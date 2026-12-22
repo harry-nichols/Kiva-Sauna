@@ -39,6 +39,15 @@ In Growth and the Vision, a painted mural covers the graffiti on the shed's nort
 The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node tools/mural/make-mural.mjs /tmp` and
 `python3 tools/mural/paint.py /tmp`, and raise the `?v=` numbers on `realism.js`. It is a proposal that Avon Wildlife Trust has not agreed to.
 
+## User guide
+
+The first time someone opens the site, a guide to the main features opens before the map can be seen, with a picture of each and a "Recently added" part.
+Closing it is remembered in the browser. After that it is behind the question mark at the top right, or **User guide** in the menu on phones, and
+adding `?guide` to the address opens it for anyone. It stays shut for automated browsers, so it doesn't get in the way of tests.
+
+The words are in `GUIDE` and `NEW` at the top of `guide/guide.js`. When something new goes live, add it to the top of `NEW`. The pictures are taken from the
+site by `tools/guide/pictures.cjs`; run it again when a feature looks different. It never loads Google's 3D map, which must not be stored.
+
 ## Guided tours
 
 **Tour** plays a guided tour of the Pop-up (about 4 minutes), Growth or the Vision (about 5), from the car park in. The camera glides to each stop and
@@ -139,7 +148,7 @@ Buttons are grouped by what they are for, and a new one goes in the group it bel
 
 - `#menu`, behind the menu button: signing in, saving, loading, adding labels, credits.
 - `#plans`, beneath the phases: money and plans for the phase being shown (Finances). Give the button class `glass`.
-- `#quick`, top right: showing the site off (Tour, Photo view, Gallery). On phones `ui.js` moves this group into the menu.
+- `#quick`, top right: showing the site off (Tour, Photo view, Gallery), and the user guide. On phones `ui.js` moves this group into the menu.
 - `#build`, the left column: changing the layout (Add). On phones it stacks up from the bottom right corner. Its panels start at `--buildtop`.
 - `#dock`, the bar at the bottom: moving about, Layers, time, sound, Reset. Anything drawn over the site is a switch in `#layers`.
 
@@ -188,10 +197,10 @@ The site is public. Never add badger setts, bat roosts, nests or the places of r
 **Finances** (beneath the phases) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
 of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
 weekends with sliders, open Saturday and Sunday with both saunas hired; Growth and the Vision are each a year on fixed assumptions (`GROWTH` and `VISION` in `model.js`, one set of sums).
-Paid staff, on the real Living Wage, run the sessions: `PEOPLE` in `model.js` holds how many full-time people each phase has. A slider
-changes the Vision's. Volunteers build and look after the site. Every part of the panel collapses (`PARTS` in `finance.js`). Everything is in `finance/`:
+Every hour of running and organising is paid, on the real Living Wage, in every phase: `staff()` in `model.js` works out the hours from the
+sessions, `crew` and `organising`, and the panel shows them by the hour. Anyone who joins a session unpaid is extra, so it never lowers the cost. Volunteers build and look after the site. Every part of the panel collapses (`PARTS` in `finance.js`). Everything is in `finance/`:
 
-- `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
+- `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` adds up the hours; update them each April.
 - `popupCash()` and `yearCash()` in `model.js` are the cashflow chart: the Pop-up by week from January 2027, the others by year. When things are paid for is an assumption, written above each one.
 - Set-up costs are in three groups: free or donated, built by us, bought. `group()` in `items.js` reads the group from how each item is come by, its third column. Prices are what we would pay, so for donated things that is only collecting and finishing them. Items are left out with their switch in Features.
 - In the Vision the profit pays back the set-up first, then all goes to the Trust: `payback`, `trustAfter` and `year()` in `vision()`.
