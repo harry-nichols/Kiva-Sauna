@@ -36,7 +36,7 @@ let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok 
       const g = (a) => [a[0], a[1] + k.heightAt(a[0], a[2]), a[2]]; k.camera.position.set(...g(cam)); k.orbit.target.set(...g(to)); k.camera.lookAt(k.orbit.target); k.camera.updateMatrixWorld(); k.day.set(hour); for (let i = 0; i < 25; i++) k.day.frame(k.orbit.target, k.objects); }, [phase, hour, cam, to]);
     await p.waitForTimeout(700);
     const t = Date.now(), before = await p.evaluate(() => [kivaDebug.renderer.domElement.width, kivaDebug.mapRoot.visible]);
-    await p.click('#photobtn'); await p.waitForSelector('#photo[open]', {timeout: 60000}); const ms = Date.now() - t;
+    if (phone) await p.click('#morebtn'); await p.click('#photobtn'); await p.waitForSelector('#photo[open]', {timeout: 60000}); const ms = Date.now() - t;
     fs.writeFileSync(`${OUT}/${phone ? 'phone' : 'desk'}-${name}.jpg`, Buffer.from(await p.evaluate(async () => { const b = new Uint8Array(await (await fetch(document.getElementById('photoimg').src)).arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }), 'base64'));
     const r = await p.evaluate(async before => { const i = document.getElementById('photoimg'); await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
       const a = g.getImageData(0, 0, c.width, c.height).data; let pink = 0; for (let k = 0; k < a.length; k += 4) if (a[k] > 180 && a[k + 1] < 60 && a[k + 2] > 180) pink++;

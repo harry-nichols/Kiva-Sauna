@@ -106,7 +106,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   const rank = l => l === active ? -3 : l === near ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
   // Where the buttons and open panels are, looked up a few times a second
-  const CONTROLS = '.brand, #phases, .tools, #libtoggle, #quick > button, #noise, #finance, #plan, #wild, #lib, #featbtn, #features, #sel, #labedit, #note, #attr, #newer, #cloudbar';
+  const CONTROLS = '.brand, #phases, #plans > button, header > #quick, #build > button, #dock, #noise, #finance, #plan, #wild, #lib, #features, #sel, #labedit, #note, #attr, #newer, #cloudbar';
   let controls = [], looked = -1e9;
   function lookAtControls(now) {
     if (now - looked < 250) return; looked = now;
@@ -246,11 +246,10 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   $('labcancel').addEventListener('click', () => setPlacing(null));
   addEventListener('keydown', e => { if (e.key === 'Escape' && placing) setPlacing(null); });
 
-  // ---- menu ----
+  // ---- menu and Layers ----
   function syncUi() {
     layer.classList.toggle('off', !show);
-    $('labtoggle').lastChild.textContent = show ? 'Hide labels' : 'Show labels';
-    $('laball').lastChild.textContent = !all || !show ? 'Show all labels' : matchMedia('(hover:hover)').matches ? 'Show labels on hover' : 'Show labels on tap';
+    $('labtoggle').classList.toggle('on', show); $('laball').classList.toggle('on', all && show); // switches in the Layers list
     $('labback').style.display = list.some(l => l.gone) ? '' : 'none';
   }
   $('labadd').addEventListener('click', () => { setPlacing('new'); syncUi(); save(); });

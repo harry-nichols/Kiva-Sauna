@@ -59,6 +59,6 @@ export function initFeatures() {
   listEl.addEventListener('change', e => { const id = e.target.dataset.id; if (id) features.set(phase(), id, e.target.checked); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   // One panel at a time on this side, and on a phone one at a time altogether
-  new MutationObserver(() => { if (!panel.hidden && (body.classList.contains('lib-open') || matchMedia('(max-width:720px)').matches && /noise-open|finance-open|wild-open/.test(body.className))) toggle(false); }).observe(body, {attributes: true, attributeFilter: ['class']});
+  new MutationObserver(() => { if (!panel.hidden && (body.classList.contains('lib-open') || matchMedia('(max-width:720px)').matches && /noise-open|finance-open|wild-open|plan-open/.test(body.className))) toggle(false); }).observe(body, {attributes: true, attributeFilter: ['class']});
   $('phases').addEventListener('click', later); addEventListener('kiva-features', later); addEventListener('kiva-change', later);
 }
