@@ -89,7 +89,8 @@ export const PROJECTS = [
     job('advice', 40, 'Get the ecology surveys and planning advice', 'Newt ponds are surveyed from mid-March to mid-June. A missed season means waiting a year'),
     task(24, 'Apply for the summer’s money', 'Awards for All is £300 to £20,000 and takes up to 16 weeks, so apply in January for May. Nothing can be bought before it decides'),
     task(10, 'Send the council’s local fund its forms', 'First form by 8 March 2027, full proposal by 6 September. It pays from the winter, so it is for the Vision'),
-    task(16, 'Hold two design days with neighbours, Scouts and schools', 'In May, using this model')],
+    task(16, 'Hold two design days with neighbours, Scouts and schools', 'In May, using this model'),
+    job('contingency', 0, 'Keep a tenth back for surprises')],
     care: 'Until the surveys are in, only build things that stand on the ground.'},
   {id: 'g-tools', step: 'growth', name: 'Volunteers’ tool store', bar: [4, 5], who: ['skilled', 'all'], crew: '4 to 6', goal: 'Built first, so every other group has tools, a workbench and somewhere dry.', see: ['volunteer_base'], jobs: [
     job('toolstore', 60, 'Build the tool store and workbench', 'Reclaimed boards, posts, roof sheet, lock, donated hand tools')]},
