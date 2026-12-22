@@ -455,9 +455,9 @@ scene.add(tc.getHelper());
 tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)persist()});
 tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')settle(o);info()});
 let sel=null;
-function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind].n;info()}else{tc.detach();$('sel').style.display='none'}}
+function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind]?.n||'Your own model';info()}else{tc.detach();$('sel').style.display='none'}}
 function info(){if(!sel)return;const p=sel.position,b=new THREE.Box3().setFromObject(sel),s=b.getSize(new THREE.Vector3());
- $('info').textContent=`${s.x.toFixed(1)} × ${s.z.toFixed(1)} m, ${s.y.toFixed(1)} m high. ${Math.abs(p.x).toFixed(1)} m ${p.x<0?'west':'east'}, ${Math.abs(p.z).toFixed(1)} m ${p.z<0?'north':'south'} of the shed centre. Facing ${Math.round(THREE.MathUtils.radToDeg(sel.rotation.y)%360)}°.`}
+ $('info').textContent=`${s.x.toFixed(1)} × ${s.z.toFixed(1)} m, ${s.y.toFixed(1)} m high. ${Math.abs(p.x).toFixed(1)} m ${p.x<0?'west':'east'}, ${Math.abs(p.z).toFixed(1)} m ${p.z<0?'north':'south'} of the shed centre. Facing ${(Math.round(THREE.MathUtils.radToDeg(sel.rotation.y))%360+360)%360}°.`}
 const mode=m=>{tc.setMode(m);tc.showY=m!=='translate';if(m==='rotate'){tc.showX=false;tc.showZ=false;tc.showY=true}else{tc.showX=true;tc.showZ=true}
  [['translate','mMove'],['rotate','mRot'],['scale','mScale']].forEach(([a,b])=>$(b).classList.toggle('on',a===m))};
 $('mMove').onclick=()=>mode('translate');$('mRot').onclick=()=>mode('rotate');$('mScale').onclick=()=>mode('scale');
