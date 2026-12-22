@@ -76,6 +76,17 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 `models/popup/manifest.js`. To change a model, edit `tools/popup-models/models.mjs`, then run
 `npm install && npm run build` in that folder.
 
+## Transformation plan
+
+The Transformation plan button (`plan/`) shows how the site gets from today to the Pop-up, to Growth and to the Vision: projects with hours, materials, cost, who can do them and when.
+
+- `packages.js` holds the projects, steps and key dates. `bar` is the start and end in months from January 2027. A `job` is tied to a row in `finance/items.js` by its key and takes its cost from there; a `task` is work with no cost row.
+- `sums.js` adds it up and follows the switches in Features. `plan.js` is the panel.
+- Every set-up row needs exactly one job in each phase that has it. After changing either list, run `node tools/plan/check.mjs`.
+- Hours are estimates, not quotes.
+
+The Pop-up's string lights are wound along the path in `models/popup/string-lights.js`, which both the model and its glow after dark use.
+
 ## Inside the shed
 
 **Look inside** (a switch in Layers) lifts the roof and front wall. The Pop-up and the Vision are furnished differently, from 25 indoor models built by

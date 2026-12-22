@@ -1309,6 +1309,54 @@ export const POPUP_MODELS = [
   "kb": 15.1
  },
  {
+  "key": "festoon_post",
+  "file": "festoon_post.glb",
+  "n": "String lights round a post",
+  "s": "1.7 m",
+  "size": [
+   0.29,
+   1.7,
+   0.25
+  ],
+  "spec": "Low-voltage string of small, very warm bulbs wound four times round one of the veranda’s paired posts, from 0.3 to 2 m up. Tied on, not nailed.",
+  "facing": "Same on every side. Origin: ground, at the middle of the post.",
+  "replaces": null,
+  "tris": 2160,
+  "kb": 33.9
+ },
+ {
+  "key": "festoon_rail",
+  "file": "festoon_rail.glb",
+  "n": "String lights along the rail",
+  "s": "3.2 m",
+  "size": [
+   3.22,
+   0.21,
+   0.12
+  ],
+  "spec": "The same string wound six times round one bay of the veranda’s front rail, 2.1 m up.",
+  "facing": "Run along X. Origin: ground below the middle of the rail.",
+  "replaces": null,
+  "tris": 2640,
+  "kb": 39.7
+ },
+ {
+  "key": "wall_canvas",
+  "file": "wall_canvas.glb",
+  "n": "Canvas over the wall",
+  "s": "3.5 × 2.3 m",
+  "size": [
+   3.48,
+   2.36,
+   0.07
+  ],
+  "spec": "Plain cotton canvas sheet with eyelets, tied to a batten under the eaves and held down by a second batten. A gap is left at the top and ends, so any bats or birds can still get out. Nothing is fixed to the boards.",
+  "facing": "Hangs flat against a wall behind it, at -Z. Origin: ground, at the wall.",
+  "replaces": null,
+  "tris": 1636,
+  "kb": 26.8
+ },
+ {
   "key": "bucket_shower",
   "file": "bucket_shower.glb",
   "n": "Bucket shower with a pull cord",
