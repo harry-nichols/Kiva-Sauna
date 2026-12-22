@@ -12,6 +12,7 @@ const CDM = ['HSE on clients’ duties', 'https://hse.gov.uk/construction/cdm/20
 const EXEMPT = ['Exempt buildings', 'https://www.legislation.gov.uk/uksi/2010/2214/schedule/2'];
 const SMOKE = ['Bristol smoke control', 'https://www.bristol.gov.uk/residents/pests-pollution-noise-and-food/air-quality-and-pollution/smoke-control'];
 const LEASE = ['News report, 2014', 'https://www.bristol-business.net/?p=17385'];
+const LIGHT = ['Bats and planning', 'https://www.gov.uk/guidance/bats-advice-for-making-planning-decisions'];
 const SAUNA = ['British Sauna Society', 'https://discuss.britishsaunasociety.org.uk/t/faq-where-to-start-setting-up-as-a-sauna-operator-in-the-uk/89'];
 const need = (what, why, free, ask = '', source = null) => ({what, why, free, ask, source});
 
@@ -42,11 +43,13 @@ export const NEEDS = {
       need('A plan for building work with volunteers', 'Construction safety rules cover small jobs too. Someone is named to run it, with a short written plan before work starts.', 'Free: we write it', '', CDM),
       need('Employers’ liability, fire and risk assessments', 'The same as the Pop-up, updated for stoves of our own and the building days.', 'In the yearly running costs', 'The insurer', EL),
       need('A stove that meets the smoke rules', 'In a fixed sauna, wood may need a stove on Defra’s exempt list. Few sauna stoves are likely to be on it, so ask before buying.', 'Free to ask', 'The council', SMOKE),
+      need('Evening opening in the planning application', 'Sessions end at 9 pm on six days a week, and staff leave about 10:15. The council will look at lamps, noise and traffic, so the hours have to be in it.', 'Free to include', 'The council', LIGHT),
       need('Food registration', 'For regular teas or a stall, 28 days before it opens.', 'Free', 'The council', ['Food business registration', 'https://gov.uk/guidance/food-business-registration'])],
     wise: [
+      need('A bat check before evening sessions start', 'From October to March every evening session is in the dark, and horseshoe bats avoid light. The Trust’s ecologist can say which lamps to keep off, above all by the railway trees.', 'Free if the Trust’s ecologist does it', 'The Trust', LIGHT),
       need('A newt DNA test in spring 2027', 'The Vision’s application needs it, and it can only be done from mid-April to the end of June. A missed spring costs a year.', 'About £450, or free if the Trust has a licensed surveyor', 'The Trust', SPECIES),
       need('Certificates from the visiting sauna owners', 'They insure and run their own saunas. Ask each for its public liability certificate and risk assessment before it comes.', 'Free', 'The insurer'),
-      need('A separate not-for-profit to run it', 'A charity’s tax-free side trading stops at £80,000 a year, and Growth’s sales come to about that. It would also be the group that applies for grants.', '', 'An accountant', ['Charities and trading', 'https://gov.uk/guidance/charities-and-trading']),
+      need('A separate not-for-profit to run it', 'A charity’s tax-free side trading stops at £80,000 a year, and Growth’s sales come to more than that, and to more than the £90,000 where VAT starts. It would also be the group that applies for grants.', '', 'An accountant', ['Charities and trading', 'https://gov.uk/guidance/charities-and-trading']),
       need('Two trained first aiders and a work-day leader', 'So a volunteer day never depends on one person.', 'About £320')],
     skip: [
       need('A full ecology report', 'Everything stands on the ground, so the Trust’s ecologist can agree it, unless the council asks for more.', 'Saves £750 to £1,200 plus VAT', 'The council', SPECIES),
@@ -56,6 +59,7 @@ export const NEEDS = {
   phase2: {
     must: [
       need('Full planning permission', 'Lasting buildings, trenches and a soil wall. The council’s fee can’t be waived, but a grant can pay it.', 'About £760, then about £450 to sign off the conditions', 'The council', FEES),
+      need('Evening opening in the planning application', 'Sessions end at 9 pm on six days a week. The bat survey has to cover lamps used that late, and the council can limit the hours.', 'Bat survey is in the ecology line', 'The council', LIGHT),
       need('Ecology surveys and report', 'The council normally can’t decide without them, near a pond with newt records. The surveyor has to be qualified and licensed.', 'Free only if the Trust has the right person. Otherwise about £3,300 with VAT', 'The council', SPECIES),
       need('A newt licence, if any work could harm them', 'Digging within 250 m of the pond is the risk. Keeping off that ground can avoid it.', 'Part of the ecology line', 'Natural England', ['Newt guidance', 'https://www.gov.uk/guidance/great-crested-newts-surveys-and-mitigation-for-development-projects']),
       need('Building control for drains, toilets and wiring', 'It is a fixed fee that can’t be donated. The Snug is 21.6 m², so it is probably exempt itself.', 'About £600, a guess', 'Building control', EXEMPT),

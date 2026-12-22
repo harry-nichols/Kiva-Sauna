@@ -1,7 +1,7 @@
 // Checks the sums behind the Finances panel: node tools/finance/check.mjs
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff} from '../../finance/model.js';
+import {popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
 import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=23';
 import * as features from '../../features/features.js';
@@ -11,13 +11,15 @@ const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b
 const p = popup(START);
 assert.equal(p.guests, 432); near(p.trust, 1296); near(p.friends, 432); near(p.income, 4752); assert.equal(FIVE, 440);
 near(p.costs[0][1], 4 * 990 * .85); near(discount(1), 0); near(discount(6), .2);
-near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.running, 20); near(p.team.paid, 22); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(payroll(75), 2 * wage(37.5)); near(payroll(56.25), wage(37.5) + wage(18.75)); near(staff(5, 4, 16).running, 70); near(staff(5, 4, 16).paid, 86); near(staff(5, 4, 16).cost, 2 * wage(37.5) + wage(11)); near(staff(5, 4, 2, 1).paid, 37); near(popup(START, 0, {ten: 0, five: 0}).team.cost, 0); near(p.takings, p.trust + p.friends + p.income);
+near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.running, 20); near(p.team.paid, 22); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(payroll(75), 2 * wage(37.5)); near(payroll(56.25), wage(37.5) + wage(18.75)); near(staff(70, 16).paid, 86); near(staff(70, 16).cost, 2 * wage(37.5) + wage(11)); near(popup(START, 0, {ten: 0, five: 0}).team.cost, 0); near(p.takings, p.trust + p.friends + p.income);
 for (let w = 1; w <= 6; w++) for (const sessions of [2, 6, 8]) for (const there of [{}, {ten: 0}, {five: 0}]) for (const fill of [20, 60, 100]) {
   const i = {...START, weekends: w, sessions, fill}, r = popup(i, FULL_SETUP, there);
   near(popup({...i, cost: r.need}, FULL_SETUP, there).left, 0, 1e-6);   // the break-even share really does break even
 }
 assert.equal(popup({...START, fill: 0}).need, null);
-const v = vision();
+// The week by hand: 4 weekdays of 2 + 3 and a weekend of 4 + 4. A weekday is 4.25 + 6 paid hours for one person, a weekend day 6.75 + 7.25
+{ const h = hours(WEEK); assert.equal(h.days, 6); assert.equal(h.sessions, 36); near(h.open, 4 * (2.25 + 3.5) + 2 * 9.5); near(h.heats, 12); near(h.gap, 4 * 5.25 + 2 * 2.5); near(h.shifts, 4 * 10.25 + 2 * 14); assert.ok(WEEK.every(d => times(d.evening).to === '21:00')); }
+const v = vision(); near(v.team.paid, 2 * 69 + 20); near(growth().team.paid, 69 + 4); near(v.logs.kg, 48 * (3 * 54 * 5 + 42 * 3 + 6 * 20 + 68 * 2 + 42));
 near(v.full + v.cheap, v.guests); near(v.trust, v.full * 3 + 300 * 60);
 near(v.trust + v.friends + v.income - v.fromMembers, v.sales);   // every pound of sales goes somewhere
 // The profit pays back the set-up, then goes to the Trust, and every pound of it is one or the other
@@ -39,10 +41,10 @@ assert.deepEqual([...Object.keys(split), ...LASTING].sort(), buys.map(k => k[5])
 for (const [item, cost] of Object.entries(split)) { const row = buys.find(k => k[5] === item); if (group(row) === 'free') assert.ok(cost >= row[1], item); else near(cost, row[1]); }
 // Growth: one normal year, the same wear cover, and what it keeps for the Vision is in Growth and never worth more than it cost
 const g = growth(), gRows = [...GROWTH_SAUNAS, ...GROWTH_ITEMS], gWear = {};
-near(g.guests, 40 * 4 * 5 * 10 * .6); near(g.trust, g.guests * 3); near(g.friends, g.guests); near(g.trust + g.friends + g.income, g.sales); near(g.open, sum(gRows)); near(g.upkeep, 0); assert.ok(g.sales < 90000);
-// The visiting horse boxes: 2 days a week, 15 seats at 60%, paying 15% of £15. Without them only that income and their standing go, and the Vision has none
-near(g.visitors, 40 * 2 * 5 * 15 * .6); near(g.pitch, g.visitors * 2.25); assert.equal(vision().pitch, 0);
-{ const n = growth({}, id => +(id !== 'visitors')); near(n.pitch, 0); near(g.sales - n.sales, g.pitch); near(n.guests, g.guests); console.log('Growth without visitors', [40, 50, 60].map(fill => Math.round(growth({fill}, id => +(id !== 'visitors')).left)).join(', ')); }
+near(g.guests, 40 * 36 * 10 * .6); near(g.trust, g.guests * 3); near(g.friends, g.guests); near(g.trust + g.friends + g.income, g.sales); near(g.open, sum(gRows)); near(g.upkeep, 0); assert.ok(g.sales > 90000 && g.costs.some(c => c[0] === 'VAT'));
+// The visiting horse boxes: 16 sessions a weekend, 15 seats at 60%, paying 15% of £15. Without them only that income and their standing go, and the Vision has none
+near(g.visitors, 40 * 16 * 15 * .6); near(g.pitch, g.visitors * 2.25); assert.equal(vision().pitch, 0);
+{ const n = growth({}, id => +(id !== 'visitors')); near(n.pitch, 0); near(g.sales - n.sales, g.pitch); near(g.left - n.left, g.pitch * 5 / 6 - g.worn.wear - g.worn.repairs + n.worn.wear + n.worn.repairs); near(n.guests, g.guests); console.log('Growth without visitors', [40, 50, 60].map(fill => Math.round(growth({fill}, id => +(id !== 'visitors')).left)).join(', ')); }
 for (const [, item, list] of GROWTH_WEAR) gWear[item] = (gWear[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
 assert.deepEqual([...Object.keys(gWear), ...LASTING.filter(k => gRows.some(r => r[5] === k))].sort(), gRows.map(k => k[5]).sort(), 'GROWTH_WEAR no longer matches GROWTH_ITEMS');
 for (const [id, cost] of Object.entries({...gWear})) near(cost, gRows.find(k => k[5] === id)[1]);
@@ -51,8 +53,8 @@ for (const fill of [40, 50, 60]) show(`Growth ${fill}%`, growth({fill}));
 console.log('Growth set-up', g.open, ' from the Pop-up', reused(id => POPUP_BASIC.some(i => i[4] === id), GROWTH_ITEMS), ' kept for the Vision', kept(() => true), ' payback', g.payback?.toFixed(1), g.costs);
 const w = wear(); near(v.bill, w.wear + w.repairs);
 near(w.groups.reduce((t, g) => t + g.wear + g.repairs, 0), v.bill);
-near(w.parts.find(k => k.name === 'sauna barrels').wear, 19500 / 8);
-assert.equal(v.session.runs, 48 * 4 * 5); near(v.session.guests, 18); near(v.session.left * 960, v.left); near(v.session.costs.find(c => c[0] === 'Depreciation')[1] * 960, w.wear);
+near(w.parts.find(k => k.name === 'sauna barrels').wear, 19500 / 6);
+assert.equal(v.session.runs, 48 * 36); near(v.session.guests, 18); near(v.session.left * 1728, v.left); near(v.session.costs.find(c => c[0] === 'Depreciation')[1] * 1728, w.wear);
 console.log('a session', v.session);
 let pot = 0, all = 0; const span = 4200;   // years after which every life has come round a whole number of times
 for (let y = 1; y <= span; y++) { const {repairs, replace} = wearYear(y); pot += w.wear - replace; all += repairs + replace; assert.ok(pot > -1e-3, `the replacement pot runs out in year ${y}`); }
@@ -99,7 +101,7 @@ near(now().left, v.left); near(now().open, v.open); near(popupItems(S1).spend, F
 features.set('phase2', 'barrel2', false); { const n = now(); assert.equal(n.v.seats, 20); assert.equal(n.saunas, 16000); assert.ok(n.guests < v.guests && n.logs.kg < v.logs.kg && n.worn.wear < v.worn.wear); }
 features.set('phase2', 'saunas', false); { const n = now(); assert.equal(n.guests, 0); assert.ok(Number.isFinite(n.left) && n.payback === null); }
 features.set('phase2', 'saunas', true); assert.deepEqual(features.get(), {});
-features.set('phase2', 'hottub', false); near(now().open, v.open - 4500 - 450); near(v.upkeep - now().upkeep, 1500);
+features.set('phase2', 'hottub', false); near(now().open, v.open - 4500 - 450); near(v.upkeep - now().upkeep, 2300);
 features.set('phase2', 'snug', false); assert.ok(!features.isOn('phase2', 'snugin')); features.set('phase2', 'snugin', true); assert.ok(features.isOn('phase2', 'snug'));
 features.reset('phase2'); near(now().left, v.left);
 features.set('phase1', 'tea', true); near(popupItems(S1).spend, FULL_SETUP + 55); features.set('phase1', 'tea', false); assert.deepEqual(features.get(), {});
