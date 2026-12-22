@@ -1,8 +1,8 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=42';
-import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=27';
-import {GRANTS} from '../plan/permissions.js?v=3';
-import * as features from '../features/features.js?v=15';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=41';
+import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=26';
+import {GRANTS} from '../plan/permissions.js?v=2';
+import * as features from '../features/features.js?v=16';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -237,13 +237,6 @@ export function initFinance() {
 
   // When the set-up is paid back, and what the Trust gets each year up to then and after
   const span = y => y === null ? 'payback' : y < 10 ? `${y.toFixed(1)} years` : `${Math.round(y)} years`;
-  // The Vision with and without its biggest single cost, so that choice can be judged on its own
-  function roadWall(r) {
-    if (phase !== 'phase2' || !has('phase2', 'willow')) return '';
-    const x = YEARS.phase2(undefined, id => id === 'willow' ? 0 : features.share('phase2', id), mineYear('phase2')), row = (n, a) => `<tr><th scope="row">${n}</th>${a.map(v => `<td>${v}</td>`).join('')}</tr>`, left = y => `${gbp(Math.abs(y.left))} ${y.left < 0 ? 'short' : 'over'}`;
-    return `<h3>The wall along the Portway</h3><table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">With it</th><th scope="col">Without</th></tr></thead><tbody>${row('Set-up', [r, x].map(y => gbp(y.open)))}${row('Wear and repairs a year', [r, x].map(y => gbp(y.bill)))}${row('A year, after costs', [r, x].map(left))}${row('Set-up paid back', [r, x].map(y => y.payback === null ? 'Never' : span(y.payback)))}</tbody></table>
-      <p class="fin-note">It is the biggest single cost in the Vision. Set-up here includes 10% for surprises. No grant is counted.</p>`;
-  }
   function paidBack(r) {
     const rough = [40, 50].map(fill => [fill, year({fill})]);
     if (r.payback === null) return `<p class="fin-note">Costs aren’t covered, so the ${gbp(r.open)} of set-up is never paid back and no profit reaches the Trust.</p>`;
@@ -255,7 +248,7 @@ export function initFinance() {
 
   function drawYear() {
     const r = year(), v = r.v, G = phase === 'growth', n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
-    fill('pay', paidBack(r) + roadWall(r)); figure('pay', r.payback === null ? 'Never' : span(r.payback), r.payback === null);
+    fill('pay', paidBack(r)); figure('pay', r.payback === null ? 'Never' : span(r.payback), r.payback === null);
     figure('year', `${n(r.guests)} bookings`);
     fill('year', table([
       ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ...(v.members ? [['Trust members’ ticket', pence(v.memberPrice)]] : []),
@@ -304,7 +297,7 @@ export function initFinance() {
       `The two food stalls take £${v.foodTakings} a session between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
       TAGS,
       `Listed prices used: ${link('twin composting toilets, £8,895', 'https://www.waterlesstoilets.co.uk/toilets/woowoo-gt-wooden-cabin-double-cubicle/')}; ${link('wood-fired hot tub, £3,595', 'https://www.layzeeliving.co.uk/products/large-200cm-wood-fired-hot-tub-external-heater-fibreglass-liner')}; ${link('timber stall, £1,733', 'https://www.tuin.co.uk/kiosk-basic/')}; ${link('large log cabin, £15,000 to £30,000', 'https://www.checkatrade.com/blog/cost-guides/garden-room-cost-guide/')}; ${link('metal plunge tub, £599', 'https://www.decathlon.co.uk/p/mp/steel-ice-bath-5ft-galvanised-stock-tank/5b2cab6a-c157-4e41-8bc3-73b73b293832/c249')}; ${link('picnic table, £264', 'https://charlesbentley.com/garden-living/superior-wooden-picnic-table-fscr-certified.html')}; ${link('native shrubs, £1.91 each', 'https://www.grasslands.co.uk/products/dogwood-hedging-bare-root-60-100-cm-delivery-jan-feb')}; ${link('floorboards, £44 a m²', 'https://www.wickes.co.uk/Wickes-PTG-Floorboards-21-x-137-x-3000mm-Pack-5/p/178237')}; ${LISTED}.`,
-      `The willow wall is about £83,600 of hurdles, £7,900 of posts and £40,500 for some 720 m³ of soil, scaled up from a 46 m length. Bought soil is ${link('£25 to £60 a tonne', 'https://topsoilfinder-co-uk.pages.dev/areas/bristol')}. Clean spare soil from local building jobs could be much cheaper, and the panels last about six years, so they are the biggest yearly cost. No quote has been asked for, and no grant is counted.`,
+      `The willow wall is about £4,950 of hurdles, £450 of posts and 38 m³ of soil at ${link('£25 to £60 a tonne', 'https://topsoilfinder-co-uk.pages.dev/areas/bristol')}. Clean spare soil from a local building job could be much cheaper.`,
       `The mural is paint only, with a volunteer artist. A paid one, at ${link('£130 to £150 a m²', 'https://www.checkatrade.com/blog/cost-guides/mural-painting-cost/')}, would cost about £5,500.`,
       ...FIRE(r.logs, v.weeks * r.time.days, true),
       `Hot tub water treatment and emptying the toilets are put at ${gbp(r.upkeep)} a year.`,

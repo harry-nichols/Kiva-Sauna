@@ -58,7 +58,7 @@ export const NEEDS = {
   },
   phase2: {
     must: [
-      need('Full planning permission', 'Lasting buildings, trenches and a soil wall. Anything over 1 m high beside a road needs it, and the council’s highways team will want clear sight lines at the gate. The council’s fee can’t be waived, but a grant can pay it.', 'About £760, then about £450 to sign off the conditions', 'The council', FEES),
+      need('Full planning permission', 'Lasting buildings, trenches and a soil wall. The council’s fee can’t be waived, but a grant can pay it.', 'About £760, then about £450 to sign off the conditions', 'The council', FEES),
       need('Evening opening in the planning application', 'Sessions end at 9 pm on six days a week. The bat survey has to cover lamps used that late, and the council can limit the hours.', 'Bat survey is in the ecology line', 'The council', LIGHT),
       need('Ecology surveys and report', 'The council normally can’t decide without them, near a pond with newt records. The surveyor has to be qualified and licensed.', 'Free only if the Trust has the right person. Otherwise about £3,300 with VAT', 'The council', SPECIES),
       need('A newt licence, if any work could harm them', 'Digging within 250 m of the pond is the risk. Keeping off that ground can avoid it.', 'Part of the ecology line', 'Natural England', ['Newt guidance', 'https://www.gov.uk/guidance/great-crested-newts-surveys-and-mitigation-for-development-projects']),
