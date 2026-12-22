@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=20';
+import {START, WAYS, DAY, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=21';
 import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=10';
 
 const $ = id => document.getElementById(id);
@@ -10,8 +10,8 @@ const link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const WAGE = link('real Living Wage', 'https://www.livingwage.org.uk/calculating-real-living-wage-london-and-rest-uk-2026');
 const TYPICAL = link('about a third', 'https://bookasession.org/guides/how-saunas-run-2026');
 
-const FIRE = (l, days, tub) => [
-  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${tub ? 'Three' : 'Two'} stoves over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
+const FIRE = (l, days, tub, stoves = 3) => [
+  `Firewood: each sauna stove burns ${l.burn} hours a day, counting an hour to warm up. ${['', 'One stove', 'Two stoves', 'Three stoves'][stoves]} over ${days} days is ${Math.round(l.stoveHours).toLocaleString('en-GB')} stove hours.`,
   `Each stove uses about ${WOOD.stove} kg an hour, worked out from ${link('one supplier’s guide', 'https://www.scandinaviansauna.dk/faq/wood-burner-oven')} and ${link('Finnish figures', 'https://www.homesaunatips.com/wood-saunas/')}. The fire pit is put at ${WOOD.fire} kg an hour while open${tub ? `, and the hot tub at ${WOOD.tubHeat} kg to heat (${link('one maker says 15 to 30', 'https://www.skargards.com/uk/customer-service/faq/usage/how-much-wood-do-i-need/')}) plus ${WOOD.tubHold} kg an hour. The Snug’s small stove averages ${WOOD.snug} kg an hour over the year` : ''}.`,
   `That is about ${l.kg >= 5000 ? `${Math.round(l.kg / 1000)} tonnes` : `${(Math.round(l.kg / 10) * 10).toLocaleString('en-GB')} kg`} of kiln-dried logs, or ${Math.round(l.kg / WOOD.density * 10) / 10} m³, at ${Math.round(PER_KG * 100)}p a kg. That is ${link(`£${WOOD.bag} for a ${WOOD.m3} m³ bag`, 'https://firewoodfund.co.uk/kiln-dried-logs-sale-bristol/')}, delivered to Bristol.`
 ];
@@ -35,10 +35,15 @@ const WEAR_NOTES = [
 ];
 
 // key, label, min, max, step, how to show it
-const RUN = [['weekends', 'Weekends', 1, 6, 1, v => v], ['sessions', 'Sessions a day, Saturday and Sunday', 6, 8, 1, v => v], ['fill', 'Places filled', 0, 100, 1, v => v + '%']];
+const RUN = [['weekends', 'Weekends', 1, 6, 1, v => v], ['days', 'Days open each weekend', 1, 2, 1, v => v], ['sessions', 'Sessions each open day', 2, 8, 1, v => v], ['fill', 'Places filled', 0, 100, 1, v => v + '%']];
 const PRICE = [['cost', 'To cover costs', 0, 30, .5, pence], ['trust', 'To Avon Wildlife Trust', 0, 15, .5, pence], ['friends', 'To Old Sneed Park', 0, 15, .5, pence]];
 const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="fin-${k}">${label}</label><output for="fin-${k}"></output>
   <input type="range" id="fin-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}"></div>`;
+
+// Ways of opening to compare. The weekends, places filled and ticket stay as set
+const PLANS = [['Both days, hire both saunas', {days: 2, sessions: 6, way: 'both'}], ['One morning, hire both', {days: 1, sessions: 3, way: 'both'}],
+  ['One morning, one sauna at a day price', {days: 1, sessions: 3, way: 'tenday'}], ['One morning, a sauna operator', {days: 1, sessions: 3, way: 'operator'}],
+  ['One full day, a sauna operator', {days: 1, sessions: 6, way: 'operator'}]];
 
 // What can happen to each set-up item. Anything not chosen by hand follows the budget
 const CHOICES = [['buy', 'Buy'], ['give', 'Donated'], ['fund', 'Funded'], ['skip', 'Leave out']];
@@ -55,7 +60,7 @@ export function initFinance() {
   function set(d) {
     const num = (v, or, min, max) => typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : or;
     for (const [k, , min, max] of [...RUN, ...PRICE]) run[k] = num(d?.[k], START[k], min, max);
-    run.paid = num(d?.paid, START.paid, 0, 168); yearPaid = num(d?.yearPaid, VISION.paid, 0, 168);
+    run.way = Object.hasOwn(WAYS, d?.way) ? d.way : START.way; yearPaid = num(d?.yearPaid, VISION.paid, 0, 168);
     // In list order, so the same choices always save as the same text
     picks = {}; for (const [, , , , key] of POPUP_ITEMS) if (CHOICES.some(c => c[0] === d?.setup?.[key])) picks[key] = d.setup[key];
   }
@@ -71,10 +76,12 @@ export function initFinance() {
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
      <div id="finbudget" role="group" aria-labelledby="finbudgetname"><h3 id="finbudgetname"></h3><strong id="finbudgetsum" aria-live="polite"></strong>
-      <p class="fin-note" id="finbudgettext"></p><div id="finboth"></div><button id="fintry"></button></div>
-     <div class="fin-crew"><div class="fin-in"><label for="fin-paid" id="finpaidname"></label><output for="fin-paid"></output>
+      <p class="fin-note" id="finbudgettext"></p></div>
+     <div class="fin-crew"><div class="fin-in" id="finhours"><label for="fin-paid" id="finpaidname"></label><output for="fin-paid"></output>
       <input type="range" id="fin-paid" min="0" step="0.5" aria-describedby="fincrew"></div><p id="fincrew" class="fin-note"></p></div>
      <div id="finrun">
+      <h3>Ways to open</h3><div id="finplans"></div>
+      <div class="fin-item"><label for="fin-way">Saunas</label><select id="fin-way">${Object.entries(WAYS).map(([k, w]) => `<option value="${k}">${w.name}</option>`).join('')}</select></div>
       ${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>
       <h3 class="fin-ticket">Ticket price <output id="finprice"></output></h3>${PRICE.map(slider).join('')}
      </div>
@@ -106,15 +113,11 @@ export function initFinance() {
   // The most the run can spend on set-up, how the list fills it, and what is left to ask for
   let asks = '';
   function drawBudget(r, budget, plan) {
-    const weekend = r.costs.find(c => c[0] === 'Sauna hire')[1] / run.weekends, over = plan.left < -.5 && plan.spend > 0;
+    const weekend = (r.costs.find(c => c[0] === 'Sauna hire')?.[1] || 0) / run.weekends, over = plan.left < -.5 && plan.spend > 0;
     $('finbudgetname').textContent = budget < 0 ? 'Support needed before any set-up' : 'You can spend on set-up';
     $('finbudgetsum').textContent = gbp(Math.abs(budget)); $('finbudgetsum').className = budget < 0 ? 'short' : '';
-    $('finbudgettext').textContent = budget < 0 ? `Running costs take more than the tickets bring in, so all the set-up has to be given or funded too. A sponsor paying for one weekend’s sauna hire would add about ${gbp(weekend)}.`
+    $('finbudgettext').textContent = budget < 0 ? `Running costs take more than the tickets bring in, so all the set-up has to be given or funded too.${weekend ? ` A sponsor paying for one weekend’s sauna hire would add about ${gbp(weekend)}.` : ''}`
       : `What ${run.weekends === 1 ? 'one weekend earns' : `${run.weekends} weekends earn`} after running costs. Spend up to this and the Pop-up still breaks even, with both charities paid in full.`;
-    // The same run staffed both ways, so the choice of crew is always in view
-    const hours = run.paid || START.paid, before = paid => { const b = popup({...run, paid}, 0).budget; return !round(b) ? 'breaks even' : b < 0 ? `${gbp(-b)} short` : `${gbp(b)} to spend`; };
-    q('#finboth').innerHTML = `<p class="fin-note">Before any set-up, at ${pence(run.cost + run.trust + run.friends)} a ticket:</p>` + table([[`Paid person, ${hours} hours a weekend`, before(hours)], ['Volunteers only', before(0)]]);
-    $('fintry').textContent = run.paid ? 'Show volunteers only' : 'Show with the paid person';
     const top = Math.max(budget, plan.spend, 1), pc = n => (Math.max(0, n) / top * 100).toFixed(1) + '%';
     q('#finfill').innerHTML = budget <= 0 && !plan.spend ? '' : `<div class="fin-fill" role="img" aria-label="${gbp(plan.spend)} spent of a ${gbp(Math.max(0, budget))} budget"><i style="width:${pc(plan.spend)}" class="${over ? 'over' : ''}"></i>${over && budget > 0 ? `<u style="left:${pc(budget)}"></u>` : ''}</div>
       <p class="fin-note">${gbp(plan.spend)} to buy, including ${SPARE * 100}% for surprises. ${over ? `<b class="short">That is ${gbp(-plan.left)} more than the budget.</b>` : `${gbp(plan.left)} of the budget is left.`}</p>`;
@@ -133,7 +136,17 @@ export function initFinance() {
     asks = [`We’re planning a pop-up community sauna by the Portway in Bristol, to raise money for nature and introduce people to local nature reserves. It is a proposal, and nothing is agreed yet.`,
       `With ${run.weekends} weekend${run.weekends > 1 ? 's' : ''} at ${pence(run.cost + run.trust + run.friends)} a ticket and ${run.fill}% of places filled, we estimate it would raise ${gbp(r.trust + r.friends)} for two local nature charities. We’re looking for help worth about ${gbp(total)}.`,
       plan.gives.length && `Things that could be donated or lent:\n${lines(plan.gives)}`, plan.funds.length && `Things that need funding:\n${lines(plan.funds)}`,
-      gap && `Running costs:\n- ${gbp(gap)} towards running it. One weekend’s sauna hire is about ${gbp(weekend)}.`, 'All figures are estimates.'].filter(Boolean).join('\n\n');
+      gap && `Running costs:\n- ${gbp(gap)} towards running it.${weekend ? ` One weekend’s sauna hire is about ${gbp(weekend)}.` : ''}`, 'All figures are estimates.'].filter(Boolean).join('\n\n');
+  }
+
+  // The same run opened in different ways, before any set-up. Pressing one sets the days, sessions and saunas
+  function drawPlans() {
+    q('#finplans').innerHTML = `<table class="fin-plans"><thead><tr><th scope="col"></th><th scope="col">For charity</th><th scope="col">Before set-up</th></tr></thead><tbody>${PLANS.map(([name, p], i) => {
+      const x = popup({...run, ...p}, 0), on = Object.keys(p).every(k => run[k] === p[k]), b = round(x.left);
+      return `<tr class="${on ? 'on' : ''}"><th scope="row"><button data-plan="${i}" aria-pressed="${on}">${name}</button></th><td>${gbp(x.trust + x.friends)}</td><td class="${b < 0 ? 'short' : ''}">${b < 0 ? gbp(-b) + ' short' : b ? gbp(b) + ' over' : 'breaks even'}</td></tr>`;
+    }).join('')}</tbody></table>`;
+    const w = $('fin-way'); for (const o of w.options) o.disabled = !!WAYS[o.value].day && run.days > 1;
+    w.value = run.way;
   }
 
   function drawRun() {
@@ -143,7 +156,8 @@ export function initFinance() {
       el.setAttribute('aria-valuetext', show(run[k])); el.previousElementSibling.textContent = show(run[k]);
     }
     $('finprice').textContent = pence(r.price);
-    $('finguests').textContent = `${Math.round(r.guests).toLocaleString('en-GB')} bookings out of ${r.places.toLocaleString('en-GB')} places, with ${SEATS} guests at once.`;
+    $('finguests').textContent = `${Math.round(r.guests).toLocaleString('en-GB')} bookings out of ${r.places.toLocaleString('en-GB')} places, with ${WAYS[run.way].seats} guests at once.`;
+    drawPlans();
     // Fewest filled places, in whole percent, that would cover the costs at this price
     let full = null; for (let f = 1; f <= 100 && full === null; f++) if (popup({...run, fill: f}, 0).left >= 0) full = f;
     // The cost share that would leave nothing for set-up but no gap either
@@ -155,13 +169,14 @@ export function initFinance() {
     q('#fincash').innerHTML = `<p class="fin-note">Running total of the cost share, less costs.</p>` + table(r.cash.map((v, n) => [n ? `After weekend ${n}` : 'Set-up, before opening', gbp(v)])) + (plan.spend ? `<p class="fin-note">Set-up is paid for before any tickets are used, so someone has to put up that ${gbp(plan.spend)} first.</p>` : '');
     const off = Math.round(discount(run.weekends) * 100);
     q('#finnotes').innerHTML = [
+      `One paid person runs every session, including lighting up and closing. A second person at every session would add about the same again. Volunteers build, maintain and improve the site. Our own organising time isn’t counted.`,
+      `With a sauna operator, it brings, heats, cleans and staffs its own saunas and keeps £${OPERATOR.toFixed(2)} of each ticket. That share is a guess, and no operator has been asked. One Bristol mobile sauna ${link('charges £12 a person', 'https://sites.google.com/view/stoneandsteam/faqs')} at its own sessions, and operators often ${link('give a site 10 to 15% of takings', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}.`,
+      `A one-day hire is put at ${DAY * 100}% of a weekend’s, because ${link('one supplier', 'https://thesauna.co.uk/')} lists £250 for one day and £450 for two.`,
       `Assumed sauna hire for a weekend: £${TEN} for the ten-seater, and about £${FIVE} for the five-seater, scaled from published hire prices for the two sizes. Neither is a quote.`,
       `Booking more weekends takes off 5% for each extra one, up to 20%${off ? ` (${off}% here)` : ''}. The size of the discount is a guess.`,
       'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge.',
-      ...FIRE(r.logs, run.weekends * 2, false),
-      'The hire may come with some firewood, which would lower this. It is charged in full here.',
+      ...(WAYS[run.way].saunas ? [...FIRE(r.logs, run.weekends * run.days, false, WAYS[run.way].saunas), 'The hire may come with some firewood, which would lower this. It is charged in full here.'] : ['The operator buys its own firewood. Only the fire pit’s is counted here.']),
       'The lights and the tea urn need power at the shed, which hasn’t been checked.',
-      `${CREW} people on every shift, plus 5 hours of organising a weekend. Volunteers cover what the paid person doesn’t, and do the set-up on top. Their travel and food aren’t counted.`,
       TEAM,
       'Set-up prices are the least each thing can sensibly cost. They depend on finding cheap furniture, scrap timber and pallets. The showers are cold, and guests bring their own towels. Insurance, the first aid and fire kit, and mats to stop the trailers sinking are kept.', ...FREE.phase1,
       `The changing areas are four ${link('3.7 × 2.7 m cotton canvas sheets, £14 each', 'https://www.screwfix.com/p/heavy-duty-cotton-twill-dust-sheet-12-x-9/42620')}, plus battens, hooks and flame-retardant spray. An insurer may ask for certified flame-retardant canvas, which costs more.`,
@@ -247,12 +262,17 @@ export function initFinance() {
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('finrun').hidden = !pop; $('finyear').hidden = $('finwear').hidden = $('finsetupbox').hidden = pop; $('finbudget').hidden = $('finbuy').hidden = !pop;
     const r = pop ? drawRun() : drawYear();
-    const t = r.team, per7 = pop ? 'weekend' : 'week', el = $('fin-paid');
-    $('finpaidname').textContent = `Paid person’s hours a ${per7}`;
-    el.max = t.most; el.value = t.paid; el.style.setProperty('--p', t.paid / t.most); el.previousElementSibling.textContent = t.paid;
-    el.setAttribute('aria-valuetext', `${t.paid} paid, ${t.volunteer} volunteer`);
-    $('fincrew').innerHTML = t.paid ? `<b>Volunteers do the other ${t.volunteer}</b> of ${t.total} hours a ${per7}. The paid person costs ${gbp(t.cost * r.weeks)} ${pop ? 'for the run' : 'a year'}.`
-      : `<b>Volunteers do all ${t.total} hours</b> a ${per7}, and no one is paid.`;
+    const t = r.team, el = $('fin-paid');
+    $('finhours').hidden = pop;
+    if (pop) $('fincrew').innerHTML = t.paid ? `<b>One paid person runs every session.</b> That is ${t.paid} hours a weekend, about ${gbp(t.cost * r.weeks)} for the run. Volunteers build, maintain and improve the site.`
+      : '<b>The operator’s own staff run every session.</b> Volunteers build, maintain and improve the site.';
+    else {
+      $('finpaidname').textContent = 'Paid person’s hours a week';
+      el.max = t.most; el.value = t.paid; el.style.setProperty('--p', t.paid / t.most); el.previousElementSibling.textContent = t.paid;
+      el.setAttribute('aria-valuetext', `${t.paid} paid, ${t.volunteer} volunteer`);
+      $('fincrew').innerHTML = t.paid ? `<b>Volunteers do the other ${t.volunteer}</b> of ${t.total} hours a week. The paid person costs ${gbp(t.cost * r.weeks)} a year.`
+        : `<b>Volunteers do all ${t.total} hours</b> a week, and no one is paid.`;
+    }
     const per = pop ? '' : '<small> a year</small>';
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);
     $('finleftname').textContent = r.left < 0 ? 'Costs fall short by' : 'Reinvested in the site';
@@ -279,7 +299,7 @@ export function initFinance() {
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.wy) showYear(+b.dataset.wy);
-    if (b.id === 'fintry') { run.paid = run.paid ? 0 : START.paid; draw(); save(); }
+    if (b.dataset.plan) { Object.assign(run, PLANS[b.dataset.plan][1]); draw(); save(); q(`[data-plan="${b.dataset.plan}"]`).focus(); }
     if (b.id === 'finreset') { picks = {}; draw(); save(); q('#finitems select').focus(); }
     if (b.id === 'fincopy') navigator.clipboard.writeText(asks).then(() => { $('fincopied').textContent = 'Copied. Paste it into an email.'; }, () => { $('fincopied').textContent = 'Couldn’t copy here.'; });
     if (b.id === 'finx') { toggle(false); btn.focus(); }
@@ -287,10 +307,10 @@ export function initFinance() {
     if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); q('.fin-body').scrollTop = 0; }
   });
   panel.addEventListener('input', e => {
-    if (e.target.id === 'fin-paid') { if (phase === 'phase1') run.paid = +e.target.value; else yearPaid = +e.target.value; draw(); save(); return; }
-    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); save(); }
+    if (e.target.id === 'fin-paid') { yearPaid = +e.target.value; draw(); save(); return; }
+    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; if (run.days > 1) run.way = run.way.replace('day', ''); draw(); save(); }
   });
-  panel.addEventListener('change', e => { const k = e.target.dataset.pick; if (k) { set({...get(), setup: {...picks, [k]: e.target.value}}); draw(); save(); } });
+  panel.addEventListener('change', e => { if (e.target.id === 'fin-way') { run.way = e.target.value; draw(); save(); return; } const k = e.target.dataset.pick; if (k) { set({...get(), setup: {...picks, [k]: e.target.value}}); draw(); save(); } });
   for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p === 'phase2') && p !== phase) { phase = p; draw(); } });

@@ -5,8 +5,8 @@
 import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=10';
 import {wear} from './wear.js?v=4';
 
-// Running the site takes two people on every shift, plus organising. One paid person covers some of those hours and
-// volunteers the rest. Volunteers also do the unskilled set-up work; trades that need a qualified person are costed.
+// The Vision takes two people on every shift, plus organising. One paid person covers some of those hours and volunteers the
+// rest. The Pop-up has one paid person at every session. Its volunteers only build, maintain and improve the site.
 export const CREW = 2, RATE = 14.10, FULL_TIME = 37.5;   // people on a shift, the real Living Wage, hours a week
 const shift = sessions => sessions * 1.25 + 2.5;         // hours: a session and changeover each, plus lighting up and closing
 // What an employer pays for one person's hours in a week (2026-27 weekly thresholds): holiday pay, National Insurance, pension
@@ -36,24 +36,34 @@ export function wood(sessions, stoves, days, vision = false) {
 // ---- Pop-up: a run of 1 to 6 weekends ----
 export const TEN = 550;                                       // assumed hire of the ten-seater, one weekend
 export const FIVE = Math.round(TEN * 195 / 245 / 10) * 10;    // scaled by published list prices, £195 and £245
-const TRIP = 2 * 32 * .9;                                     // two trailers, about 32 road miles, 90p a mile
-export const START = {weekends: 4, sessions: 6, fill: 60, cost: 11, trust: 3, friends: 1, paid: 20};
-export const SEATS = 15;
+const TRIP = 32 * .9;                                         // one trailer, about 32 road miles, 90p a mile
+export const DAY = .56;                                       // one day's hire as a share of a weekend's, from one published price list
+export const OPERATOR = 9.5;                                  // what a visiting sauna operator would keep of each ticket
+// Ways to get the saunas. A day price only applies when the run opens one day a weekend
+export const WAYS = {
+  both: {name: 'Hire both, weekend price', hire: TEN + FIVE, saunas: 2, seats: 15},
+  bothday: {name: 'Hire both, one-day price', hire: TEN + FIVE, saunas: 2, seats: 15, day: true},
+  ten: {name: 'Hire the ten-seater, weekend price', hire: TEN, saunas: 1, seats: 10},
+  tenday: {name: 'Hire the ten-seater, one-day price', hire: TEN, saunas: 1, seats: 10, day: true},
+  operator: {name: 'A sauna operator, for a share', hire: 0, saunas: 0, seats: 15}   // brings, heats and staffs its own
+};
+export const START = {weekends: 4, days: 2, sessions: 6, fill: 60, cost: 11, trust: 3, friends: 1, way: 'both'};
 export const discount = weekends => Math.min(.2, (weekends - 1) * .05);
 export const FULL_SETUP = sum(POPUP_ITEMS) * (1 + SPARE);   // buying the whole list
 
 // `once` is what is spent on set-up. `budget` is the most it could be without the run losing money, so it doesn't depend on `once`.
 
-export function popup({weekends, sessions, fill, cost, trust, friends, paid}, once = FULL_SETUP) {
-  const places = weekends * 2 * sessions * SEATS, guests = places * fill / 100, price = cost + trust + friends;
-  const logs = wood(sessions, 2, weekends * 2), team = staff(sessions, 2, 5, paid);
+export function popup({weekends, days, sessions, fill, cost, trust, friends, way}, once = FULL_SETUP) {
+  const {hire, saunas, seats, day} = WAYS[way], open = weekends * days, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
+  const logs = wood(sessions, saunas, open), hours = saunas ? days * shift(sessions) : 0, team = {paid: hours, cost: wage(hours)};
   const costs = [
-    ['Sauna hire', weekends * (TEN + FIVE) * (1 - discount(weekends))],
+    ['Sauna hire', weekends * hire * (day && days === 1 ? DAY : 1) * (1 - discount(weekends))],
+    ['Sauna operator’s share', saunas ? 0 : guests * OPERATOR],
     ['Paid person', weekends * team.cost],
-    ['Cleaning and supplies', weekends * 2 * sessions * 2 * 3],
-    ['Sauna delivery', weekends * TRIP],
+    ['Cleaning and supplies', open * sessions * saunas * 3],
+    ['Sauna delivery', weekends * saunas * TRIP],
     ['Firewood', logs.cost],
-    ['Water, power and waste', weekends * 40],
+    ['Water, power and waste', open * 20],
     ['Card and booking fees', guests * price * .02 + 20 * Math.ceil(weekends / 4)],
     ['One-off set-up', once]
   ].filter(c => c[1] > 0);

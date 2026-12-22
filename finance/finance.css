@@ -89,7 +89,12 @@
 #finbudget{padding:12px;margin:12px 0 4px;border-radius:12px;background:var(--fill)}
 #finance #finbudget h3{margin:0;font-size:13.5px}
 #finbudgetsum{display:block;font:600 34px/1.15 var(--sans);letter-spacing:-.03em}
-#fintry{margin-top:4px}
+#finance .fin-plans thead th{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+#finance .fin-plans tbody>*>*{vertical-align:middle}
+#finance .fin-plans button{width:100%;min-height:44px;padding:6px 10px;margin:0;border-radius:10px;background:var(--fill);justify-content:flex-start;text-align:left;font:500 13px/1.3 var(--sans);white-space:normal}
+#finance .fin-plans .on button{background:var(--ink);color:light-dark(#fff,#16181a)}
+#finance .fin-plans .short{color:var(--danger)}
+#fin-way{width:auto;max-width:220px}
 .fin-fill{position:relative;height:12px;border-radius:4px;background:var(--fill2);overflow:hidden}
 .fin-fill i{display:block;height:100%;background:var(--trust)}
 .fin-fill i.over{background:var(--danger)}
@@ -105,6 +110,6 @@
 .fin-item.skip small{text-decoration:none;display:inline-block}
 .fin-asks{margin:14px 0;padding:2px 12px 12px;border-radius:12px;background:var(--fill)}
 #finance .fin-asks h3{margin:10px 0 2px}
-#fincopy,#fintry{background:var(--ink);color:light-dark(#fff,#16181a)}
+#fincopy{background:var(--ink);color:light-dark(#fff,#16181a)}
 #fincopied{font-size:12.5px;margin-left:10px}
 @media(max-width:720px){.fin-item select{height:44px}}
