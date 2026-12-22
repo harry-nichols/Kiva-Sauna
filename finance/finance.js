@@ -46,6 +46,16 @@ export function initFinance() {
   panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
   let yearPaid = VISION.paid;
+  // Only sliders that were moved are saved, so the others follow the starting figures when those are updated
+  const KEY = 'sauna-site-finance-v1';
+  const get = () => { const d = {}; for (const k in START) if (run[k] !== START[k]) d[k] = run[k]; if (yearPaid !== VISION.paid) d.yearPaid = yearPaid; return d; };
+  function set(d) {
+    const num = (v, or, min, max) => typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : or;
+    for (const [k, , min, max] of [...RUN, ...PRICE]) run[k] = num(d?.[k], START[k], min, max);
+    run.paid = num(d?.paid, START.paid, 0, 168); yearPaid = num(d?.yearPaid, VISION.paid, 0, 168);
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(get())); } catch (e) {} dispatchEvent(new Event('kiva-change')); };
+  try { set(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   let phase = 'phase1';
 
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
@@ -227,10 +237,11 @@ export function initFinance() {
     if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); q('.fin-body').scrollTop = 0; }
   });
   panel.addEventListener('input', e => {
-    if (e.target.id === 'fin-paid') { if (phase === 'phase1') run.paid = +e.target.value; else yearPaid = +e.target.value; draw(); return; }
-    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); }
+    if (e.target.id === 'fin-paid') { if (phase === 'phase1') run.paid = +e.target.value; else yearPaid = +e.target.value; draw(); save(); return; }
+    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); save(); }
   });
   for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p === 'phase2') && p !== phase) { phase = p; draw(); } });
+  window.kivaFinance = {get, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
 }

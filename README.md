@@ -4,7 +4,7 @@ A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trus
 
 - Open `index.html` (served by GitHub Pages) on a phone or laptop.
 - **Current / Phase 1: Pop-up / Phase 2: Vision** switch between three layouts.
-- **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser; **Copy layout** exports all phases as text.
+- **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser, or for everyone when Harry is signed in (`tools/cloud/README.md`); **Copy layout** exports all phases as text.
 - **3D map** shows Google Photorealistic 3D Tiles (via Cesium ion asset 2275207), cut to the site boundary. Paste your own Cesium ion token; it is kept only in your browser. The tiles are shown live and are never stored in this repo.
 
 Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.
@@ -126,7 +126,7 @@ One slider in both splits the hours between one paid person, on the real Living 
 
 ## Photo view
 
-**Photo view** (beside Finances) takes a clean 2048-pixel picture of the current view and writes a prompt that asks Google's Gemini app to
+**Photo view** (at the top right, beside Reset view) takes a clean 2048-pixel picture of the current view and writes a prompt that asks Google's Gemini app to
 turn it into a realistic photo. On a computer both go on the clipboard for one paste; on a phone both go to the share sheet, with the prompt
 copied as well. Where neither works, the picture is downloaded. A website can't fill in Gemini's box itself, and this needs no key, server or cost.
 Everything is in `photo/`:
