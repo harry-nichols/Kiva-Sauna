@@ -1,8 +1,8 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=42';
-import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=27';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=43';
+import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=28';
 import {GRANTS} from '../plan/permissions.js?v=3';
-import * as features from '../features/features.js?v=15';
+import * as features from '../features/features.js?v=16';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -180,7 +180,7 @@ export function initFinance() {
       ...FIRE(r.logs, run.weekends * DAYS, null, r.saunas), 'The hire may come with some firewood, which would lower this. It is charged in full here.',
       'The string lights need a socket at the shed, which hasn’t been checked. Their £60 is a guess for a 50 m low-voltage string with a timer. The Pop-up has no lamps on its paths, so anyone clearing up after sunset needs a torch.',
       TEAM,
-      'Set-up prices are the least each thing can sensibly cost. They depend on finding cheap furniture, scrap timber and pallets. The shower is cold, and guests bring their own towels, drinks and flasks. Garden chairs, tea things, a check-in desk and most of the woven and wildlife features are optional extras and aren’t counted. Insurance, training, the first aid and fire kit, and mats to stop the trailers sinking are kept.',
+      'Set-up prices are the least each thing can sensibly cost. They depend on finding cheap furniture, scrap timber and pallets. The shower is cold, and guests bring their own towels, drinks and flasks. Garden chairs, tea things and most of the woven and wildlife features are optional extras and aren’t counted. Insurance, training, the first aid and fire kit, and mats to stop the trailers sinking are kept.',
       `Insurance is a guess for a year’s cover. The British Sauna Society says ${link('several hundred pounds to over £1,000', 'https://discuss.britishsaunasociety.org.uk/t/faq-where-to-start-setting-up-as-a-sauna-operator-in-the-uk/89')} a year. ${link('Employers’ liability is compulsory', 'https://www.gov.uk/employers-liability-insurance')} once anyone is paid. The first aid course is ${link('from £160', 'https://shop.sja.org.uk/products/emergency-first-aid-at-work-course')}.`,
       `The council’s fee is ${link('£732 until 1 April 2027', 'https://assets.publishing.service.gov.uk/media/6af1a985bdaa07fdf9470e18/Planning_fees_national_increases_from_8_December_2026.pdf')}. It is only due if the council says the four weekends need permission. If it says they don’t, switch off “Council fees” in Features.`, ...FREE.phase1,
       `The changing areas are four ${link('3.7 × 2.7 m cotton canvas sheets, £14 each', 'https://www.screwfix.com/p/heavy-duty-cotton-twill-dust-sheet-12-x-9/42620')}, plus battens, hooks and flame-retardant spray. An insurer may ask for certified flame-retardant canvas, which costs more.`,
