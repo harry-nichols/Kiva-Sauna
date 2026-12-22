@@ -51,7 +51,7 @@ don't steer round new obstacles by themselves. `tour/tour.js` does the flying. R
 
 ## Time of day
 
-The clock button in the toolbar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
+The clock button in the bottom bar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
 chosen time is kept in the browser. `models/realism/daylight.js` works out the sun's real position over the site for the
 spring equinox (sunrise about 06:15, sunset about 18:20), and draws the sky, clouds, stars and haze to match. Around
 sunset the festoon bulbs, sauna windows, fire pit and lighting columns come on. Bulbs close together share one real
@@ -78,7 +78,7 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 
 ## Inside the shed
 
-The **Inside** button lifts the roof and front wall. The Pop-up and the Vision are furnished differently, from 25 indoor models built by
+**Look inside** (a switch in Layers) lifts the roof and front wall. The Pop-up and the Vision are furnished differently, from 25 indoor models built by
 `tools/popup-models/interior.mjs` (textures: `mktex-interior.py`). They are in the Add list under "Indoors & cosy".
 
 - **Pop-up**: the basics only, free or second hand and built by volunteers. Two canvas changing areas on batten frames, a check-in desk, two plain
@@ -86,7 +86,7 @@ The **Inside** button lifts the roof and front wall. The Pop-up and the Vision a
 - **Vision**: settled and rustic. A boarded floor, a built-in banquette with a long oak table, a bookcase with two easy chairs, a tea bar with
   stools, cubbies and a robe bay, woven pendant lamps in place of the batten lights, hanging plants and botanical prints.
 
-In the Vision the Snug cabin is furnished too: its doors stand open, its windows are clear, and the Inside button lifts its roof (materials named `*.roof`, made by `asRoof` in `tools/popup-models/eco.mjs`, which also stamps the indoor pieces into the cabin). It has a wood stove on a slate hearth, which needs the Trust's and an insurer's agreement.
+In the Vision the Snug cabin is furnished too: its doors stand open, its windows are clear, and Look inside lifts its roof (materials named `*.roof`, made by `asRoof` in `tools/popup-models/eco.mjs`, which also stamps the indoor pieces into the cabin). It has a wood stove on a slate hearth, which needs the Trust's and an insurer's agreement.
 
 In the shed every flame is an LED candle or a lamp: nothing there burns. Positions are in `tools/layout/make-layout.cjs`, measured in from the walls
 (`N`, `S`, `Wd`, `Ea`, `J`), so after the shed is measured, change `SHED`, `DOORWAY` and `TOILET` in `index.html` and rerun the script.
@@ -105,9 +105,19 @@ Sources and how things were placed are in `models/CREDITS.md`. To move things, e
 
 The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, menu). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.
 
+Buttons are grouped by what they are for, and a new one goes in the group it belongs to (each needs only an icon and a `span`, no position of its own):
+
+- `#menu`, behind the menu button: signing in, saving, loading, adding labels, credits.
+- `#plans`, beneath the phases: money and plans for the phase being shown (Finances). Give the button class `glass`.
+- `#quick`, top right: showing the site off (Tour, Photo view, Gallery). On phones `ui.js` moves this group into the menu.
+- `#build`, the left column: changing the layout (Add). On phones it stacks up from the bottom right corner. Its panels start at `--buildtop`.
+- `#dock`, the bar at the bottom: moving about, Layers, time, sound, Reset. Anything drawn over the site is a switch in `#layers`.
+
+Panels on the right leave `--foot` free at the bottom so they never cover the dock.
+
 ## Road noise
 
-**Road noise** (beside Add, or under the phase buttons on phones) lays a heatmap of the Portway's noise over the ground and compares today with the
+**Road noise** (a switch in Layers) lays a heatmap of the Portway's noise over the ground and compares today with the
 screens in the layout. Everything is in `noise/`:
 
 - `defra-laeq16h.json`: starting levels, from Defra's strategic noise mapping, Round 4 (2022), road noise LAeq,16h,
