@@ -165,9 +165,10 @@ const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWal
 // community can build on rather than an upscale commercial site". So two horse box saunas visit at weekends, and a tea table does for the stall.
 // Not here, because they need money, trades or an ecologist first: soil in the willow wall, the other two barrels, the hot tub, the Snug, the food stalls,
 // composting toilets, a boarded floor, built-in furniture and a step-free gate path.
-// One second-hand barrel sauna in the northernmost of the Vision's three places, off the wildlife stop ground.
-// The visitors stand where the Vision's other two barrels will, on wheels, doors to the path and the fire. They come up the paved path from the field.
-const saunasG=[saunas2[0],W('trailer',5.1,14.5,-.06),W('trailer',-2.6,14.4,-H+.04)];
+// Harry, 22 Dec: "for growth, please use the models of the saunas we have in the pop-up instead of the generics". The first blue one is the site's own; the second blue one
+// and the black one visit at weekends. All are on wheels, ramps to the paved path and the fire, and come up that path from the field. The site's own comes first in the
+// list: features.js gives the first blue sauna to `saunas` and the next to `visitors`.
+const saunasG=[W('sauna_blue',6.1,9.6),W('sauna_blue',6.1,13.5),W('sauna_black',-2.6,14.6,-H+.04)];
 // The first 12.6 m of the willow wall's line, as single woven panels on weighted feet. The yard side comes first: it hides the Portway from the tables.
 const hurdles=(()=>{const L=1.8,s=WILLOW.steps(WILLOW.curve(WILLOW.RUNS.yard),L).slice(2);return s.slice(1).map(([x1,z1],i)=>{const [x0,z0]=s[i];return['hurdle',+((x0+x1)/2).toFixed(2),+((z0+z1)/2).toFixed(2),+Math.atan2(z0-z1,x1-x0).toFixed(3)]}).slice(2)})();
 const sofa=[W('pallet_sofa',-3.6,5.1),W('chair',-5.55,5.15,H),W('chair',-1.65,5.15,-H)];
@@ -182,9 +183,9 @@ const interiorG=[desk,...changing('changing_canvas'),W('shoe_bench',Wd(2.42),0,H
  W('bench',TX+.2,N(.55)),W('bench',TX+.2,N(2.05)),W('lowtable',TX+.2,N(1.3))];
 // 29 people: a weekend session and two hosts, eight arriving or leaving, and a volunteer morning: planting, at the tool store, at the wildflower stall
 const gFire=a=>qs(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);   // Growth keeps the Pop-up's fire
-// one log seat moves round a little, to leave the way to the second visiting sauna's steps clear
+// one log seat moves round a little, to leave the way up the black sauna's ramp clear
 const fireG=[...fire.slice(0,5),W('reserve_log',C[0]+RR*Math.sin(5.5),C[1]+RR*Math.cos(5.5),5.5+PI),fire[6]];
-const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(2.0,10.4,H),Q(3.6,3.6),Q(5.6,6.4,PI-.4),Q(7.0,5.3,H),gFire(1.55),gFire(3.6),gFire(5.5),qs(-4.0,5.1),qs(-5.55,5.15,H),
+const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(1.2,10.9,H),Q(3.6,3.6),Q(5.6,6.4,PI-.4),Q(7.0,5.3,H),gFire(1.55),gFire(3.6),gFire(5.5),qs(-4.0,5.1),qs(-5.55,5.15,H),
  qs(TX-.3,N(.62)),Q(-2.6,-.7,PI),Q(-4.8,-7.2,PI),qs(-8.2,-5.58),qs(-4.8,-4.22,PI),Q(-11.0,-1.0,H),
  ['person_lite',-41,-28,H],['person_lite',-35.6,-28.6,H],['person_lite',-21.6,-22.9,-.2],['person_lite',-14.6,-11.4,2.2],
  Q(.9,-9.2,H),Q(-1.0,-8.8,PI),Q(1.6,-6.6,H),Q(-13.9,-5.2,-H),Q(-14.3,-7.4,-H+.4),Q(1.2,14.4,H),Q(-.9,12.2,PI-.5),Q(1.7,12.6,.3)];
@@ -226,15 +227,15 @@ const YARD=[[-15.9,-12.3],[-14.7,-10.6],[-13.9,-8.2],[-13.6,-5.6],[-13.9,-2.6],[
 const yardLine=WILLOW.curve(YARD),yardChip=[...beyond(yardLine,YARD_HALF),...beyond(yardLine,-YARD_HALF).reverse()].filter((_,i)=>i%8===0).map(p=>toLocal(...p));
 const toBikes=site([[-13.6,-6.2],[-11.8,-5.4],[-10,-4.6],[-8.4,-3.4]],.85),stepsTop=spot(-15.2,-11.3,1.3,3);
 const around=[foot,gatePad,stepsTop,yardChip,toBikes];
-// Growth and Vision: the bare tarmac between the hot tub's place, the showers and the first sauna
-const byTub=[[2.4,7],[8.6,6],[8.55,9.3],[6,9.7],[2.4,9.9]];
+// Growth and Vision: the bare tarmac between the veranda and the first sauna, up to the sauna's side
+const byTub=z=>[[1.8,7],[8.6,6],[8.55,z],[1.8,z]];
 // Growth: a soft floor under the picnic tables, on to the tea table, the wildflower stall and the viewing screen, and along the paved path to both visiting saunas
-const softG=[byTub,blob(-6.5,-5.0,3.1,1),ribbon([[-5.2,-6.2],[-4.4,-7.4],[-2.4,-8.6],[-.2,-8.7],[1.4,-8.2],[2.3,-6.7]],.85),blob(.2,-8.7,1.5,2),ribbon([[1.0,11],[1.3,13],[1.4,15]],1.15),blob(1.6,14.4,1.4,2),blob(-2.3,11.3,1.4,3)];
+const softG=[byTub(8.7),blob(-6.5,-5.0,3.1,1),ribbon([[-5.2,-6.2],[-4.4,-7.4],[-2.4,-8.6],[-.2,-8.7],[1.4,-8.2],[2.3,-6.7]],.85),blob(.2,-8.7,1.5,2),ribbon([[1.0,11],[1.3,13],[1.4,15]],1.15),blob(1.6,14.4,1.4,2),blob(-2.3,11.3,1.4,3)];
 // Vision: the entrance path carries on through the yard to the tables, past the bikes to the veranda, and out along the gate path; side paths to the changing
 // booths and the viewing screen. The tarmac in front of the stalls and the Snug stays bare, so there is a firm way for wheelchairs.
 const gateIn=GATE.slice(GATE.findIndex(p=>p[0]===-20.5)),wayIn=[...WILLOW.WAY_IN].reverse();
 const gateChip=ribbon([...wayIn.slice(2,-1),...gateIn].map(p=>toLocal(...p)),.8);
-const soft2=[foot,byTub,gatePad,gateChip,ribbon([[-7.9,-11.6],[-8.3,-10],[-8.8,-8.2],[-8.9,-6.4],[-8.6,-5]],.7),blob(-7.6,-4.6,1.9,1),blob(-5.0,-4.6,1.9,2),blob(-3.2,-4.5,1.5,3),
+const soft2=[foot,byTub(9.4),gatePad,gateChip,ribbon([[-7.9,-11.6],[-8.3,-10],[-8.8,-8.2],[-8.9,-6.4],[-8.6,-5]],.7),blob(-7.6,-4.6,1.9,1),blob(-5.0,-4.6,1.9,2),blob(-3.2,-4.5,1.5,3),
  ribbon([[-9.2,-4.4],[-10.4,-3.2],[-10.7,-1.4],[-10.2,.8],[-9.9,2.6]],.95),site([wayIn[6],[-14.4,-3.2],[-14.9,-5.0]],.8),
  ribbon([[-3.0,-4.3],[-.8,-3.9],[1.4,-3.9],[2.5,-4.9],[2.65,-6.6]],.65),blob(2.6,-6.7,1.1,2),blob(1.2,12.9,1.7,2)];
 // Logs. Pop-up: only the first stretch from the steps. Growth: both sides of the yard path, open where people cross it. Vision: the entrance path, and the gate path

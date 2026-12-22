@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=22';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=24';
 import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -40,8 +40,8 @@ for (const [item, cost] of Object.entries(split)) { const row = buys.find(k => k
 // Growth: one normal year, the same wear cover, and what it keeps for the Vision is in Growth and never worth more than it cost
 const g = growth(), gRows = [...GROWTH_SAUNAS, ...GROWTH_ITEMS], gWear = {};
 near(g.guests, 40 * 4 * 5 * 10 * .6); near(g.trust, g.guests * 3); near(g.friends, g.guests); near(g.trust + g.friends + g.income, g.sales); near(g.open, sum(gRows)); near(g.upkeep, 0); assert.ok(g.sales < 90000);
-// The visiting horse boxes: 2 days a week, 2 boxes of 6 at 60%, paying 15% of £15. Without them only that income and their standing go, and the Vision has none
-near(g.visitors, 40 * 2 * 5 * 12 * .6); near(g.pitch, g.visitors * 2.25); assert.equal(vision().pitch, 0);
+// The visiting horse boxes: 2 days a week, 15 seats at 60%, paying 15% of £15. Without them only that income and their standing go, and the Vision has none
+near(g.visitors, 40 * 2 * 5 * 15 * .6); near(g.pitch, g.visitors * 2.25); assert.equal(vision().pitch, 0);
 { const n = growth({}, id => +(id !== 'visitors')); near(n.pitch, 0); near(g.sales - n.sales, g.pitch); near(n.guests, g.guests); console.log('Growth without visitors', [40, 50, 60].map(fill => Math.round(growth({fill}, id => +(id !== 'visitors')).left)).join(', ')); }
 for (const [, item, list] of GROWTH_WEAR) gWear[item] = (gWear[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
 assert.deepEqual([...Object.keys(gWear), ...LASTING.filter(k => gRows.some(r => r[5] === k))].sort(), gRows.map(k => k[5]).sort(), 'GROWTH_WEAR no longer matches GROWTH_ITEMS');

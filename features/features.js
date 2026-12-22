@@ -6,7 +6,7 @@
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=22';
+import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=24';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
@@ -19,11 +19,11 @@ export const PLACED = {
     bughotel: {bug_hotel: 1}, woven: {willow_arch: 1, woven_screen: 1, peg_rail: 1}, wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}
   },
   growth: {
-    saunas: {barrel_sauna: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 2}, fire: {firepit: 1, log_stack: 1}, visitors: {trailer: 2}, stalls: {tea_table: [1, 70], parasol: [1, 30]}, picnic: {table: 2}, changing: {changing_canvas: 2}, toolstore: {volunteer_base: 1},
+    saunas: {sauna_blue: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 2}, fire: {firepit: 1, log_stack: 1}, visitors: {sauna_blue: [1, 10], sauna_black: [1, 5]}, stalls: {tea_table: [1, 70], parasol: [1, 30]}, picnic: {table: 2}, changing: {changing_canvas: 2}, toolstore: {volunteer_base: 1},
     logs: {reserve_log: 5}, benches: {bench: 2}, softs: {pallet_sofa: [1, 50], armchair: [2, 20], chair: [2, 10], rug_berber: [1, 20], lowtable: [2, 10]}, lockers: {crate_shelf: 1}, welcome: {shoe_bench: 1, welcome_board: 1}, desk: {checkin_desk: 1},
     lamps: {hooded_light: 7}, festoon: {festoon_post: 6, festoon_rail: 5}, signs: {sign: [1, 20], menu_board: [1, 50], bin: [1, 50]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
     willow: {hurdle: 7}, discovery: {discovery_wall: 1}, viewing: {viewing_screen: [1, 150], trail_post: [5, 40]}, plantstall: {plant_stall: 1}, bughotel: {bug_hotel: 1},
-    wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}, planting: {planter: [2, 10], wild_meadow: 14, wild_sedge: 7, wild_bush: [1, 0]}
+    wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}, planting: {planter: [2, 10], wild_meadow: 15, wild_sedge: 5, wild_bush: [1, 0]}
   },
   phase2: {
     saunas: {barrel_sauna: 3}, hottub: {hottub_wood: 1}, plunge: {plunge: 3}, showers: {shower: 2}, fire: {firepit: [1, 430], woodstore: [1, 75]},
@@ -33,7 +33,7 @@ export const PLACED = {
     welcome: {shoe_bench: 1, mirror_stand: 1, welcome_board: 1}, desk: {checkin_desk: 1},
     boardwalk: {boardwalk: 2}, lamps: {hooded_light: 15}, festoon: {festoon_bay: 10}, signs: {sign: [1, 100], wall_sign: [1, 60], signpost: [1, 100], menu_board: [1, 75], bin: [1, 75]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
     willow: {earthcurve: 23}, discovery: {discovery_wall: 1}, viewing: {viewing_screen: [1, 150], trail_post: [5, 40]}, plantstall: {plant_stall: 1},
-    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 12, wild_hazel: 6, wild_dogwood: 10, wild_sedge: 10, wild_bush: [46, 0]}
+    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 12, wild_hazel: 6, wild_dogwood: 9, wild_sedge: 10, wild_bush: [45, 0]}
   }
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
@@ -54,7 +54,7 @@ export const GROUPS = [
   ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', training: 'First aid and fire training', permission: 'Council fees', water: 'Water, power and drainage', advice: 'Ecology surveys and drawings', posters: 'Posters and flyers'}],
   ['People and vehicles', {people: 'People', cars: 'Cars', guestbikes: 'Visitors’ bikes'}]
 ];
-const NAMES = {phase1: {festoon: 'String lights on the veranda', showers: 'Cold shower', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {stalls: 'Tea table', festoon: 'String lights on the veranda', showers: 'Bucket showers', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven panels', planting: 'First wildflowers', advice: 'Newt DNA test', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin', woodchip: 'Woodchip paths, log edges'}};
+const NAMES = {phase1: {festoon: 'String lights on the veranda', showers: 'Cold shower', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {saunas: 'Our blue sauna, seats 10', visitors: 'Visiting blue and black saunas', stalls: 'Tea table', festoon: 'String lights on the veranda', showers: 'Bucket showers', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven panels', planting: 'First wildflowers', advice: 'Newt DNA test', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin', woodchip: 'Woodchip paths, log edges'}};
 
 // To add a phase: its costs in COSTS (rows like VISION_ITEMS, saunas included), its objects in PLACED, and DRAWN if it has woodchip, a mural or a new
 // floor. The rest of this file, the panel and the scene go through whatever phases are here.

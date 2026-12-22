@@ -42,13 +42,13 @@ export const WEAR = [
   ['Outdoor furniture, showers and lights', 'desk', [['check-in desk', 100, 7, .02]]],
   ['Paths, planting and mural', 'gatepath', [['gate path', 2000, 15, .03]]],
   ['Paths, planting and mural', 'boardwalk', [['boardwalk', 240, 12, .03]]],
-  ['Paths, planting and mural', 'woodchip', [['woodchip', 200, 1, 0]]],
+  ['Paths, planting and mural', 'woodchip', [['woodchip', 400, 1, 0]]],
   ['Paths, planting and mural', 'planting', [['planting', 550, 0, .1]]],
   ['Paths, planting and mural', 'mural', [['mural', 700, 8, .02]]]
 ];
 // Growth: home-made and second-hand things, on a site open 160 days a year. Shorter lives, except the stove, which burns about half as long a year as each of the Vision's
 export const GROWTH_WEAR = [
-  ['Sauna', 'saunas', [['sauna stove', 1500, 8, .1], ['sauna barrel', 6500, 8, .05]]],
+  ['Sauna', 'saunas', [['sauna stove', 1500, 8, .1], ['horse box sauna', 6500, 8, .05]]],
   ['Visiting saunas’ standing', 'visitors', [['wheel boards and chocks', 60, 5, .05]]],
   ['Tea table', 'stalls', [['tea table, urn and parasol', 100, 4, .05]]],
   ['Washing, changing and cold water', 'plunge', [['plunge tubs', 240, 5, .03]]],
@@ -74,7 +74,7 @@ export const GROWTH_WEAR = [
   ['Furniture, lights and signs', 'festoon', [['string lights', 60, 3, .05]]],
   ['Furniture, lights and signs', 'signs', [['signs', 60, 5, .02]]],
   ['Furniture, lights and signs', 'bikes', [['bike rack', 20, 4, .05]]],
-  ['Paths, planting and mural', 'woodchip', [['woodchip', 125, 1, 0]]],
+  ['Paths, planting and mural', 'woodchip', [['woodchip', 175, 1, 0]]],
   ['Paths, planting and mural', 'planting', [['planting', 80, 0, .1]]],
   ['Paths, planting and mural', 'mural', [['mural', 350, 8, .02]]],
   ['Safety', 'firstaid', [['safety kit', 290, 5, .05]]],

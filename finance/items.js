@@ -24,7 +24,7 @@ export const POPUP_ITEMS = [
   ['One cold bucket shower with a pull cord, on scrap timber posts, filled by hose', 60, MAKE, false, 'showers', true, 'give'],
   ['Plain cotton canvas over the graffiti, four sheets with eyelets, cord and battens', 85, MAKE, true, 'canvas', false, 'give'],
   ['String lights, 50 m, 500 small warm bulbs on a timer, wound round the veranda’s posts and rail', 60, BUY, false, 'festoon', false, 'give'],
-  ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false, 'woodchip', false, 'give'],
+  ['Woodchip, 280 m² laid 75 mm deep, about seven loads, with a few logs by the steps', 175, FREEBIE, false, 'woodchip', false, 'give'],
   ['Posters and flyers', 50, BUY, false, 'posters', false, 'give'],
   ['Five log seats, each from a different nature reserve, collected by van', 30, GIVEN, false, 'logs', false, 'give'],
   ['Second-hand fire bowl, and a tarpaulin for the log stack', 40, USED, false, 'fire', false, 'give'],
@@ -86,16 +86,17 @@ export const VISION_ITEMS = [
   ['Fire bowl and log store', 505, BUY, true, {fire: 40}, 'fire'],
   ['Signs, menu board and bin', 410, MAKE, false, {signs: 20, signpost: 20}, 'signs'],
   ['Bike rack for six', 200, BUY, true, 0, 'bikes'],
-  ['Woodchip, 100 m² laid 75 mm deep, about three loads, with fallen logs along the entrance path', 75, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 235 m² laid 75 mm deep, about six loads, with fallen logs along the paths', 150, FREEBIE, false, 0, 'woodchip'],
   ['Check-in desk', 100, MAKE, false, {desk: 20}, 'desk']
 ];
 
 // ---- Growth: what a summer of volunteer days adds by October 2027 ----
 // Harry, 22 Dec 2026: "low investment... projects that the community can build on rather than an upscale commercial site", with everything temporary.
-// So there is one second-hand sauna, and room is added at weekends by horse box saunas that their owners bring. The rest is given, lent, or made from
+// So there is one horse box sauna that volunteers convert, and room is added at weekends by two more that their owners bring. The rest is given, lent, or made from
 // scrap, pallets and rods cut on the reserves. Whatever needs real money waits for the Vision: cabin stalls, full surveys, a camera, trades.
 // Rows as in VISION_ITEMS, with the same keys. The fifth entry is what is already there from the Pop-up, at what the Pop-up paid.
-export const GROWTH_SAUNAS = [['One second-hand 10-seat barrel sauna, with a new stove', 8000, SECOND, false, 0, 'saunas']];
+// A ready-made one would break that: refurbished 6-seaters were listed at about £12,600 in December 2026, new 8-seaters at £31,000.
+export const GROWTH_SAUNAS = [['One 10-seat horse box sauna, converted by volunteers from a second-hand trailer, with a new stove', 8000, MAKE, false, 0, 'saunas']];
 export const GROWTH_ITEMS = [
   ['Newt DNA test of the nearest pond, by a licensed surveyor', 450, PRO, true, 0, 'advice'],
   ['First aid training for two volunteer leaders', 320, BUY, true, 0, 'training'],
@@ -107,13 +108,13 @@ export const GROWTH_ITEMS = [
   ['Woven panels on weighted feet, 12.6 m, from willow and hazel cut on the reserves', 200, COMMUNITY, false, 0, 'willow'],
   ['Discovery wall from old boards, with printed panels', 150, COMMUNITY, false, 0, 'discovery'],
   ['Two canvas changing areas on batten frames', 130, MAKE, true, {changing: 130}, 'changing'],
-  ['Woodchip, 175 m² laid 75 mm deep, about five loads', 125, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 275 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
   ['Two cold bucket showers with pull cords', 110, MAKE, false, {showers: 60, shower2: 50}, 'showers'],
   ['Tea table with an urn and mugs, under a second-hand parasol', 100, USED, false, {tea: 50}, 'stalls'],
   ['Wildlife viewing screen and five nature trail posts, from old boards', 100, COMMUNITY, false, 0, 'viewing'],
   ['Pallet sofa with cushions, two armchairs, two garden chairs, a rug and two low tables', 80, USED, false, {chairs: 20, lowtable: 10}, 'softs'],
   ['Wildflowers and sedges grown in pots, seed, and two planters', 80, COMMUNITY, false, 0, 'planting'],
-  ['Standing for two visiting horse box saunas: wheel boards, chocks and signs, with lent ground mats', 60, MAKE, false, 0, 'visitors'],
+  ['Standing for the two visiting saunas: wheel boards, chocks and signs, with lent ground mats', 60, MAKE, false, 0, 'visitors'],
   ['String lights wound round the veranda’s posts and rail', 60, BUY, false, {festoon: 60}, 'festoon'],
   ['Two picnic tables from scaffold boards', 60, MAKE, false, 0, 'picnic'],
   ['Painted sign, menu board and bin', 60, MAKE, false, {signs: 20}, 'signs'],
@@ -130,7 +131,8 @@ export const GROWTH_ITEMS = [
   ['Bug hotel with painted tiles', 15, COMMUNITY, false, {bughotel: 15}, 'bughotel']
 ];
 // What each thing in Growth saves the Vision, in pounds, by its key in GROWTH_ITEMS. Things the Vision replaces with something else save nothing.
-export const GROWTH_KEPT = {saunas: 8000, advice: 450, firstaid: 250, willow: 100, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 100, lamps: 200, plantstall: 50,
+// The horse box sauna is one of those: the Vision has three barrels. It could be sold or lent on, which isn't counted.
+export const GROWTH_KEPT = {advice: 450, firstaid: 250, willow: 100, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 100, lamps: 200, plantstall: 50,
   softs: 50, planting: 80, signs: 40, welcome: 30, map: 40, fire: 40, logs: 30, wildlife: 15, bughotel: 15, desk: 20};
 export const kept = has => Object.entries(GROWTH_KEPT).reduce((t, [key, v]) => t + (has(key) ? v : 0), 0);
 
