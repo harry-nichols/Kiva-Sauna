@@ -66,7 +66,7 @@ export const TOURS = {
     {key: 'snug', label: 'The Snug', title: 'The Snug', at: {kinds: ['snug'], up: 3.2}, lookUp: -1.7, cam: {deg: 105, dist: 7.6, distTo: 5.4, up: .5, sweep: 24}, gaze: 'target',
       text: 'A small warm cabin with a wood stove, blankets and a built-in bench, for the days when the weather wins.'},
     {key: 'willow', label: 'Willow wall', title: 'Quieter, and wilder', at: {kinds: ['earthcurve'], one: 7, up: 2.1}, lookUp: -.8, cam: {from: {x: -11.2, z: -3, up: 2}, to: {x: -12, z: -2.6, up: 1.9}}, gaze: 'target',
-      text: 'Two rows of woven willow packed with soil, 46 metres in all. It takes the edge off the Portway’s traffic noise and gives wildlife somewhere to live.'},
+      text: 'Two rows of woven willow packed with soil, 64 metres in all, round to the meadow side. It takes the edge off the Portway’s traffic noise and gives wildlife somewhere to live.'},
     {key: 'wild', label: 'Bug hotel and slow worm bank', title: 'Built by the neighbours', at: {kinds: ['bug_hotel'], up: 1.9}, look: S(-11.6, .7, -.4), cam: {from: S(-9.5, 2, 2.7), to: S(-9.9, 1.8, 2.2), fov: 62}, gaze: 'target',
       text: 'A bug hotel with tiles painted by a class, a sunny bank for slow worms, and a map of the reserve with today’s sightings. School and volunteer days would build all of it.'},
     {key: 'checkin', label: 'Check-in', title: 'Check in', at: {kinds: ['checkin_desk'], up: 1.15}, look: S(-2.9, 1.05, -1.5), cam: {from: S(-.5, 1.7, 1.6), to: S(-1, 1.6, 1), fov: 60}, via: UNDER,

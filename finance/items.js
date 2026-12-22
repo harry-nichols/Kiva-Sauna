@@ -50,7 +50,7 @@ export const VISION_ITEMS = [
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false, 0, 'snugin'],
   ['Water, power and drainage, with about 22 m of pipe to and from the showers', 12300, FIT, false, 0, 'water'],
   ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
-  ['Double willow wall, 46 m, with soil', 7500, MAKE, true, 0, 'willow'],
+  ['Double willow wall, 64 m, with soil', 10400, MAKE, true, 0, 'willow'],
   ['Ecology surveys and report, drawings, and a newt licence if one is needed', 5350, PRO, true, 0, 'advice'],
   ['Council fees: planning, sign-off of conditions and building control', 1800, FEE, true, 0, 'permission'],
   ['Fire alarms, extinguishers, emergency lights and a defibrillator', 1800, BUY, false, 0, 'firstaid'],
@@ -88,7 +88,7 @@ export const VISION_ITEMS = [
   ['Fire bowl and log store', 505, BUY, true, {fire: 40}, 'fire'],
   ['Signs, menu board and bin', 410, MAKE, false, {signs: 20, signpost: 20}, 'signs'],
   ['Bike rack for six', 200, BUY, true, 0, 'bikes'],
-  ['Woodchip, 240 m² laid 75 mm deep, about six loads, with fallen logs along the paths', 150, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 265 m² laid 75 mm deep, about seven loads, with fallen logs along the paths', 175, FREEBIE, false, 0, 'woodchip'],
   ['Check-in desk', 100, MAKE, false, {desk: 20}, 'desk']
 ];
 
