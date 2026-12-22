@@ -22,21 +22,17 @@ const toLocal=(x,z)=>[(x-SX)*c-(z-SZ0)*s,(x-SX)*s+(z-SZ0)*c];
 // inner wall, and J(d) is d metres east of the doorway's east jamb.
 const HW=num('SHED','W')/2,EW=HL-num('TOILET','depth')-.1,DR=num('DOORWAY','x')+num('DOORWAY','w')/2;
 const N=d=>-HW+d,S=d=>HW-d,Wd=d=>-HL+d,Ea=d=>EW-d,J=d=>DR+d;
-// Both phases: check-in opposite the doors, the two changing areas with a boot bench between their curtains and a mirror beside them.
-const arrive=[W('checkin_desk',-2.6,N(1.25)),W('changing_area',Wd(1.15),1.31,H),W('changing_area',Wd(1.15),-1.31,H),
+// Both phases: check-in opposite the doors and two changing areas on the left.
+const changing=k=>[W(k,Wd(1.15),1.31,H),W(k,Wd(1.15),-1.31,H)],desk=W('checkin_desk',-2.6,N(1.25));
+// Vision: a boot bench between the curtains, a mirror beside them, a welcome board and lanterns.
+const arrive=[desk,...changing('changing_area'),
  W('shoe_bench',Wd(2.42),0,H),W('mirror_stand',Wd(2.45),N(.25)),W('welcome_board',J(.55),HW+1.0,-H),W('lantern_set',J(.3),HW+.5)];
-// Pop-up: everything is carried in and can go home in a van. The east half is a lounge on a big kilim: pallet sofa on the north wall,
-// two easy chairs, floor cushions and bean bags, crate shelves of books and games, a floor lamp, lanterns and plants. Robes and towels
-// hang by the door on the way out to the saunas, and a trestle tea table stands in front of the kitchen. 1.6 m stays clear along the
-// south side from the doors to the kitchen.
-const LX=2.0;// middle of the lounge along the shed
-const interior1=[...arrive,
- W('rug_kilim',LX,N(1.55)),W('pallet_sofa',LX,N(.78)),W('lowtable',LX,N(1.62)),W('armchair',LX-1.8,N(1.45),H),W('armchair',LX+1.9,N(1.6),-H),
- W('floor_cushion',LX-.55,N(2.52)),W('beanbag',LX+.9,N(2.6)),W('floor_lamp',LX-1.52,N(.42)),W('blanket_basket',LX+1.55,N(.45)),W('plant_pot',Ea(.72),N(.42)),
- W('crate_shelf',J(-.6),N(.43)),W('beanbag',J(-.85),N(1.15)),
- W('robe_rail',J(1.3),S(.4)),W('lantern_set',J(.3),S(.35)),W('plant_pot',J(2.38),S(.42)),W('tea_table',Ea(2.2),S(1.02),-H),
- W('bunting',-2.7,N(.14)),W('bunting',1.6,N(.14)),W('bunting',J(2.15),S(.14)),
- ...[-2.9,0.1,3.1].map(x=>W('festoon_bay',x,0))];
+// Pop-up: the basics only (Harry, 22 Dec 2026: free or very cheap second-hand furniture, no frills or extra comforts, all self-built, canvas
+// changing areas). Two plain benches and a low table on the north wall and a trestle tea table in front of the kitchen. The shed's own
+// lights do for indoors. 1.6 m stays clear along the south side from the doors to the kitchen.
+const LX=2.0;// middle of the sitting area along the shed
+const interior1=[desk,...changing('changing_canvas'),
+ W('bench',LX-1,N(.55)),W('bench',LX+1,N(.55)),W('lowtable',LX,N(1.45)),W('tea_table',Ea(2.2),S(1.02),-H)];
 // Vision: settled and rustic. A built-in banquette and a long oak table on a kilim, woven pendant lamps in place of the festoons,
 // a bookcase with two easy chairs on a wool rug, a tea bar with stools in front of the kitchen, cubbies and a robe bay by the door,
 // botanical prints and hanging plants. The floor is boarded (shed-inside.js).
@@ -52,10 +48,11 @@ const interior2=[...arrive,
 // The canopy floor is bare concrete today (Harry, 21 Dec 2026) and stays that way in the pop-up; only the Vision lays decking over it.
 const canopyDeck=[-7.7,-4.7,-1.7,1.3,4.3].map(x=>W('deck',x,4.4));
 const canopyLights=[-7.54,-4.32,-1.1,2.12,5.34].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.3)]);
+const oneString=[-7.54,-4.32,-1.1,2.12,5.34].map(x=>W('festoon_bay',x,5.3));// Pop-up: a single string along the front, to light the way to the saunas
 // How it is meant to work. Guests arrive over the yard slab at the west end, check in at the open doorway, change on the left inside, then walk along the
 // canopy (step-free) to rinse, sauna and plunge at the east end, and rest at the west end of the canopy or by the fire. East of LIMIT it is all bramble.
 // Canopy: seating at the west end leaves the corner open to come in from the yard; the plunge tubs face the sauna doors, with a 1.3 m route behind them.
-const seating=[W('rug',-3.6,5.1),W('lowtable',-3.6,5.1),W('chair',-4.85,5.1,H),W('chair',-2.35,5.1,-H)];
+const chairs=[W('chair',-4.85,5.1,H),W('chair',-2.35,5.1,-H)],seating=[W('rug',-3.6,5.1),W('lowtable',-3.6,5.1),...chairs];   // the rug and table are Vision only
 const tubs=[W('plunge',2.6,4.7),W('plunge',4.6,4.7),W('signpost',6.1,4.9,H)];
 // The two hired Wildwood saunas stand side by side on the level slab in front of the canopy: doors to the tubs, windows to the open grass, 1.5 m apart.
 const saunas=[W('sauna_black',3.9,9.95,-H),W('sauna_blue',7.55,10.45,-H)];
@@ -76,10 +73,9 @@ const signA=['sign',-22.5,-13.5,-2.36];
 const bays=(xs,z,r,kinds)=>xs.map((x,i)=>[kinds?.[i]||'car',x,z,r]);
 const C=[-1.65,9.2],RR=1.8;
 const fire=[W('firepit',...C),...[1.55,2.5,3.6,4.8,5.95].map(a=>W('chair',C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI)),W('woodstore',0.9,7.0)];
-const core=(deck,walk)=>[...deck,...canopyLights,...seating,...tubs,...saunas,...showers,...walk,...fire];
 // 15 people in each phase: arriving, at the check-in desk, having tea, by the tubs and saunas, round the fire and under the canopy
 const P=(x,z,r=0)=>W('person',x,z,r),sit=(x,z,r=0)=>W('person_seated',x,z,r),byFire=a=>sit(C[0]+RR*Math.sin(a),C[1]+RR*Math.cos(a),a+PI);
-const everyone=[W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),sit(LX+.15,N(.9)),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
+const everyone=[W('person_host',-2.6,-2.25),P(-2.6,-0.7,PI),sit(LX+.7,N(.62)),P(3.6,3.6),P(5.8,6.7,PI),sit(-4.85,5.1,H),byFire(1.55),byFire(3.6)];
 const people1=[...everyone,P(-14.6,2.35,H-.4),P(-20.8,-1.4,H),P(Ea(2.85),S(1.0),H),P(-10.9,-1.6,H),P(6.6,3.6,H),sit(-2.35,5.1,-H),byFire(5.95)];
 // ---------- Phase 2, the eco Vision for 30 guests (Harry, 21 Dec 22:12) ----------
 // Three matching 10-seat barrel saunas (Harry, 21 Dec 23:15), 30 seats, in place of the hired trailers. They lie side by side along the east side of the
@@ -117,7 +113,7 @@ const people2=[...session,...arriving,W('person_host',-2.6,-2.25)];
 // The east side of the strip stays clear to drive and walk; the boardwalk's foot stays clear at the east end of the arm.
 const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45.8,-43.2,-40.6,-38,-35.4,-32.8],-22.7,-H),
  ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
-const p1=[...core([],[]),signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
+const p1=[...oneString,...chairs,...tubs,...saunas,...showers,...fire,signA,...bikes,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...wall,
@@ -152,7 +148,7 @@ const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');ret
 const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.6,.6,0,0],person_seated:[.65,.84,0,0]});
 for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
-SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.earthwall=[4,.5,0,0];SZ.earthcurve=[2,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
+SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.earthwall=[4,.5,0,0];SZ.earthcurve=[2,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.changing_canvas=SZ.changing_canvas||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
 SZ.barrel_sauna=[5.57,2.45,-.285,0];SZ.hottub_wood=[3.21,2.0,-.1,0];SZ.eco_stall_coffee=SZ.eco_stall_taco=[4.74,3.97,0,.26];SZ.snug=[6.76,5.32,0,.4];SZ.compost_loo=[3.72,3.1,0,.32];
 SZ.habitat_pile=[2.3,1.5,0,0];SZ.person_lite=SZ.person;SZ.person_seated_lite=SZ.person_seated;SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];

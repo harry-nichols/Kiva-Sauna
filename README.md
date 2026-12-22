@@ -63,8 +63,8 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 The **Inside** button lifts the roof and front wall. The Pop-up and the Vision are furnished differently, from 25 indoor models built by
 `tools/popup-models/interior.mjs` (textures: `mktex-interior.py`). They are in the Add list under "Indoors & cosy".
 
-- **Pop-up**: only things that can be carried in and taken away. A pallet sofa, easy chairs, floor cushions and bean bags on a kilim, crate
-  shelves, a floor lamp, lanterns, bunting, plants, a robe and towel rail by the door and a trestle tea table in front of the kitchen.
+- **Pop-up**: the basics only, free or second hand and built by volunteers. Two canvas changing areas on batten frames, a check-in desk, two plain
+  benches with a low table, and a trestle tea table in front of the kitchen. The cosier pieces are still in the Add list.
 - **Vision**: settled and rustic. A boarded floor, a built-in banquette with a long oak table, a bookcase with two easy chairs, a tea bar with
   stools, cubbies and a robe bay, woven pendant lamps in place of the batten lights, hanging plants and botanical prints.
 

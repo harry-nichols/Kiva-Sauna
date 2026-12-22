@@ -71,6 +71,7 @@ const FACING = {
  "signpost": "Lettered face looks +Z. Origin: ground, at the post.",
  "infoboard": "Panel faces +Z, tilted back. Origin: ground, between the posts.",
  "changing": "Curtain (open side) faces +Z; bench on the back wall at -Z. Origin: ground, centre.",
+ "changing_canvas": "Way in (a canvas flap) faces +Z; bench and hooks at -Z; canvas ends at +X and -X. Origin: ground, centre of the footprint.",
  "changing_area": "Curtain faces +Z; bench and hooks on the back wall at -Z; solid boarded ends at +X and -X. Origin: ground, centre of the footprint.",
  "changing3": "Row along X; curtains face +Z. Origin: ground, centre of the row.",
  "woodstore": "Open log face looks +Z; roof falls toward +Z. Origin: ground, centre.",
@@ -489,6 +490,40 @@ function booths(m, n) {
   };
   curtain(-W / 2 + .06, -.05, 9); curtain(W / 2 - .42, W / 2 - .06, 6);
   await save(m, {n: 'Changing booth, large curtained', s: '2.55 × 1.8 m', spec: 'Shared open-topped changing space, 2.55 W x 1.8 D x 2.0 H m: full-width linen curtain, bench and 8 hooks on the back wall, boarded ends'});
+}
+
+/* ---------- 7c. The same changing area at its cheapest: canvas on a batten frame ---------- */
+// For the Pop-up, which volunteers build from scratch: a frame of roofing battens with cotton canvas sheets tied to it on all four sides,
+// a plank bench on two crates and a row of hooks. Same footprint as changing_area, so the two swap over. For indoors: it has no roof.
+{
+  const m = real('changing_canvas'), W = 2.55, D = 1.8, H = 2.0, zb = -D / 2, zf = D / 2 - .06, x1 = W / 2 - .025;
+  for (const z of [zb + .025, zf]) {
+    for (const x of [-x1, x1]) m.boxB('oak', [.05, H, .04], [x, 0, z]);
+    m.box('oak', [W, .05, .04], [0, H - .025, z]);
+  }
+  for (const x of [-x1, x1]) for (const y of [.1, H - .025]) m.box('oak', [.04, .05, D - .12], [x, y, -.03]);
+  m.box('oak', [W - .1, .05, .04], [0, .1, zb + .025]);
+  // One hanging sheet: w wide, centred on [x, z], turned by ry, with soft folds that deepen toward the hem and rope ties along the top
+  const sheet = (w, x, z, ry, folds, depth) => {
+    const h = 1.86, g = new THREE.PlaneGeometry(w, h, folds * 8, 6), p = g.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      const t = p.getX(j) / w + .5, low = .5 - p.getY(j) / h;
+      p.setZ(j, Math.sin(t * folds * Math.PI * 2) * depth * (.35 + .65 * low) + Math.sin(t * 7 + low * 3) * .01 * low);
+      p.setY(j, p.getY(j) - (1 - low) * .02 * (1 - Math.abs(Math.cos(t * folds * Math.PI))));   // sags a little between the ties
+    }
+    g.computeVertexNormals();
+    m.add('linen', g, [x, H - .06 - h / 2, z], [0, ry, 0]);
+    const a = ry * Math.PI / 180, n = Math.max(2, folds);
+    for (let k = 0; k <= n; k++) { const d = (k / n - .5) * (w - .06); m.add('jute', new THREE.TorusGeometry(.034, .005, 5, 12), [x + d * Math.cos(a), H - .035, z - d * Math.sin(a)], [0, ry + 90, 0]); }
+  };
+  sheet(W - .1, 0, zb + .055, 0, 5, .012);
+  for (const k of [-1, 1]) sheet(D - .14, k * (x1 - .03), -.03, 90, 4, .012);
+  sheet(1.5, -W / 2 + .8, zf + .03, 0, 6, .022); sheet(.42, W / 2 - .26, zf + .03, 0, 5, .03);   // the way in, with one flap pushed back
+  for (const x of [-.8, .8]) m.box('oak2', [.34, .4, .3], [x, .2, zb + .3]);
+  m.box('oak', [2.2, .04, .3], [0, .42, zb + .3]);
+  m.box('oak', [W - .1, .09, .022], [0, 1.6, zb + .09]);
+  for (let k = 0; k < 8; k++) m.cyl('black', .007, .007, .07, [-1.015 + k * .29, 1.61, zb + .13], [90, 0, 0], 6);
+  await save(m, {n: 'Changing area, canvas', s: '2.55 × 1.8 m', spec: 'Shared open-topped changing space, 2.55 W x 1.8 D x 2.0 H m: cotton canvas tied to a batten frame, plank bench on crates and 8 hooks. Home-made, for indoors'});
 }
 
 /* ---------- 8. Wood store ---------- */
