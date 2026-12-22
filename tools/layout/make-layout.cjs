@@ -137,11 +137,13 @@ const people2=[...session,...arriving,W('person_host',-2.6,-2.25)];
 // The east side of the strip stays clear to drive and walk; the boardwalk's foot stays clear at the east end of the arm.
 const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45.8,-43.2,-40.6,-38,-35.4,-32.8],-22.7,-H),
  ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
-const p1=[...oneString,...chairs,...tubs,...saunas,...showers,...fire,signA,...bikes,...community(),...safety(),...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 const walk=(x0,z0,x1,z1)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.round(d/2.4),ux=(x1-x0)/d,uz=(z1-z0)/d,r=Math.atan2(-uz,ux);return Array.from({length:n},(_,k)=>['boardwalk',+(x0+ux*(1.2+2.4*k)).toFixed(1),+(z0+uz*(1.2+2.4*k)).toFixed(1),+r.toFixed(2)])};
+// The boardwalk from the car park, over the old steps: the same pieces in the Pop-up as in the Vision (Harry, 22 Dec), so they can stay down. SITE metres.
+const carParkWalk=walk(-23.5,-22.5,-17.6,-11.6);
+const p1=[...oneString,...chairs,...tubs,...saunas,...showers,...fire,signA,...bikes,...community(),...safety(),...carParkWalk,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
- signA,['sign',-62,-100,PI],...walk(-23.5,-22.5,-17.6,-11.6),...cars2,...people2,...interior2];
+ signA,['sign',-62,-100,PI],...carParkWalk,...cars2,...people2,...interior2];
 // Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
 // Vision: kept close, the strip between canopy and saunas and the fire circle.
 const front=[[-4.6,5.8],[-4.5,8.2],[-4,11.4],[-2.6,12],[-1.6,10.6],[0.4,10.4],[1.6,9.4],[2,7.7],[8.7,7.4],[8.6,6.2],[7.7,6.3],[7.6,4.3],[6.7,4.3],[6.6,5.8]];

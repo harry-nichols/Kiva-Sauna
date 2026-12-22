@@ -44,7 +44,7 @@ console.log('wear', Math.round(w.wear), 'repairs', Math.round(w.repairs), 'bill'
 // What stands in each layout, leaving out people, cars and bikes. When this fails, a layout has changed: look at
 // finance/items.js, change the costs to suit, then update the counts here.
 const COSTED = {
-  phase1: {festoon_bay: 5, chair: 2, reserve_log: 5, willow_arch: 1, reserve_board: 1, bug_hotel: 1, dead_hedge: 2, woven_screen: 1, peg_rail: 1, hedgehog_home: 1, bird_box: 1, hooded_light: 7, plunge: 2, signpost: 1, sauna_black: 1, sauna_blue: 1, shower: 2, firepit: 1, woodstore: 1, sign: 1,
+  phase1: {festoon_bay: 5, chair: 2, reserve_log: 5, willow_arch: 1, reserve_board: 1, bug_hotel: 1, dead_hedge: 2, woven_screen: 1, peg_rail: 1, hedgehog_home: 1, bird_box: 1, hooded_light: 7, boardwalk: 5, plunge: 2, signpost: 1, sauna_black: 1, sauna_blue: 1, shower: 2, firepit: 1, woodstore: 1, sign: 1,
     bikerack: 1, checkin_desk: 1, changing_canvas: 2, bench: 2, lowtable: 1, tea_table: 1},
   phase2: {festoon_bay: 10, rug: 1, lowtable: 2, chair: 2, plunge: 3, signpost: 1, hottub_wood: 1, woodstore: 1, barrel_sauna: 3, shower: 2, boardwalk: 7, firepit: 1, reserve_log: 4, snug:
     1, changing3: 1, compost_loo: 1, eco_stall_coffee: 1, eco_stall_taco: 1, menu_board: 1, bin: 1, table: 3, bikerack: 1, reserve_board: 1, bug_hotel: 1, slowworm_bank: 1, discovery_wall: 1,
