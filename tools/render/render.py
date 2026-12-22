@@ -19,7 +19,7 @@ import plants as P
 from ground import REPO, Site, signed, smooth
 
 ap = argparse.ArgumentParser()
-for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', ''), ('request', '')):
+for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', ''), ('request', ''), ('device', 'cpu')):
     ap.add_argument('--' + a, default=d)
 ap.add_argument('--width', type=int, default=960); ap.add_argument('--samples', type=int, default=48); ap.add_argument('--exposure', type=float, default=.95)
 args = ap.parse_args(); ASK = json.load(open(args.request)) if args.request else None
@@ -312,7 +312,7 @@ SUN = dict(az=238., el=27., colour=(1., .76, .51), energy=6.5, sky=.75, tint=(1.
 if ASK:                                                      # the sun of the time chosen on the website: same path as sunAt in models/realism/daylight.js
     ha = math.radians((ASK['hours'] - (12 + 2.65 / 15 + .125)) * 15); lat = math.radians(51.475); e, n, u = -math.sin(ha), -math.sin(lat) * math.cos(ha), math.cos(lat) * math.cos(ha)
     el = math.degrees(math.asin(u)); mix = lambda *keys: [float(np.interp(el, [k[0] for k in keys], [k[1][i] for k in keys])) for i in range(len(keys[0][1]))]
-    r_, g_, b_, energy, sky, tr, tg, tb, ex = mix((-9, (1., .5, .3, 0, .018, .32, .48, 1., 1.6)), (-4, (1., .45, .2, 0, .07, .45, .55, 1., 1.3)), (0, (1., .42, .16, .6, .22, 1., .72, .62, .75)), (6, (1., .55, .26, 3.6, .48, 1., .88, .76, .35)), (15, (1., .69, .42, 5.6, .66, 1., .97, .93, .05)), (27, (1., .78, .55, 6.5, .75, 1., 1., 1., 0.)), (39, (1., .90, .78, 6.8, .80, .96, .98, 1., -.05)))
+    r_, g_, b_, energy, sky, tr, tg, tb, ex = mix((-9, (1., .5, .3, 0, .03, .32, .48, 1., 2.2)), (-4, (1., .45, .2, 0, .12, .5, .55, 1., 1.7)), (0, (1., .42, .16, 1.2, .34, 1., .70, .66, 1.05)), (6, (1., .55, .26, 3.8, .52, 1., .88, .76, .55)), (15, (1., .69, .42, 5.6, .66, 1., .97, .93, .05)), (27, (1., .78, .55, 6.5, .75, 1., 1., 1., 0.)), (39, (1., .90, .78, 6.8, .80, .96, .98, 1., -.05)))
     SUN = dict(az=math.degrees(math.atan2(e, n)), el=max(el, 1.5), colour=(r_, g_, b_), energy=energy, sky=sky, tint=(tr, tg, tb), exposure=args.exposure + ex + (.9 if ASK.get('inside') else 0.), lamps=1.)
 w = bpy.data.worlds.new('sky'); scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); az, el = math.radians(SUN['az']), math.radians(SUN['el']); sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
 co, mp, env, bg, wo = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexEnvironment', 'Background', 'OutputWorld')); env.image = bpy.data.images.load(TEX + '/wasteland_clouds_puresky.exr')
@@ -354,7 +354,21 @@ for kind, x, y, z, turn in layout:
             say(kind, 'flue at', [round(c, 2) for c in p])
 
 # ---- Render
-s = scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = args.samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .02 if args.samples >= 60 else .04; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
+def graphics(want):
+    """Uses the computer's graphics chip where there is one (a Mac's own, or a card), otherwise the processor."""
+    if want == 'cpu': return 'CPU'
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('METAL', 'OPTIX', 'CUDA', 'HIP', 'ONEAPI'):
+        try: prefs.compute_device_type = kind; prefs.refresh_devices()
+        except TypeError: continue                              # not a kind this build knows
+        found = [d for d in prefs.devices if d.type == kind]
+        if found:
+            for d in prefs.devices: d.use = d.type == kind
+            say('rendering on', found[0].name); return 'GPU'
+    return 'CPU'
+
+
+s = scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = graphics(args.device); c.samples = args.samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .02 if args.samples >= 60 else .04; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
 c.max_bounces = 7; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 4; c.transparent_max_bounces = 16; c.volume_bounces = 1; c.sample_clamp_indirect = 6.; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True
 # --width is the longer side
 s.render.resolution_x, s.render.resolution_y = (args.width, round(args.width * rh / rw)) if rw >= rh else (round(args.width * rw / rh), args.width); s.render.use_persistent_data = False; s.render.threads_mode = 'AUTO'

@@ -95,7 +95,7 @@ export function writePrompt({phase, hours, ratio, view, kinds = [], things, shed
 }
 
 /* ---- The picture ---- */
-export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, focus, shed, heightAt, getPhase, isCutaway, insideShed, hide, show, frame}) {
+export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, focus, shed, heightAt, getPhase, isCutaway, insideShed, getLayout, hide, show, frame}) {
   // Runs f with the map and overlays gone and our own scenery in, then puts everything back
   function clean(f) {
     const was = new Map(), set = (o, v) => { if (o && !was.has(o)) { was.set(o, o.visible); o.visible = v; } };
@@ -155,7 +155,10 @@ export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, fo
     const half = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), lens = Math.round((wide ? 18 / (half * cam.aspect) : 18 / half));
     const kinds = seen.objects.map(o => o.userData.kind), prompt = writePrompt({kinds, phase: getPhase(), hours: day.hours, ratio, view: {height: p.y - heightAt(p.x, p.z), down, lens}, shed: seen.shed, inside: insideShed(), cutaway: seen.shed && isCutaway(),
       things: thingsIn(kinds, k => LIB[k]?.n.toLowerCase() ?? 'other object')});
-    return {jpg, png, prompt};
+    // The same view as numbers, for a render in Blender (gallery/gallery.js, tools/render/worker.py)
+    const at = p.clone().addScaledVector(cam.getWorldDirection(new THREE.Vector3()), Math.max(1, p.distanceTo(focus()))), r3 = v => v.toArray().map(n => +n.toFixed(3));
+    const ask = {v: 1, phase: getPhase(), hours: +day.hours.toFixed(2), ratio, camera: {from: r3(p), to: r3(at), fov: +cam.fov.toFixed(2)}, inside: insideShed(), cutaway: isCutaway(), layout: getLayout()};
+    return {jpg, png, prompt, ask};
   }
 
   /* ---- The button and what comes after it ---- */
@@ -205,6 +208,7 @@ export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, fo
         say('The picture and prompt are both copied.');
         steps([`Press Open Gemini, click in its box and press ${PASTE}.`, 'If only one arrives, come back, copy the other with a button below and paste again.', EXTRA]);
       } else await byFile(png ? copyPrompt() : copied);
+      dlg.dispatchEvent(new CustomEvent('kiva-shot', {detail: {ask: shot.ask, jpg}}));
       if (!dlg.open) dlg.showModal();
     } catch (e) { console.warn('Photo view did not work', e); btn.querySelector('span').textContent = 'Try again'; setTimeout(() => { btn.querySelector('span').textContent = 'Photo view'; }, 4000); }
     busy = false;

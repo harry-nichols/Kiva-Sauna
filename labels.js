@@ -106,7 +106,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   const rank = l => l === active ? -3 : l === near ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
   // Where the buttons and open panels are, looked up a few times a second
-  const CONTROLS = '.brand, #phases, .tools, #libtoggle, #noisebtn, #financebtn, #photobtn, #resetview, #noise, #finance, #lib, #sel, #labedit, #note, #attr, #newer, #cloudbar';
+  const CONTROLS = '.brand, #phases, .tools, #libtoggle, #noisebtn, #financebtn, #photobtn, #gallerybtn, #resetview, #noise, #finance, #lib, #sel, #labedit, #note, #attr, #newer, #cloudbar';
   let controls = [], looked = -1e9;
   function lookAtControls(now) {
     if (now - looked < 250) return; looked = now;
