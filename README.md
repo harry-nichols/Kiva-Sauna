@@ -126,7 +126,7 @@ One slider in both splits the hours between one paid person, on the real Living 
 
 ## Photo view
 
-**Photo view** (beside Finances) takes a clean 2048-pixel picture of the current view and writes a prompt that asks Google's Gemini app to
+**Photo view** (at the top right, beside Reset view) takes a clean 2048-pixel picture of the current view and writes a prompt that asks Google's Gemini app to
 turn it into a realistic photo. On a computer both go on the clipboard for one paste; on a phone both go to the share sheet, with the prompt
 copied as well. Where neither works, the picture is downloaded. A website can't fill in Gemini's box itself, and this needs no key, server or cost.
 Everything is in `photo/`:
