@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=22">
 <link rel="stylesheet" href="noise/noise.css?v=6">
-<link rel="stylesheet" href="finance/finance.css?v=13">
+<link rel="stylesheet" href="finance/finance.css?v=14">
 <link rel="stylesheet" href="plan/plan.css?v=1">
 <link rel="stylesheet" href="features/features.css?v=2">
 <link rel="stylesheet" href="photo/photo.css?v=4">
@@ -221,6 +221,7 @@ import * as THREE from 'three';
 import {initLabels} from './labels.js?v=17';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {registerPopupModels} from './models/popup/library.js?v=43';
 import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant,wildClump} from './models/realism/realism.js?v=35';
@@ -461,9 +462,9 @@ scene.add(tc.getHelper());
 tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value)persist()});
 tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')settle(o);info()});
 let sel=null;
-function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind].n;info()}else{tc.detach();$('sel').style.display='none'}}
+function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind]?.n||'Your own model';info()}else{tc.detach();$('sel').style.display='none'}}
 function info(){if(!sel)return;const p=sel.position,b=new THREE.Box3().setFromObject(sel),s=b.getSize(new THREE.Vector3());
- $('info').textContent=`${s.x.toFixed(1)} × ${s.z.toFixed(1)} m, ${s.y.toFixed(1)} m high. ${Math.abs(p.x).toFixed(1)} m ${p.x<0?'west':'east'}, ${Math.abs(p.z).toFixed(1)} m ${p.z<0?'north':'south'} of the shed centre. Facing ${Math.round(THREE.MathUtils.radToDeg(sel.rotation.y)%360)}°.`}
+ $('info').textContent=`${s.x.toFixed(1)} × ${s.z.toFixed(1)} m, ${s.y.toFixed(1)} m high. ${Math.abs(p.x).toFixed(1)} m ${p.x<0?'west':'east'}, ${Math.abs(p.z).toFixed(1)} m ${p.z<0?'north':'south'} of the shed centre. Facing ${(Math.round(THREE.MathUtils.radToDeg(sel.rotation.y))%360+360)%360}°.`}
 const mode=m=>{tc.setMode(m);tc.showY=m!=='translate';if(m==='rotate'){tc.showX=false;tc.showZ=false;tc.showY=true}else{tc.showX=true;tc.showZ=true}
  [['translate','mMove'],['rotate','mRot'],['scale','mScale']].forEach(([a,b])=>$(b).classList.toggle('on',a===m))};
 $('mMove').onclick=()=>mode('translate');$('mRot').onclick=()=>mode('rotate');$('mScale').onclick=()=>mode('scale');
@@ -675,7 +676,7 @@ $('dlgX').onclick=()=>dlg.close();
 $('dlgGo').onclick=()=>{try{restore($('dlgTxt').value);dlg.close()}catch(e){$('dlgP').textContent='That text is not a layout from this page.'}};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('dlgTxt').value=t})};
 $('glb').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);
- new GLTFLoader().load(url,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});o.userData={kind:'custom',id:uid++};o.position.set(orbit.target.x,0,orbit.target.z);scene.add(o);objects.push(o);select(o)})};
+ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});o.userData={kind:'custom',id:uid++};o.position.set(orbit.target.x,0,orbit.target.z);scene.add(o);objects.push(o);select(o)})};
 
 // Start where the viewer left off, or with the sample phases
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
