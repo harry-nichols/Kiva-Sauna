@@ -1,4 +1,4 @@
-"""Can a car or van tow a trailer sauna from the Portway gate to the slab? Checks route/route.json against the EA LiDAR.
+"""Can a car or van tow a trailer sauna from the Portway gate to the slab? Checks route.json against the EA LiDAR.
   python3 check.py <2024.npy> [<2021.npy> ...]      (point clouds cut out by tools/realism/read-lidar.py)
 Drives a tow vehicle's front along the line, lets the trailer cut the corners as it would, and measures the room left to anything
 standing 0.45 to 3.5 m above the ground, the slope along and across, and the bumps a low trailer could ground on.
@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 WHEELBASE, OVERHANG, DRAWBAR, WIDTH = 3., 1.1, 4., 2.3      # tow vehicle's wheelbase and rear axle to hitch; trailer's hitch to axle and width
-line = np.array(json.load(open(HERE + '/../../route/route.json'))['line'], float)
+line = np.array(json.load(open(HERE + '/route.json'))['line'], float)
 s = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]; t = np.arange(0, s[-1], .1)
 front = np.stack([np.interp(t, s, line[:, k]) for k in (0, 1)], 1)
 h = front[8] - front[0]; h /= np.hypot(*h); rear = front[0] - h * WHEELBASE; axle = rear - h * (OVERHANG + DRAWBAR)

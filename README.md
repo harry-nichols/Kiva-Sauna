@@ -28,10 +28,9 @@ the belt of trees and scrub that hides the cut edge of the 3D map; run it again 
 Three ways are drawn on the ground, all traced from the EA LiDAR: the 1.5 m path from the veranda to the gate (`tools/site-dressing/make-gate-path.py`),
 and the paved path and the wide grass track to the field (`PATH` and `TRACK` in `tools/realism/make-ground-masks.py`). Planting keeps off all three.
 
-In the Pop-up, an amber band shows how the hired trailer saunas would be towed in: gate, grass track, a loop in the field, then back up the paved path.
-It is as wide as a trailer and mostly lies outside the site boundary, which doesn't change. "Hide trailer route" is in the "…" menu, and Photo view leaves
-the band out. The code is `route/route.js` and the line is `route/route.json`. `tools/route/check.py` drives a car and trailer along it and
-measures the gaps, slopes and turns against the LiDAR. Vehicle sizes are typical, and a survey can't show how soft the ground is.
+The hired trailer saunas would be towed in by the gate, the grass track, a loop in the field, then back up the paved path. That way in isn't drawn on
+the model. Its line is `tools/route/route.json`, and `tools/route/check.py` drives a car and trailer along it and measures the gaps, slopes and turns
+against the LiDAR. Vehicle sizes are typical, and a survey can't show how soft the ground is.
 
 ## The Vision's wildlife mural
 
