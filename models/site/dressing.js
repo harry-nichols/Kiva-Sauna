@@ -13,9 +13,11 @@ const PLANTS = new Set(['birch_a', 'birch_b', 'birch_c', 'scrub_a', 'scrub_b', '
 // Instances are split into 40 m tiles so the camera and the sun's shadow pass skip the tiles they can't see
 const TILE = 40;
 const SINK = new Set(['boulder_01', 'rock_07']);
+// Stands level, with its roof where the 2021 LiDAR has it: 12.67 m above sea level, less the 2.59 m box and the model's zero at 12.33 m
+const LEVEL = {container: -2.25, stairs: 0};   // the stairs are built at their own heights
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json?v=10', BASE)).then(r => r.json());
+  const layout = await fetch(new URL('layout.json?v=12', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = matchMedia('(pointer: coarse)').matches;
@@ -46,13 +48,15 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
       if (name === 'timber_pile') { o.material = o.material.clone(); o.material.color.multiplyScalar(.38); } // old, wet and mossy in the photos
+      // The container stands across the boundary line, so it is drawn whole instead of being cut off there
+      if (name === 'container') o.material.userData.keepWhole = true;
       for (const list of tiles.values()) {
         const inst = new THREE.InstancedMesh(o.geometry, o.material, list.length);
         inst.name = name;
         list.forEach((it, i) => {
           const s = Array.isArray(it.s) ? it.s : [it.s, it.s, it.s];
           // sink a little so stems and stones sit in the ground on slopes
-          const y = heightAt(it.x, it.z) - 0.05 * s[1];
+          const y = LEVEL[name] ?? heightAt(it.x, it.z) - 0.05 * s[1];
           M.compose(v.set(it.x, y, it.z), q.setFromAxisAngle(up, it.r), sc.set(...s));
           P.multiplyMatrices(M, o.matrixWorld);
           if (SINK.has(name)) {

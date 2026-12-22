@@ -2,7 +2,7 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, sum} from './items.js?v=5';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum} from './items.js?v=7';
 import {wear} from './wear.js?v=3';
 
 // Running the site takes two people on every shift, plus organising. One paid person covers some of those hours and
@@ -40,9 +40,11 @@ const TRIP = 2 * 32 * .9;                                     // two trailers, a
 export const START = {weekends: 4, sessions: 6, fill: 60, cost: 10, trust: 3, friends: 2, paid: 20};
 export const SEATS = 15;
 export const discount = weekends => Math.min(.2, (weekends - 1) * .05);
-const once = sum(POPUP_ITEMS);
+export const FULL_SETUP = sum(POPUP_ITEMS) * (1 + SPARE);   // buying the whole list
 
-export function popup({weekends, sessions, fill, cost, trust, friends, paid}) {
+// `once` is what is spent on set-up. `budget` is the most it could be without the run losing money, so it doesn't depend on `once`.
+
+export function popup({weekends, sessions, fill, cost, trust, friends, paid}, once = FULL_SETUP) {
   const places = weekends * 2 * sessions * SEATS, guests = places * fill / 100, price = cost + trust + friends;
   const logs = wood(sessions, 2, weekends * 2), team = staff(sessions, 2, 5, paid);
   const costs = [
@@ -60,7 +62,21 @@ export function popup({weekends, sessions, fill, cost, trust, friends, paid}) {
   const need = guests ? cost - left / guests / .98 : null;
   // Weekend by weekend: the set-up is spent first, everything else evenly
   const cash = [-once]; for (let w = 1; w <= weekends; w++) cash.push(-once + (left + once) * w / weekends);
-  return {places, guests, price, takings: guests * price, trust: guests * trust, friends: guests * friends, costs, spend, income, left, need, cash, logs, team, weeks: weekends};
+  return {places, guests, price, takings: guests * price, trust: guests * trust, friends: guests * friends, costs, spend, income, left, budget: left + once, need, cash, logs, team, weeks: weekends};
+}
+
+// What the set-up budget buys. `picks` holds the choices made by hand: buy, give (donated), fund or skip. Everything else is bought in
+// list order while the money lasts, and asked for when it runs out. Nothing optional is bought while an essential is still unpaid for.
+export function setupPlan(budget, picks = {}) {
+  const rows = POPUP_ITEMS.map(([name, cost, , , key, must, ask]) => ({name, cost, key, must, ask, own: key in picks, state: picks[key]}));
+  let bought = rows.reduce((t, r) => t + (r.state === 'buy' ? r.cost : 0), 0), waiting = false;
+  for (const must of [true, false]) for (const r of rows) if (r.must === must && !r.own) {
+    const fits = (must || !waiting) && (bought + r.cost) * (1 + SPARE) <= budget + 1e-6;
+    r.state = fits ? 'buy' : r.ask;
+    if (fits) bought += r.cost; else if (must) waiting = true;
+  }
+  const of = s => rows.filter(r => r.state === s), total = s => of(s).reduce((t, r) => t + r.cost, 0), spend = bought * (1 + SPARE);
+  return {rows, bought, spare: spend - bought, spend, left: budget - spend, give: total('give'), fund: total('fund'), gives: of('give'), funds: of('fund')};
 }
 
 // ---- Vision: one normal year, on fixed assumptions ----
