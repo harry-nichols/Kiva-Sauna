@@ -133,7 +133,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       const state = () => dev.pg.evaluate(() => { const {layouts} = kivaLayout.get(), at = (p, k) => (layouts[p] || []).filter(o => o.kind === k).map(o => [o.x, o.z, o.r]); return {logs: at('phase1', 'log_stack'), hosts: at('phase1', 'person_host').length, tables: at('growth', 'table').length, vision: at('phase2', 'hottub_wood'), money: kivaFinance.get()}; });
       const phase = p => dev.pg.evaluate(p => document.querySelector(`#phases [data-p=${p}]`).click(), p);
       const move = (kind, x, z) => dev.pg.evaluate(([kind, x, z]) => { const o = kivaDebug.objects.find(o => o.userData.kind === kind); o.position.x = x; o.position.z = z; kivaDebug.persist(); }, [kind, x, z]);
+      // Turned the way the rotate ring does it, all the way round. What counts is the way each object faces on screen, not the saved number
+      const TURN = ['sauna_black', 'sauna_blue', 'bucket_shower', 'firepit', 'reserve_log', 'sign', 'reserve_board', 'festoon_post', 'festoon_rail', 'wall_canvas', 'car', 'bike'];
+      const facing = v => v.pg.evaluate(async ([kinds, spots]) => { document.querySelector('#phases [data-p=phase1]').click(); return kinds.map((k, i) => { const [x, z] = spots[i], o = kivaDebug.objects.filter(o => o.userData.kind === k).sort((a, b) => Math.hypot(a.position.x - x, a.position.z - z) - Math.hypot(b.position.x - x, b.position.z - z))[0]; o.updateMatrixWorld(true); const e = o.matrixWorld.elements; return (Math.round(Math.atan2(e[8], e[10]) * 180 / Math.PI) + 360) % 360; }).join(); }, [TURN, spots]);
       await phase('phase1'); await move('log_stack', -4, 8.5);
+      const spots = await dev.pg.evaluate(kinds => { const at = kinds.map((k, i) => { const o = kivaDebug.objects.find(o => o.userData.kind === k), a = (i * 30 + 10) * Math.PI / 360; o.quaternion.set(0, Math.sin(a), 0, Math.cos(a)); return [o.position.x, o.position.z]; }); kivaDebug.persist(); return at; }, TURN);
+      const turned = TURN.map((k, i) => i * 30 + 10).join(), turnsKept = async (when, v = dev) => { const f = await facing(v); check(`${who}: turned objects face the same way ${when}`, f === turned, f); };
+      await turnsKept('before a reload');
       await dev.pg.evaluate(() => { const o = kivaDebug.objects.find(o => o.userData.kind === 'person_host'); kivaDebug.select(o); document.getElementById('del').click(); });
       await phase('growth'); await dev.pg.evaluate(() => { kivaDebug.select(kivaDebug.objects.find(o => o.userData.kind === 'table')); document.getElementById('dup').click(); });
       await phase('phase2'); await move('hottub_wood', 20, 12);
@@ -142,6 +148,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       check(who + ': the changes were made', before.logs[0]?.[0] === -4 && before.hosts === 0 && before.tables === 3 && before.vision[0]?.[0] === 20 && before.money.features?.phase1?.bughotel === false, before);
       await dev.open(); // straight away, before the save has had time to finish
       check(who + ': reload at once keeps everything', JSON.stringify(await state()) === JSON.stringify(before), await state());
+      await turnsKept('after a reload');
       check(who + ': and asks nothing', !await dev.shown('cloudbar') && !await dev.shown('newer'), [await dev.shown('cloudbar'), await dev.shown('newer')]);
       await wait(1500); await dev.open();
       check(who + ': and again later', JSON.stringify(await state()) === JSON.stringify(before) && !await dev.shown('cloudbar') && !await dev.shown('newer'), await state());
@@ -154,6 +161,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       await dev.click('newerGo'); await wait(200);
       const now = await dev.pg.evaluate(() => { const l = kivaLayout.get().layouts.phase1 || [], n = k => l.filter(o => o.kind === k); return {bins: n('bin').length, racks: n('bikerack').length, tub: n('plunge')[0]?.x, twice: l.length - new Set(l.map(o => o.id)).size}; });
       check(who + ': taking the new design keeps what was changed', JSON.stringify(await state()) === JSON.stringify(before), await state());
+      await turnsKept('after a design update');
       check(who + ': and brings in the rest', now.bins === 1 && now.racks === 0 && now.tub === 6 && now.twice === 0, now);
       await dev.open(); check(who + ': and that stays too', JSON.stringify(await state()) === JSON.stringify(before) && !await dev.shown('newer') && !await dev.shown('cloudbar'), await state());
       if (signedIn) { // saved, but the page is reloaded before it hears back, and changed again meanwhile
@@ -167,6 +175,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         const visitor = await device(PHONE); let v = await look(visitor);
         const right = v => String(v.logs) === '-4,8.5' && String(v.bins) === '9,-20,12,-20' && !v.hosts && !v.edited.length && v.money === 12.5;
         check('visitor sees the newest design with the saved changes in it', right(v) && !await visitor.shown('newer') && !await visitor.shown('cloudbar'), v);
+        await turnsKept('for a visitor', visitor);
         await visitor.open(); v = await look(visitor); check('and again after a reload', right(v) && !await visitor.shown('newer'), v);
         await visitor.add(); await wait(1600); await visitor.open(); check('visitor keeps their own edit on top', (await look(visitor)).edited.join() === 'phase1' && !await visitor.shown('newer'), await look(visitor));
         check('a visitor changes nothing in the saved version', JSON.stringify(await savedDoc()) === text);
