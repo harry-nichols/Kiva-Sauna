@@ -3,8 +3,8 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, setupPlan, FULL_SETUP, vision, START, WAYS, FIVE, discount, wage, payroll, staff} from '../../finance/model.js';
 import {WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js?v=13';
-import * as features from '../../features/features.js';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js?v=14';
+import * as features from '../../features/features.js?v=2';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 // By hand: 4 weekends x 2 days x 6 sessions x 15 places at 60%
@@ -60,7 +60,7 @@ for (const [phase, items] of Object.entries(features.PLACED)) {
 for (const [id, rows] of Object.entries(extras)) assert.deepEqual(tally(rows.map(o => o[0])), features.PLACED.phase1[id], `the extra ${id} no longer matches PLACED`);
 // Every item has a name and a category in the Features panel, and every version of a shared file is asked for by the same address, or there would be two copies
 for (const [phase, rows] of [['phase1', POPUP_ITEMS.map(i => i[4])], ['phase2', buys.map(i => i[5]).filter(k => k !== 'contingency')]]) for (const id of rows) assert.ok(features.GROUPS.some(g => id in g[1]), `${phase} ${id} is in no category in features/features.js`);
-for (const file of ['features/features.js', 'finance/items.js']) { const seen = new Set(['index.html', 'features/panel.js', 'features/features.js', 'finance/finance.js', 'finance/model.js'].flatMap(f => [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(new RegExp(file.split('/')[1].replace('.', '\\.') + '\\?v=(\\d+)', 'g'))].map(m => m[1]))); assert.equal(seen.size, 1, `${file} is asked for as versions ${[...seen]}`); }
+for (const file of ['features/features.js?v=2', 'finance/items.js']) { const seen = new Set(['index.html', 'features/panel.js', 'features/features.js', 'finance/finance.js', 'finance/model.js'].flatMap(f => [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(new RegExp(file.split('/')[1].replace('.', '\\.') + '\\?v=(\\d+)', 'g'))].map(m => m[1]))); assert.equal(seen.size, 1, `${file} is asked for as versions ${[...seen]}`); }
 for (const [name, cost, , , again] of VISION_ITEMS) assert.ok(cost > 0 && Object.values(again || {}).reduce((t, v) => t + v, 0) <= cost, name);
 near(p.cash[0], -FULL_SETUP); near(FULL_SETUP, sum(POPUP_BASIC) * 1.1);
 // Every row has its own key, what is reused comes from a Pop-up row that costs as much, and every optional extra stands somewhere or is named here
@@ -96,7 +96,7 @@ features.set('phase2', 'hottub', false); near(now().open, v.open - 4500 - 450); 
 features.set('phase2', 'snug', false); assert.ok(!features.isOn('phase2', 'snugin')); features.set('phase2', 'snugin', true); assert.ok(features.isOn('phase2', 'snug'));
 features.reset('phase2'); near(now().left, v.left);
 features.set('phase1', 'festoon', true); near(setupPlan(5000, {}, S1).spend, FULL_SETUP + 110); features.set('phase1', 'festoon', false); assert.deepEqual(features.get(), {});
-features.set('phase1', 'boardwalk', false); near(setupPlan(5000, {}, S1).spend, FULL_SETUP - 935); assert.equal(setupPlan(5000, {}, S1).rows.find(r => r.key === 'boardwalk').state, 'skip'); features.reset('phase1');
+features.set('phase1', 'logs', false); near(setupPlan(5000, {}, S1).spend, FULL_SETUP - POPUP_ITEMS.find(i => i[4] === 'logs')[1] * 1.1); assert.equal(setupPlan(5000, {}, S1).rows.find(r => r.key === 'logs').state, 'skip'); features.reset('phase1');
 // Deleting some, all or adding more by hand
 layouts.phase2 = layouts.phase2.filter((k, i, l) => k !== 'hooded_light' || l.indexOf(k) === i); features.recount(); near(S2('lamps'), 1 / 15);
 layouts.phase1 = [...layouts.phase1.filter(k => k !== 'firepit' && k !== 'log_stack'), 'hottub_wood', 'reserve_log', 'tree']; features.recount(); assert.equal(S1('fire'), 0); near(S1('logs'), 1.2);

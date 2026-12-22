@@ -1,7 +1,7 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, WAYS, DAY, HOST, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=27';
-import {POPUP_ITEMS, SPARE, FREE, reused, sum} from './items.js?v=13';
-import * as features from '../features/features.js?v=1';
+import {START, WAYS, DAY, HOST, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=28';
+import {POPUP_ITEMS, SPARE, FREE, reused, sum} from './items.js?v=14';
+import * as features from '../features/features.js?v=2';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision

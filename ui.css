@@ -38,25 +38,58 @@ button.icon{width:40px;padding:0}
 button.danger{color:var(--danger)}
 .seg{display:flex;gap:2px}
 
-/* Top bar */
-.chrome{position:fixed;z-index:5;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;gap:10px;pointer-events:none}
-.chrome>*{pointer-events:auto}
-.brand{justify-self:start;max-width:100%;overflow:hidden;height:var(--bar);padding:0 20px;border-radius:999px;display:flex;align-items:center}
-h1{display:flex;align-items:baseline;gap:12px;font:inherit}
+/* Top bar: menu and name, the phases with their plans beneath, and the ways to show the site off */
+.chrome{position:fixed;z-index:5;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:start;gap:10px;pointer-events:none}
+.chrome .glass,.chrome button{pointer-events:auto}
+.brand{justify-self:start;max-width:100%;overflow:hidden;height:var(--bar);padding:0 20px 0 4px;border-radius:999px;display:flex;align-items:center;gap:6px}
+.brand button{flex:none}
 .wm{font:400 27px/1 var(--serif);letter-spacing:.01em}
-h1{max-width:100%}h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}h1 small a{color:inherit;text-underline-offset:3px}h1 small i{font-style:normal;opacity:.5;margin:0 2px}
+h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}h1 small a{color:inherit;text-underline-offset:3px}h1 small i{font-style:normal;opacity:.5;margin:0 2px}
+.mid{position:relative}
 #phases{padding:4px;border-radius:999px}
 #phases button{flex-direction:column;gap:3px;padding:0 20px;font:600 13.5px/1 var(--sans);letter-spacing:-.005em}
 #phases button small{font:500 9.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;opacity:.55}
-.tools{justify-self:end;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px}
 .rule{width:1px;height:20px;background:var(--line);margin:0 5px}
 
-/* Add button and menu */
-.add{position:fixed;z-index:5;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 22px 0 16px;background:var(--acc);color:#fff;font:600 14px/1 var(--sans);box-shadow:0 1px 2px rgba(0,0,0,.1),0 10px 28px -8px rgba(196,83,45,.6)}
+/* Four phases must fit a 320px phone: put any word that can be left out there in <i>, as in <b>Current<i> state</i></b> */
+#phases button i{font-style:normal}#phases button b{font:inherit;white-space:pre}
+
+/* Plans: buttons about the phase being shown, centred beneath the phases. A new one needs only class glass, an icon and a span */
+#plans{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;display:flex;gap:8px;width:max-content}
+#plans>button.on{background:var(--on)}
+#quick{justify-self:end;display:flex;gap:2px;padding:4px;height:var(--bar);border-radius:999px}
+#quick>button.glass{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#quick:not(:has(>button:not([hidden]))){display:none}
+#quick>button[hidden],#dock>button[hidden]{display:none}
+
+/* Build: Add, and anything else that changes the layout, in a column. ui.js measures it into --buildtop, where the panels it opens start */
+#build{position:fixed;z-index:5;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#build>.glass{height:44px;padding:0 18px 0 15px}
+.add{height:var(--bar);padding:0 22px 0 16px;background:var(--acc);color:#fff;font:600 14px/1 var(--sans);box-shadow:0 1px 2px rgba(0,0,0,.1),0 10px 28px -8px rgba(196,83,45,.6)}
 @media(hover:hover){.add:hover{background:var(--acc);filter:brightness(1.07)}}
 .add svg{width:20px;height:20px;stroke-width:2;transition:transform .22s cubic-bezier(.3,.7,.2,1)}
 .lib-open .add svg{transform:rotate(45deg)}
-#menu{position:fixed;inset:auto;margin:0;top:calc(var(--st) + var(--gap) + var(--bar) + 8px);right:calc(var(--sr) + var(--gap));border:0;padding:6px;border-radius:18px;color:var(--ink);min-width:200px;flex-direction:column}
+
+/* Dock: moving about and what is drawn. The same bar at the bottom on every screen */
+#dock{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap));height:var(--bar);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px}
+#resetview:disabled{opacity:.35;pointer-events:none}
+#layersbtn{position:relative}
+/* A dot while a layer that isn't normally there is showing */
+#layersbtn.busy::after{content:'';position:absolute;top:7px;left:26px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--solid)}
+#layers,#time{position:fixed;inset:auto;margin:0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);left:clamp(var(--gap),calc(var(--at,50vw) - 164px),calc(100vw - 328px - var(--gap)));width:328px;border:0;border-radius:22px;color:var(--ink)}
+#layers{padding:8px;flex-direction:column;gap:2px;max-height:calc(100dvh - 90px);overflow:auto}
+#layers:popover-open{display:flex}
+#layers h2{font:400 24px/1.1 var(--serif);padding:8px 10px 6px}
+#layers button{height:auto;min-height:52px;flex:none;justify-content:flex-start;gap:12px;padding:7px 10px;border-radius:14px;text-align:left;white-space:normal;font:500 14px/1.25 var(--sans)}
+#layers button span{flex:1}
+#layers button small{display:block;margin-top:2px;font:400 12px/1.3 var(--sans);color:var(--mute)}
+#layers button.on{background:none;color:inherit}
+@media(hover:hover){#layers button:hover{background:var(--fill);opacity:1}}
+#layers button::after{content:'';flex:none;width:38px;height:22px;border-radius:99px;background:radial-gradient(circle at 11px 50%,#fff 8px,transparent 8.7px) no-repeat,light-dark(rgba(22,24,26,.26),rgba(255,255,255,.24));transition:background-position .18s,background-color .18s}
+#layers button.on::after{background-position:16px 0,0 0;background-color:var(--acc)}
+
+/* Menu */
+#menu{position:fixed;inset:auto;margin:0;top:calc(var(--st) + var(--gap) + var(--bar) + 8px);left:calc(var(--sl) + var(--gap));border:0;padding:6px;border-radius:18px;color:var(--ink);min-width:240px;max-height:calc(100dvh - 90px);overflow:auto;flex-direction:column}
 #menu:popover-open{display:flex}
 #menu button{justify-content:flex-start;border-radius:12px;height:42px;font-size:14px;gap:11px}
 #menu button svg{opacity:.7}
@@ -68,9 +101,8 @@ h1{max-width:100%}h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap
 #menu hr{border:0;border-top:1px solid var(--line);margin:5px 8px}
 
 /* Time of day */
-#timebtn{padding:0 14px 0 11px}
 #timelabel{font-variant-numeric:tabular-nums;min-width:35px;text-align:left}
-#time{position:fixed;inset:auto;margin:0;top:calc(var(--st) + var(--gap) + var(--bar) + 8px);right:calc(var(--sr) + var(--gap));border:0;padding:14px;border-radius:22px;color:var(--ink);width:328px;flex-direction:column;gap:12px}
+#time{padding:14px;flex-direction:column;gap:12px}
 #time:popover-open{display:flex}
 .timehead{display:flex;align-items:baseline;gap:10px;padding-left:4px}
 .timehead h2{font:400 30px/1 var(--serif);font-variant-numeric:tabular-nums;min-width:66px}
@@ -87,7 +119,7 @@ h1{max-width:100%}h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap
 #timepicks button{flex:1 1 auto;height:34px;padding:0 8px;font-size:12.5px}
 
 /* Object library */
-#lib{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar)*2 + 20px);width:328px;max-height:calc(100dvh - var(--st) - var(--sb) - var(--gap)*2 - var(--bar)*2 - 20px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px;display:grid;grid-template-columns:1fr;gap:1px;align-content:start;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.985);transform-origin:top left;transition:opacity .18s,transform .22s cubic-bezier(.3,.7,.2,1),visibility 0s .22s}
+#lib{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:var(--buildtop,130px);width:328px;max-height:calc(100dvh - var(--buildtop,130px) - var(--sb) - var(--gap) - var(--foot));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px;display:grid;grid-template-columns:1fr;gap:1px;align-content:start;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.985);transform-origin:top left;transition:opacity .18s,transform .22s cubic-bezier(.3,.7,.2,1),visibility 0s .22s}
 .lib-open #lib{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .libhead{grid-column:1/-1;position:sticky;top:0;z-index:1;background:var(--solid);padding:14px 2px 8px;display:grid;gap:10px}
 .libtitle{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
@@ -121,7 +153,7 @@ h1{max-width:100%}h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap
 #scrim{display:none}
 
 /* Selected object */
-#sel{display:none;position:fixed;z-index:3;left:50%;bottom:calc(var(--sb) + var(--gap));translate:-50% 0;width:max-content;max-width:calc(100vw - var(--gap)*2);border-radius:24px;padding:16px 14px 12px;transition:opacity .2s,transform .24s cubic-bezier(.3,.7,.2,1)}
+#sel{display:none;position:fixed;z-index:3;left:50%;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);translate:-50% 0;width:max-content;max-width:calc(100vw - var(--gap)*2);border-radius:24px;padding:16px 14px 12px;transition:opacity .2s,transform .24s cubic-bezier(.3,.7,.2,1)}
 @starting-style{#sel{opacity:0;transform:translateY(10px)}}
 .selhead{padding:0 6px 12px}
 #selname{font:600 15px/1.2 var(--sans);letter-spacing:-.01em}
@@ -134,7 +166,7 @@ h1{max-width:100%}h1 small{font-size:12.5px;color:var(--mute);white-space:nowrap
 
 /* Small notes */
 #attr{display:none;position:fixed;z-index:2;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap));max-width:40vw;font-size:11px;line-height:1.3;color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:10px;padding:4px 9px}
-#note{position:fixed;z-index:2;left:calc(var(--sl) + var(--gap));bottom:calc(var(--sb) + var(--gap));max-width:340px;font-size:12.5px;line-height:1.4;color:var(--mute);border-radius:16px;padding:10px 14px;transition:opacity .5s,transform .5s,visibility 0s .5s}
+#note{position:fixed;z-index:2;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:min(540px,calc(100vw - var(--gap)*2));text-align:center;font-size:12.5px;line-height:1.4;color:var(--mute);border-radius:16px;padding:10px 14px;transition:opacity .5s,transform .5s,visibility 0s .5s}
 #note.gone{opacity:0;transform:translateY(6px);visibility:hidden;pointer-events:none}
 
 /* Dialogs */
@@ -154,30 +186,47 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 #file{flex:1 1 160px;font:13px var(--sans);color:var(--mute)}
 #file::file-selector-button{font:500 13px var(--sans);height:36px;padding:0 14px;margin-right:10px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);cursor:pointer}
 
-/* Mid-width screens: icons only */
-@media(max-width:1220px){
- #views button,#mapbtn,#inside{width:40px;padding:0}
- #views button span,#mapbtn span,#inside span{display:none}
-}
-@media(max-width:900px){h1 small{display:none}}
+/* Below 1400px a panel at the side would run into the dock, so panels stop above it: --foot is the room they leave */
+:root{--foot:0px}
+@media(max-width:1399px){:root{--foot:calc(var(--bar) + 10px)}}
+@media(max-width:1320px){h1 small{display:none}}
+@media(max-width:1180px){#phases button{padding:0 14px}}
+@media(max-width:900px){#phases button i{display:none}}
+/* No room beneath the phases once a panel is open on the right: the plans sit beside Add instead */
+@media(min-width:721px) and (max-width:1180px){.mid{position:static}#plans{position:fixed;translate:none;left:calc(var(--sl) + var(--gap) + 124px);top:calc(var(--st) + var(--gap) + var(--bar) + 14px)}}
+@media(min-width:721px) and (max-width:860px){#plans{flex-direction:column;align-items:flex-start}#plans>button{padding:0 14px}#plans>button svg{display:none}}
+@media(min-width:721px) and (max-width:900px){#quick>button{width:40px;padding:0}#quick>button span{display:none}}
 
 /* Phones */
 @media(max-width:720px){
- :root{--gap:10px;--bar:52px}
- .chrome{display:contents}
- .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- #phases{position:fixed;z-index:5;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));height:var(--bar)}
- #phases button{flex:1 1 0;height:44px;padding:0 4px}
- .tools{position:fixed;z-index:5;left:calc(var(--sl) + var(--gap));bottom:calc(var(--sb) + var(--gap));height:var(--bar)}
- .tools button{height:44px;width:40px;padding:0}
- .tools button svg{width:20px;height:20px}
- .rule{margin:0 3px}
- .add{top:auto;left:auto;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap));padding:0 20px 0 14px;font-size:15px}
- #menu{top:auto;right:auto;left:calc(var(--sl) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);min-width:220px}
- #menu button{height:48px;font-size:15px}
- #timebtn{padding:0}#timelabel{display:none}
- #time{top:auto;left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);width:auto}
+ :root{--gap:10px;--bar:54px}
+ .chrome,.mid{display:contents}
+ .brand{position:fixed;z-index:5;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap));width:var(--bar);padding:0;justify-content:center;gap:0}
+ .brand h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .brand button{width:100%;height:100%}.brand button svg{width:21px;height:21px}
+ #phases{position:fixed;z-index:5;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap) + var(--bar) + 8px);right:calc(var(--sr) + var(--gap));height:var(--bar)}
+ #phases button{flex:1 1 0;height:46px;padding:0 4px}
+ #plans{position:fixed;z-index:3;translate:none;top:calc(var(--st) + var(--gap) + var(--bar) + 8px);left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));width:auto;gap:6px;pointer-events:none}
+ #plans>button{height:42px;padding:0 15px 0 12px}
+ #plans>#resetview{margin-left:auto;width:42px;padding:0}#plans>#resetview:disabled{display:none}#plans>#resetview span{display:none}
+ /* Icons over their names, sharing the width that Add leaves */
+ #dock{translate:none;left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap) + var(--bar) + 8px);gap:0}
+ #views{flex:3 1 0;gap:0}.rule{margin:0 3px}
+ #dock button{flex:1 1 0;flex-direction:column;gap:4px;height:46px;padding:0;border-radius:23px;font:500 10.5px/1 var(--sans)}
+ #dock button svg{width:20px;height:20px}
+ #timelabel{min-width:0;text-align:center}
+ #layersbtn.busy::after{top:3px;left:calc(50% + 7px)}
+ #layers,#time{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));width:auto}
+ #layers button{min-height:56px;font-size:15px}
  #timepicks button{height:42px;font-size:13px}
+ /* Add in the corner by the thumb; others stack above it, and step aside for a panel or a selected object */
+ #build{top:auto;left:auto;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap));flex-direction:column-reverse;align-items:center}
+ #build>button{width:var(--bar);padding:0}#build>button span{display:none}
+ #build>.glass{width:46px;height:46px;padding:0}
+ body:is(.noise-open,.finance-open,.wild-open,.plan-open) #build>.glass,body:has(#sel[style*="block"],#labedit:not([hidden]),#labhint:not([hidden])) #build>.glass{display:none}
+ #menu{min-width:264px}
+ #menu button{height:48px;font-size:15px}
+ #menu #quick{display:contents}
 
  #scrim{display:block;position:fixed;inset:0;z-index:6;background:rgba(12,13,14,.32);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
  .lib-open #scrim{opacity:1;visibility:visible;transition-delay:0s}
@@ -200,8 +249,8 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #note .keys{display:none}
  dialog{padding:22px 18px 18px;border-radius:24px}
 }
-@media(max-width:450px){.add span{display:none}.add{padding:0;width:var(--bar)}}
-@media(max-width:389px){#views button,.tools>button.ghost{width:35px}.rule{margin:0 1px}}
+@media(max-width:400px){#phases{gap:0;padding:4px 3px}#phases button{font-size:12.5px;padding:0}#phases button small{font-size:8.5px;letter-spacing:.05em}}
+@media(max-width:350px){#phases button{font-size:11.5px}#dock button{font-size:9.5px}#plans>button{padding:0 12px}#plans>button:not(#resetview) svg{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}}
 /* Keep the selected-object bar clear of the open library on narrower desktops */
 @media(min-width:721px) and (max-width:1400px){
@@ -223,7 +272,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 .lab small{font:500 11.5px/1 var(--sans);color:var(--mute);margin-left:-2px}
 .lab.sel{box-shadow:0 0 0 2px var(--acc),0 4px 14px -4px rgba(0,0,0,.35)}
 .lab-placing #view{cursor:crosshair}.lab-placing .lab.lit{pointer-events:none;opacity:.6}
-#labedit,#labhint{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap));border-radius:24px;padding:10px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - var(--gap)*2)}
+#labedit,#labhint{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);border-radius:24px;padding:10px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - var(--gap)*2)}
 #labedit[hidden],#labhint[hidden]{display:none}
 #labtext{flex:1 1 180px;height:40px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:500 15px var(--sans);padding:0 16px;min-width:120px}
 #labedit .acts{margin:0;align-items:center}
@@ -238,30 +287,20 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 }
 @media(max-width:720px){.lab{height:24px;padding:0 9px;font-size:11.5px}.lab.site small{display:none}}
 
-/* The row of buttons under the top bar: Road noise, Finances, Photo view, Reset view and any added later. It is always one row. To add a button, put it in
-   #quick in index.html with class glass, an icon and a span; it needs no position of its own. fitRow in ui.js sets data-fit to the first size that fits:
-   0 full size, 1 and 2 smaller, 3 icon above the label, 4 icons only. --aside is the room a panel open on the right takes on wide screens. */
+/* --aside is the room a panel open on the right takes on wide screens. The map's credit has to stay in view: beside the dock, or above it when there is no room */
 body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.wild-open{--aside:342px}
-#quick{--fs:14px;--ic:18px;--pad:16px;position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 102px);right:calc(var(--sr) + var(--gap) + var(--aside));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);display:flex;gap:8px;pointer-events:none}
-#quick>button{flex:none;pointer-events:auto;height:100%;padding:0 calc(var(--pad) + 2px) 0 var(--pad);font:600 var(--fs)/1 var(--sans);white-space:nowrap}
-#quick>button>svg{width:var(--ic);height:var(--ic);flex:none}
-#quick>button[hidden]{display:none}
-/* Reset view keeps its place while hidden, so the others don't move or change size when it shows */
-#quick>#resetview{margin-left:auto}#quick>#resetview[hidden]{display:flex;visibility:hidden}
-#quick[data-fit="1"]{--fs:12.5px;--ic:16px;--pad:11px;gap:6px}#quick[data-fit="1"]>button{gap:5px}
-#quick[data-fit="2"]{--fs:11.5px;--ic:15px;--pad:8px;gap:5px}#quick[data-fit="2"]>button{gap:4px}
-#quick[data-fit="3"]{--fs:10px;--ic:17px;--pad:7px;gap:5px}#quick[data-fit="3"]>button{flex-direction:column;justify-content:center;gap:4px;padding:0 var(--pad);border-radius:14px}
-#quick[data-fit="4"]{gap:5px}#quick[data-fit="4"]>button{flex:0 1 var(--bar);min-width:0;padding:0}#quick[data-fit="4"]>button span{display:none}
-@media(min-width:721px){#attr{right:calc(var(--sr) + var(--gap) + var(--aside))}}
-@media(max-width:720px){
- #quick{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px}
- #quick>#resetview{order:9;width:40px;padding:0}#quick>#resetview span{display:none}
-}
+@media(min-width:721px){#attr{right:calc(var(--sr) + var(--gap) + var(--aside));max-width:min(40vw,calc(50vw - 380px))}:is(.noise-open,.finance-open,.wild-open,.plan-open) #attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:26vw}}
+@media(min-width:721px) and (max-width:1599px){#attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:30vw}}
+@media(min-width:721px){#quickrule{display:none}}
 @media(hover:none){#labels circle{opacity:.8}}
 
 /* offer of the site's newer layout, shown over a viewer's own saved one */
-#newer,#cloudbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 76px);width:max-content;max-width:calc(100vw - var(--gap)*2);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;border-radius:24px;font-size:14px}
+#newer,#cloudbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:calc(100vw - var(--gap)*2);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;border-radius:24px;font-size:14px}
 #newer[hidden],#cloudbar[hidden],#cloudbar:not([hidden])~#newer{display:none}
+#newer:not([hidden])~#note,#cloudbar:not([hidden])~#note{display:none}   /* one message at a time in this spot */
 #newer .go,#cloudbar .go{background:var(--acc);color:#fff}
+
+/* A new picture in the gallery: on phones its number is inside the menu, so the menu button carries the dot */
+@media(max-width:720px){#menu #gallerynew{position:static;margin-left:auto}body:has(#gallerynew:not([hidden])) #morebtn::after{content:'';position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc)}}
 
 #menu .credit{padding:4px 14px 8px;font-size:12px;color:var(--mute)}#menu .credit a{color:inherit;text-underline-offset:3px}

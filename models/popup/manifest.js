@@ -114,22 +114,6 @@ export const POPUP_MODELS = [
   "kb": 17
  },
  {
-  "key": "boardwalk_climb",
-  "file": "boardwalk_climb.glb",
-  "n": "Stepped boardwalk",
-  "s": "12 × 1.2 m",
-  "size": [
-   12,
-   3.16,
-   1.21
-  ],
-  "spec": "Five level platforms joined by four flights of three steps (167 mm rise, 300 mm tread), with 0.95 m handrails: 144 x 28 mm boards on 47 x 90 mm runners and 75 mm legs that rest on the ground",
-  "facing": "Climbs toward +X, 2 m in all. Made for the bank by the car park. Origin: ground, centre.",
-  "replaces": null,
-  "tris": 7804,
-  "kb": 123.8
- },
- {
   "key": "bench",
   "file": "bench.glb",
   "n": "Bench",
