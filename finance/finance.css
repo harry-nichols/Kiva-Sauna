@@ -12,8 +12,10 @@
 .fin-raised .lead{grid-column:1/-1}
 .fin-raised span{display:block;font-size:12.5px;color:var(--mute)}
 .fin-raised strong{display:block;font:600 48px/1.05 var(--sans);letter-spacing:-.04em;color:var(--trust);white-space:nowrap}
-.fin-raised strong small{font:500 15px/1 var(--sans);letter-spacing:0;color:var(--mute)}
 .fin-raised b{font:600 20px/1.2 var(--sans);letter-spacing:-.02em}
+.fin-raised p{font-size:12.5px;line-height:1.4;color:var(--mute);margin:4px 0 0}
+.fin-raised .trust{grid-column:1/-1}.fin-raised .trust b{font-size:26px;color:var(--trust)}
+.fin-raised b small{font:500 13px/1 var(--sans);letter-spacing:0;color:var(--mute)}
 #finance .short{color:var(--danger)}
 .fin-body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 18px 16px}
 #finance .fin-warn,#finance .fin-note{font-size:12.5px;line-height:1.4;color:var(--mute)}
@@ -60,12 +62,14 @@
 @media(max-width:720px){
  #finance{left:calc(var(--sl) + var(--gap));width:auto;top:auto;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-height:52dvh}
  .fin-head{padding:6px 4px 4px 14px}#finance h2{font-size:21px}
- .fin-head .seg button{height:38px}#finance .icon{width:44px;height:44px}
+ .fin-head .seg button{height:38px;padding:0 8px}#finance .icon{width:44px;height:44px}
  .fin-raised{grid-template-columns:1.25fr 1fr 1fr;gap:8px;padding:0 14px 10px;align-items:end}
- .fin-raised .lead{grid-column:auto}
+ .fin-raised .lead{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}
+ .fin-raised .lead span{grid-column:1}.fin-raised .lead p{grid-column:2;grid-row:1/3;font-size:11.5px;line-height:1.3;margin:0}
+ .fin-raised .trust{grid-column:auto}
  .fin-raised span{font-size:11.5px;line-height:1.25}
- .fin-raised strong{font-size:29px}.fin-raised strong small{display:none}
- .fin-raised b{font-size:18px}
+ .fin-raised strong{font-size:34px}.fin-raised b small{display:none}
+ .fin-raised b,.fin-raised .trust b{font-size:18px}
  .fin-body{padding:10px 14px 14px}
  /* A selected object's bar takes the panel's place until it is deselected */
  body:has(#sel[style*="block"]) #finance{display:none}

@@ -44,6 +44,9 @@ export function staff(running, organising) {
   const paid = running + organising;
   return {running, organising, paid, cost: payroll(paid)};
 }
+// The margin shown at the top of the panel: what is left of each pound of sales, leaving out VAT, which was never ours. Everything has come off first,
+// including both charities' ticket shares. Memberships go straight to the Trust, so they are neither sales nor left over. Nothing sold, no margin
+export const marginOf = (left, sales, vat = 0) => sales > 0 ? left / (sales - vat) : null;
 export const VAT_AT = 90000, VAT = 1 / 6; // 20% on top is one sixth of the price paid
 
 // Firewood, all bought. Stoves burn from an hour before a run of sessions to the end of it; the fire pit only while open.
@@ -90,7 +93,9 @@ export function popup({weekends, sessions, fill, cost, trust, friends}, once = F
   const running = costs.reduce((t, [, v]) => t + v, 0), spend = running + once, income = guests * cost, left = income - spend;
   // Cost share per guest that would break even, allowing for the card fee on it
   const need = guests ? cost - left / guests / .98 : null;
-  return {places, guests, price, seats, saunas, takings: guests * price, trust: guests * trust, friends: guests * friends, costs, running, spend, income, left, budget: left + once, need, logs, team, weeks: weekends};
+  // The run is a one-off, so its margin counts all of the set-up. `marginRun` leaves the set-up out. Sales are far below the VAT line
+  const takings = guests * price;
+  return {margin: marginOf(left, takings), marginRun: marginOf(left + once, takings), places, guests, price, seats, saunas, takings, trust: guests * trust, friends: guests * friends, costs, running, spend, income, left, budget: left + once, need, logs, team, weeks: weekends};
 }
 
 // ---- Cashflow: [{name, in, out, left, parts: [[what, pounds]]}], where money out is negative in `parts` and `left` is the running balance ----
@@ -161,8 +166,8 @@ function yearOf(plan, change = {}, on = all, more = []) {
   const saunas = sum(bought), worn = wear(share, sum(more), 15, plan.wear), upkeep = v.tubCare * share('hottub') + v.looCare * share('toilets');
   const logs = wood({days, open: v.weeks * time.open, heats: v.weeks * time.heats, gap: v.weeks * time.gap}, v.stoves, {fire: share('fire') > 0, tub: share('hottub'), snug: share('snug') > 0}), team = staff(time.shifts * v.crew, v.organising);
   const saved = (v.solar || 0) * share('solar');   // off the power bill
-  const costs = [
-    ['VAT', sales > VAT_AT ? sales * VAT : 0],
+  const vat = sales > VAT_AT ? sales * VAT : 0, costs = [
+    ['VAT', vat],
     ['Paid staff', v.weeks * team.cost],
     ['Firewood', logs.cost],
     ['Insurance, marketing, utilities', v.fixed - saved],
@@ -179,6 +184,6 @@ function yearOf(plan, change = {}, on = all, more = []) {
   // Harry's rule: the profit pays back the set-up first, then all of it goes to the Trust. Profit is after wear and tear is set aside.
   const left = income - spend, trust = fromTickets + fromMembers, setUp = setup + saunas, payback = left > 0 ? setUp / left : null;
   const year = n => { const owed = Math.max(0, setUp - Math.max(0, left) * n), profit = Math.max(0, left * n - setUp) - Math.max(0, left * (n - 1) - setUp); return {year: n, owed, profit, trust: trust + profit}; };
-  return {v, time, open: setUp, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, saved, visitors, pitch, trust, fromTickets, fromMembers,
+  return {margin: marginOf(left, sales, vat), v, time, open: setUp, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, saved, visitors, pitch, trust, fromTickets, fromMembers,
     friends: full * v.friends, costs, spend, income, left, setup, items: [...bought, ...items], upkeep, saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
 }
