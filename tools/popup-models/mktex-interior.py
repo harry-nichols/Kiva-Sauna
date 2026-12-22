@@ -47,18 +47,9 @@ for x in range(0, W, 107):
 d.rectangle([0, 0, W - 1, H - 1], outline=(58, 48, 42), width=10)
 weave(im, 9, 14).filter(ImageFilter.GaussianBlur(.8)).save('tex/rug_berber.jpg', quality=64)
 
-# Welcome chalkboard, 0.55 x 0.85 m
-W, H = 330, 510
-im = Image.new('RGB', (W, H), (34, 38, 36)); d = ImageDraw.Draw(im); random.seed(2)
-for _ in range(500): x, y = random.randint(0, W), random.randint(0, H); d.line([(x, y), (x + random.randint(8, 50), y + random.randint(-2, 2))], fill=(46, 50, 48), width=random.randint(1, 3))
-chalk = (236, 232, 220); warm = (232, 190, 120)
-centred(d, 26, 'Welcome', ImageFont.truetype(B, 50), chalk, W)
-centred(d, 88, 'to Sama', ImageFont.truetype(R, 30), warm, W)
-d.line([(60, 140), (270, 140)], fill=chalk, width=2)
-for i, (t, c) in enumerate([('Check in at the desk', chalk), ('Change on your left', chalk), ('Robes & towels inside', chalk), ('', chalk), ('Tea and water', warm), ('help yourself', warm), ('', chalk), ('Shoes off · phones away', chalk), ('breathe', warm)]):
-    centred(d, 162 + i * 36, t, ImageFont.truetype(R, 22), c, W)
-im.filter(ImageFilter.GaussianBlur(.4)).save('tex/board_welcome.jpg', quality=82)
+# The welcome board is drawn by make-signs.cjs
 
+chalk = (236, 232, 220); warm = (232, 190, 120)
 # Small tea sign, 0.4 x 0.14 m
 im = Image.new('RGB', (400, 140), (38, 42, 40)); d = ImageDraw.Draw(im)
 centred(d, 18, 'TEA  ·  WATER', ImageFont.truetype(B, 40), chalk, 400); centred(d, 82, 'help yourself', ImageFont.truetype(R, 30), warm, 400)

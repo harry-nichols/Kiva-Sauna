@@ -37,7 +37,7 @@ export const WEAR = [
   ['Community hub and wildlife', 'map', [['reserve map', 60, 6, .05]]],
   ['Outdoor furniture, showers and lights', 'fire', [['fire bowl', 505, 8, .02]]],
   ['Outdoor furniture, showers and lights', 'festoon', [['festoon lights', 340, 4, .05]]],
-  ['Outdoor furniture, showers and lights', 'signs', [['signs', 510, 7, .02]]],
+  ['Outdoor furniture, showers and lights', 'signs', [['signs', 410, 7, .02]]],
   ['Outdoor furniture, showers and lights', 'bikes', [['bike rack', 200, 20, .01]]],
   ['Outdoor furniture, showers and lights', 'desk', [['check-in desk', 100, 7, .02]]],
   ['Paths, planting and mural', 'gatepath', [['gate path', 2000, 15, .03]]],

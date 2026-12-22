@@ -95,7 +95,7 @@ export async function communityModels(real, save) {
     for (let i = 0; i < 8; i++) { const x = -w / 2 + .12 + i * (w - .24) / 7; m.rod('rope', .005, [x, y1 - .03, .042], [x + .015, y1 + .075, .02], 5); m.cyl('steel', .013, .013, .006, [x, y1 - .035, .04], [90, 0, 0], 8); }
     await save(m, {n: 'Canvas over the wall', s: '3.5 × 2.3 m', facing: 'Hangs flat against a wall behind it, at -Z. Origin: ground, at the wall.', spec: 'Plain cotton canvas sheet with eyelets, tied to a batten under the eaves and held down by a second batten. A gap is left at the top and ends, so any bats or birds can still get out. Nothing is fixed to the boards.'}); }
 
-  /* ---------- Entrance sign on the willow wall, facing the car park steps (Harry, 22 Dec 2026). Picture: make-wall-sign.cjs ---------- */
+  /* ---------- Entrance sign on the willow wall, facing the car park steps (Harry, 22 Dec 2026). Picture: make-signs.cjs ---------- */
   { const m = make('wall_sign'), w = .9, h = 1.2, y = 1.2;
     m.box('timber2', [w + .02, h + .02, .024], [0, y, .012]); face(m, 'sign_wall.jpg', w, h, [0, y, .0255]);
     for (const s of [-1, 1]) { m.box('timber', [.05, h + .1, .045], [s * (w / 2 + .02), y, .022]); m.box('timber', [w + .09, .05, .045], [0, y + s * (h / 2 + .025), .022]); }
