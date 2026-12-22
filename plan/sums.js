@@ -4,7 +4,7 @@ import {PROJECTS, STEPS, DAY} from './packages.js?v=1';
 
 // Every set-up item in a phase by key: [name, cost, optional extra]. The Pop-up's rows hold the key in a different column from the others.
 const rows = {phase1: items.POPUP_ITEMS.map(r => [r[4], r[0], r[1], !!r[7]]),
-  growth: (items.GROWTH_ITEMS || []).map(r => [r[5], r[0], r[1], false, r[4]]),
+  growth: [...items.GROWTH_SAUNAS, ...items.GROWTH_ITEMS].map(r => [r[5], r[0], r[1], false, r[4]]),
   phase2: [...items.SAUNAS, ...items.VISION_ITEMS].map(r => [r[5], r[0], r[1], false, r[4]])};
 export const ITEMS = Object.fromEntries(Object.entries(rows).map(([p, list]) => [p, new Map(list.map(([key, name, cost, extra, again]) => [key, {key, name, cost, extra, again: again || {}}]))]));
 export const ORDER = Object.keys(STEPS).filter(p => ITEMS[p].size);   // a phase with no items yet isn't shown

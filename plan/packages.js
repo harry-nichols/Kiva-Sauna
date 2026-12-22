@@ -89,37 +89,36 @@ export const PROJECTS = [
     job('advice', 40, 'Get the ecology surveys and planning advice', 'Newt ponds are surveyed from mid-March to mid-June. A missed season means waiting a year'),
     task(24, 'Apply for the summer’s money', 'Awards for All is £300 to £20,000 and takes up to 16 weeks, so apply in January for May. Nothing can be bought before it decides'),
     task(10, 'Send the council’s local fund its forms', 'First form by 8 March 2027, full proposal by 6 September. It pays from the winter, so it is for the Vision'),
-    task(16, 'Hold two design days with neighbours, Scouts and schools', 'In May, using this model'),
-    job('contingency', 0, 'Keep money back for surprises')],
+    task(16, 'Hold two design days with neighbours, Scouts and schools', 'In May, using this model')],
     care: 'Until the surveys are in, only build things that stand on the ground.'},
   {id: 'g-tools', step: 'growth', name: 'Volunteers’ tool store', bar: [4, 5], who: ['skilled', 'all'], crew: '4 to 6', goal: 'Built first, so every other group has tools, a workbench and somewhere dry.', see: ['volunteer_base'], jobs: [
     job('toolstore', 60, 'Build the tool store and workbench', 'Reclaimed boards, posts, roof sheet, lock, donated hand tools')]},
   {id: 'g-trail', step: 'growth', name: 'Nature trail and viewing screen', bar: [4.5, 6.5], who: ['young', 'all'], crew: '6 to 12', goal: 'Things to find and watch on every visit, sauna or not.', see: ['viewing_screen', 'trail_post'], jobs: [
     job('viewing', 40, 'Make the viewing screen and trail posts', 'Reclaimed boards, five oak posts, paint, weighted feet', 40),
     job('map', 4, 'Refresh the map and sightings board', 'Paint', 14), job('bughotel', 4, 'Refill the bug hotel', 'Bamboo, straw, cones', 14),
-    job('wildlife', 36, 'Build homes for slow worms, bats, birds and hedgehogs', 'Logs, rubble and turf brought in, untreated boards')],
-    first: 'The ecologist choosing the spots', care: 'Quiet work until nesting ends in August. The slow worm bank goes on hard ground, not in the scrub.'},
+    job('wildlife', 20, 'Build two dead hedges, a hedgehog home and a bird box', 'Cut branches, stakes, untreated boards')],
+    first: 'The ecologist choosing the spots', care: 'Quiet work until nesting ends in August. Use branches that are already cut.'},
   {id: 'g-mural', step: 'growth', name: 'Wildlife mural', bar: [5, 7], who: ['young', 'all'], crew: '6 to 10', goal: 'The graffiti wall becomes the front page of the reserve.', see: {at: [1, -4.7], from: [-1.5, -15]}, jobs: [
     {...job('mural', 90, 'Paint the 39 m² wall', 'Masonry primer, outdoor paint, sealer, brushes, a hired scaffold tower'),
       parts: ['Draw the design with schools, 16 h', 'Wash, scrape and prime, 16 h', 'Mark the outlines, 12 h', 'Paint, 40 h', 'Seal, 6 h']}],
     first: 'The Trust agreeing the design, and a check that no bats use the wall', care: 'Under 18s paint from the ground. Trained adults use the tower.'},
   {id: 'g-discover', step: 'growth', name: 'Discovery wall', bar: [6, 7.5], who: ['young', 'skilled'], crew: '4 to 8', goal: 'The Trust’s other reserves, the seasons and how to join in, all under the veranda.', see: ['discovery_wall'], jobs: [
-    job('discovery', 40, 'Make the discovery wall', 'Oak frame, printed panels, touch boxes. A nest box camera can come later')],
+    job('discovery', 40, 'Make the discovery wall', 'Oak frame, printed panels, touch boxes, a nest box camera and screen')],
     first: 'Words and pictures from the Trust'},
   {id: 'g-willow', step: 'growth', name: 'Woven willow screens', bar: [6.5, 8.3], who: ['young', 'all'], crew: '6 to 10', goal: 'A first stretch of woven screen for shelter, on weighted feet and with no soil yet.', see: ['willowwall', 'earthcurve', 'woven_screen'], jobs: [
-    job('willow', 60, 'Weave and stand the first screens', 'Willow or hazel rods, stakes, timber feet, stones. A weaver to teach the first day')],
+    job('willow', 60, 'Weave and stand 12.6 m of screens', 'Willow or hazel rods, stakes, timber feet, stones. A weaver to teach the first day')],
     care: 'This gives shelter and privacy. It does very little for road noise until soil is packed in for the Vision.'},
   {id: 'g-plants', step: 'growth', name: 'Wildflowers and plant stall', bar: [7.5, 9.2], who: ['young', 'all'], crew: '6 to 15', goal: 'Colour by the launch, and seed in the ground for spring.', see: ['plant_stall'], jobs: [
     job('planting', 24, 'Pot up wildflowers and sow meadow seed', 'Local seed, peat-free compost, reused pots. Sow in September'),
     job('plantstall', 16, 'Build the wildflower stall', 'Reclaimed boards')],
     care: 'Seed goes on ground that is already bare. The hedge waits for November, when bare-root plants can go in.'},
   {id: 'g-shed', step: 'growth', name: 'A warmer shed', bar: [6, 8.5], who: ['skilled', 'all'], crew: '4 to 6', goal: 'The Pop-up’s bare room becomes somewhere people want to stay.', see: ['armchair', 'changing_canvas'], jobs: [
-    job('lockers', 30, 'Make shelves and lockers', 'Reclaimed boards, hinges'), job('welcome', 10, 'Make the boot bench and mirror', 'Scrap timber, second-hand mirror'),
-    job('softs', 6, 'Collect donated armchairs and rugs', 'A van for a day. Check for fire labels'), job('benches', 4, 'Sand and oil the benches', 'Sandpaper, oil', 10),
-    job('changing', 8, 'Wash and strengthen the changing areas', 'New canvas where it is worn', 24), job('desk', 6, 'Make a check-in desk', 'Scrap timber'), job('festoon', 5, 'Hang one string of lights on the veranda', '20 m string, hooks'), job('lamps', 6, 'Check the lamps and add any that are missing', '', 10)]},
+    job('lockers', 10, 'Make shelves for books and games', 'Old crates, screws'), job('welcome', 12, 'Make the boot bench and welcome board', 'Scrap timber, paint'),
+    job('softs', 14, 'Build a pallet sofa and collect second-hand chairs', 'Pallets, cushions, a van for a day. Check for fire labels'), job('benches', 4, 'Sand and oil the benches', 'Sandpaper, oil', 10),
+    job('changing', 8, 'Wash and strengthen the changing areas', 'New canvas where it is worn', 24), job('desk', 6, 'Make a check-in desk', 'Scrap timber'), job('festoon', 5, 'Hang one string of lights on the veranda', '20 m string, hooks'), job('lamps', 6, 'Check the lamps and add three more', 'Hooded lamps with motion sensors', 10)]},
   {id: 'g-yard', step: 'growth', name: 'Tea stall and tables', bar: [6, 8.7], who: ['skilled', 'all'], crew: '4 to 8', goal: 'A reason to stop for people who haven’t booked a sauna.', see: ['eco_stall_coffee'], jobs: [
     job('stalls', 110, 'Build one timber stall for tea and coffee', 'Reclaimed frame and boards, roof membrane, turf, a food hygiene check before it opens'),
-    job('picnic', 24, 'Make three picnic tables', 'Scaffold boards, bolts'), job('signs', 10, 'Paint signs and the menu', 'Boards, paint'), job('bikes', 2, 'Mend the bike rack', '', 6)],
+    job('picnic', 16, 'Make two picnic tables', 'Scaffold boards, bolts'), job('signs', 10, 'Paint the sign and menu, and make a bin', 'Boards, paint'), job('bikes', 2, 'Mend the bike rack', '', 6)],
     care: 'Adults use the power tools and lift the roof. Under 18s sand, oil, paint and lay turf.'},
   {id: 'g-sauna', step: 'growth', name: 'The first sauna of its own', bar: [7, 9], who: ['skilled', 'trade'], crew: '4 to 6', goal: 'One second-hand ten-seat barrel, so the site no longer depends on hire.', see: ['barrel_sauna'], jobs: [
     {...job('saunas', 48, 'Place and test the barrel sauna', 'Second-hand barrel, new stove and flue, paving pads, wood oil'), parts: ['Level the pads, 16 h', 'Help with delivery, 12 h', 'Clean and oil the wood, 12 h', 'Test firings, 8 h', 'A qualified stove fitter fits the stove and flue']},
@@ -127,7 +126,7 @@ export const PROJECTS = [
     job('fire', 4, 'Repair the fire circle', '', 8), job('logs', 2, 'Turn and treat the log seats', '', 10)],
     first: 'The council and insurer agreeing to a sauna that stays'},
   {id: 'g-paths', step: 'growth', name: 'Paths after the Pop-up', bar: [8, 9], who: ['young', 'all'], crew: '8 to 12', goal: 'Safe, dry paths before the wet months.', see: ['firepit'], jobs: [
-    job('woodchip', 24, 'Top up the woodchip', 'Three or four free loads', 40),
+    job('woodchip', 24, 'Top up the woodchip', 'About five free loads for the whole area', 40),
     task(6, 'Scrub and check the green steps', 'Stiff brooms, non-slip strips')]},
   {id: 'g-launch', step: 'growth', name: 'October launch', bar: [8.6, 9.5], who: ['team', 'all'], crew: '10 to 20', goal: 'A free open day where the people who built it show it off.', see: ['firepit'], jobs: [
     task(30, 'Train the volunteers who look after the site'), task(24, 'Hold a practice day'), task(40, 'Run the open day', 'Guided walks, tea, taster sessions'), task(8, 'Invite neighbours, funders and the press')]},
@@ -168,7 +167,7 @@ export const PROJECTS = [
   {id: 'v-food', step: 'phase2', name: 'Food yard', bar: [22, 27], who: ['skilled', 'all'], crew: '4 to 8', goal: 'Two stalls that bring in money and visitors every open day.', see: ['eco_stall_taco'], jobs: [
     job('stalls', 130, 'Build the second stall and solar roof', 'Reclaimed frame and boards, membrane, turf, panels. An electrician connects them', 220), job('picnic', 6, 'Mend and oil the tables', '', 24), job('signs', 10, 'Paint new signs, menu and bin', 'Boards, paint'), job('bikes', 4, 'Fit a steel bike rack', 'A bolt-down rack')]},
   {id: 'v-learn', step: 'phase2', name: 'Nature and learning', bar: [24, 30], who: ['young', 'all'], crew: '6 to 12', goal: 'Refreshed each year with the groups who made it.', see: ['discovery_wall'], jobs: [
-    job('discovery', 10, 'Add the nest box camera and new panels', 'Camera, screen', 50), job('viewing', 8, 'Repaint the screen and trail', '', 40), job('map', 6, 'Repaint the map', '', 14), job('mural', 16, 'Touch up the mural', 'Paint', 90),
+    job('discovery', 10, 'Refresh the panels and mend the camera', 'New panels', 50), job('viewing', 8, 'Repaint the screen and trail', '', 40), job('map', 6, 'Repaint the map', '', 14), job('mural', 16, 'Touch up the mural', 'Paint', 90),
     job('plantstall', 6, 'Mend and restock the plant stall', '', 16), job('toolstore', 6, 'Mend the tool store', '', 60)]},
   {id: 'v-open', step: 'phase2', name: 'Open the Vision', bar: [31, 33.5], who: ['team', 'all'], crew: '10 to 20', goal: 'The whole site working together.', see: ['firepit'], jobs: [
     task(30, 'Train the team'), task(24, 'Hold practice days'), task(40, 'Run the opening')]}
