@@ -68,7 +68,7 @@
    <button id="top" title="Plan view from above"><svg><use href="#i-top"/></svg><span>Top</span></button>
   </div>
   <i class="rule"></i>
-  <button id="inside" class="ghost" title="Lift the shed roof and front wall to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
+  <button id="inside" class="ghost" title="Lift the roofs of the shed and the Snug, and the shed's front wall, to look inside"><svg><use href="#i-inside"/></svg><span>Inside</span></button>
   <button id="mapbtn" class="ghost" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
   <button id="timebtn" class="ghost" popovertarget="time" title="Time of day"><svg><use href="#i-sun"/></svg><span id="timelabel">14:00</span></button>
   <button id="morebtn" class="ghost icon" popovertarget="menu" aria-label="More" title="Save, load and map settings"><svg><use href="#i-more"/></svg></button>
@@ -161,11 +161,11 @@ import {initLabels} from './labels.js?v=8';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=33';
-import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant,wildClump} from './models/realism/realism.js?v=29';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=21';
-import {openShed} from './models/site/shed-inside.js?v=3';
-import {registerScreens} from './noise/screens.js?v=21';
+import {registerPopupModels} from './models/popup/library.js?v=34';
+import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,keepSmooth,weather,standingPlant,wildClump} from './models/realism/realism.js?v=30';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=22';
+import {openShed} from './models/site/shed-inside.js?v=4';
+import {registerScreens} from './noise/screens.js?v=22';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -358,7 +358,7 @@ const LIB={
  marker:{n:'Zone marker',s:'5 × 5 m',make(){const m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.05;const g=new THREE.Group();g.add(m);return g}}
 };
 // Real-size GLB models of the pop-up elements (models/popup): replaces the box versions above and adds more
-registerPopupModels(LIB,THREE,()=>{settleAll();if(sel)info()});
+registerPopupModels(LIB,THREE,()=>{settleAll();liftRoofs();if(sel)info()});
 // Fences, banks and other noise screens (noise/)
 registerScreens(LIB,THREE);
 $('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
@@ -433,7 +433,9 @@ function setView(v){walking=v==='walk';['orbit','walk','top'].forEach(b=>$(b).cl
  else{orbit.minDistance=1;orbit.maxDistance=FAR_HARD;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.49;orbit.rotateSpeed=1;
   if(v==='top'){camera.position.set(0,140,0.01);orbit.target.set(0,0,0)}else{camera.position.set(-45,40,55);orbit.target.set(0,0,5)}}
  orbit.update()}
-$('inside').onclick=()=>{const open=!$('inside').classList.contains('on');$('inside').classList.toggle('on',open);cutaway.forEach(m=>m.visible=!open&&!m.userData.gone)};
+$('inside').onclick=()=>{const open=!$('inside').classList.contains('on');$('inside').classList.toggle('on',open);cutaway.forEach(m=>m.visible=!open&&!m.userData.gone);liftRoofs()};
+// Placed buildings with a furnished inside (the Snug) keep their roof in materials named *.roof: the same button lifts those
+function liftRoofs(){const open=$('inside').classList.contains('on');objects.forEach(o=>{if(o.userData.kind==='snug')o.traverse(c=>{if(c.isMesh&&c.material.name.includes('.roof'))c.visible=!open})})}
 $('orbit').onclick=()=>setView('orbit');$('walk').onclick=()=>setView('walk');$('top').onclick=()=>setView('top');
 // Keyboard: W A S D or the arrow keys move, Q and E turn, R and F go up and down (in Orbit view). Hold Shift to go faster.
 const keys=new Set();
@@ -486,7 +488,7 @@ const stamp=k=>{let h=0;for(const c of JSON.stringify(DEFAULTS[k]))h=(h*31+c.cha
 function persist(){clearPlants();layouts[phase]=snap();const mine={};for(const k in layouts)if(!untouched(k,layouts[k])){mine[k]=layouts[k];base[k]??=stamp(k)}else delete base[k];
  try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,layouts:mine,base}))}catch(e){}}
 function show(list){select(null);objects.splice(0).forEach(o=>scene.remove(o));
- (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants();showMural(phase==='phase2');inShed.setPhase(phase);route?.setPhase(phase)}
+ (list||[]).forEach(o=>add(String(o.kind),{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null}));settleAll();buildChip();clearPlants();showMural(phase==='phase2');inShed.setPhase(phase);liftRoofs();route?.setPhase(phase)}
 /* ---- Woodchip ground for the pop-up phases, the veranda floor, and clearing: no grass or undergrowth pokes through woodchip or pop-up objects ---- */
 // Woodchip outlines per phase, in site metres (x east, z south): one outline, or a list of outlines that join up where they overlap.
 // Made by tools/layout/make-layout.cjs

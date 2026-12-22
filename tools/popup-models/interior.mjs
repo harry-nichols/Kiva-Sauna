@@ -128,7 +128,9 @@ function trestle(m, x, h, d, mat = 'oak2') {
   m.box(mat, [.045, .07, d - .34], [x, h - .035, 0]); m.box(mat, [.04, .06, d - .2], [x, h * .35, 0]);
 }
 
-export async function interiorModels(real, save) {
+// With no save function this is a dry run: it only returns the unbaked models by name, for stamping into other models (the Snug in eco.mjs)
+export async function interiorModels(real, write) {
+  const built = {}, save = async (m, meta) => { built[m.name] = m; if (write) await write(m, meta); };
   const make = name => mats(real(name));
   const SEAT = 'Seat faces +Z, back at -Z. Origin: floor, centre of the footprint.', WALL = 'Stands against a wall at -Z, front faces +Z. Origin: floor, centre of the footprint.', ROUND = 'Round. Origin: floor, centre.', LONG = 'Long side along X. Origin: floor, centre.';
 
@@ -404,4 +406,5 @@ export async function interiorModels(real, save) {
       m.box('paper', [w, h, .008], [x, y, z - .006]); face(m, 'face.art', 'tex/prints_botanical.jpg', w - .02, h - .02, [x, y, z + .001], [0, 0, 0], [k / 3, (k + 1) / 3]); }
     await save(m, {n: 'Botanical prints, set of 3', s: '1.3 m wide', facing: 'Hangs on a wall at -Z with its middle 1.55 m up; faces +Z. Origin: floor below the middle.', spec: 'Three framed prints, each 0.34 x 0.46 m: fern, oak and reedmace. Drawn for this model; local artists\' work would go here.'});
   }
+  return built;
 }

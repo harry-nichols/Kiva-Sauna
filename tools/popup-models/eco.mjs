@@ -74,16 +74,32 @@ function waterButt(m, x, z, yTop) {
   m.cyl('zinc', .035, .035, yTop - 1.1, [x, (yTop + 1.1) / 2, z], undefined, 8); m.cyl('zinc', .012, .012, .08, [x, .3, z + .3], [90, 0, 0], 6);
 }
 function flue(m, x, z, y0, y1) { m.cyl('zinc', .065, .065, y1 - y0, [x, (y0 + y1) / 2, z], undefined, 14); m.cyl('iron', .1, .1, .03, [x, y1 + .06, z], undefined, 14); m.cyl('iron', .02, .02, .06, [x, y1 + .02, z], undefined, 6); }
-function window_(m, side, a, b, y0, y1, {w, d, glow = true, bars = 1}) {
+function window_(m, side, a, b, y0, y1, {w, d, glow = true, bars = 1, pane = 'pane'}) {
   const c = (a + b) / 2, L = b - a, f = .05;
   const put = (mat, [u, y, o], [su, sy, so]) => side === 'f' ? m.box(mat, [su, sy, so], [u, y, d / 2 + o]) : side === 'l' ? m.box(mat, [so, sy, su], [-w / 2 - o, y, u]) : m.box(mat, [so, sy, su], [w / 2 + o, y, u]);
   for (const y of [y0, y1]) put('oak', [c, y, .01], [L + f, f, .05]); for (const u of [a, b]) put('oak', [u, (y0 + y1) / 2, .01], [f, y1 - y0, .05]);
   for (let i = 1; i <= bars; i++) put('oak', [a + L * i / (bars + 1), (y0 + y1) / 2, .01], [.03, y1 - y0, .04]);
   const g = side === 'f' ? new THREE.BoxGeometry(L, y1 - y0, .008) : new THREE.BoxGeometry(.008, y1 - y0, L), P = (o) => side === 'f' ? [c, (y0 + y1) / 2, d / 2 + o] : side === 'l' ? [-w / 2 - o, (y0 + y1) / 2, c] : [w / 2 + o, (y0 + y1) / 2, c];
-  m.add('pane', g, P(0)); if (glow) m.add('glow', g.clone().scale(.96, .5, .96), P(-.12));
+  m.add(pane, g, P(0)); if (glow) m.add('glow', g.clone().scale(.96, .5, .96), P(-.12));
 }
 
-export async function ecoModels(real, save, stepBox) {
+// Copy an unbaked model's parts into another, moved and turned (degrees about Y)
+function stamp(m, sub, [x, y, z], ry = 0) {
+  const M = new THREE.Matrix4().makeRotationY(ry * Math.PI / 180).setPosition(x, y, z);
+  for (const [k, list] of sub.parts) { if (!m.mats.has(k)) m.mats.set(k, sub.mats.get(k)); if (!m.parts.has(k)) m.parts.set(k, []); for (const g of list) m.parts.get(k).push(g.clone().applyMatrix4(M)); }
+}
+// While fn runs, everything added goes into materials named *.roof, so the site's Inside button can lift it off
+function asRoof(m, fn) {
+  const add = m.add.bind(m);
+  m.add = (mat, geo, pos, rot, scl, opts = {}) => {
+    if (m.alias?.[mat]) { const [k, t] = m.alias[mat]; mat = k; opts = {...opts, tint: (opts.tint ?? 1) * t}; }
+    const nm = mat.endsWith('.flat') ? mat.slice(0, -5) + '.roof.flat' : mat + '.roof'; if (!m.mats.has(nm)) { const o = m.mats.get(mat); m.mats.set(nm, {...o, roughness: (o.roughness ?? .85) - .004}); }   // a hair different, or the writer merges it back into its twin
+    return add(nm, geo, pos, rot, scl, opts);
+  };
+  try { return fn(); } finally { delete m.add; }
+}
+
+export async function ecoModels(real, save, stepBox, kit = {}) {
   /* ---------- Barrel sauna for 10: 5.0 m long, 2.4 m across, door and porch at -X ---------- */
   {
     const m = mats(real('barrel_sauna')), L = 5.0, r = 1.2, cy = r + .2, xf = L / 2, porch = .75;
@@ -152,20 +168,37 @@ export async function ecoModels(real, save, stepBox) {
   await stall('eco_stall_taco', 'Eco stall, tacos', 'tex/name_taco.jpg', 'tex/menu_taco.jpg', [1.9, .342], 'Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the taco trailer: cooking on induction or bottled gas, not a generator.');
   /* ---------- The Snug: a small warm cabin, 6 x 3.6 m ---------- */
   {
-    const m = mats(real('snug')), w = 6, d = 3.6, yf = 2.95, yb = 2.4;
-    walls(m, {w, d, yf, yb, openings: [{side: 'f', a: -2.6, b: -1.0, y0: .9, y1: 2.2}, {side: 'f', a: -.55, b: .55, y0: .2, y1: 2.25}, {side: 'f', a: 1.0, b: 2.6, y0: .9, y1: 2.2}, {side: 'r', a: -.9, b: .9, y0: 1.0, y1: 2.1}]});
-    greenRoof(m, {w: w + .7, d: d + 1.5, yf: yf + .3, yb: yb - .07, z0: .4});
-    for (const [a, b] of [[-2.6, -1.0], [1.0, 2.6]]) window_(m, 'f', a, b, .9, 2.2, {w, d, bars: 1}); window_(m, 'r', -.9, .9, 1.0, 2.1, {w, d, bars: 2});
-    // glazed double door
-    for (const u of [-.55, 0, .55]) m.box('oak', [.06, 2.05, .05], [u, 1.225, d / 2 + .01]); m.box('oak', [1.16, .06, .05], [0, 2.25, d / 2 + .01]); m.box('oak', [1.1, .2, .04], [0, .3, d / 2 + .01]);
-    m.add('pane', new THREE.BoxGeometry(1.06, 1.85, .008), [0, 1.32, d / 2]); m.add('glow', new THREE.BoxGeometry(.9, .6, .008), [0, 1.5, d / 2 - .15]); for (const s of [-1, 1]) m.box('iron', [.025, .16, .03], [s * .07, 1.2, d / 2 + .05]);
+    const m = mats(real('snug')), w = 6, d = 3.6, yf = 2.95, yb = 2.4, F = .2; m.mat('pane.clear', {color: 0x8fa3a6, roughness: .05, metalness: .3, opacity: .22});   // clear glass: the inside is really there now
+    for (const [k, o] of kit.banquette?.mats ?? []) if (!m.mats.has(k)) m.mats.set(k, o);
+    walls(m, {w, d, yf, yb, lining: false, openings: [{side: 'f', a: -2.6, b: -1.0, y0: .9, y1: 2.2}, {side: 'f', a: -.55, b: .55, y0: .2, y1: 2.25}, {side: 'f', a: 1.0, b: 2.6, y0: .9, y1: 2.2}, {side: 'r', a: -.9, b: .9, y0: 1.0, y1: 2.1}]});
+    asRoof(m, () => greenRoof(m, {w: w + .7, d: d + 1.5, yf: yf + .3, yb: yb - .07, z0: .4}));
+    for (const [a, b] of [[-2.6, -1.0], [1.0, 2.6]]) window_(m, 'f', a, b, .9, 2.2, {w, d, bars: 1, glow: false, pane: 'pane.clear'}); window_(m, 'r', -.9, .9, 1.0, 2.1, {w, d, bars: 2, glow: false, pane: 'pane.clear'});
+    // glazed double door, standing open
+    for (const u of [-.55, .55]) m.box('oak', [.06, 2.05, .05], [u, 1.225, d / 2 + .01]); m.box('oak', [1.16, .06, .05], [0, 2.25, d / 2 + .01]);
+    for (const s of [-1, 1]) { const x = s * .6, z = d / 2 + .3; for (const dz of [-.25, .25]) m.box('oak', [.04, 2.0, .05], [x, 1.22, z + dz]); for (const y of [.25, 1.2, 2.2]) m.box('oak', [.04, .06, .5], [x, y, z]); m.box('oak', [.03, .5, .46], [x, .52, z]); m.add('pane.clear', new THREE.BoxGeometry(.008, 1.4, .46), [x, 1.5, z]); m.box('iron', [.03, .16, .025], [x - s * .03, 1.2, z + .2]); }
     // veranda deck and posts under the roof overhang, a bench, the stove flue and a rainwater butt
     for (let i = 0; i < 7; i++) m.box(BOARDS[i % 3], [w + .2, .03, .14], [0, .185, d / 2 + .1 + i * .145]); for (const x of [-w / 2, 0, w / 2]) m.box('stain', [.06, .17, 1.0], [x, .085, d / 2 + .52]);
-    for (const x of [-w / 2 + .05, 0, w / 2 - .05]) { pole(m, [x, .1, d / 2 + 1.02], [x + (x ? 0 : .03), 3.12, d / 2 + 1.02], .075); pole(m, [x, 2.5, d / 2 + 1.02], [x + (x < 0 ? .5 : -.5), 3.05, d / 2 + 1.02], .045); }
-    m.add('oak', new THREE.CylinderGeometry(.2, .2, 1.6, 12, 1, false, 0, Math.PI), [-1.8, .6, d / 2 + .32], [0, 0, 90]); for (const x of [-2.4, -1.2]) m.cyl('bark', .16, .17, .42, [x, .41, d / 2 + .32], undefined, 10);
+    for (const x of [-w / 2 + .05, 0, w / 2 - .05]) { const px = x || -1.35; pole(m, [px, .1, d / 2 + 1.02], [px + (x ? 0 : .03), 3.12, d / 2 + 1.02], .075); pole(m, [px, 2.5, d / 2 + 1.02], [px + (px < 0 ? .5 : -.5), 3.05, d / 2 + 1.02], .045); }
+    m.add('oak', new THREE.CylinderGeometry(.2, .2, 1.6, 12, 1, false, 0, Math.PI), [-1.95, .6, d / 2 + .5], [0, 0, 90]); for (const x of [-2.55, -1.35]) m.cyl('bark', .16, .17, .42, [x, .41, d / 2 + .5], undefined, 10);
     flue(m, 2.3, -.9, yb + .15, yb + 1.5); waterButt(m, -w / 2 - .1, -d / 2 - .25, yb - .08);
     for (let i = 0; i < 11; i++) m.add('glow', new THREE.SphereGeometry(.03, 8, 6), [-2.75 + i * .55, yf + .0, d / 2 + 1.0]);
-    await save(m, {n: 'The Snug, warm cabin', s: '6 × 3.6 m, roof 6.7 × 5.1 m', spec: 'Small timber-frame cabin, 6 x 3.6 m inside the walls (about 20 m2, 12 to 14 seats), clad in reclaimed boards with reused windows, sheep\'s wool or wood-fibre insulation, a sedum roof, a small wood stove and a rainwater butt. On ground screws, no concrete, so it can be taken away again.'});
+    /* Inside: a boarded floor, a wood stove on a slate hearth in the back corner under the flue, a banquette along the back wall,
+       two easy chairs by the stove, a wool rug and low table, lamps, a plant and prints. The pieces are the indoor kit (interior.mjs). */
+    for (let i = 0; i < 24; i++) m.box(BOARDS[(i * 5) % 3], [w - .06, .03, (d - .06) / 24 - .004], [0, F - .015, -d / 2 + .03 + (d - .06) / 24 * (i + .5)]);
+    m.add('black', new THREE.BoxGeometry(w - .1, .05, d - .1), [0, F - .06, 0], undefined, undefined, {noAO: true});
+    m.mat('slate', {color: 0x4b4f52, roughness: .7, metalness: .3}); m.board('slate', [1.1, .04, 1.1], [2.3, F + .02, -1.15], [0, 0, 0], {ch: .008, tint: 1}); m.board('slate', [.03, 1.2, 1.1], [w / 2 - .06, F + .62, -1.15], [0, 0, 0], {ch: .004, tint: .9}); m.board('slate', [1.1, 1.2, .03], [2.3, F + .62, -d / 2 + .06], [0, 0, 0], {ch: .004, tint: .9});
+    m.board('iron', [.46, .56, .4], [2.3, F + .46, -.95], [0, 0, 0], {ch: .02, tint: 1}); for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.box('iron', [.04, .16, .04], [2.3 + sx * .19, F + .1, -.95 + sz * .16]); m.board('iron', [.5, .03, .44], [2.3, F + .75, -.95], [0, 0, 0], {ch: .008, tint: 1});
+    m.box('black', [.3, .28, .02], [2.3, F + .46, -.745]); m.add('glow_in', new THREE.BoxGeometry(.24, .2, .012), [2.3, F + .45, -.738]); m.cyl('iron', .065, .065, yb + .2 - F - .76, [2.3, (yb + .2 + F + .76) / 2, -.9], undefined, 14);
+    for (let i = 0; i < 9; i++) { const r = Math.floor(i / 4), k = i % 4; m.cyl(i % 2 ? 'bark' : 'endgrain', .055, .055, .3, [1.45 + k * .115 + (r % 2) * .055, F + .06 + r * .1, -1.5], [90, 0, 0], 8); }
+    if (kit.banquette) {
+      stamp(m, kit.banquette, [-1.2, F, -d / 2 + .45]); stamp(m, kit.wall_art, [-1.2, F + .25, -d / 2 + .09]); stamp(m, kit.rug_berber, [-.3, F, .1]);
+      stamp(m, kit.armchair, [.95, F, .55, ], 80); stamp(m, kit.armchair, [-2.3, F, .5], 75); stamp(m, kit.floor_lamp, [-2.6, F, -.75]); stamp(m, kit.plant_pot, [2.55, F, 1.35]); stamp(m, kit.blanket_basket, [.75, F, -1.35]); stamp(m, kit.lantern_set, [-2.6, F, 1.45]);
+      stamp(m, kit.pendant_lamp, [-.9, F - .1, .1]); stamp(m, kit.pendant_lamp, [1.2, F - .1, .3]);
+      // low table with a teapot and mugs
+      for (let i = 0; i < 4; i++) m.board('oak', [1.0, .03, .135], [-.5, F + .4, -.1 + i * .14], [0, 0, 0], {ch: .005}); for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.box('oak2', [.05, .38, .05], [-.5 + sx * .42, F + .19, .11 + sz * .2]);
+      m.cyl('enamel2', .08, .07, .11, [-.6, F + .47, .1], undefined, 12); for (const [x, z] of [[-.35, .0], [-.3, .22], [-.75, .25]]) m.cyl('enamel', .04, .034, .08, [x, F + .455, z], undefined, 10);
+    }
+    await save(m, {n: 'The Snug, warm cabin', s: '6 × 3.6 m, roof 6.7 × 5.1 m', spec: 'Small timber-frame cabin, 6 x 3.6 m inside the walls (about 20 m2, 12 to 14 seats), clad in reclaimed boards with reused windows, sheep\'s wool or wood-fibre insulation, a sedum roof, a small wood stove on a slate hearth and a rainwater butt, furnished with a banquette, easy chairs, a wool rug and lamps. On ground screws, no concrete, so it can be taken away again.'});
   }
   /* ---------- Twin composting toilet ---------- */
   {

@@ -123,6 +123,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     lights: {bulbs: [0, 1, 2, 3, 4].map(i => [.25 + i * .5, 2.85 - Math.sin(i / 4 * Math.PI) * .25, 0, .4]), at: [[1.2, 2.4, 0]], power: 4},
     trailer: {bulbs: [], at: [[0, 1.6, 1.9]], power: 3.5},
     shed: {bulbs: [], at: [[-3.9, 2.6, -.4], [0, 2.6, -.4], [3.9, 2.6, -.4]], power: 6},   // batten lights inside (models/site/shed-inside.js)
+    snug: {bulbs: [], at: [[-.9, 1.9, .1], [1.6, 1.2, -.4]], power: 4},   // pendant lamps and the stove inside the Snug
     // indoor lamps (tools/popup-models/interior.mjs)
     floor_lamp: {bulbs: [[0, 1.44, 0, .55]], at: [[0, 1.35, 0]], power: 3},
     pendant_lamp: {bulbs: [[0, 2.08, 0, .5]], at: [[0, 1.85, 0]], power: 3.2},

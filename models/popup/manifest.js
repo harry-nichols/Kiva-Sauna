@@ -635,11 +635,11 @@ export const POPUP_MODELS = [
    3.97,
    5.44
   ],
-  "spec": "Small timber-frame cabin, 6 x 3.6 m inside the walls (about 20 m2, 12 to 14 seats), clad in reclaimed boards with reused windows, sheep's wool or wood-fibre insulation, a sedum roof, a small wood stove and a rainwater butt. On ground screws, no concrete, so it can be taken away again.",
+  "spec": "Small timber-frame cabin, 6 x 3.6 m inside the walls (about 20 m2, 12 to 14 seats), clad in reclaimed boards with reused windows, sheep's wool or wood-fibre insulation, a sedum roof, a small wood stove on a slate hearth and a rainwater butt, furnished with a banquette, easy chairs, a wool rug and lamps. On ground screws, no concrete, so it can be taken away again.",
   "facing": "Long side along X. Glazed door, windows and covered deck face +Z; side window at +X. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 31124,
-  "kb": 543.5
+  "tris": 53124,
+  "kb": 1012.5
  },
  {
   "key": "compost_loo",

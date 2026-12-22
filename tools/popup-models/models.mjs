@@ -619,7 +619,7 @@ function booths(m, n) {
 
 /* ---------- 8d. Check-in desk and food area ---------- */
 await foodModels(real, save);
-await ecoModels(real, save, stepBox);
+await ecoModels(real, save, stepBox, await interiorModels(real));
 await interiorModels(real, save);
 
 /* ---------- 9. Vehicles ---------- */

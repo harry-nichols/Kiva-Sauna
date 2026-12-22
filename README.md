@@ -69,7 +69,9 @@ The **Inside** button lifts the roof and front wall. The Pop-up and the Vision a
 - **Vision**: settled and rustic. A boarded floor, a built-in banquette with a long oak table, a bookcase with two easy chairs, a tea bar with
   stools, cubbies and a robe bay, woven pendant lamps in place of the batten lights, hanging plants and botanical prints.
 
-Every flame is an LED candle or a lamp: nothing indoors burns. Positions are in `tools/layout/make-layout.cjs`, measured in from the walls
+In the Vision the Snug cabin is furnished too: its doors stand open, its windows are clear, and the Inside button lifts its roof (materials named `*.roof`, made by `asRoof` in `tools/popup-models/eco.mjs`, which also stamps the indoor pieces into the cabin). It has a wood stove on a slate hearth, which needs the Trust's and an insurer's agreement.
+
+In the shed every flame is an LED candle or a lamp: nothing there burns. Positions are in `tools/layout/make-layout.cjs`, measured in from the walls
 (`N`, `S`, `Wd`, `Ea`, `J`), so after the shed is measured, change `SHED`, `DOORWAY` and `TOILET` in `index.html` and rerun the script.
 Lamps named `glow_in` stay half lit by day; their real light at night comes from `KIND` in `models/realism/daylight.js`.
 Models now download the first time one is placed, so each phase fetches only what stands in it.
