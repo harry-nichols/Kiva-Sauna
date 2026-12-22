@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="noise/noise.css?v=5">
 <link rel="stylesheet" href="finance/finance.css?v=9">
 <link rel="stylesheet" href="photo/photo.css?v=4">
+<link rel="stylesheet" href="tour/tour.css?v=1">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -27,6 +28,9 @@
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M7 6l7.5 6L7 18zM17.5 6v12"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M17 6l-7.5 6 7.5 6zM6.5 6v12"/></symbol>
+ <symbol id="i-tour" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><path d="M8 18h7a3.5 3.5 0 0 0 0-7H9.5a3 3 0 0 1 0-6H15"/><path d="M15 2.5L18.5 5 15 7.5z"/></symbol>
  <symbol id="i-noise" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></symbol>
  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2.5h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></symbol>
  <symbol id="i-money" viewBox="0 0 24 24"><path d="M5 20V13M10 20V9M15 20v-5M20 20V5"/></symbol>
@@ -75,12 +79,19 @@
  </div>
  <button id="libtoggle" class="add" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
  <div id="quick">
+  <button id="tourbtn" class="glass" popovertarget="tourpick" hidden title="A guided tour of the Pop-up or the Vision"><svg><use href="#i-tour"/></svg><span>Tour</span></button>
   <button id="noisebtn" class="glass" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise</span></button>
   <button id="financebtn" class="glass" aria-pressed="false" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
   <button id="resetview" class="glass" aria-label="Reset view" title="Back to the starting view" hidden><svg><use href="#i-home"/></svg><span>Reset view</span></button>
   <button id="photobtn" class="glass" hidden title="Take a clean picture of this view, with a prompt for Gemini that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
  </div>
 </header>
+
+<div id="tourpick" class="glass" popover>
+ <h2>Take a tour</h2>
+ <button data-tour="phase1"><svg><use href="#i-play"/></svg><span><b>The Pop-up</b><span data-mins="phase1"></span></span></button>
+ <button data-tour="phase2"><svg><use href="#i-play"/></svg><span><b>The Vision</b><span data-mins="phase2"></span></span></button>
+</div>
 
 <div id="menu" class="glass" popover>
  <button id="save"><svg><use href="#i-copy"/></svg>Copy layout</button>
@@ -784,14 +795,19 @@ import('./photo/photo.js?v=3').then(m=>m.initPhoto({THREE,scene,camera,renderer,
  isCutaway:()=>!roofG.visible,insideShed:()=>{const v=shed.worldToLocal(camera.position.clone());return roofG.visible&&Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave},
  hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise')],show:()=>[plainOutside]})).catch(e=>console.warn('Photo view did not load',e));
 
+/* ---- Guided tours of the Pop-up and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
+let tour=null;
+import('./tour/tour.js?v=1').then(m=>{tour=window.kivaTour=m.initTour({THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
+ shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
+
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 const smooth=keepSmooth(renderer);
-renderer.setAnimationLoop(()=>{keyMove();smooth();
+renderer.setAnimationLoop(()=>{const touring=!!tour&&tour.frame();if(!touring)keyMove();smooth();
  // Close in, OrbitControls pans and zooms in tiny steps; keep them brisk at any distance
  {const d=camera.position.distanceTo(orbit.target);orbit.panSpeed=walking?1:Math.min(10,Math.max(1,12/d));orbit.zoomSpeed=d<15?2:1}
- stayNear();orbit.update();day.frame(orbit.target,[...objects,inShed.lights]);if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
+ if(!touring){stayNear();orbit.update()}day.frame(orbit.target,[...objects,inShed.lights]);if(tiles&&photoreal){camera.updateMatrixWorld();tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}renderer.render(scene,camera)});
 }
 </script>
 </body>

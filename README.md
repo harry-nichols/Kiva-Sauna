@@ -39,6 +39,16 @@ In the Vision only, a painted mural covers the graffiti on the shed's north side
 The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node tools/mural/make-mural.mjs /tmp` and
 `python3 tools/mural/paint.py /tmp`, and raise the `?v=` numbers on `realism.js`. It is a proposal that Avon Wildlife Trust has not agreed to.
 
+## Guided tours
+
+**Tour** plays a guided tour of the Pop-up (about 4 minutes) or the Vision (about 5), from the car park in. The camera glides to each stop and
+hovers while a label and a description fade in. Touching the picture pauses it to look around; the bar has back, pause, next and end, and so do the
+arrow keys, Space and Escape. With reduced motion switched on it fades between still views instead.
+
+The stops, their words and their camera moves are in `tour/stops.js`, with notes at the top on adding one. A stop is tied to a kind of object, so it follows
+that object when a layout changes and is skipped when there isn't one. After moving things about, watch the tour once: the glides between stops
+don't steer round new obstacles by themselves. `tour/tour.js` does the flying. Raise the `?v=` numbers when either changes.
+
 ## Time of day
 
 The clock button in the toolbar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
