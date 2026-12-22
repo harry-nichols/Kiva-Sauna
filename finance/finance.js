@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=34';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=35';
 import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=20';
 import {GRANTS} from '../plan/permissions.js?v=1';
 import * as features from '../features/features.js?v=8';
@@ -25,7 +25,7 @@ const LISTED = [link('Adirondack chair, £70', 'https://www.thompson-morgan.com/
   link('cotton robe, £12', 'https://www.absolutehometextiles.co.uk/100-cotton-value-range-kimono-bathrobes/'), link('bike stand, £50', 'https://cyclehoop.com/product/sheffield-stand/')].join('; ');
 const TAGS = 'Items marked “from a listed price” start from a price on a UK shop’s site, with a guess on top for fixings or delivery. The rest are guesses. None is a quote.';
 
-const TEAM = `Paid staff earn the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out on a normal week. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
+const TEAM = `Paid staff earn the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out as if nobody works more than ${FULL_TIME} hours a week. Sharing the hours between more people would lower the National Insurance. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
 
 // Harry's rule: nothing depends on an unpaid hour
 const EXTRA = 'If one of us or a volunteer joins a session, that is extra help. It isn’t needed, and it doesn’t lower the cost. Volunteers build and look after the site.';
@@ -49,7 +49,7 @@ const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="
 const PARTS = [
   ['run', 'Weekends, guests and ticket', true, `${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>${PRICE.map(slider).join('')}`],
   ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['grants', 'Grants to try for', false], ['costs', 'Running costs', false],
-  ['crew', 'Paid staff', false, '<p id="fincrew" class="fin-note"></p>'],
+  ['crew', 'Paid staff', false, '<div id="fincrew"></div>'],
   ['year', 'A normal year', false], ['pay', 'Paying back the set-up', false], ['margin', 'Margin per session', false], ['wear', 'Wear and tear', false], ['notes', 'What is assumed', false, '<ul id="finnotes"></ul>']
 ];
 
@@ -278,7 +278,7 @@ export function initFinance() {
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
       `${CREW} people on every shift, plus ${v.organising} hours a week of organising, all paid. ${EXTRA} Volunteers’ travel and food aren’t counted.`,
       TEAM,
-      `Full time is ${FULL_TIME} hours a week, paid for the ${v.weeks} weeks it is open plus holiday pay. A year-round salary for the other ${52 - v.weeks} weeks, sickness cover and recruitment aren’t counted.`,
+      `Hours are paid for the ${v.weeks} weeks it is open, plus holiday pay. Pay for the other ${52 - v.weeks} weeks, sickness cover and recruitment aren’t counted.`,
       `Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so do the council’s fees and an ecologist. The ecology line is £1,170 for a survey, £1,110 for the report, £600 for bats and £450 for newts, from ${link('one firm’s prices', 'https://ecologybydesign.co.uk/ecology-resources/costs-of-an-ecological-impact-assessment')} with VAT, plus guesses of £1,000 for a licence and £1,000 for drawings. Water and power are the least certain: it depends on what already reaches the shed. The lamps and the tea urn need power.`,
       `The two food stalls take £${v.foodTakings} a day between them and pay us ${v.foodCut * 100}%, or ${gbp(r.food)} a year.`,
       TAGS,
@@ -307,9 +307,13 @@ export function initFinance() {
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('fin-run').hidden = !pop; for (const id of ['year', 'pay', 'margin', 'wear']) $('fin-' + id).hidden = pop;
     const r = pop ? drawRun() : drawYear();
-    const t = r.team, full = Math.round(t.people * 10) / 10;
-    $('fincrew').innerHTML = !t.paid ? 'No sauna is switched on, so nobody is needed to run it.'
-      : `<b>Every hour is paid.</b> ${pop || phase === 'growth' ? 'One person runs' : 'Two people run'} each session${phase === 'growth' ? ' in our own sauna, and visiting saunas bring their own staff' : ''}. That takes ${t.running} hours a ${pop ? 'weekend' : 'week'}, plus ${t.organising} of organising, or about ${full} full-time ${full === 1 ? 'person' : 'people'}. It costs ${gbp(t.cost * r.weeks)} ${pop ? 'for the run' : 'a year'}. ${EXTRA}`;
+    const t = r.team;
+    // By the hour: the hours, what each one costs with everything an employer pays, and the total
+    const wk = pop ? 'weekend' : 'week', hrs = n => `${n.toLocaleString('en-GB')} hour${n === 1 ? '' : 's'}`;
+    $('fincrew').innerHTML = !t.paid ? '<p class="fin-note">No sauna is switched on, so no hours are needed.</p>'
+      : table([[`Running sessions, each ${wk}`, hrs(t.running)], [`Organising, each ${wk}`, hrs(t.organising)], [`Paid hours, each ${wk}`, hrs(t.paid), 'sum'], [pop ? 'Paid hours for the run' : 'Paid hours a year', hrs(t.paid * r.weeks)],
+        [`Cost of an hour<small>£${RATE.toFixed(2)} pay, plus holiday pay, pension and National Insurance</small>`, `£${(t.cost / t.paid).toFixed(2)}`], [pop ? 'Total for the run' : 'Total a year', gbp(t.cost * r.weeks), 'sum']])
+      + `<p class="fin-note">${pop || phase === 'growth' ? 'One person is' : 'Two people are'} paid for every session${phase === 'growth' ? ' in our own sauna. Visiting saunas bring their own staff' : ''}. ${EXTRA}</p>`;
     figure('crew', `${gbp(t.cost * r.weeks)}${pop ? '' : ' a year'}`);
     const per = pop ? '' : '<small> a year</small>';
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);

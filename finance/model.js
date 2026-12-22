@@ -13,19 +13,19 @@ const part = (cost, n) => n === 1 ? cost : Math.round(cost * n / 5) * 5;
 
 // Every hour it takes to run and organise the sauna is paid, in every phase. If one of us or a volunteer joins a session, that is extra help:
 // it is never counted on, and it doesn't lower the cost. Volunteers build and look after the site. The Vision has two people on every shift, the others one.
-export const CREW = 2, RATE = 14.10, FULL_TIME = 37.5;   // people on a shift, the real Living Wage, hours a week
+export const CREW = 2, RATE = 14.10, FULL_TIME = 37.5;   // people on a shift, the real Living Wage, and the most hours one person works in a week
 const shift = sessions => sessions * 1.25 + 2.5;         // hours: a session and changeover each, plus lighting up and closing
 // What an employer pays for one person's hours in a week (2026-27 weekly thresholds): holiday pay, National Insurance, pension
 export function wage(hours) {
   const gross = hours * RATE * 1.1207, ni = Math.max(0, gross - 96) * .15, pension = gross > 192 ? (Math.min(gross, 967) - 120) * .03 : 0;
   return gross + ni + pension;
 }
-// The same for several full-time people, or a part of one
-export const payroll = people => Math.floor(people) * wage(FULL_TIME) + wage(people % 1 * FULL_TIME);
-// A week's paid hours: `running` is the shifts, `people` how many full-time people that all comes to
+// The same for a week's hours shared out, with nobody working more than FULL_TIME: National Insurance depends on how much each person earns
+export const payroll = hours => Math.floor(hours / FULL_TIME) * wage(FULL_TIME) + wage(hours % FULL_TIME);
+// A week's paid hours: `running` is the shifts
 export function staff(sessions, days, organising, crew = CREW) {
-  const running = days * shift(sessions) * crew, paid = running + organising, people = paid / FULL_TIME;
-  return {running, organising, paid, people, cost: payroll(people)};
+  const running = days * shift(sessions) * crew, paid = running + organising;
+  return {running, organising, paid, cost: payroll(paid)};
 }
 export const VAT_AT = 90000, VAT = 1 / 6; // 20% on top is one sixth of the price paid
 
@@ -111,7 +111,7 @@ export const VISION = {
 };
 
 // ---- Growth: the same sums for the stage in between. One barrel, a tea table, no members' ticket, hot tub or composting toilets yet ----
-// Four days of sessions and the organising come to about one full-time person. The weeks, takings and fixed costs are guesses.
+// Four days of sessions and the organising come to 37 paid hours a week. The weeks, takings and fixed costs are guesses.
 // On two of the four days, two horse box saunas come too. Their owners bring, heat, staff and insure them, sell their own tickets at `rate` and pay
 // us `cut` of that for the pitch. So they cost us nothing to run, and the only thing at risk is the income. They fill as well as our own sauna does.
 export const GROWTH = {

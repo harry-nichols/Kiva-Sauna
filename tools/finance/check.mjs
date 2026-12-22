@@ -11,7 +11,7 @@ const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b
 const p = popup(START);
 assert.equal(p.guests, 432); near(p.trust, 1296); near(p.friends, 432); near(p.income, 4752); assert.equal(FIVE, 440);
 near(p.costs[0][1], 4 * 990 * .85); near(discount(1), 0); near(discount(6), .2);
-near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.running, 20); near(p.team.paid, 22); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(payroll(2), 2 * wage(37.5)); near(payroll(1.5), wage(37.5) + wage(18.75)); near(staff(5, 4, 16).running, 70); near(staff(5, 4, 16).paid, 86); near(staff(5, 4, 16).cost, 2 * wage(37.5) + wage(11)); near(staff(5, 4, 2, 1).paid, 37); near(popup(START, 0, {ten: 0, five: 0}).team.cost, 0); near(p.takings, p.trust + p.friends + p.income);
+near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.running, 20); near(p.team.paid, 22); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(payroll(75), 2 * wage(37.5)); near(payroll(56.25), wage(37.5) + wage(18.75)); near(staff(5, 4, 16).running, 70); near(staff(5, 4, 16).paid, 86); near(staff(5, 4, 16).cost, 2 * wage(37.5) + wage(11)); near(staff(5, 4, 2, 1).paid, 37); near(popup(START, 0, {ten: 0, five: 0}).team.cost, 0); near(p.takings, p.trust + p.friends + p.income);
 for (let w = 1; w <= 6; w++) for (const sessions of [2, 6, 8]) for (const there of [{}, {ten: 0}, {five: 0}]) for (const fill of [20, 60, 100]) {
   const i = {...START, weekends: w, sessions, fill}, r = popup(i, FULL_SETUP, there);
   near(popup({...i, cost: r.need}, FULL_SETUP, there).left, 0, 1e-6);   // the break-even share really does break even
