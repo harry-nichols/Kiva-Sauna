@@ -1,8 +1,8 @@
 // The Features button and its panel: everything added since the site as it is today, by category, each with a switch.
 // What is on the list, and which of it is on, comes from features.js. The figures at the top come from the Finances.
-import * as features from './features.js?v=5';
+import * as features from './features.js?v=6';
 const $ = id => document.getElementById(id), body = document.body;
-const STATE = {buy: 'to buy', give: 'to be donated', fund: 'to be funded'};
+const FROM = {buy: 'to buy', make: 'built by us', free: 'free or donated'};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const pounds = n => '£' + Math.round(n).toLocaleString('en-GB');
 
@@ -27,7 +27,6 @@ export function initFeatures() {
     $('featreset').hidden = !features.changed(p); listEl.replaceChildren();
     if (!groups.length) { $('featsum').innerHTML = ''; listEl.append(el('p', 'feat-none', 'This is the site as it is today, so nothing has been added. Choose another phase to see what it adds.')); return; }
     $('featsum').innerHTML = money(p);
-    const states = window.kivaFinance?.summary(p)?.states;
     for (const {group, items} of groups) {
       const d = el('details', 'feat-cat'), s = el('summary'), on = items.filter(i => i.on).length; d.open = open.has(group);
       s.append(el('span', '', group), el('i', '', on === items.length ? String(on) : `${on} of ${items.length}`)); d.append(s);
@@ -36,7 +35,7 @@ export function initFeatures() {
         const row = el('label', 'feat-row'), text = el('span', 'feat-name', i.name), box = el('input'), bits = [];
         if (i.count > 1) bits.push(`${i.count} placed`);
         if (i.cost) bits.push(pounds(i.cost)); else if (i.own) bits.push('no price yet'); else if (p === 'phase1' && /^(sauna|plunge)/.test(i.id)) bits.push('comes with the hire');
-        if (i.on && STATE[states?.[i.id]]) bits.push(STATE[states[i.id]]);
+        if (i.from) bits.push(FROM[i.from]);
         if (!i.on && i.extra) bits.push('optional extra');
         if (!i.on && i.must) bits.push('needed to open');
         if (bits.length) text.append(el('small', '', bits.join(' · ')));

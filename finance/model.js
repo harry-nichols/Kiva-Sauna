@@ -2,7 +2,7 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, sum, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=17';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=18';
 import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=9';
 
 // How much of each item is there comes from the Features list as share(id): 0 when switched off, 1 as designed (features/features.js).
@@ -45,67 +45,61 @@ export function wood(sessions, stoves, days, {fire = true, tub = 0, snug = false
 export const TEN = 550;                                       // assumed hire of the ten-seater, one weekend
 export const FIVE = Math.round(TEN * 195 / 245 / 10) * 10;    // scaled by published list prices, £195 and £245
 const TRIP = 32 * .9;                                         // one trailer, about 32 road miles, 90p a mile
-export const DAY = .56;                                       // one day's hire as a share of a weekend's, from one published price list
-export const HOST = 15;                                       // an hour, for a self-employed sauna host sent by the hire company
-export const OPERATOR = 9.5;                                  // what a visiting sauna operator would keep of each ticket
-// Ways to get the saunas. A day price only applies when the run opens one day a weekend
-// `ten` and `five` are how many of each sauna: they are the same switches as in the Features list.
-export const WAYS = {
-  both: {name: 'Hire both, weekend price', ten: 1, five: 1},
-  bothday: {name: 'Hire both, one-day price', ten: 1, five: 1, day: true},
-  ten: {name: 'Hire the ten-seater, weekend price', ten: 1, five: 0},
-  tenday: {name: 'Hire the ten-seater, one-day price', ten: 1, five: 0, day: true},
-  five: {name: 'Hire the five-seater, weekend price', ten: 0, five: 1},
-  fiveday: {name: 'Hire the five-seater, one-day price', ten: 0, five: 1, day: true},
-  staffed: {name: 'Hire both, with the supplier’s staff', ten: 1, five: 1, host: true},
-  operator: {name: 'A sauna operator, for a share', ten: 1, five: 1, operator: true},   // brings, heats and staffs its own
-  none: {name: 'No saunas', ten: 0, five: 0}
-};
-export const START = {weekends: 4, days: 2, sessions: 6, fill: 60, cost: 11, trust: 3, friends: 1, way: 'both'};
+export const DAYS = 2;                                        // it opens on Saturday and Sunday, with both saunas hired and our own staff
+export const START = {weekends: 4, sessions: 6, fill: 60, cost: 11, trust: 3, friends: 1};
 export const discount = weekends => Math.min(.2, (weekends - 1) * .05);
-export const FULL_SETUP = sum(POPUP_BASIC) * (1 + SPARE);   // buying the whole list
 
-// `once` is what is spent on set-up. `budget` is the most it could be without the run losing money, so it doesn't depend on `once`.
+// What the Pop-up needs, how each thing is come by and what we pay for it. `more` holds things added by hand that have a price.
+export function popupItems(share = basic, more = []) {
+  const rows = [...POPUP_ITEMS, ...more].filter(i => share(i[4]) > 0).map(i => [i[0], part(i[1], share(i[4])), ...i.slice(2)]), spare = Math.round(sum(rows) * SPARE / 5) * 5;
+  const items = spare ? [...rows, ['Kept back for surprises, 10%', spare, '', false, 'spare']] : rows;
+  return {items, spend: sum(items)};
+}
+export const FULL_SETUP = popupItems().spend;
 
-// `there` can say which saunas are there and whether there is a fire, where that differs from the way of opening.
-export function popup({weekends, days, sessions, fill, cost, trust, friends, way}, once = FULL_SETUP, there = {}) {
-  const {ten, five, day, operator, host, fire = true} = {...WAYS[way], ...there}, saunas = operator ? 0 : ten + five, seats = 10 * ten + 5 * five, hire = operator ? 0 : TEN * ten + FIVE * five, open = weekends * days, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
-  const logs = wood(sessions, saunas, seats ? open : 0, {fire}), hours = saunas ? days * shift(sessions) : 0, paid = host ? 0 : Math.min(hours, PEOPLE.phase1 * FULL_TIME);
-  const team = {running: hours, paid, gap: host ? 0 : hours - paid, cost: payroll(paid / FULL_TIME), host: host ? hours : 0};
+// `once` is what is spent on set-up. `there` can say which saunas are hired and whether there is a fire: they are switches in the Features list.
+export function popup({weekends, sessions, fill, cost, trust, friends}, once = FULL_SETUP, {ten = 1, five = 1, fire = true} = {}) {
+  const saunas = ten + five, seats = 10 * ten + 5 * five, open = weekends * DAYS, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
+  const logs = wood(sessions, saunas, seats ? open : 0, {fire}), hours = saunas ? DAYS * shift(sessions) : 0, paid = Math.min(hours, PEOPLE.phase1 * FULL_TIME);
+  const team = {running: hours, paid, gap: hours - paid, cost: payroll(paid / FULL_TIME)};
   const costs = [
-    ['Sauna hire', weekends * hire * (day && days === 1 ? DAY : 1) * (1 - discount(weekends))],
-    ['Sauna operator’s share', operator ? guests * OPERATOR : 0],
-    ['Paid person', weekends * team.cost],
-    ['Supplier’s host', weekends * team.host * HOST],
+    ['Sauna hire', weekends * (TEN * ten + FIVE * five) * (1 - discount(weekends))],
+    ['Paid staff', weekends * team.cost],
     ['Cleaning and supplies', open * sessions * saunas * 3],
     ['Sauna delivery', weekends * saunas * TRIP],
     ['Firewood', logs.cost],
     ['Water, power and waste', seats ? open * 20 : 0],
-    ['Card and booking fees', guests * price * .02 + 20 * Math.ceil(weekends / 4)],
-    ['One-off set-up', once]
+    ['Card and booking fees', guests * price * .02 + 20 * Math.ceil(weekends / 4)]
   ].filter(c => c[1] > 0);
-  const spend = costs.reduce((t, [, v]) => t + v, 0), income = guests * cost, left = income - spend;
+  const running = costs.reduce((t, [, v]) => t + v, 0), spend = running + once, income = guests * cost, left = income - spend;
   // Cost share per guest that would break even, allowing for the card fee on it
   const need = guests ? cost - left / guests / .98 : null;
-  // Weekend by weekend: the set-up is spent first, everything else evenly
-  const cash = [-once]; for (let w = 1; w <= weekends; w++) cash.push(-once + (left + once) * w / weekends);
-  return {places, guests, price, seats, saunas, takings: guests * price, trust: guests * trust, friends: guests * friends, costs, spend, income, left, budget: left + once, need, cash, logs, team, weeks: weekends};
+  return {places, guests, price, seats, saunas, takings: guests * price, trust: guests * trust, friends: guests * friends, costs, running, spend, income, left, budget: left + once, need, logs, team, weeks: weekends};
 }
 
-// What the set-up budget buys. `picks` holds the choices made by hand: buy, give (donated), fund or skip. Everything else is bought in
-// list order while the money lasts, and asked for when it runs out. Nothing optional is bought while an essential is still unpaid for.
-// `more` holds things added by hand that have a price.
-export function setupPlan(budget, picks = {}, share = basic, more = []) {
-  const rows = [...POPUP_ITEMS, ...more].map(([name, cost, , , key, must, ask, extra]) => { const n = share(key), off = !n || picks[key] === 'skip';
-    return {name, cost: off ? cost : part(cost, n), key, must, ask, extra: !!extra, own: off || key in picks, state: off ? 'skip' : picks[key]}; });
-  let bought = rows.reduce((t, r) => t + (r.state === 'buy' ? r.cost : 0), 0), waiting = false;
-  for (const must of [true, false]) for (const r of rows) if (r.must === must && !r.own) {
-    const fits = (must || !waiting) && (bought + r.cost) * (1 + SPARE) <= budget + 1e-6;
-    r.state = fits ? 'buy' : r.ask;
-    if (fits) bought += r.cost; else if (must) waiting = true;
-  }
-  const of = s => rows.filter(r => r.state === s), total = s => of(s).reduce((t, r) => t + r.cost, 0), spend = bought * (1 + SPARE);
-  return {rows, bought, spare: spend - bought, spend, left: budget - spend, give: total('give'), fund: total('fund'), gives: of('give'), funds: of('fund')};
+// ---- Cashflow: [{name, in, out, left, parts: [[what, pounds]]}], where money out is negative in `parts` and `left` is the running balance ----
+function flow(steps) {
+  let left = 0;
+  return steps.map(([name, parts]) => { parts = parts.filter(p => Math.abs(p[1]) > .005); const plus = parts.reduce((t, p) => t + Math.max(0, p[1]), 0), minus = parts.reduce((t, p) => t - Math.min(0, p[1]), 0); left += plus - minus; return {name, in: plus, out: minus, left, parts}; });
+}
+// The Pop-up week by week, from the first Monday of January 2027 to the end of the run. The first weekend is 3 and 4 April.
+// Assumed: materials for building are bought through February and March and everything else in March; half the hire is paid at the start of
+// February, to book it, and half the week before opening. Everything else is paid, and both charities get their share, the weekend it happens.
+export const FIRST = 12;
+export function popupCash(r, items) {
+  const of = g => items.filter(i => group(i) === g).reduce((t, i) => t + i[1], 0), hire = r.costs.find(c => c[0] === 'Sauna hire')?.[1] || 0, staffing = r.costs.find(c => c[0] === 'Paid staff')?.[1] || 0;
+  return flow(Array.from({length: FIRST + r.weeks}, (_, w) => {
+    const day = new Date(Date.UTC(2027, 0, 4 + 7 * w)), name = day.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', timeZone: 'UTC'}), open = w >= FIRST, n = r.weeks;
+    return [name, [['Tickets', open ? r.takings / n : 0], ['Set-up', -(w >= 4 && !open ? of('make') / 8 : 0) - (w >= 8 && !open ? (of('buy') + of('free')) / 4 : 0)], ['Sauna hire', w === 4 || w === FIRST - 1 ? -hire / 2 : 0],
+      ['Paid staff', open ? -staffing / n : 0], ['Other running costs', open ? -(r.running - hire - staffing) / n : 0], ['To the two charities', open ? -(r.trust + r.friends) / n : 0]]];
+  }));
+}
+// Growth and the Vision year by year, to two years past the payback. Each year pays the repairs and replacements that fall in it, not the even
+// share set aside, so what is left once the set-up is paid back is the fund for later replacements. Memberships go straight to the Trust.
+export function yearCash(r) {
+  const years = r.payback === null ? 10 : Math.min(15, Math.max(6, Math.ceil(r.payback) + 2)), wearing = r.worn.wear + r.worn.repairs, staffing = r.costs.find(c => c[0] === 'Paid staff')?.[1] || 0;
+  return flow([['Set-up', [['Set-up', -r.open]]], ...r.worn.years.slice(0, years).map((y, i) => [`Year ${i + 1}`, [['Tickets and food', r.sales], ['Paid staff', -staffing], ['Other running costs', -(r.spend - wearing - staffing)],
+    ['Repairs and replacements', -(y.repairs + y.replace)], ['Ticket share to the two charities', -(r.fromTickets + r.friends)], ['Profit to the Trust', -r.year(i + 1).profit]]])]);
 }
 
 // ---- Vision, and Growth on the way to it: one normal year, on fixed assumptions ----
