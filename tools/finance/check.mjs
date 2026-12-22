@@ -23,8 +23,8 @@ const v = vision(); near(v.team.paid, 2 * 69 + 20); near(growth().team.paid, 69 
 near(v.full + v.cheap, v.guests); near(v.trust, v.full * 3 + 300 * 60);
 near(v.trust + v.friends + v.income - v.fromMembers, v.sales);   // every pound of sales goes somewhere
 // The profit pays back the set-up, then goes to the Trust, and every pound of it is one or the other
-near(v.open, sum(VISION_ITEMS) + sum(SAUNAS)); near(v.year(1).trust, v.trust); near(v.year(1).owed, v.open - v.left); near(v.year(12).trust, v.trust + v.left); assert.equal(v.year(12).owed, 0);
-{ let given = 0; for (let y = 1; y <= 12; y++) given += v.year(y).profit; near(given + v.open, v.left * 12); }
+near(v.open, sum(VISION_ITEMS) + sum(SAUNAS)); near(v.year(1).trust, v.trust); near(v.year(1).owed, v.open - v.left); near(v.year(9).trust, v.trust + v.left); assert.equal(v.year(9).owed, 0);
+{ let given = 0; for (let y = 1; y <= 9; y++) given += v.year(y).profit; near(given + v.open, v.left * 9); }
 assert.equal(vision({fill: 10}).payback, null); assert.equal(vision({fill: 10}).year(5).profit, 0);
 console.log('payback', v.payback.toFixed(2), 'years; Trust', [1, 2, 3].map(y => Math.round(v.year(y).trust)).join(', '), '; at 40 and 50%', [40, 50].map(fill => vision({fill})).map(x => `${x.payback?.toFixed(1) ?? "never"} then ${Math.round(x.trustAfter)}`).join(', '));
 const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}  paid ${r.team.paid} (£${Math.round(r.team.cost * r.weeks)})  wood ${Math.round(r.logs.kg)} kg £${Math.round(r.logs.cost)}`);

@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 import {WEAK} from '../realism/detail.js?v=1';
-import {weather, standingPlant} from '../realism/realism.js?v=37';
+import {weather, standingPlant} from '../realism/realism.js?v=36';
 import {lamp} from '../realism/daylight.js?v=27';
 import {POPUP_MODELS as KIT} from './manifest.js?v=45';
 import {PEOPLE} from './people.js?v=34';

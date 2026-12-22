@@ -50,7 +50,7 @@ export const VISION_ITEMS = [
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false, 0, 'snugin'],
   ['Water, power and drainage, with about 22 m of pipe to and from the showers', 12300, FIT, false, 0, 'water'],
   ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
-  ['Willow wall along the whole Portway edge, about 800 m, with soil', 132000, MAKE, true, 0, 'willow'],
+  ['Double willow wall, 46 m, with soil', 7500, MAKE, true, 0, 'willow'],
   ['Ecology surveys and report, drawings, and a newt licence if one is needed', 5350, PRO, true, 0, 'advice'],
   ['Council fees: planning, sign-off of conditions and building control', 1800, FEE, true, 0, 'permission'],
   ['Fire alarms, extinguishers, emergency lights and a defibrillator', 1800, BUY, false, 0, 'firstaid'],

@@ -1398,7 +1398,7 @@ export const POPUP_MODELS = [
    1.3,
    0.1
   ],
-  "spec": "Painted board with the Sama logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to a woven screen or a wall, so it needs no posts of its own.",
+  "spec": "Painted board with the Sama logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.",
   "facing": "Lettered face looks +Z, with the wall behind it at -Z. Origin: ground, at the wall.",
   "replaces": null,
   "tris": 278,
