@@ -148,7 +148,7 @@ const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');ret
 const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.6,.6,0,0],person_seated:[.65,.84,0,0]});
 for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
-SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.earthwall=[4,.5,0,0];SZ.earthcurve=[2,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.changing_canvas=SZ.changing_canvas||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
+SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.earthwall=[4,.5,0,0];SZ.earthcurve=[2,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.container=[6.06,2.44,0,0];SZ.changing_canvas=SZ.changing_canvas||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
 SZ.barrel_sauna=[5.57,2.45,-.285,0];SZ.hottub_wood=[3.21,2.0,-.1,0];SZ.eco_stall_coffee=SZ.eco_stall_taco=[4.74,3.97,0,.26];SZ.snug=[6.76,5.32,0,.4];SZ.compost_loo=[3.72,3.1,0,.32];
 SZ.habitat_pile=[2.3,1.5,0,0];SZ.person_lite=SZ.person;SZ.person_seated_lite=SZ.person_seated;SZ.bikerack=[1.1,2.1,0,0];SZ.bike=[1.75,.5,0,0];SZ.sauna_blue=[6.34,2.01,-.695,0];SZ.sauna_black=[5.49,1.81,-.62,0];
@@ -194,7 +194,7 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
   if(!PLAT.has(s2.k))posts.forEach(p=>{if(sat(s2.P,p))out.push(`hits a canopy post: ${tag(s2)}`)});
   if(!PLAT.has(s2.k)&&!PPL.has(s2.k))doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
   for(const [x,z] of [...pl.trees,...(pl.belt||[])]){const r=PLAT.has(s2.k)?.5:1.0;if(sat(s2.P,sq(x,z,r)))out.push(`within ${r} m of a tree at ${x},${z}: ${tag(s2)}`)}
-  for(const [m,x,z] of props){if(sat(s2.P,sq(x,z,m==='mural_wall'?3.7:m==='info_board'?.6:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
+  for(const [m,x,z,r] of props){if(sat(s2.P,m==='container'?rect([m,x,z,r]):sq(x,z,m==='mural_wall'?3.7:m==='info_board'?.6:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
   if(BOUND&&!s2.P.every(p=>inPoly(p,BOUND)))out.push(`outside the boundary: ${tag(s2)}`);
   if(hard&&['car','van'].includes(s2.k)&&!s2.P.every(p=>hard(p[0],p[1])>.62))out.push(`not fully on hard standing: ${tag(s2)}`)}
  console.log(name,L.length,'objects;',out.length?out.join('\n  '):'no clashes');return out.length}
