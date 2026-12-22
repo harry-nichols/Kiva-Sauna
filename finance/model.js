@@ -44,6 +44,7 @@ export const TEN = 550;                                       // assumed hire of
 export const FIVE = Math.round(TEN * 195 / 245 / 10) * 10;    // scaled by published list prices, £195 and £245
 const TRIP = 32 * .9;                                         // one trailer, about 32 road miles, 90p a mile
 export const DAY = .56;                                       // one day's hire as a share of a weekend's, from one published price list
+export const HOST = 15;                                       // an hour, for a self-employed sauna host sent by the hire company
 export const OPERATOR = 9.5;                                  // what a visiting sauna operator would keep of each ticket
 // Ways to get the saunas. A day price only applies when the run opens one day a weekend
 // `ten` and `five` are how many of each sauna: they are the same switches as in the Features list.
@@ -54,6 +55,7 @@ export const WAYS = {
   tenday: {name: 'Hire the ten-seater, one-day price', ten: 1, five: 0, day: true},
   five: {name: 'Hire the five-seater, weekend price', ten: 0, five: 1},
   fiveday: {name: 'Hire the five-seater, one-day price', ten: 0, five: 1, day: true},
+  staffed: {name: 'Hire both, with the supplier’s staff', ten: 1, five: 1, host: true},
   operator: {name: 'A sauna operator, for a share', ten: 1, five: 1, operator: true},   // brings, heats and staffs its own
   none: {name: 'No saunas', ten: 0, five: 0}
 };
@@ -65,12 +67,13 @@ export const FULL_SETUP = sum(POPUP_BASIC) * (1 + SPARE);   // buying the whole 
 
 // `there` can say which saunas are there and whether there is a fire, where that differs from the way of opening.
 export function popup({weekends, days, sessions, fill, cost, trust, friends, way}, once = FULL_SETUP, there = {}) {
-  const {ten, five, day, operator, fire = true} = {...WAYS[way], ...there}, saunas = operator ? 0 : ten + five, seats = 10 * ten + 5 * five, hire = operator ? 0 : TEN * ten + FIVE * five, open = weekends * days, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
-  const logs = wood(sessions, saunas, seats ? open : 0, {fire}), hours = saunas ? days * shift(sessions) : 0, team = {paid: hours, cost: wage(hours)};
+  const {ten, five, day, operator, host, fire = true} = {...WAYS[way], ...there}, saunas = operator ? 0 : ten + five, seats = 10 * ten + 5 * five, hire = operator ? 0 : TEN * ten + FIVE * five, open = weekends * days, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
+  const logs = wood(sessions, saunas, seats ? open : 0, {fire}), hours = saunas ? days * shift(sessions) : 0, team = {paid: host ? 0 : hours, cost: host ? 0 : wage(hours), host: host ? hours : 0};
   const costs = [
     ['Sauna hire', weekends * hire * (day && days === 1 ? DAY : 1) * (1 - discount(weekends))],
     ['Sauna operator’s share', operator ? guests * OPERATOR : 0],
     ['Paid person', weekends * team.cost],
+    ['Supplier’s host', weekends * team.host * HOST],
     ['Cleaning and supplies', open * sessions * saunas * 3],
     ['Sauna delivery', weekends * saunas * TRIP],
     ['Firewood', logs.cost],

@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, WAYS, DAY, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=25';
+import {START, WAYS, DAY, HOST, OPERATOR, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=26';
 import {POPUP_ITEMS, SPARE, FREE, reused, sum} from './items.js?v=13';
 import * as features from '../features/features.js?v=1';
 
@@ -42,9 +42,9 @@ const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="
   <input type="range" id="fin-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}"></div>`;
 
 // Ways of opening to compare. The weekends, places filled and ticket stay as set
-const PLANS = [['Both days, hire both saunas', {days: 2, sessions: 6, way: 'both'}], ['One morning, hire both', {days: 1, sessions: 3, way: 'both'}],
-  ['One morning, one sauna at a day price', {days: 1, sessions: 3, way: 'tenday'}], ['One morning, a sauna operator', {days: 1, sessions: 3, way: 'operator'}],
-  ['One full day, a sauna operator', {days: 1, sessions: 6, way: 'operator'}]];
+const PLANS = [['Both days, hire both, our own staff', {days: 2, sessions: 6, way: 'both'}], ['Both days, hire both, supplier’s staff', {days: 2, sessions: 6, way: 'staffed'}],
+  ['One full day, hire both, supplier’s staff', {days: 1, sessions: 6, way: 'staffed'}], ['One morning, hire both, supplier’s staff', {days: 1, sessions: 3, way: 'staffed'}],
+  ['One morning, an operator for a share', {days: 1, sessions: 3, way: 'operator'}]];
 
 // What can happen to each set-up item. Anything not chosen by hand follows the budget
 const CHOICES = [['buy', 'Buy'], ['give', 'Donated'], ['fund', 'Funded'], ['skip', 'Leave out']];
@@ -62,10 +62,11 @@ export function initFinance() {
   panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
   let picks = {};
-  // How the saunas are paid for: 'week', 'day' or 'operator'. Which saunas there are is the Features list's business, and the two together make a way in WAYS
+  // How the saunas are paid for: 'week', 'day', 'staffed' or 'operator'. Which saunas there are is the Features list's business, and the two together make a way in WAYS
+  const CREWED = new Set(['staffed', 'operator']);   // someone else runs the saunas, whichever there are
   let mode = 'week';
-  const way = (on = id => has('phase1', id)) => { const ten = on('sauna_blue'), five = on('sauna_black'), d = mode === 'day' ? 'day' : ''; return mode === 'operator' ? mode : ten && five ? 'both' + d : ten ? 'ten' + d : five ? 'five' + d : 'none'; };
-  const modeOf = w => w === 'operator' ? w : WAYS[w].day ? 'day' : 'week';
+  const way = (on = id => has('phase1', id)) => { const ten = on('sauna_blue'), five = on('sauna_black'), d = mode === 'day' ? 'day' : ''; return CREWED.has(mode) ? mode : ten && five ? 'both' + d : ten ? 'ten' + d : five ? 'five' + d : 'none'; };
+  const modeOf = w => CREWED.has(w) ? w : WAYS[w].day ? 'day' : 'week';
   function setWay(w) { mode = modeOf(w); run.way = w; const {ten, five} = WAYS[w]; if (has('phase1', 'sauna_blue') !== !!ten) features.set('phase1', 'sauna_blue', !!ten); if (has('phase1', 'sauna_black') !== !!five) features.set('phase1', 'sauna_black', !!five); }
   const there = () => ({ten: P1('sauna_blue'), five: P1('sauna_black'), fire: has('phase1', 'fire')});
   let yearPaid = VISION.paid;
@@ -81,7 +82,7 @@ export function initFinance() {
     if (yearPaid !== VISION.paid) d.yearPaid = yearPaid;
     for (const [, , , , key] of POPUP_ITEMS) if (core.includes(key) && pop[key] === false) { setup[key] = 'skip'; delete pop[key]; } else if (picks[key]) setup[key] = picks[key];
     if (Object.keys(setup).length) d.setup = setup;
-    if (mode !== 'operator') TWO.forEach(id => delete pop[id]);
+    if (!CREWED.has(mode)) TWO.forEach(id => delete pop[id]);
     if (run.way === 'none' && mode === 'day') d.day = true;
     f.phase1 = pop; const left = Object.fromEntries(Object.entries(f).filter(([, v]) => Object.keys(v || {}).length)); if (Object.keys(left).length) d.features = left;
     return d;
@@ -92,7 +93,7 @@ export function initFinance() {
     run.way = Object.hasOwn(WAYS, d?.way) ? d.way : START.way; yearPaid = num(d?.yearPaid, VISION.paid, 0, 168);
     mode = d?.day ? 'day' : modeOf(run.way);
     const pop = {...d?.features?.phase1};
-    if (mode !== 'operator') { if (!WAYS[run.way].ten) pop.sauna_blue = false; if (!WAYS[run.way].five) pop.sauna_black = false; }
+    if (!CREWED.has(mode)) { if (!WAYS[run.way].ten) pop.sauna_blue = false; if (!WAYS[run.way].five) pop.sauna_black = false; }
     picks = {}; for (const [, , , , key, , , extra] of POPUP_ITEMS) { const c = d?.setup?.[key]; if (c === 'skip') { if (!extra) pop[key] = false; } else if (CHOICES.some(o => o[0] === c)) picks[key] = c; }
     features.load({...d?.features, phase1: pop});
   }
@@ -208,6 +209,7 @@ export function initFinance() {
     const off = Math.round(discount(run.weekends) * 100);
     q('#finnotes').innerHTML = [
       `One paid person runs every session, including lighting up and closing. A second person at every session would add about the same again. Volunteers build, maintain and improve the site. Our own organising time isn’t counted.`,
+      `Published hire prices don’t include anyone to run the saunas. A host from the hire company is put at £${HOST} an hour, what ${link('one sauna club pays', 'https://www.wildsaunaclub.co.uk/blog/were-looking-for-sauna-hosts')} its self-employed hosts. ${link('One Scottish supplier', 'https://www.saunaonwheels.co.uk/prices')} lists £285 a day without a host and from £385 with one. No supplier has confirmed a price.`,
       `With a sauna operator, it brings, heats, cleans and staffs its own saunas and keeps £${OPERATOR.toFixed(2)} of each ticket. That share is a guess, and no operator has been asked. One Bristol mobile sauna ${link('charges £12 a person', 'https://sites.google.com/view/stoneandsteam/faqs')} at its own sessions, and operators often ${link('give a site 10 to 15% of takings', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}.`,
       `A one-day hire is put at ${DAY * 100}% of a weekend’s, because ${link('one supplier', 'https://thesauna.co.uk/')} lists £250 for one day and £450 for two.`,
       `Assumed sauna hire for a weekend: £${TEN} for the ten-seater, and about £${FIVE} for the five-seater, scaled from published hire prices for the two sizes. Neither is a quote.`,
@@ -314,6 +316,7 @@ export function initFinance() {
     const t = r.team, el = $('fin-paid');
     $('finhours').hidden = pop;
     if (pop) $('fincrew').innerHTML = t.paid ? `<b>One paid person runs every session.</b> That is ${t.paid} hours a weekend, about ${gbp(t.cost * r.weeks)} for the run. Volunteers build, maintain and improve the site.`
+      : t.host ? `<b>The hire company’s host runs every session.</b> That is ${t.host} hours a weekend, about ${gbp(t.host * HOST * r.weeks)} for the run. Volunteers build, maintain and improve the site.`
       : '<b>The operator’s own staff run every session.</b> Volunteers build, maintain and improve the site.';
     else {
       $('finpaidname').textContent = 'Paid person’s hours a week';
