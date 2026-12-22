@@ -695,7 +695,8 @@ function offerLatest(){const old=Object.keys(base).filter(k=>base[k]!==stamp(k))
  $('newerGo').onclick=()=>{keepBackup(dump());
   const now=phase;layouts[now]=snap();old.forEach(k=>{delete layouts[k];delete base[k]});show(layouts[now]??fromDefault(now));persist();bar.hidden=true};
  $('newerNo').onclick=()=>{old.forEach(k=>{base[k]=stamp(k)});persist();bar.hidden=true}}
-try{if(saved){const d=JSON.parse(saved);for(const k in d.layouts||{})if(k in DEFAULTS)base[k]=d.base?.[k]??0;restore(newSaunas(saved));offerLatest()}else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
+// Every visit opens on the Pop-up, whichever phase was showing last time
+try{if(saved){const d=JSON.parse(saved);d.phase='phase1';for(const k in d.layouts||{})if(k in DEFAULTS)base[k]=d.base?.[k]??0;restore(newSaunas(JSON.stringify(d)));offerLatest()}else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
  if(old){layouts.phase1=JSON.parse(old).objects;}setPhase('phase1')}}catch(e){setPhase('phase1')}
 
 // What cloud.js needs to save layouts and bring them back
