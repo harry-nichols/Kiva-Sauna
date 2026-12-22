@@ -1,4 +1,4 @@
-# Kiva x Avon Wildlife Trust: sauna site model
+# Sama x Avon Wildlife Trust: sauna site model
 
 A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trust shed, Bennett's Patch, Bristol.
 

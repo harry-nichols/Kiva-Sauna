@@ -47,7 +47,7 @@ export const TOURS = {
       text: 'Two metal tubs of cold water under the veranda. Step out of the heat, take a breath, and get in.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {deg: 160, dist: 5.2, up: 2.4, sweep: 50}, gaze: 'target',
       text: 'Log seats round an open fire, between the saunas and the shed. This is where people stay and talk.'},
-    {key: 'end', label: 'Kiva pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'Sama pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
       text: 'A small, light set-up that raises money for the Trust and brings new people to one of its reserves.'}
   ]},
   phase2: {name: 'Vision', blurb: 'The bigger idea: a wild, warm place for 30 guests.', stops: [
@@ -91,7 +91,7 @@ export const TOURS = {
       text: 'Three metal tubs under the veranda, with outdoor showers at the end. Out of the heat, take a breath, and in you go.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {from: S(1.5, 2.5, 11.4), to: S(-.2, 2.3, 12.5)}, gaze: 'target',
       text: 'Everyone ends up here: log seats from other reserves round an open fire, in the middle of it all.'},
-    {key: 'end', label: 'Kiva at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'Sama at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
       text: 'A community place to get warm, eat and look around, that earns money for the Trust and leaves the site wilder than it found it.'}
   ]}
 };
@@ -118,5 +118,5 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
   {key: 'barrel', label: 'Barrel sauna · seats 10', title: 'A sauna of our own', at: {kinds: ['barrel_sauna'], up: 2.8}, lookUp: -1.5, cam: {from: S(-.9, 2.8, 7.6), to: S(-.6, 2.8, 9.6), fov: 62}, via: [S(2.4, 2.4, 7)], gaze: 'target',
     text: 'One second-hand, wood-fired barrel for ten takes the place of the hired trailers. The Vision adds more beside it.'},
   from('phase1', 'fire', {text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
-  from('phase1', 'end', {label: 'Kiva in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, open most of the year and paying its way. From here the Vision takes two or three more years.'})
+  from('phase1', 'end', {label: 'Sama in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, open most of the year and paying its way. From here the Vision takes two or three more years.'})
 ]};
