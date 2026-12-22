@@ -37,7 +37,7 @@ def check(text):
         return float(v)
     try:
         a = json.loads(text); phase, cam, ratio = a['phase'], a['camera'], a['ratio']
-        if phase not in ('current', 'phase1', 'phase2') or len(a['layout']) > 900 or len(ratio) != 2: raise ValueError(phase)
+        if phase not in ('current', 'phase1', 'growth', 'phase2') or len(a['layout']) > 900 or len(ratio) != 2: raise ValueError(phase)
         ratio = [int(num(v, 1, 21)) for v in ratio]
         if not .4 <= ratio[0] / ratio[1] <= 2.5: raise ValueError(ratio)
         point = lambda p: [num(p[0], -400, 400), num(p[1], -60, 400), num(p[2], -400, 400)]
@@ -48,7 +48,7 @@ def check(text):
         out = {'phase': phase, 'hours': num(a['hours'], 5, 22), 'ratio': ratio, 'camera': {'from': point(cam['from']), 'to': point(cam['to']), 'fov': num(cam['fov'], 5, 120)}, 'inside': a.get('inside') is True, 'cutaway': a.get('cutaway') is True, 'layout': layout}
         if math.dist(out['camera']['from'], out['camera']['to']) < .1: raise ValueError('camera')
         return out
-    except Exception as e:   # whatever is wrong with it, it is refused and the helper carries on
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
         raise Refused('This view could not be read. Try again from Photo view.') from e
 
 
@@ -113,10 +113,6 @@ def one(db, doc, args):
         say(doc.id, 'did not work:', e, '- see', os.path.join(args.work, 'last.log'))
         if r.get('tries', 0) + 1 >= 2: fail(ref, 'The picture could not be made. Try a slightly different view.')
         else: retry(ref)
-    except GoogleAPICallError:
-        raise   # the database can't be reached: main() waits and tries again
-    except Exception as e:   # one request must never stop the helper
-        say(doc.id, 'did not work:', repr(e)); fail(ref, 'The picture could not be made. Try again from Photo view.')
 
 
 def fail(ref, why):
