@@ -53,7 +53,7 @@ im = Image.new('RGB', (W, H), (34, 38, 36)); d = ImageDraw.Draw(im); random.seed
 for _ in range(500): x, y = random.randint(0, W), random.randint(0, H); d.line([(x, y), (x + random.randint(8, 50), y + random.randint(-2, 2))], fill=(46, 50, 48), width=random.randint(1, 3))
 chalk = (236, 232, 220); warm = (232, 190, 120)
 centred(d, 26, 'Welcome', ImageFont.truetype(B, 50), chalk, W)
-centred(d, 88, 'to Kiva', ImageFont.truetype(R, 30), warm, W)
+centred(d, 88, 'to Sama', ImageFont.truetype(R, 30), warm, W)
 d.line([(60, 140), (270, 140)], fill=chalk, width=2)
 for i, (t, c) in enumerate([('Check in at the desk', chalk), ('Change on your left', chalk), ('Robes & towels inside', chalk), ('', chalk), ('Tea and water', warm), ('help yourself', warm), ('', chalk), ('Shoes off · phones away', chalk), ('breathe', warm)]):
     centred(d, 162 + i * 36, t, ImageFont.truetype(R, 22), c, W)

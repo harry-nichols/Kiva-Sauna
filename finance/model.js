@@ -2,8 +2,8 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=18';
-import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=9';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=20';
+import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=11';
 
 // How much of each item is there comes from the Features list as share(id): 0 when switched off, 1 as designed (features/features.js).
 // Without one, the sums are for the designs as they stand: everything in the Vision, and the Pop-up without its optional extras.
@@ -87,10 +87,10 @@ function flow(steps) {
 // February, to book it, and half the week before opening. Everything else is paid, and both charities get their share, the weekend it happens.
 export const FIRST = 12;
 export function popupCash(r, items) {
-  const of = g => items.filter(i => group(i) === g).reduce((t, i) => t + i[1], 0), hire = r.costs.find(c => c[0] === 'Sauna hire')?.[1] || 0, staffing = r.costs.find(c => c[0] === 'Paid staff')?.[1] || 0;
+  const fee = items.find(i => i[4] === 'permission')?.[1] || 0, of = g => items.filter(i => group(i) === g && i[4] !== 'permission').reduce((t, i) => t + i[1], 0), hire = r.costs.find(c => c[0] === 'Sauna hire')?.[1] || 0, staffing = r.costs.find(c => c[0] === 'Paid staff')?.[1] || 0;
   return flow(Array.from({length: FIRST + r.weeks}, (_, w) => {
     const day = new Date(Date.UTC(2027, 0, 4 + 7 * w)), name = day.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', timeZone: 'UTC'}), open = w >= FIRST, n = r.weeks;
-    return [name, [['Tickets', open ? r.takings / n : 0], ['Set-up', -(w >= 4 && !open ? of('make') / 8 : 0) - (w >= 8 && !open ? (of('buy') + of('free')) / 4 : 0)], ['Sauna hire', w === 4 || w === FIRST - 1 ? -hire / 2 : 0],
+    return [name, [['Tickets', open ? r.takings / n : 0], ['Council planning fee', w === 2 ? -fee : 0], ['Set-up', -(w >= 4 && !open ? of('make') / 8 : 0) - (w >= 8 && !open ? (of('buy') + of('free')) / 4 : 0)], ['Sauna hire deposit', w === 4 ? -hire / 2 : 0], ['Sauna hire balance', w === FIRST - 1 ? -hire / 2 : 0],
       ['Paid staff', open ? -staffing / n : 0], ['Other running costs', open ? -(r.running - hire - staffing) / n : 0], ['To the two charities', open ? -(r.trust + r.friends) / n : 0]]];
   }));
 }
@@ -98,7 +98,7 @@ export function popupCash(r, items) {
 // share set aside, so what is left once the set-up is paid back is the fund for later replacements. Memberships go straight to the Trust.
 export function yearCash(r) {
   const years = r.payback === null ? 10 : Math.min(15, Math.max(6, Math.ceil(r.payback) + 2)), wearing = r.worn.wear + r.worn.repairs, staffing = r.costs.find(c => c[0] === 'Paid staff')?.[1] || 0;
-  return flow([['Set-up', [['Set-up', -r.open]]], ...r.worn.years.slice(0, years).map((y, i) => [`Year ${i + 1}`, [['Tickets and food', r.sales], ['Paid staff', -staffing], ['Other running costs', -(r.spend - wearing - staffing)],
+  return flow([['Set-up', [['Set-up', -r.open]]], ...r.worn.years.slice(0, years).map((y, i) => [`Year ${i + 1}`, [[r.pitch ? 'Tickets, tea and visiting saunas' : 'Tickets and food', r.sales], ['Paid staff', -staffing], ['Other running costs', -(r.spend - wearing - staffing)],
     ['Repairs and replacements', -(y.repairs + y.replace)], ['Ticket share to the two charities', -(r.fromTickets + r.friends)], ['Profit to the Trust', -r.year(i + 1).profit]]])]);
 }
 
@@ -111,12 +111,15 @@ export const VISION = {
   tubCare: 1500, looCare: 1000                                // hot tub water treatment and emptying the toilets, a year
 };
 
-// ---- Growth: the same sums for the stage in between. One barrel, one stall, no members' ticket, hot tub or composting toilets yet ----
+// ---- Growth: the same sums for the stage in between. One barrel, a tea table, no members' ticket, hot tub or composting toilets yet ----
 // One full-time person's week covers four days of sessions. The weeks, takings and fixed costs are guesses.
+// On two of the four days, two horse box saunas come too. Their owners bring, heat, staff and insure them, sell their own tickets at `rate` and pay
+// us `cut` of that for the pitch. So they cost us nothing to run, and the only thing at risk is the income. They fill as well as our own sauna does.
 export const GROWTH = {
   weeks: 40, days: 4, sessions: 5, seats: 10, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 0, visits: 1, memberPrice: 8.5, membership: 5,
-  people: PEOPLE.growth, crew: 1, organising: 2, fixed: 5000, foodTakings: 250, foodCut: .12,
+  people: PEOPLE.growth, crew: 1, organising: 2, fixed: 5000, foodTakings: 150, foodCut: .12,
+  visiting: {boxes: 2, seats: 6, days: 2, rate: 15, cut: .15},
   stoves: 1, tubCare: 0, looCare: 0
 };
 const PLANS = {
@@ -136,7 +139,8 @@ function yearOf(plan, change = {}, on = all, more = []) {
   const share = id => plan.items.some(i => i[5] === id) || id === 'saunas' ? on(id) : 0;   // nothing for what this phase doesn't have
   const barrels = Math.round(plan.barrels * share('saunas')), v = {...plan.start, seats: 10 * barrels, stoves: barrels, ...change}, {saunas: bought, items} = setupItems(plan, share, more), setup = sum(items), days = v.weeks * v.days, places = days * v.sessions * v.seats, guests = places * v.fill / 100;
   const cheap = Math.min(guests, v.members * (v.visits - 1)), full = guests - cheap, price = v.cost + v.trust + v.friends;
-  const food = days * v.foodTakings * v.foodCut * share('stalls'), tickets = full * price + cheap * v.memberPrice, sales = tickets + food;
+  const food = days * v.foodTakings * v.foodCut * share('stalls'), tickets = full * price + cheap * v.memberPrice;
+  const o = v.visiting, visitors = o ? v.weeks * o.days * v.sessions * o.boxes * o.seats * share('visitors') * v.fill / 100 : 0, pitch = o ? visitors * o.rate * o.cut : 0, sales = tickets + food + pitch;
   const saunas = sum(bought), worn = wear(share, sum(more), 15, plan.wear), upkeep = v.tubCare * share('hottub') + v.looCare * share('toilets');
   const logs = wood(v.sessions, v.stoves, days, {fire: share('fire') > 0, tub: share('hottub'), snug: share('snug') > 0}), team = staff(v.sessions, v.days, v.organising, v.people, v.crew);
   const costs = [
@@ -150,13 +154,13 @@ function yearOf(plan, change = {}, on = all, more = []) {
     ['Cleaning and supplies', days * v.sessions * v.seats / 7.5 * 3],
     ['Card and booking fees', tickets * .02 + 240]
   ].filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]);
-  const spend = costs.reduce((t, [, c]) => t + c, 0), income = full * v.cost + cheap * v.memberPrice + food;
+  const spend = costs.reduce((t, [, c]) => t + c, 0), income = full * v.cost + cheap * v.memberPrice + food + pitch;
   const fromTickets = full * v.trust, fromMembers = v.members * v.membership * 12;
   // One average session: the year's figures shared equally over the sessions run
   const runs = days * v.sessions, session = {runs, guests: guests / runs, income: income / runs, costs: costs.map(([n, c]) => [n, c / runs]), spend: spend / runs, left: (income - spend) / runs};
   // Harry's rule: the profit pays back the set-up first, then all of it goes to the Trust. Profit is after wear and tear is set aside.
   const left = income - spend, trust = fromTickets + fromMembers, open = setup + saunas, payback = left > 0 ? open / left : null;
   const year = n => { const owed = Math.max(0, open - Math.max(0, left) * n), profit = Math.max(0, left * n - open) - Math.max(0, left * (n - 1) - open); return {year: n, owed, profit, trust: trust + profit}; };
-  return {v, open, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, trust, fromTickets, fromMembers,
+  return {v, open, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, visitors, pitch, trust, fromTickets, fromMembers,
     friends: full * v.friends, costs, spend, income, left, setup, items: [...bought, ...items], upkeep, saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
 }
