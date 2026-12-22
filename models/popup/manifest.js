@@ -203,7 +203,7 @@ export const POPUP_MODELS = [
    1.88,
    0.16
   ],
-  "spec": "1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the Sama logo and name.",
+  "spec": "1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the SAMA logo and name.",
   "facing": "Lettered face looks +Z. Origin: ground, between the posts.",
   "replaces": "sign",
   "tris": 266,
@@ -1398,7 +1398,7 @@ export const POPUP_MODELS = [
    1.3,
    0.1
   ],
-  "spec": "Painted board with the Sama logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.",
+  "spec": "Painted board with the SAMA logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.",
   "facing": "Lettered face looks +Z, with the wall behind it at -Z. Origin: ground, at the wall.",
   "replaces": null,
   "tris": 278,

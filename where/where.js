@@ -90,7 +90,7 @@
       map.on('error', e => { if (map && !map.isStyleLoaded() && msg.hidden === false) failed(); console.warn('Where map', e.error); });
       PLACES.forEach(([n, at, side]) => mark(at, n.replace(/ station$/, ''), 'place', side));
       mark(GATE, 'Portway gate', 'gate', 'right');
-      mark(SHED, 'Sama sauna site', 'site');
+      mark(SHED, 'SAMA sauna site', 'site');
     } catch (e) { console.warn('Where map', e); if (turn === opened) failed(); }
   }
 

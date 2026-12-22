@@ -1,4 +1,4 @@
-# Sama x Avon Wildlife Trust: sauna site model
+# SAMA x Avon Wildlife Trust: sauna site model
 
 A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trust shed, Bennett's Patch, Bristol.
 
@@ -105,7 +105,7 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 
 The Vision's entrance path (woodchip between logs, from the car park steps round the willow wall) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
 its outline to `CHIP` and its logs to `LOGS` in `index.html`. The paths and patches added to every phase on 22 Dec 2026 are under "More woodchip across the site"
-in the same script, which also prints each phase's square metres of woodchip and metres of logs for `finance/items.js` and `plan/packages.js`. The sign beside it is `wall_sign`; `tools/popup-models/make-signs.cjs` draws it and every other sign with the Sama name from `logo.svg`.
+in the same script, which also prints each phase's square metres of woodchip and metres of logs for `finance/items.js` and `plan/packages.js`. The sign beside it is `wall_sign`; `tools/popup-models/make-signs.cjs` draws it and every other sign with the SAMA name from `logo.svg`.
 
 ## Transformation plan
 

@@ -8,7 +8,7 @@ def wood(w,h,base,seed):
     return im
 def centred(d,y,t,f,fill,w):
     tw=d.textlength(t,font=f);d.text(((w-tw)/2,y),t,font=f,fill=fill)
-# The signs with the Sama name (entrance, wall, plunge, check-in, welcome board) are drawn by make-signs.cjs
+# The signs with the SAMA name (entrance, wall, plunge, check-in, welcome board) are drawn by make-signs.cjs
 random.seed(2)
 # Interpretation board 0.9 x 0.6 -> 540x360
 im=Image.new('RGB',(540,360),(232,236,226));d=ImageDraw.Draw(im)
