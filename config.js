@@ -6,4 +6,4 @@ window.KIVA_ION_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjRxaF
 // Where Harry's saved version of the site, and people's logins, are kept: a free Firebase project. Both values are meant to be public:
 // who may read or change what is decided by the rules in tools/cloud/firestore.rules, not by these.
 // Leave apiKey as '' to switch signing in and saving off. Set-up steps: tools/cloud/README.md.
-window.KIVA_CLOUD = {projectId: '', apiKey: ''};
+window.KIVA_CLOUD = {projectId: 'kiva-sauna', apiKey: 'AIzaSyDTQkp78Mv9OcVYDsxt3UAHxpRgz8at6QM'};
