@@ -43,6 +43,7 @@
  <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-4 3.5 2.5L16 12l4.5 4"/></symbol>
  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 6h9M8 12h9M12 18h8"/><path d="M4 3v18"/></symbol>
 <symbol id="i-money" viewBox="0 0 24 24"><path d="M5 20V13M10 20V9M15 20v-5M20 20V5"/></symbol>
+ <symbol id="i-smoke" viewBox="0 0 24 24"><path d="M8 20c-3-3 3-5 0-8s3-5 0-8M16 20c-3-3 3-5 0-8s3-5 0-8"/></symbol>
  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5.5 18.5C4 9.5 10 4.5 19.5 4.5c.5 9.5-4.5 15.5-14 14zM4 20.5L14 10"/></symbol>
  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h6.3a1.5 1.5 0 0 1 1.1.45l6.6 6.6a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0l-6.65-6.6A1.5 1.5 0 0 1 4 11.8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5s9.5 6.5 9.5 6.5S18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
@@ -119,6 +120,7 @@
  <button id="noisebtn" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise<small>How loud the Portway is</small></span></button>
  <button id="wildbtn" aria-pressed="false" title="Show where wildlife matters most, and where building should stop"><svg><use href="#i-leaf"/></svg><span>Wildlife<small>Where building should stop</small></span></button>
  <button id="mapbtn" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
+ <button id="motionbtn" title="Smoke from the flues, steam, flames and rippling water"><svg><use href="#i-smoke"/></svg><span>Moving smoke and water<small>Less of it on slower devices</small></span></button>
  <button id="labtoggle" class="on"><svg><use href="#i-tag"/></svg><span>Labels<small>Names by the white dots</small></span></button>
  <button id="laball"><svg><use href="#i-eye"/></svg><span>Every label at once<small>For presenting</small></span></button>
 </div>
@@ -964,6 +966,12 @@ let tour=null;
 import('./tour/tour.js?v=16').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
+/* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
+let effects=null;
+import('./effects/effects.js?v=1').then(m=>{effects=window.kivaEffects=m.initEffects({scene,camera,objects});const b=$('motionbtn'),K='kiva.motion';let v=null;try{v=localStorage.getItem(K)}catch(e){}
+ const set=on=>{effects.set(on);b.classList.toggle('on',on)};set(v?v==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches);
+ b.onclick=()=>{set(!effects.on);try{localStorage.setItem(K,effects.on?'1':'0')}catch(e){}}}).catch(e=>console.warn('Smoke and water did not load',e));
+
 /* ---- Render ---- */
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
@@ -978,6 +986,7 @@ renderer.setAnimationLoop(()=>{const touring=!!tour&&tour.frame();if(!touring)ke
  {const d=camera.position.distanceTo(orbit.target);orbit.panSpeed=walking?1:Math.min(10,Math.max(1,12/d));orbit.zoomSpeed=d<15?2:1}
  if(!touring){stayNear();orbit.update()}
  camera.updateMatrixWorld();if(!view0.equals(camera.matrixWorld)||!proj0.equals(camera.projectionMatrix)){view0.copy(camera.matrixWorld);proj0.copy(camera.projectionMatrix);wake(300)}
+ effects?.frame(touring);
  drawer.look(tc.dragging);const drawing=shouldDraw();pace(drawing);if(!drawing)return;
  day.frame(orbit.target,[...objects,inShed.lights]);if(tiles&&photoreal){tiles.setResolutionFromRenderer(camera,renderer);tiles.update()}drawer.draw()});
 }
