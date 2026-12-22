@@ -48,7 +48,7 @@ export const SAUNAS = [['Three second-hand 10-seat barrel saunas, with new stove
 export const VISION_ITEMS = [
   ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000, MAKE, false, 0, 'snug'],
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false, 0, 'snugin'],
-  ['Water, power and drainage, with about 15 m of pipe to and from the showers', 11900, FIT, false, 0, 'water'],
+  ['Water, power and drainage, with about 22 m of pipe to and from the showers', 12300, FIT, false, 0, 'water'],
   ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
   ['Willow wall along the whole Portway edge, about 800 m, with soil', 132000, MAKE, true, 0, 'willow'],
   ['Ecology surveys and report, drawings, and a newt licence if one is needed', 5350, PRO, true, 0, 'advice'],
@@ -69,7 +69,7 @@ export const VISION_ITEMS = [
   ['Fifteen hooded lamps with motion sensors, wired in', 1200, FIT, false, 0, 'lamps'],
   ['Discovery wall, with a nest box camera and screen', 750, MAKE, false, 0, 'discovery'],
   ['Volunteers’ tool store and workbench from reclaimed timber', 600, COMMUNITY, false, 0, 'toolstore'],
-  ['Wildlife viewing screen and five nature trail posts', 350, COMMUNITY, false, 0, 'viewing'],
+  ['Five nature trail posts', 100, COMMUNITY, false, 0, 'viewing'],
   ['Blinds for the roof windows, to keep the night dark for bats', 250, BUY, false, 0, 'blinds'],
   ['Wildflower stall and its first plants', 150, COMMUNITY, false, 0, 'plantstall'],
   ['Slow worm bank, bug hotel, bat, bird and hedgehog homes', 150, COMMUNITY, false, {bughotel: 15, wildlife: 10}, 'wildlife'],
@@ -87,7 +87,7 @@ export const VISION_ITEMS = [
   ['Fire bowl and log store', 505, BUY, true, {fire: 40}, 'fire'],
   ['Signs, menu board and bin', 410, MAKE, false, {signs: 20, signpost: 20}, 'signs'],
   ['Bike rack for six', 200, BUY, true, 0, 'bikes'],
-  ['Woodchip, 235 m² laid 75 mm deep, about six loads, with fallen logs along the paths', 150, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 240 m² laid 75 mm deep, about six loads, with fallen logs along the paths', 150, FREEBIE, false, 0, 'woodchip'],
   ['Check-in desk', 100, MAKE, false, {desk: 20}, 'desk']
 ];
 
@@ -109,11 +109,11 @@ export const GROWTH_ITEMS = [
   ['Woven panels on weighted feet, 12.6 m, from willow and hazel cut on the reserves', 200, COMMUNITY, false, 0, 'willow'],
   ['Discovery wall from old boards, with printed panels', 150, COMMUNITY, false, 0, 'discovery'],
   ['Two canvas changing areas on batten frames', 130, MAKE, true, {changing: 130}, 'changing'],
-  ['Woodchip, 275 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
+  ['Woodchip, 270 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
   ['Cold shower with a screen from old boards, fed by hose, over a bed of stones', 120, MAKE, false, 0, 'shower_cold'],
   ['Cold bucket shower with a pull cord', 60, MAKE, false, {showers: 60}, 'showers'],
   ['Tea table with an urn and mugs, under a second-hand parasol', 100, USED, false, {tea: 50}, 'stalls'],
-  ['Wildlife viewing screen and five nature trail posts, from old boards', 100, COMMUNITY, false, 0, 'viewing'],
+  ['Five nature trail posts, from old boards', 30, COMMUNITY, false, 0, 'viewing'],
   ['Pallet sofa with cushions, two armchairs, two garden chairs, a rug and two low tables', 80, USED, false, {chairs: 20, lowtable: 10}, 'softs'],
   ['Wildflowers and sedges grown in pots, seed, and two planters', 80, COMMUNITY, false, 0, 'planting'],
   ['Standing for the two visiting saunas: wheel boards, chocks and signs, with lent ground mats', 60, MAKE, false, 0, 'visitors'],
@@ -134,7 +134,7 @@ export const GROWTH_ITEMS = [
 ];
 // What each thing in Growth saves the Vision, in pounds, by its key in GROWTH_ITEMS. Things the Vision replaces with something else save nothing.
 // The horse box sauna is one of those: the Vision has three barrels. It could be sold or lent on, which isn't counted.
-export const GROWTH_KEPT = {advice: 450, firstaid: 250, willow: 100, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 100, lamps: 200, plantstall: 50,
+export const GROWTH_KEPT = {advice: 450, firstaid: 250, willow: 100, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 30, lamps: 200, plantstall: 50,
   softs: 50, planting: 80, signs: 40, welcome: 30, map: 40, fire: 40, logs: 30, wildlife: 15, bughotel: 15, desk: 20};
 export const kept = has => Object.entries(GROWTH_KEPT).reduce((t, [key, v]) => t + (has(key) ? v : 0), 0);
 

@@ -1,8 +1,8 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=41';
-import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=26';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=42';
+import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=27';
 import {GRANTS} from '../plan/permissions.js?v=3';
-import * as features from '../features/features.js?v=14';
+import * as features from '../features/features.js?v=15';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision

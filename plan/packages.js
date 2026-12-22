@@ -103,8 +103,8 @@ export const PROJECTS = [
     care: 'Only build things that stand on the ground, and clear no scrub. That is what keeps the paid surveys and the newt licence out of Growth.'},
   {id: 'g-tools', step: 'growth', stage: 1, name: 'Volunteers’ tool store', bar: [4, 5], who: ['skilled', 'all'], goal: 'Built first, so every other group has tools, a workbench and somewhere dry.', see: ['volunteer_base'], jobs: [
     job('toolstore', 24, 'Build the tool store and workbench', 'Three people for a day. Pallets, posts, second-hand roof sheets, lock, donated hand tools')]},
-  {id: 'g-trail', step: 'growth', stage: 2, name: 'Nature trail and viewing screen', bar: [4.5, 6.5], who: ['young', 'all'], goal: 'Things to find and watch on every visit, sauna or not.', see: ['viewing_screen', 'trail_post'], jobs: [
-    job('viewing', 16, 'Make the viewing screen and trail posts', 'Old boards, five posts, paint, weighted feet'),
+  {id: 'g-trail', step: 'growth', stage: 2, name: 'Nature trail', bar: [4.5, 6.5], who: ['young', 'all'], goal: 'Things to find and watch on every visit, sauna or not.', see: ['trail_post'], jobs: [
+    job('viewing', 6, 'Make the trail posts', 'Old boards, five posts, paint, weighted feet'),
     job('map', 2, 'Refresh the map and sightings board', 'Paint', 6), job('bughotel', 1, 'Refill the bug hotel', 'Bamboo, straw, cones', 5),
     job('wildlife', 2, 'Build two dead hedges, a hedgehog home and a bird box', 'Cut branches, stakes, untreated boards', 8)],
     first: 'The ecologist choosing the spots', care: 'Quiet work until nesting ends in August. Use branches that are already cut.'},
@@ -167,7 +167,7 @@ export const PROJECTS = [
     job('softs', 2, 'Replace the worn chairs and rugs', '', 3), job('robes', 1, 'Set up the robes and towels', 'Robes, towels, rail')],
     first: 'Checking the shed’s structure and who owns repairs'},
   {id: 'v-services', step: 'phase2', stage: 2, name: 'Water, power and toilets', bar: [17, 20], who: ['trade', 'all'], goal: 'Proper supplies, so the site can open all year.', see: ['compost_loo'], jobs: [
-    job('water', 10, 'Put in water, power and drainage', 'A plumber and an electrician, about 4 weeks. The showers’ waste pipe runs about 15 m along the veranda to the toilet’s drain, falling at least 1 in 40, so have that drain found and its depth measured first. Volunteers put the ground back'),
+    job('water', 10, 'Put in water, power and drainage', 'A plumber and an electrician, about 4 weeks. The showers’ waste pipe runs about 22 m, across the paved path and along the front of the veranda, to the toilet’s drain, falling at least 1 in 40, so have that drain found and its depth measured first. Volunteers put the ground back'),
     job('toilets', 32, 'Build the composting toilets', 'A kit, delivered to the car park. The maker of a similar one says two days for two people'), job('lamps', 6, 'Help wire in the lamps', 'An electrician makes the connections', 8)],
     first: 'Planning permission and the ecologist on site for any trench', care: 'Trenches only when the ecologist says so. Cover or ramp them every night so animals can get out.'},
   {id: 'v-path', step: 'phase2', stage: 2, name: 'Step-free path from the gate', bar: [18, 20], who: ['trade', 'all'], goal: 'Wheelchairs and pushchairs can reach the shed.', see: {at: [-34, 9]}, jobs: [
@@ -186,10 +186,10 @@ export const PROJECTS = [
   {id: 'v-food', step: 'phase2', stage: 3, name: 'Food yard', bar: [22, 27], who: ['skilled', 'all'], goal: 'Two stalls that bring in money and visitors every open day.', see: ['eco_stall_taco'], jobs: [
     job('stalls', 150, 'Build both stalls and the solar roof', 'Two small cabins with turf roofs, about 75 hours each. Reclaimed frames and boards, membrane, turf, panels. An electrician connects them'), job('picnic', 5, 'Put together and oil three picnic tables', 'Bought as kits'), job('signs', 6, 'Paint a new sign, menu and bin, and the logo sign for the willow wall', 'Boards, paint'), job('bikes', 1, 'Fit a steel bike rack', 'A bolt-down rack')]},
   {id: 'v-learn', step: 'phase2', stage: 3, name: 'Nature and learning', bar: [24, 30], who: ['young', 'all'], goal: 'Refreshed each year with the groups who made it.', see: ['discovery_wall'], jobs: [
-    job('discovery', 12, 'Refresh the panels and add a nest box camera and screen', 'Oak frame, new panels, camera, screen', 26), job('viewing', 3, 'Repaint the screen and trail', '', 16), job('map', 2, 'Repaint the map', '', 6), job('mural', 7, 'Touch up the mural', 'Paint', 60),
+    job('discovery', 12, 'Refresh the panels and add a nest box camera and screen', 'Oak frame, new panels, camera, screen', 26), job('viewing', 1, 'Repaint the trail posts', '', 6), job('map', 2, 'Repaint the map', '', 6), job('mural', 7, 'Touch up the mural', 'Paint', 60),
     job('plantstall', 2, 'Mend and restock the plant stall', '', 7), job('toolstore', 24, 'Rebuild the tool store in reclaimed timber', 'Boards, posts, roof sheet', 28)]},
   {id: 'v-open', step: 'phase2', stage: 3, name: 'Ready to open the Vision', bar: [31, 33.5], who: ['team', 'all'], goal: 'The whole site working together.', see: ['firepit'], jobs: [
-    task(12, 'Train the team', 'Six people for two hours'), task(16, 'Hold two practice days', 'Four people for two hours each'), job('woodchip', 34, 'Relay the woodchip, and edge the paths with logs', 'About six free loads, or 250 barrow loads at ten an hour, and 44 m of fallen trunks'), task(5, 'Plan the opening')]}
+    task(12, 'Train the team', 'Six people for two hours'), task(16, 'Hold two practice days', 'Four people for two hours each'), job('woodchip', 35, 'Relay the woodchip, and edge the paths with logs', 'About six free loads, or 260 barrow loads at ten an hour, and 39 m of fallen trunks'), task(5, 'Plan the opening')]}
 ];
 
 // Dates that can’t move, or that decide other dates

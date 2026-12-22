@@ -1460,22 +1460,6 @@ export const POPUP_MODELS = [
   ]
  },
  {
-  "key": "viewing_screen",
-  "file": "viewing_screen.glb",
-  "n": "Wildlife viewing screen",
-  "s": "2.7 × 0.7 m",
-  "size": [
-   2.71,
-   1.96,
-   0.63
-  ],
-  "spec": "Reclaimed board screen with one slot for standing and one lower down for children and wheelchair users, with elbow shelves and a bench.",
-  "facing": "Watchers stand or sit at -Z and look out toward +Z. Origin: ground, centre.",
-  "replaces": null,
-  "tris": 2410,
-  "kb": 46.7
- },
- {
   "key": "slowworm_bank",
   "file": "slowworm_bank.glb",
   "n": "Slow worm bank",

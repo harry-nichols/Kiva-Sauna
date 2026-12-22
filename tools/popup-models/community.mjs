@@ -1,5 +1,5 @@
 // Things volunteers, schools and neighbours could build for the site: woven screens and an arch, a dead hedge, named log seats, a bug hotel,
-// the reserve map, homes for wildlife, and the Vision's discovery wall, trail, viewing screen, volunteer base and plant stall.
+// the reserve map, homes for wildlife, and the Vision's discovery wall, trail, volunteer base and plant stall.
 // Also the hooded lights. Generic designs at sensible sizes; nothing here is a product. Pictures: mktex-community.py.
 import {THREE} from './kit.mjs';
 import {POST, RAIL, spaced} from '../../models/popup/string-lights.js';
@@ -129,11 +129,6 @@ export async function communityModels(real, save) {
     await save(m, {n: 'Discovery wall', s: '2.5 × 0.2 m', facing: 'Reads from +Z. Origin: ground, centre.', spec: 'Panel about the Trust’s reserves, the seasons and how to join in, with a small screen showing the nest box camera. Placeholder artwork, not agreed with the Trust.'}); }
   for (let i = 0; i < 5; i++) { const m = make('trail_post' + (i ? '_' + (i + 1) : '')), s = .15; m.boxB('oak2', [s, 1.0, s], [0, 0, 0]); m.box('oak2', [s, .02, s * 1.06], [0, 1.03, 0], [18, 0, 0]); face(m, 'trail_posts.jpg', .13, .2, [0, .84, s / 2 + .003], undefined, [i / 5, (i + 1) / 5]);
     await save(m, i ? {into: 'trail_post'} : {n: 'Nature trail post', s: '0.15 m', facing: 'Picture faces +Z. Origin: ground, centre.', spec: 'Oak post 1 m high with an animal or flower and a number cut into it; each copy takes the next of five. Children can take a rubbing.'}); }
-  { const m = make('viewing_screen'), w = 2.6; for (const x of [-1.3, 0, 1.3]) log(m, [x, 0, 0], [x, 1.95, 0], .055);
-    const slot = (x, y) => (Math.abs(y - 1.45) < .13 && x > -1.15 && x < -.15) || (Math.abs(y - 1.05) < .13 && x > .15 && x < 1.15); let n = 0;
-    for (let y = .12; y < 1.85; y += .14, n++) for (const [a, b] of [[-1.28, -1.15], [-1.15, -.15], [-.15, .15], [.15, 1.15], [1.15, 1.28]]) if (!slot((a + b) / 2, y)) m.box(['timber', 'timber3', 'timber2'][n % 3], [b - a, .132, .025], [(a + b) / 2, y, .06]);
-    m.box('oak', [1.0, .03, .2], [-.65, 1.27, -.06]); m.box('oak', [1.0, .03, .2], [.65, .87, -.06]); m.box('oak', [1.0, .05, .28], [.65, .45, -.42]); for (const x of [.25, 1.05]) m.boxB('oak2', [.07, .43, .22], [x, 0, -.42]);
-    await save(m, {n: 'Wildlife viewing screen', s: '2.7 × 0.7 m', facing: 'Watchers stand or sit at -Z and look out toward +Z. Origin: ground, centre.', spec: 'Reclaimed board screen with one slot for standing and one lower down for children and wheelchair users, with elbow shelves and a bench.'}); }
   { const m = make('slowworm_bank'), r = R(m);
     m.add('soil', new THREE.SphereGeometry(1, 28, 10, 0, 6.3, 0, 1.57), [0, 0, -.1], undefined, [1.45, .7, .85]); m.add('moss', new THREE.SphereGeometry(1, 28, 10, 0, 6.3, 0, 1.1), [0, .03, -.14], undefined, [1.42, .7, .8]);
     for (let i = 0; i < 16; i++) { const x = r(-1.1, 1.1), z = r(.5, .85) * Math.sqrt(1 - (x / 1.5) ** 2); if (i % 3 === 0) log(m, [x, r(.06, .3), z - .5], [x + r(-.1, .1), r(.06, .2), z + .12], r(.05, .1), 8); else m.box(i % 3 === 1 ? 'brick' : 'stone', [r(.14, .28), r(.08, .16), r(.12, .22)], [x, r(.06, .26), z], [r(-20, 20), r(0, 90), r(-20, 20)]); }
