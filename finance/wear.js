@@ -48,7 +48,7 @@ export const WEAR = [
 ];
 // Growth: home-made and second-hand things, on a site open 160 days a year. Shorter lives, except the stove, which burns about half as long a year as each of the Vision's
 export const GROWTH_WEAR = [
-  ['Sauna', 'saunas', [['sauna stove', 1500, 8, .1], ['sauna barrel', 6500, 8, .05]]],
+  ['Sauna', 'saunas', [['sauna stove', 1500, 8, .1], ['horse box sauna', 6500, 8, .05]]],
   ['Visiting saunas’ standing', 'visitors', [['wheel boards and chocks', 60, 5, .05]]],
   ['Tea table', 'stalls', [['tea table, urn and parasol', 100, 4, .05]]],
   ['Washing, changing and cold water', 'plunge', [['plunge tubs', 240, 5, .03]]],

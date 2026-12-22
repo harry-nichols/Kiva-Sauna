@@ -112,6 +112,9 @@ export const PROJECTS = [
     {...job('mural', 60, 'Paint the 39 m² wall', 'Primer, donated and leftover outdoor paint, sealer, brushes, a borrowed scaffold tower'),
       parts: ['Draw the design with schools, 8 h', 'Put up and take down the tower, 3 h', 'Wash, scrape and prime, 10 h', 'Mark the outlines, 6 h', 'Paint detailed pictures in two coats, 30 h', 'Seal, 3 h']}],
     first: 'The Trust agreeing the design, and a check that no bats use the wall', care: 'Under 18s paint from the ground. Trained adults use the tower.'},
+  {id: 'g-horsebox', step: 'growth', stage: 2, name: 'Horse box into sauna', bar: [5, 8.5], who: ['skilled', 'trade'], goal: 'A ten-seat sauna on wheels that volunteers have made themselves, for every open day.', see: ['sauna_blue'], jobs: [
+    {...job('saunas', 128, 'Convert a horse box into the sauna', 'Used double horse trailer, insulation, foil, timber lining, benches, glass, new stove and flue, blue paint'), parts: ['Find, check and collect the trailer, 8 h', 'Strip it, clean it and mend the floor, 20 h', 'Frame, insulate and foil the walls and roof, 30 h', 'Line it and build the benches, 40 h', 'Make the door, window and ramp, 16 h', 'Paint the outside, 8 h', 'Park it, level it and test the stove, 6 h', 'A qualified stove fitter fits the stove and flue']}],
+    first: 'The council and insurer agreeing to a sauna that stays', care: 'Adults use the power tools. Only a qualified fitter works on the stove and flue.'},
   {id: 'g-discover', step: 'growth', stage: 2, name: 'Discovery wall', bar: [6, 7.5], who: ['young', 'skilled'], goal: 'The Trust’s other reserves, the seasons and how to join in, all under the veranda.', see: ['discovery_wall'], jobs: [
     job('discovery', 16, 'Make the discovery wall', 'Old boards, printed panels, touch boxes')],
     first: 'Words and pictures from the Trust'},
@@ -130,13 +133,12 @@ export const PROJECTS = [
     job('planting', 10, 'Pot up wildflowers and sow meadow seed', 'Local seed, peat-free compost, reused pots. Sow in September'),
     job('plantstall', 7, 'Build the wildflower stall', 'Pallets')],
     care: 'Seed goes on ground that is already bare. The hedge waits for November, when bare-root plants can go in.'},
-  {id: 'g-sauna', step: 'growth', stage: 3, name: 'One sauna of its own, and visitors', bar: [7.5, 9], who: ['skilled', 'trade'], goal: 'One second-hand ten-seat barrel for every open day, and room for two horse box saunas to visit at weekends.', see: ['barrel_sauna'], jobs: [
-    {...job('saunas', 26, 'Place and test the barrel sauna', 'Second-hand barrel, new stove and flue, paving pads, wood oil'), parts: ['Level the pads, 5 h', 'Bring it in and put it together, two people for 6 hours, 12 h', 'Clean and oil the wood, 5 h', 'Test firings, 4 h', 'A qualified stove fitter fits the stove and flue']},
-    task(4, 'Find horse box sauna owners and agree terms', 'Dates, a share of tickets, their insurance and stove certificates. A trial weekend first'),
-    job('visitors', 3, 'Make standing for two visiting horse boxes', 'Wheel boards, chocks, signs, lent ground mats. They come up the paved path from the field'),
+  {id: 'g-sauna', step: 'growth', stage: 3, name: 'Bathing area and visiting saunas', bar: [7.5, 9], who: ['skilled', 'trade'], goal: 'Tubs, showers and fire in good order, and room for two more saunas to visit at weekends.', see: ['sauna_black'], jobs: [
+    task(4, 'Find sauna owners and agree terms', 'Dates, a share of tickets, their insurance and stove certificates. A trial weekend first'),
+    job('visitors', 3, 'Make standing for the two visiting saunas', 'Wheel boards, chocks, signs, lent ground mats. They come up the paved path from the field'),
     job('plunge', 3, 'Set up the plunge tubs', 'Metal tubs, steps, hoses'), job('showers', 4, 'Improve the showers', 'New rope, buckets and splash boards', 9),
     job('fire', 1, 'Repair the fire circle', '', 2), job('logs', 1, 'Turn and treat the log seats', '', 5)],
-    first: 'The council and insurer agreeing to a sauna that stays'},
+    first: 'The insurer agreeing how visiting saunas are covered'},
   {id: 'g-paths', step: 'growth', stage: 3, name: 'Paths after the Pop-up', bar: [8, 9], who: ['young', 'all'], goal: 'Safe, dry paths before the wet months.', see: ['firepit'], jobs: [
     job('woodchip', 19, 'Top up the woodchip', 'About five free loads, or 190 barrow loads at ten an hour'),
     task(2, 'Scrub and check the green steps', 'Stiff brooms, non-slip strips')]},
@@ -173,8 +175,8 @@ export const PROJECTS = [
   {id: 'v-snug', step: 'phase2', stage: 2, name: 'The Snug', bar: [18, 23], who: ['skilled', 'trade'], goal: 'A warm cabin for quiet days, talks and school visits.', see: ['snug'], jobs: [
     {...job('snug', 260, 'Build the 6 × 3.6 m cabin', 'Timber frame, insulation, larch boards, second-hand windows, roof, stove'), parts: ['About three weeks’ work for two people', 'Pads and floor frame, 30 h', 'Wall and roof frames, 65 h', 'Boards, insulation and windows, 100 h', 'Roof and deck, 45 h', 'Lining and finish, 20 h', 'A qualified fitter fits the stove']},
     job('snugin', 16, 'Fit out the inside', 'Bench, chairs, rug, lamps, blankets')], first: 'Planning permission'},
-  {id: 'v-saunas', step: 'phase2', stage: 2, name: 'Two more saunas and the hot tub', bar: [19, 23], who: ['skilled', 'trade'], goal: 'Room for 30 guests at once.', see: ['hottub_wood', 'barrel_sauna'], jobs: [
-    job('saunas', 48, 'Place and test two more barrels', 'Two second-hand barrels, stoves, paving pads. A stove fitter', 72), job('hottub', 10, 'Set up the wood-fired hot tub', 'Tub, base, water treatment kit'),
+  {id: 'v-saunas', step: 'phase2', stage: 2, name: 'Three barrel saunas and the hot tub', bar: [19, 23], who: ['skilled', 'trade'], goal: 'Room for 30 guests at once.', see: ['hottub_wood', 'barrel_sauna'], jobs: [
+    job('saunas', 72, 'Place and test three barrels', 'Three second-hand barrels, stoves, paving pads. A stove fitter'), job('hottub', 10, 'Set up the wood-fired hot tub', 'Tub, base, water treatment kit'),
     job('plunge', 2, 'Add the third plunge tub', 'Tub and step', 5), job('showers', 14, 'Build two screened showers', 'Boards, trays, pipework'), job('fire', 3, 'Rebuild the fire circle', 'Fire bowl, log store', 4), job('chairs', 2, 'Finish the veranda seats', 'Chairs, rug, low table'), job('festoon', 2, 'Hang the veranda lights', '30 m of festoon lights')],
     care: 'Every spot is more than 50 m from the newt pond. The ecologist still has to agree them.'},
   {id: 'v-willow', step: 'phase2', stage: 3, name: 'Living willow wall', bar: [20, 27], who: ['young', 'all', 'skilled'], goal: '46 m of soil-packed wall that takes the edge off the Portway.', see: ['earthcurve'], jobs: [

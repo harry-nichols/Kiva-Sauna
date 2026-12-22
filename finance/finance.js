@@ -1,8 +1,8 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=37';
-import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=22';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=38';
+import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=23';
 import {GRANTS} from '../plan/permissions.js?v=1';
-import * as features from '../features/features.js?v=10';
+import * as features from '../features/features.js?v=11';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -240,7 +240,7 @@ export function initFinance() {
       ['Bookings', n(r.guests)], ['Normal ticket', pence(r.price)], ...(v.members ? [['Trust members’ ticket', pence(v.memberPrice)]] : []),
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], ...(v.members ? [[`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)]] : []),
       [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)],
-      ...(r.pitch ? [['Guests of the visiting horse box saunas', n(r.visitors)], [`${v.visiting.cut * 100}% of their £${v.visiting.rate} tickets, towards our costs`, gbp(r.pitch)]] : [])]) +
+      ...(r.pitch ? [['Guests of the visiting saunas', n(r.visitors)], [`${v.visiting.cut * 100}% of their £${v.visiting.rate} tickets, towards our costs`, gbp(r.pitch)]] : [])]) +
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`);
     fill('costs', table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']])
       + cover(r, G ? 'Cost share, tea and visiting saunas' : 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year pays back the set-up, then goes to the Trust. That is after depreciation and repairs.`}`));
@@ -254,11 +254,12 @@ export function initFinance() {
     figure('cash', r.payback === null ? 'Never paid back' : `Paid back in ${span(r.payback)}`, r.payback === null);
     if (G) { q('#finnotes').innerHTML = [
       'Growth is what a summer of volunteer days could have ready for October 2027. It runs until the Vision is built, two or three years later. Nothing is dug in or fixed down, and most of it is given or home-made.',
-      `${v.seats ? `${v.seats} guests at once in one barrel sauna` : 'No sauna of our own'}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
+      `${v.seats ? `${v.seats} guests at once in our own blue horse box sauna` : 'No sauna of our own'}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
       TEAM,
       `One paid person runs every session in our own sauna, plus ${v.organising} paid hours a week of organising, a guess. ${EXTRA} Volunteers’ travel and food aren’t counted.`,
-      'The barrel sauna is second hand, at about £8,000: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. No UK price for a used 10-seater was found.',
-      ...(r.visitors ? [`At weekends ${v.visiting.boxes} horse box saunas come too, with ${v.visiting.seats} seats each. Their owners bring, heat, staff and insure them, and keep the rest of each £${v.visiting.rate} ticket. Paying us ${v.visiting.cut * 100}% is the top of the ${link('10% to 15% landowners usually get', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}. No owner has been asked, and we assume they fill as well as our own. Without them there would be ${gbp(r.pitch)} a year less.`,
+      `Volunteers convert our own sauna from a used double horse trailer, at about £8,000: £3,000 for the trailer (${link('listed at £1,595 to £3,250', 'https://www.autotrader.co.uk/plant/plant-machinery/ifor-williams/hb505')}), £1,500 for a new stove and flue, £2,500 for insulation, timber and glass, and £1,000 for a qualified fitter and checks. It is a guess. A ready-made one would cost far more: ${link('refurbished 6-seaters are about £12,600', 'https://www.ebay.co.uk/shop/trailer-sauna?_nkw=trailer+sauna')}.`,
+      'The Vision has three barrel saunas, so the horse box isn’t counted as saving it anything. It could be sold or lent to another reserve then.',
+      ...(r.visitors ? [`At weekends a blue and a black horse box sauna come too, with ${v.visiting.seats} seats between them. Their owners bring, heat, staff and insure them, and keep the rest of each £${v.visiting.rate} ticket. Paying us ${v.visiting.cut * 100}% is the top of the ${link('10% to 15% landowners usually get', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}. No owner has been asked, and we assume they fill as well as our own. Without them there would be ${gbp(r.pitch)} a year less.`,
         'Nothing from the visiting saunas’ tickets is set aside for either charity. The Trust gains through the profit.'] : []),
       `The woven panels are made from willow and hazel cut on the reserves, with a weaver to teach the first day. Bought ${link('hurdles are about £92 each', 'https://wovenwood.co.uk/collections/willow-fencing')}, or £650 for the seven. They stand on the ground and hold no soil, so nothing is dug near the newt pond. They hide the road but hardly quieten it. The soil goes in for the Vision, once an ecologist has agreed.`,
       `A local trader runs the tea table. It takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
