@@ -1,6 +1,6 @@
 // The Transformation plan button and its panel beside the map. The projects are in packages.js, the sums in sums.js.
 import {STEPS, WHO, DAY, DATES} from './packages.js?v=1';
-import {ITEMS, ORDER, plan, standard} from './sums.js?v=2';
+import {ITEMS, ORDER, plan, standard} from './sums.js?v=3';
 
 const $ = id => document.getElementById(id);
 const round = n => n >= 1000 ? Math.round(n / 50) * 50 : Math.round(n / 5) * 5;
@@ -55,7 +55,7 @@ export function initPlan() {
 
   const saysDays = n => `${n} work day${n === 1 ? '' : 's'}`;
   const jobRow = j => `<li><b>${j.name}</b>${j.hours ? `<span>${j.hours} h</span>` : '<span></span>'}${j.parts ? `<ul>${j.parts.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
-    ${j.need ? `<p>${j.need}</p>` : ''}${j.item ? `<p>${j.cost ? gbp(j.cost) : 'Nothing more to buy'}${j.kept ? `, with ${gbp(j.kept)} saved by what is already there` : ''}</p>` : ''}</li>`;
+    ${j.need ? `<p>${j.need}</p>` : ''}${j.item ? `<p>${j.cost ? `${j.from ? j.from + ', ' : ''}${gbp(j.cost)}` : 'Nothing more to buy'}${j.kept ? `, with ${gbp(j.kept)} saved by what is already there` : ''}</p>` : ''}</li>`;
   function card(p) {
     const size = p.desk ? 0 : Math.ceil(p.hours / (people * DAY) * 2) / 2;
     return `<details class="plan-card${p.off ? ' off' : ''}" id="plan-${p.id}"${open.has(p.id) ? ' open' : ''}><summary><span><b>${p.name}</b><small>${p.off ? 'Switched off in Features' : `${span(p.bar)}`}</small></span><span class="plan-nums"><b>${p.hours} h</b><small>${p.cost ? gbp(p.cost) : 'no cost'}</small></span></summary>
