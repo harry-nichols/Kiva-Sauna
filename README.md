@@ -58,6 +58,12 @@ sunset the festoon bulbs, sauna windows, fire pit and lighting columns come on. 
 light, and only the nearest 8 (4 on phones) light their surroundings, so night costs little more than day. To give a new
 model lights, add it to `KIND` in that file; a GLB material named `glow` lights up by itself.
 
+## Moving smoke and water
+
+`effects/effects.js` draws the smoke from the flues, steam off the hot tub, the fire pit's flames and the ripples on the water. It all moves on the
+graphics card from one clock: one extra draw call, and nothing to work out for each frame. It fades out beyond 110 m. The switch is in Layers, and it
+starts off for anyone whose device asks for less motion. The flue tops are listed in `FX` at the top of the file; change them if a model's flue moves.
+
 ## Sound
 
 The Sound button plays what the site would sound like from wherever the camera is: the Portway, birds (owls after dark), people, the fire, the saunas
