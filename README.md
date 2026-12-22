@@ -152,7 +152,7 @@ In the pop-up one paid person, on the real Living Wage, runs every session, unle
 splits the running hours between one paid person and volunteers. Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
-- `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
+- `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, with the supplier's host, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
 - The Pop-up's set-up is a budget, not a cost: `popup().budget` is the most the run can spend and still break even. `setupPlan()` buys `POPUP_ITEMS` in list order while it lasts and puts the rest on the ask list. Choices made by hand are saved in the browser.
 - In the Vision the profit pays back the set-up first, then all goes to the Trust: `payback`, `trustAfter` and `year()` in `vision()`.
 - `items.js`: what each phase costs to set up, item by item, following the layouts. The check fails when a layout changes, so the costs get looked at too.
