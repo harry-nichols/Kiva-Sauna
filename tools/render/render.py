@@ -1,6 +1,6 @@
 """Photoreal still of the site with Blender's Cycles.
    python render.py --work <folder with exp/ and ph/> --phase phase1 --view saunas --width 960 --samples 48 --out still.png
-   python render.py --work <folder> --request request.json --out still.png     (a visitor's own view and layout, see request.py)
+   python render.py --work <folder> --request request.json --out still.png     (a visitor's own view and layout, see README.md)
 See README.md in this folder for the whole run."""
 import argparse
 import json

@@ -1,15 +1,4 @@
 /* Photo view button and dialog. Uses the colours and glass style from ui.css. */
-/* At the right edge, with Reset view to its left. Both step aside for a panel that opens on the right */
-body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}
-#photobtn{position:fixed;z-index:3;right:calc(var(--sr) + var(--gap) + var(--aside));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 20px 0 16px;font:600 14px/1 var(--sans)}
-#photobtn[hidden]{display:none}
-@media(min-width:721px){#resetview{right:calc(var(--sr) + var(--gap) + var(--aside) + 146px)}#attr{right:calc(var(--sr) + var(--gap) + var(--aside))}}
-/* With a panel open there is room for the icons only, and on the narrowest screens a row further down */
-@media(min-width:721px) and (max-width:1120px){
- :is(.noise-open,.finance-open) :is(#photobtn,#resetview){width:var(--bar);padding:0}:is(.noise-open,.finance-open) :is(#photobtn,#resetview) span{display:none}
- :is(.noise-open,.finance-open) #resetview{right:calc(var(--sr) + var(--gap) + var(--aside) + 58px)}
-}
-@media(min-width:721px) and (max-width:920px){:is(.noise-open,.finance-open) :is(#photobtn,#resetview){top:calc(var(--st) + var(--gap) + var(--bar)*2 + 20px)}}
 #photo{width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
 #photo .photohead{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
 #photo .photohead button{height:40px;padding:0}
@@ -27,6 +16,5 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}
 #photogo{background:var(--acc);color:#fff}
 @media(hover:hover){#photogo:hover{background:var(--acc);filter:brightness(1.07)}}
 @media(max-width:720px){
- #photobtn{right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 60px);height:44px;padding:0 16px 0 13px}
  #photoimg{max-height:22dvh}
 }

@@ -1,31 +1,33 @@
 // What it costs to set each phase up, item by item. The quantities follow the layouts in index.html (DEFAULTS and CHIP);
 // tools/finance/check.mjs fails when an object is added to or taken out of a layout without a look at this list.
 // Each row: name, cost in pounds, how we get it, whether the cost starts from a listed price (false means a guess),
-// and, in the Vision, whether the Pop-up already has one. Volunteers do the building, so "Made" is materials only.
-const BUY = 'Bought', USED = 'Bought second hand', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice';
+// and, in the Vision, how much of it the Pop-up's kit would save, at what the Pop-up paid. Volunteers do the building, so "Made" is materials only.
+const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice';
 
+// The Pop-up is costed as cheaply as it can sensibly be done (Harry, 22 Dec 2026): furniture free or second hand, no extra comforts,
+// everything built by volunteers and canvas for the changing areas. What keeps people safe is not cut.
+// In the order they would be bought. After the usual four columns: a short key that saved choices use, whether we can't open without it,
+// and whom to ask when the budget doesn't reach ("give": likely to be donated as a thing, "fund": needs money).
 export const POPUP_ITEMS = [
-  ['Two outdoor showers with gas water heaters, and hoses', 840, MAKE, true],
-  ['Seven garden chairs, a rug and a low table', 570, BUY, true],
-  ['Inside lounge: pallet sofa, two second-hand armchairs, floor cushions, beanbags and a low table', 540, BUY, true],
-  ['Kilim rug, floor lamp, lanterns, bunting and two plants', 475, BUY, false],
-  ['Six robes, towels and blankets, with a rail', 330, BUY, true],
-  ['Tea table with a 10-litre urn, water dispenser and mugs', 250, BUY, true],
-  ['Crate shelves, shoe bench and mirror', 160, MAKE, false],
-  ['39 m of festoon lights, veranda and inside', 540, BUY, true],
-  ['Fire bowl and log store', 505, BUY, true],
-  ['Woodchip, 230 m² laid 75 mm deep', 450, BUY, false],
-  ['Two curtained changing areas', 400, MAKE, false],
-  ['Ground mats for the trailers’ way in', 300, HIRE, false],
-  ['Bike rack for six', 200, BUY, true],
-  ['Check-in desk', 100, MAKE, false],
-  ['Two signs and a welcome board', 140, MAKE, false],
-  ['Insurance', 400, BUY, false],
-  ['Launch marketing', 300, BUY, false],
-  ['First aid and fire safety kit', 150, BUY, false]
+  ['Insurance', 400, BUY, false, 'insurance', true, 'fund'],
+  ['First aid and fire safety kit', 150, BUY, false, 'firstaid', true, 'fund'],
+  ['Ground mats for the trailers’ way in', 300, HIRE, false, 'mats', true, 'give'],
+  ['Two canvas changing areas on batten frames, with hooks and benches', 130, MAKE, true, 'changing', true, 'fund'],
+  ['Two cold outdoor showers, from pallets, hose and fittings', 120, MAKE, false, 'showers', true, 'give'],
+  ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false, 'woodchip', false, 'give'],
+  ['One 20 m string of festoon lights for the veranda', 100, BUY, true, 'festoon', false, 'fund'],
+  ['Posters and flyers', 50, BUY, false, 'posters', false, 'give'],
+  ['Seven garden chairs', 70, USED, false, 'chairs', false, 'give'],
+  ['Fire bowl, and a log store from pallets', 50, USED, false, 'fire', false, 'give'],
+  ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false, 'tea', false, 'give'],
+  ['Two benches and a low table from scrap timber', 40, MAKE, false, 'benches', false, 'give'],
+  ['Two painted signs', 40, MAKE, false, 'signs', false, 'give'],
+  ['Check-in desk from scrap timber', 20, MAKE, false, 'desk', false, 'give'],
+  ['Bike rack for six from pallets', 20, MAKE, false, 'bikes', false, 'give']
 ];
+export const SPARE = .1;   // kept back for surprises, on whatever the Pop-up buys
 
-export const SAUNAS = [['Three second-hand 10-seat barrel saunas, with new stoves', 24000, USED, false]];
+export const SAUNAS = [['Three second-hand 10-seat barrel saunas, with new stoves', 24000, 'Bought second hand', false]];
 export const VISION_ITEMS = [
   ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000, MAKE, false],
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false],
@@ -37,32 +39,30 @@ export const VISION_ITEMS = [
   ['Wood-fired hot tub for 5', 4500, BUY, true],
   ['Three metal plunge tubs with steps', 2100, BUY, true],
   ['Making the gate path step-free', 2000, FIT, false],
-  ['Two curtained changing areas and three booths', 900, MAKE, false, 400],
+  ['Two curtained changing areas and three booths', 900, MAKE, false],
   ['Boardwalk, 20 m²', 850, MAKE, false],
   ['Boarded floor over the shed’s concrete, 66 m²', 3500, MAKE, true],
-  ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, 150],
+  ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, 50],
   ['Lockers and bookcase', 800, MAKE, false],
-  ['Eight pendant shades, floor lamp, lanterns, plants and prints', 700, BUY, false, 170],
-  ['Six garden chairs, a rug and a low table', 500, BUY, true, 500],
-  ['Two wool rugs, two second-hand armchairs and a low table', 450, BUY, false, 300],
-  ['Robes, towels and blankets', 230, BUY, true, 230],
-  ['Shoe bench, mirror and welcome board', 130, MAKE, false, 130],
+  ['Eight pendant shades, floor lamp, lanterns, plants and prints', 700, BUY, false],
+  ['Six garden chairs, a rug and a low table', 500, BUY, true, 60],
+  ['Two wool rugs, two second-hand armchairs and a low table', 450, BUY, false],
+  ['Robes, towels and blankets', 230, BUY, true],
+  ['Shoe bench, mirror and welcome board', 130, MAKE, false],
   ['Three picnic tables', 780, BUY, true],
-  ['Two outdoor showers', 740, MAKE, true, 740],
+  ['Two outdoor showers', 740, MAKE, true],
   ['Paint for the 39 m² wildlife mural', 700, MAKE, false],
   ['Native shrubs, sedges and meadow seed', 550, BUY, true],
-  ['30 m of festoon lights along the veranda', 340, BUY, true, 340],
-  ['Fire bowl and log store', 505, BUY, true, 505],
-  ['Signs, menu board and bin', 450, MAKE, false, 100],
-  ['Bike rack for six', 200, BUY, true, 200],
+  ['30 m of festoon lights along the veranda', 340, BUY, true, 100],
+  ['Fire bowl and log store', 505, BUY, true, 50],
+  ['Signs, menu board and bin', 450, MAKE, false, 40],
+  ['Bike rack for six', 200, BUY, true],
   ['Woodchip, 85 m² laid 75 mm deep', 200, BUY, false],
-  ['Check-in desk', 100, MAKE, false, 100]
+  ['Check-in desk', 100, MAKE, false, 20]
 ];
 export const sum = list => list.reduce((t, [, v]) => t + v, 0);
-for (const list of [POPUP_ITEMS, VISION_ITEMS]) {
-  list.push(['Contingency, 10%', Math.round(sum(list) * .1 / 50) * 50, '', false]);
-  list.sort((a, b) => (a[2] ? 0 : 1) - (b[2] ? 0 : 1) || b[1] - a[1]);
-}
+VISION_ITEMS.push(['Contingency, 10%', Math.round(sum(VISION_ITEMS) * .1 / 50) * 50, '', false]);
+VISION_ITEMS.sort((a, b) => (a[2] ? 0 : 1) - (b[2] ? 0 : 1) || b[1] - a[1]);
 export const REUSED = VISION_ITEMS.reduce((t, [, , , , again = 0]) => t + again, 0);
 
 // Placed in the layouts or standing on the site, but not a set-up cost

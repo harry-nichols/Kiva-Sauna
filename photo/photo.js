@@ -28,7 +28,7 @@ const WORDS = {
   person: ['person', 'people'], car: ['parked car', 'parked cars'], van: ['parked van', 'parked vans'],
   coffee_truck: ['coffee truck', 'coffee trucks'], taco_trailer: ['taco trailer', 'taco trailers'],
   bikerack: ['bike rack', 'bike racks'], bike: ['bicycle', 'bicycles'], bin: ['bin', 'bins'],
-  checkin_desk: ['check-in desk', 'check-in desks'], changing_area: ['curtained changing area', 'curtained changing areas'],
+  checkin_desk: ['check-in desk', 'check-in desks'], changing_canvas: ['changing area screened with canvas sheets', 'changing areas screened with canvas sheets'], changing_area: ['curtained changing area', 'curtained changing areas'],
   sign: ['sign', 'signs'], signpost: ['sign', 'signs'], menu_board: ['menu board', 'menu boards'], infoboard: ['information board', 'information boards'],
   planter: ['planter', 'planters'], tree: ['young birch tree', 'young birch trees'], rug: null,   // asking for rugs by number made Gemini lay an extra one outside
   barrel_sauna: ['wooden barrel sauna', 'wooden barrel saunas'], hottub_wood: ['wood-fired hot tub', 'wood-fired hot tubs'], snug: ['small timber cabin', 'small timber cabins'],

@@ -12,7 +12,7 @@
     ['Sauna & bathing', ['trailer', 'barrel', 'barrel_sauna', 'plunge', 'plunge_round', 'hottub', 'hottub_wood', 'shower', 'steps', 'firepit'], /sauna|plunge|tub|shower|bath|fire/i],
     ['Decking & paths', ['deck', 'boardwalk', 'rug'], /deck|boardwalk|path|rug|mat/i],
     ['Seating', ['bench', 'log_bench', 'log_seat', 'chair', 'table', 'lowtable', 'beanbag'], /bench|chair|table|seat|bean|stool|lounger/i],
-    ['Indoors & cosy', ['pallet_sofa', 'armchair', 'floor_cushion', 'floor_lamp', 'lantern_set', 'tea_table', 'robe_rail', 'crate_shelf', 'plant_pot', 'welcome_board', 'rug_kilim', 'rug_berber', 'bunting', 'shoe_bench', 'blanket_basket', 'mirror_stand', 'banquette', 'long_table', 'stool', 'tea_bar', 'bookcase', 'pendant_lamp', 'hanging_plant', 'lockers', 'wall_art', 'checkin_desk', 'changing_area'], /cushion|sofa|lamp|lantern|cosy/i],
+    ['Indoors & cosy', ['pallet_sofa', 'armchair', 'floor_cushion', 'floor_lamp', 'lantern_set', 'tea_table', 'robe_rail', 'crate_shelf', 'plant_pot', 'welcome_board', 'rug_kilim', 'rug_berber', 'bunting', 'shoe_bench', 'blanket_basket', 'mirror_stand', 'banquette', 'long_table', 'stool', 'tea_bar', 'bookcase', 'pendant_lamp', 'hanging_plant', 'lockers', 'wall_art', 'checkin_desk', 'changing_canvas', 'changing_area'], /cushion|sofa|lamp|lantern|cosy/i],
     ['Lighting & signs', ['lights', 'festoon', 'festoon_bay', 'sign', 'signpost', 'infoboard'], /light|festoon|lamp|sign|board/i],
     ['Structures', ['changing', 'changing3', 'woodstore', 'snug', 'eco_stall_coffee', 'eco_stall_taco', 'compost_loo'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
     ['Noise screens', ['fence2', 'fence3', 'reclaimed', 'logwall', 'earthwall', 'earthcurve', 'willowchip', 'willowwall', 'gabion', 'strawwall', 'bund', 'hurdle', 'hedgerow', 'trickle'], /noise|gabion/i],
@@ -99,6 +99,17 @@
   const hide = () => $('note').classList.add('gone');
   setTimeout(hide, 14000);
   $('view').addEventListener('pointerdown', hide, { once: true });
+
+  // The row of buttons under the top bar always fits on one line: try each size in ui.css (data-fit) until one does
+  const row = $('quick');
+  const fitRow = () => {
+    const fits = () => row.scrollWidth <= row.clientWidth + 1;
+    for (let k = 0; k < 5; k++) { row.dataset.fit = k; if (fits()) break; }
+  };
+  new ResizeObserver(fitRow).observe(row);
+  new MutationObserver(fitRow).observe(row, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  document.fonts?.ready.then(fitRow); document.fonts?.addEventListener('loadingdone', fitRow);
+  fitRow();
 
   // Reset view: shows once the camera has left the starting view, and goes back in one tap
   const reset = $('resetview'); let home = null;

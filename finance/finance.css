@@ -1,6 +1,5 @@
 /* Finances button and panel. Uses the colours and glass style from ui.css. */
 :root{--trust:light-dark(#1f7a4d,#5cc48d)}
-#financebtn{position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 248px);top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 20px 0 16px;font:600 14px/1 var(--sans)}
 #financebtn.on{background:var(--on)}
 #finance{--finw:380px;position:fixed;z-index:3;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);width:var(--finw);max-height:calc(100dvh - var(--st) - var(--sb) - var(--bar) - var(--gap)*2 - 10px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;background:light-dark(rgba(250,249,246,.93),rgba(22,24,26,.92))}
 #finance[hidden],#finance [hidden]{display:none}
@@ -50,7 +49,6 @@
 #finnotes li+li{margin-top:6px}
 .finance-open #note{visibility:hidden}
 @media(max-width:720px){
- #financebtn{left:calc(var(--sl) + var(--gap) + 140px);top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px;padding:0 16px 0 13px}
  #finance{left:calc(var(--sl) + var(--gap));width:auto;top:auto;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-height:52dvh}
  .fin-head{padding:6px 4px 4px 14px}#finance h2{font-size:21px}
  .fin-head .seg button{height:38px}#finance .icon{width:44px;height:44px}
@@ -60,8 +58,6 @@
  .fin-raised strong{font-size:29px}.fin-raised strong small{display:none}
  .fin-raised b{font-size:18px}
  .fin-body{padding:10px 14px 14px}
- /* Room for Reset view beside this button */
- #resetview{width:44px;padding:0!important}#resetview span{display:none}
  /* A selected object's bar takes the panel's place until it is deselected */
  body:has(#sel[style*="block"]) #finance{display:none}
 }
@@ -89,3 +85,26 @@
 .fin-axis{display:flex;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 .fin-axis span{flex:1;text-align:center;padding-top:3px}
 #finwear #finwearyear{min-height:4.4em;color:var(--ink)}
+/* The Pop-up's set-up budget, the item choices and the ask list */
+#finbudget{padding:12px;margin:12px 0 4px;border-radius:12px;background:var(--fill)}
+#finance #finbudget h3{margin:0;font-size:13.5px}
+#finbudgetsum{display:block;font:600 34px/1.15 var(--sans);letter-spacing:-.03em}
+#fintry{margin-top:4px}
+.fin-fill{position:relative;height:12px;border-radius:4px;background:var(--fill2);overflow:hidden}
+.fin-fill i{display:block;height:100%;background:var(--trust)}
+.fin-fill i.over{background:var(--danger)}
+.fin-fill u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+#finance h4{font:600 13px/1.3 var(--sans);margin:10px 0 2px}
+.fin-item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.35}
+.fin-item small{display:block;font-size:11.5px;color:var(--mute)}
+.fin-item select{width:104px;height:36px;padding:0 6px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:inherit;font:500 13px var(--sans);cursor:pointer}
+.fin-item select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.fin-item option{color:#222;background:#fff}
+.fin-item.buy select{border-color:var(--trust);color:var(--trust)}
+.fin-item.skip label{color:var(--mute);text-decoration:line-through}
+.fin-item.skip small{text-decoration:none;display:inline-block}
+.fin-asks{margin:14px 0;padding:2px 12px 12px;border-radius:12px;background:var(--fill)}
+#finance .fin-asks h3{margin:10px 0 2px}
+#fincopy,#fintry{background:var(--ink);color:light-dark(#fff,#16181a)}
+#fincopied{font-size:12.5px;margin-left:10px}
+@media(max-width:720px){.fin-item select{height:44px}}

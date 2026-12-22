@@ -250,4 +250,6 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
   $('nstop').addEventListener('input', e => { if (grid) setStop(+e.target.value); });
   $('nwater').addEventListener('change', e => setWater(e.target.checked));
   setInterval(check, 300);
+  // For the site sound (sound/sound.js): the walls in place now, with the slider's preview
+  return {screens, existing};
 }

@@ -11,8 +11,8 @@ const day = ms => Math.floor(ms / 864e5), clock = h => { const m = Math.round(h 
 
 export function initGallery() {
   if (!login.on) return;
-  document.body.insertAdjacentHTML('beforeend', `<button id="gallerybtn" class="glass" title="The realistic pictures you have asked for"><svg><use href="#i-gallery"/></svg><span>Gallery</span><b id="gallerynew" hidden></b></button>
-<dialog id="gallery" aria-labelledby="galleryT">
+  $('photobtn').insertAdjacentHTML('afterend', '<button id="gallerybtn" class="glass" title="The realistic pictures you have asked for"><svg><use href="#i-gallery"/></svg><span>Gallery</span><b id="gallerynew" hidden></b></button>');
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="gallery" aria-labelledby="galleryT">
  <div class="photohead"><h2 id="galleryT">Your gallery</h2><button id="galleryx" class="ghost icon" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
  <p id="gallerysay" role="status"></p>
  <div id="gallerylist"></div>
@@ -99,7 +99,7 @@ export function initGallery() {
     if (!login.user) { $('photo').close(); login.signIn(); return; }
     go.disabled = true; go.textContent = 'Sending…';
     try { await send(shot); note.textContent = 'Sent. It will appear in your gallery when it is ready.'; go.textContent = 'Sent'; refresh().catch(() => {}); }
-    catch (e) { console.warn(e); note.textContent = e.plain || (/permission/.test(e.code) ? `That is your last picture for today: the limit is ${login.owner ? OWNER_PER_DAY : PER_DAY} a day.` : 'It could not be sent. Check your connection and try again.'); idle(); }
+    catch (e) { console.warn(e); note.textContent = e.plain || (/permission/.test(e.code) ? `You have used today’s pictures: the limit is ${login.owner ? OWNER_PER_DAY : PER_DAY} a day.` : 'It could not be sent. Check your connection and try again.'); idle(); }
   };
   async function small(blob) {   // a little copy of the view, shown while the picture is being made
     const i = await createImageBitmap(blob), k = 400 / Math.max(i.width, i.height), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
