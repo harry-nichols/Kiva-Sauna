@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=28">
 <link rel="stylesheet" href="noise/noise.css?v=6">
-<link rel="stylesheet" href="finance/finance.css?v=16">
+<link rel="stylesheet" href="finance/finance.css?v=17">
 <link rel="stylesheet" href="plan/plan.css?v=3">
 <link rel="stylesheet" href="features/features.css?v=2">
 <link rel="stylesheet" href="photo/photo.css?v=4">
@@ -229,11 +229,11 @@
 <script src="ui.js?v=40"></script>
 <!-- Before the scene, so that a first visit opens on the authors page, then the guide, and not on the map: keep this order -->
 <script src="authors/authors.js?v=5"></script>
-<script src="guide/guide.js?v=9"></script>
+<script src="guide/guide.js?v=10"></script>
 <script src="where/where.js?v=3"></script>
 <script src="config.js?v=4"></script>
 <script type="module">import('./plan/plan.js?v=18').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=48').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=49').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <script type="module">import('./features/panel.js?v=19').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
