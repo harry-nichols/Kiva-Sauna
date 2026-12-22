@@ -170,10 +170,10 @@ put('lamp_column', -48.9, -35.4, math.pi / 2, 0.65)  # end of the mural, at the 
 # painted mural hoarding along the east side of the parking strip (photo looking north up the strip)
 for k in range(4):
     put('mural_wall', -48.9 - (3 - k) * .3, -62 + k * 7.25, math.pi / 2)
-# shed: timber stacks along the north (graffiti) wall, info board at the west end of the canopy
+# shed: timber stacks along the north (graffiti) wall, info board by the young trees
 for a, b, rr in [(-2.5, -3.6, 0), (3.2, -3.5, .04), (-6.0, -3.4, -.03)]:
     x, z = shed_to_world(a, b); put('timber_pile', x, z, SHED_ROT + rr)
-x, z = shed_to_world(-8.6, 5.6); put('info_board', x, z, SHED_ROT + math.radians(-60))
+put('info_board', -1.3, 11.2, 3.48)   # both feet read off Harry's photo of December 2026: on the grass at the front of the young trees
 x, z = shed_to_world(-15.5, -1.0); put('bramble_b', x, z, 1.0, 1.4)
 x, z = shed_to_world(10.0, -6.5); put('shrub_02', x, z, 2.2, 1.0)
 
