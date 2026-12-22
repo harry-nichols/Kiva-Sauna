@@ -4,6 +4,7 @@ import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';
 import {foodModels} from './food.mjs';
 import {ecoModels} from './eco.mjs';
+import {interiorModels} from './interior.mjs';
 import {RealModel} from './real.mjs';
 import {Model, THREE, rand, roundedRect} from './kit.mjs';
 import fs from 'node:fs';
@@ -109,7 +110,7 @@ async function save(m, meta) {
   const bytes = await m.write(`${OUT}/${m.name}.glb`);
   if (meta.into) { // another shape for an item that is already in the list
     const r = R.find(x => x.key === meta.into); r.files ??= [r.file]; r.files.push(`${m.name}.glb`); r.kb = +(r.kb + bytes / 1024).toFixed(1);
-  } else R.push({key: m.name, file: `${m.name}.glb`, n: meta.n, s: meta.s, size: [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)], spec: meta.spec, facing: FACING[m.name], replaces: meta.replaces || null, variants: meta.variants ? meta.variants.map(([n, c]) => ({n, color: '#' + c.toString(16).padStart(6, '0')})) : undefined, tris: m.stats(), kb: +(bytes / 1024).toFixed(1)});
+  } else R.push({key: m.name, file: `${m.name}.glb`, n: meta.n, s: meta.s, size: [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)], spec: meta.spec, facing: meta.facing ?? FACING[m.name], replaces: meta.replaces || null, variants: meta.variants ? meta.variants.map(([n, c]) => ({n, color: '#' + c.toString(16).padStart(6, '0')})) : undefined, tris: m.stats(), kb: +(bytes / 1024).toFixed(1)});
   console.log(m.name, s.toArray().map(v => v.toFixed(2)).join(' x '), m.stats(), 'tris', (bytes / 1024).toFixed(1), 'KB');
 }
 
@@ -619,6 +620,7 @@ function booths(m, n) {
 /* ---------- 8d. Check-in desk and food area ---------- */
 await foodModels(real, save);
 await ecoModels(real, save, stepBox);
+await interiorModels(real, save);
 
 /* ---------- 9. Vehicles ---------- */
 // Bodies are lofted from cross-sections every 5 cm along the length, so they taper in plan, have a narrower

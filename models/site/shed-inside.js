@@ -4,7 +4,7 @@
 // Proportions are read off the photos, not measured. Everything follows SHED and DOORWAY in index.html, so change those after the tape survey.
 // Shed-local metres: x along the shed (east positive), z towards the canopy, y up from the yard.
 import * as THREE from 'three';
-import {unlit, lamp} from '../realism/daylight.js?v=20';
+import {unlit, lamp} from '../realism/daylight.js?v=21';
 
 let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 function canvas(w, h, draw) {
@@ -156,7 +156,17 @@ export function openShed({SHED, DOORWAY, TOILET, P, shed, southWall, doors, roof
   /* Tube lights on chains; they come on at dusk with the other lamps (KIND.shed in daylight.js) */
   const tube = lamp(new THREE.MeshStandardMaterial({color: 0xf2efe6, emissive: 0xffe2b8, emissiveIntensity: 1.3}));
   const lights = new THREE.Group(); lights.userData.kind = 'shed'; shed.add(lights);
-  const hang = (x, z, w, d) => { part(w, .05, d, tube, x, eave - .1, z, true); [-1, 1].forEach(k => { const px = x + (w > d ? k * w * .4 : 0), pz = z + (d > w ? k * d * .4 : 0), h = at(pz) - eave - .02; part(.012, h, .012, galv, px, eave - .08 + h / 2, pz, true); }); };
+  const tubes = [], hang = (x, z, w, d) => { tubes.push(part(w, .05, d, tube, x, eave - .1, z, true)); [-1, 1].forEach(k => { const px = x + (w > d ? k * w * .4 : 0), pz = z + (d > w ? k * d * .4 : 0), h = at(pz) - eave - .02; tubes.push(part(.012, h, .012, galv, px, eave - .08 + h / 2, pz, true)); }); };
   [-.36, -.14, .06, .23].forEach(f => hang(f * L, -.6, 1.25, .07)); hang(E - 1.1, 1.7, .07, 1.1);
-  return {cutaway: lifts, lights, floor: [floor, ramp]};
+  /* The Vision boards the floor over and swaps the batten lights for pendant lamps (placed as objects in the layout); the Pop-up
+     keeps the bare concrete and the old lights, as nothing there is fixed. */
+  let boarded = null;
+  const concrete = floor.material, lifted = () => !roofG.visible, setPhase = k => {
+    const vision = k === 'phase2';
+    if (vision && !boarded) { const t = boardTexture(); t.rotation = Math.PI / 2; t.repeat.set(W / 2.4, L / 2.4); boarded = std({map: t, color: 0xc9b08f, roughness: .8}); }
+    floor.material = vision ? boarded : concrete;
+    lights.visible = !vision; lights.userData.kind = vision ? null : 'shed';
+    tubes.forEach(o => { o.userData.gone = vision; if (vision) o.visible = false; else if (!lifted()) o.visible = true; });
+  };
+  return {cutaway: lifts, lights, floor: [floor, ramp], setPhase};
 }

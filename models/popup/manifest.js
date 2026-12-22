@@ -706,6 +706,410 @@ export const POPUP_MODELS = [
   "kb": 30
  },
  {
+  "key": "pallet_sofa",
+  "file": "pallet_sofa.glb",
+  "n": "Pallet sofa with cushions",
+  "s": "2.4 × 0.95 m",
+  "size": [
+   2.4,
+   1.05,
+   1.08
+  ],
+  "spec": "Four EUR pallets (1.2 x 0.8 m) stacked two high with two more as the back, seat pads, back and scatter cushions, a throw and a sheepskin. Seats 3 to 4, seat 0.43 m high. Lifts apart to go in a van.",
+  "facing": "Seat faces +Z, back at -Z. Origin: floor, centre of the footprint.",
+  "replaces": null,
+  "tris": 6196,
+  "kb": 115.7
+ },
+ {
+  "key": "armchair",
+  "file": "armchair.glb",
+  "n": "Easy chair with sheepskin",
+  "s": "0.78 × 0.82 m",
+  "size": [
+   0.8,
+   1.13,
+   0.85
+  ],
+  "spec": "Low timber-framed easy chair with seat and back cushions and a sheepskin, seat 0.42 m high",
+  "facing": "Seat faces +Z, back at -Z. Origin: floor, centre of the footprint.",
+  "replaces": null,
+  "tris": 1368,
+  "kb": 30.1
+ },
+ {
+  "key": "floor_cushion",
+  "file": "floor_cushion.glb",
+  "n": "Floor cushions and pouffe",
+  "s": "1.3 × 0.7 m",
+  "size": [
+   1.28,
+   0.39,
+   0.69
+  ],
+  "spec": "Knitted pouffe 0.6 m across and 0.35 m high, with a stack of three 0.6 m floor cushions",
+  "facing": "Pouffe at -X, cushion stack at +X. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 872,
+  "kb": 21
+ },
+ {
+  "key": "floor_lamp",
+  "file": "floor_lamp.glb",
+  "n": "Floor lamp",
+  "s": "1.6 m tall",
+  "size": [
+   0.48,
+   1.6,
+   0.51
+  ],
+  "spec": "Timber tripod floor lamp with a linen drum shade, 1.6 m tall, warm LED bulb. Needs a socket or a battery pack.",
+  "facing": "Round. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 844,
+  "kb": 23.8
+ },
+ {
+  "key": "lantern_set",
+  "file": "lantern_set.glb",
+  "n": "Lanterns, set of 3",
+  "s": "0.5 m across",
+  "size": [
+   0.46,
+   0.59,
+   0.41
+  ],
+  "spec": "Three black steel lanterns 0.2 to 0.42 m high with rechargeable LED candles: the glow of candlelight with no flame in a timber building",
+  "facing": "Round. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 1176,
+  "kb": 26.6
+ },
+ {
+  "key": "tea_table",
+  "file": "tea_table.glb",
+  "n": "Tea table",
+  "s": "1.8 × 0.7 m",
+  "size": [
+   1.8,
+   1.24,
+   0.72
+  ],
+  "spec": "Folding trestle table, 1.8 x 0.7 m, 0.76 m high, with a 10 L hot water urn, a glass water dispenser, enamel mugs, tins of tea and crates of spares underneath. The urn needs a 13 A socket.",
+  "facing": "Long side along X; guests help themselves from +Z (the sign side). Origin: floor, centre.",
+  "replaces": null,
+  "tris": 5166,
+  "kb": 135.2
+ },
+ {
+  "key": "robe_rail",
+  "file": "robe_rail.glb",
+  "n": "Robe and towel rail",
+  "s": "1.5 × 0.5 m",
+  "size": [
+   1.52,
+   1.66,
+   0.52
+  ],
+  "spec": "Freestanding timber rail, 1.5 m long and 1.65 m high, with six robes on hangers, rolled towels on the shelf and a basket for used ones",
+  "facing": "Long side along X. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 3064,
+  "kb": 70.9
+ },
+ {
+  "key": "crate_shelf",
+  "file": "crate_shelf.glb",
+  "n": "Crate shelves",
+  "s": "1.2 × 0.35 m",
+  "size": [
+   1.22,
+   1.42,
+   0.39
+  ],
+  "spec": "Six apple crates stacked two wide and three high (1.2 x 1.2 m): books, board games, blankets, a lantern and plants",
+  "facing": "Stands against a wall at -Z, front faces +Z. Origin: floor, centre of the footprint.",
+  "replaces": null,
+  "tris": 5228,
+  "kb": 137.6
+ },
+ {
+  "key": "plant_pot",
+  "file": "plant_pot.glb",
+  "n": "Pot plant, large",
+  "s": "0.6 m across, to 1.3 m",
+  "size": [
+   0.61,
+   1.34,
+   0.56
+  ],
+  "spec": "Large house plant in a woven basket, about 1.3 m tall. Two kinds in turn: a rubber plant and a fern. Shade-tolerant, since the shed has only rooflights.",
+  "facing": "Round. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 2000,
+  "kb": 75.2,
+  "files": [
+   "plant_pot.glb",
+   "plant_fern.glb"
+  ]
+ },
+ {
+  "key": "welcome_board",
+  "file": "welcome_board.glb",
+  "n": "Welcome chalkboard",
+  "s": "0.65 × 0.5 m",
+  "size": [
+   0.64,
+   1.01,
+   0.52
+  ],
+  "spec": "Folding A-frame chalkboard, 0.95 m high. Wording is a placeholder.",
+  "facing": "Lettered on both faces, +Z and -Z. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 348,
+  "kb": 40.2
+ },
+ {
+  "key": "rug_kilim",
+  "file": "rug_kilim.glb",
+  "n": "Kilim rug",
+  "s": "3 × 2 m",
+  "size": [
+   3.16,
+   0.01,
+   2
+  ],
+  "spec": "Flat-woven wool kilim, 3 x 2 m, terracotta, ochre and blue. Pattern drawn for this model.",
+  "facing": "3 m along X, 2 m along Z. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 1294,
+  "kb": 109.4
+ },
+ {
+  "key": "rug_berber",
+  "file": "rug_berber.glb",
+  "n": "Wool rug, cream",
+  "s": "2.4 × 1.7 m",
+  "size": [
+   2.56,
+   0.01,
+   1.71
+  ],
+  "spec": "Undyed wool rug with a dark lattice, 2.4 x 1.7 m. Pattern drawn for this model.",
+  "facing": "2.4 m along X, 1.7 m along Z. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 1110,
+  "kb": 66.2
+ },
+ {
+  "key": "bunting",
+  "file": "bunting.glb",
+  "n": "Bunting, 4 m",
+  "s": "4 m run",
+  "size": [
+   4,
+   0.4,
+   0.02
+  ],
+  "spec": "4 m of cotton bunting, 16 flags, tied to the wall rail or the frames 2.4 m up",
+  "facing": "Run along X, ends 2.4 m up. Origin: floor below the middle of the run.",
+  "replaces": null,
+  "tris": 320,
+  "kb": 19.4
+ },
+ {
+  "key": "shoe_bench",
+  "file": "shoe_bench.glb",
+  "n": "Boot bench",
+  "s": "1.2 × 0.38 m",
+  "size": [
+   1.2,
+   0.5,
+   0.38
+  ],
+  "spec": "Timber bench 1.2 m long, 0.44 m high, with a slatted rack for boots and shoes underneath",
+  "facing": "Long side along X. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 880,
+  "kb": 24.5
+ },
+ {
+  "key": "blanket_basket",
+  "file": "blanket_basket.glb",
+  "n": "Basket of blankets",
+  "s": "0.55 m across",
+  "size": [
+   0.55,
+   0.64,
+   0.54
+  ],
+  "spec": "Woven basket 0.55 m across with five rolled wool blankets to borrow",
+  "facing": "Round. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 864,
+  "kb": 29.5
+ },
+ {
+  "key": "mirror_stand",
+  "file": "mirror_stand.glb",
+  "n": "Leaning mirror",
+  "s": "0.52 × 1.65 m",
+  "size": [
+   0.52,
+   1.64,
+   0.26
+  ],
+  "spec": "Full-length mirror in a timber frame, 0.52 x 1.65 m, leaning on the wall",
+  "facing": "Stands against a wall at -Z, front faces +Z. Origin: floor, centre of the footprint.",
+  "replaces": null,
+  "tris": 188,
+  "kb": 7.7
+ },
+ {
+  "key": "banquette",
+  "file": "banquette.glb",
+  "n": "Built-in banquette",
+  "s": "3.0 × 0.62 m",
+  "size": [
+   3.02,
+   1.39,
+   0.83
+  ],
+  "spec": "Fixed bench of reclaimed boards against the wall, 3 m long, seat 0.45 m high with a boarded back to 1.1 m, wool seat pads, cushions and sheepskins. Seats 5 to 6, with storage under the lifting seat.",
+  "facing": "Seat faces +Z, back at -Z. Origin: floor, centre of the footprint.",
+  "replaces": null,
+  "tris": 5292,
+  "kb": 117.4
+ },
+ {
+  "key": "long_table",
+  "file": "long_table.glb",
+  "n": "Long oak table",
+  "s": "2.4 × 0.85 m",
+  "size": [
+   2.4,
+   1.48,
+   0.84
+  ],
+  "spec": "Communal table of four thick oak boards on trestle legs, 2.4 x 0.85 m, 0.75 m high. Seats 8 with a bench each side.",
+  "facing": "Long side along X. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 2608,
+  "kb": 67.2
+ },
+ {
+  "key": "stool",
+  "file": "stool.glb",
+  "n": "Stool",
+  "s": "0.65 m high",
+  "size": [
+   0.4,
+   0.67,
+   0.4
+  ],
+  "spec": "Three-legged turned timber stool, seat 0.34 m across and 0.67 m high, with a steel foot ring",
+  "facing": "Round. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 296,
+  "kb": 10.1
+ },
+ {
+  "key": "tea_bar",
+  "file": "tea_bar.glb",
+  "n": "Tea bar",
+  "s": "2.0 × 0.65 m",
+  "size": [
+   2.08,
+   1.43,
+   0.65
+  ],
+  "spec": "Serving counter of reclaimed boards with a thick oak top, 2.0 x 0.65 m and 1.0 m high: copper hot water urn, jars of loose tea, mugs, water and cake. Stools go on the guest side.",
+  "facing": "Long side along X; guests stand at +Z, the host works at -Z. Origin: floor, centre.",
+  "replaces": null,
+  "tris": 5158,
+  "kb": 128.7
+ },
+ {
+  "key": "bookcase",
+  "file": "bookcase.glb",
+  "n": "Bookcase",
+  "s": "1.8 × 0.35 m",
+  "size": [
+   1.8,
+   2.21,
+   0.4
+  ],
+  "spec": "Oak bookcase, 1.8 m wide, 2.0 m high: nature books and field guides, blankets, baskets, jars and trailing plants",
+  "facing": "Stands against a wall at -Z, front faces +Z. Origin: floor, centre of the footprint.",
+  "replaces": null,
+  "tris": 8670,
+  "kb": 205.1
+ },
+ {
+  "key": "pendant_lamp",
+  "file": "pendant_lamp.glb",
+  "n": "Woven pendant lamp",
+  "s": "0.6 m shade",
+  "size": [
+   0.62,
+   0.65,
+   0.62
+  ],
+  "spec": "Woven rattan or willow shade, 0.6 m across, on a flex from the roof timbers, warm LED bulb",
+  "facing": "Hangs with the shade 2.0 m above the floor and the flex to 2.6 m. Origin: floor below the lamp.",
+  "replaces": null,
+  "tris": 924,
+  "kb": 27
+ },
+ {
+  "key": "hanging_plant",
+  "file": "hanging_plant.glb",
+  "n": "Hanging plant",
+  "s": "0.5 m across",
+  "size": [
+   0.43,
+   0.95,
+   0.46
+  ],
+  "spec": "Trailing plant (ivy or pothos) in a clay pot on a jute hanger from the roof timbers",
+  "facing": "Hangs with the pot 2.0 m above the floor; strands fall to about 1.6 m, so keep it over furniture, not a walkway. Origin: floor below.",
+  "replaces": null,
+  "tris": 1722,
+  "kb": 47.6
+ },
+ {
+  "key": "lockers",
+  "file": "lockers.glb",
+  "n": "Cubbies and robe bay",
+  "s": "1.8 × 0.42 m",
+  "size": [
+   1.8,
+   1.82,
+   0.46
+  ],
+  "spec": "Oak cubby unit, 1.8 m wide and 1.8 m high: twelve cubbies with baskets for clothes and bags, folded towels, and a hanging bay for robes over a boot tray",
+  "facing": "Stands against a wall at -Z, front faces +Z. Origin: floor, centre of the footprint.",
+  "replaces": null,
+  "tris": 7756,
+  "kb": 148.4
+ },
+ {
+  "key": "wall_art",
+  "file": "wall_art.glb",
+  "n": "Botanical prints, set of 3",
+  "s": "1.3 m wide",
+  "size": [
+   1.31,
+   0.51,
+   0.02
+  ],
+  "spec": "Three framed prints, each 0.34 x 0.46 m: fern, oak and reedmace. Drawn for this model; local artists' work would go here.",
+  "facing": "Hangs on a wall at -Z with its middle 1.55 m up; faces +Z. Origin: floor below the middle.",
+  "replaces": null,
+  "tris": 426,
+  "kb": 38.7
+ },
+ {
   "key": "bikerack",
   "file": "bikerack.glb",
   "n": "Bike rack, 3 Sheffield stands",

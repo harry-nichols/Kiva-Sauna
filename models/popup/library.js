@@ -3,13 +3,13 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather, standingPlant} from '../realism/realism.js?v=28';
-import {lamp} from '../realism/daylight.js?v=20';
-import {POPUP_MODELS as KIT} from './manifest.js?v=30';
-import {PEOPLE} from './people.js?v=30';
+import {weather, standingPlant} from '../realism/realism.js?v=29';
+import {lamp} from '../realism/daylight.js?v=21';
+import {POPUP_MODELS as KIT} from './manifest.js?v=31';
+import {PEOPLE} from './people.js?v=31';
 export const POPUP_MODELS = [...KIT, ...PEOPLE];
 
-const BASE = new URL('./', import.meta.url), V = '?v=30'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=31'; // raise with the ?v= on this file in index.html
 
 // Photoreal models (tools/popup-models/real.mjs) name their materials skin_*. Each skin is a small scanned texture
 // (models/popup/tex, CC0) shared by every model that uses it, so it downloads once. UVs in the GLBs are metres / UV_SPAN.
@@ -54,6 +54,7 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
       const g = new THREE.Group(), f = nf++ % files.length;
       if (tmpl[f]) g.add(dress(tmpl[f].clone(true)));
       else {
+        load(f);
         let b;
         if (old) b = old.make();
         else { b = new THREE.Mesh(new THREE.BoxGeometry(...m.size), ghost); b.position.y = m.size[1] / 2; }
@@ -61,12 +62,14 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
       }
       return g;
     }};
-    files.forEach((file, f) => loader.load(new URL(file + V, BASE).href, gltf => {
-      const t = tmpl[f] = gltf.scene;
-      t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name === 'glow') { if (!o.material.userData.lamp) lamp(o.material); } else weather(o.material); } });
+    // Each file is fetched the first time a copy of it is placed, so a phase only downloads what stands in it
+    const asked = files.map(() => false);
+    const load = f => { if (asked[f]) return; asked[f] = true; const file = files[f]; loader.load(new URL(file + V, BASE).href, gltf => {
+      const t = tmpl[f] = gltf.scene;   // materials named glow_in... are lamps indoors, half lit by day
+      t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name.startsWith('glow')) { if (!o.material.userData.lamp) lamp(o.material, o.material.name.startsWith('glow_in') ? .45 : .06); } else weather(o.material); } });
       if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; t.add(p); }
       for (const g of waiting[f].splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(t.clone(true))); }
       onLoaded(m.key);
-    }, undefined, err => console.warn('Could not load', file, err)));
+    }, undefined, err => console.warn('Could not load', file, err)); };
   }
 }

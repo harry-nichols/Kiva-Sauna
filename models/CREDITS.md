@@ -87,3 +87,10 @@ No Google imagery was used for any position.
 | `shed-north.webp`, `shed-west.webp` | Harry's own site photos, December 2026, flattened by `tools/realism/make-shed-walls.py` | Harry's own |
 
 The woodland outside the boundary, shown when the 3D map is off, is only suggested and is not surveyed.
+
+## Indoor models (tools/popup-models/interior.mjs)
+
+Pallet sofa, easy chair, floor cushions, floor lamp, lanterns, tea table, robe rail, crate shelves, pot plants, welcome chalkboard, kilim and
+wool rugs, bunting, boot bench, blanket basket, mirror, banquette, long table, stool, tea bar, bookcase, pendant lamp, hanging plant, cubbies
+and botanical prints. All modelled for this project at typical sizes (EUR pallet 1.2 x 0.8 x 0.144 m); no product is chosen. The rug
+patterns, chalkboard wording and prints are drawn by `mktex-interior.py`: no outside images. Sizes are in `models/popup/manifest.js`.
