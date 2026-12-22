@@ -854,7 +854,7 @@ import('./photo/photo.js?v=4').then(m=>m.initPhoto({THREE,scene,camera,renderer,
 
 /* ---- Guided tours of the Pop-up and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
-import('./tour/tour.js?v=2').then(m=>{tour=window.kivaTour=m.initTour({THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
+import('./tour/tour.js?v=3').then(m=>{tour=window.kivaTour=m.initTour({THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- Render ---- */

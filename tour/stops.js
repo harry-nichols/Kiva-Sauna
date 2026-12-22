@@ -46,7 +46,7 @@ export const TOURS = {
     {key: 'plunge', label: 'Cold plunge', title: 'Then the cold', at: {kinds: ['plunge', 'plunge_round'], one: true, up: .8}, look: S(3.2, .6, 4.7), cam: {from: S(3.2, 2.1, 6.7), to: S(2.3, 1.9, 6.5), fov: 64}, gaze: 'target',
       text: 'Two metal tubs of cold water under the veranda. Step out of the heat, take a breath, and get in.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {deg: 160, dist: 5.2, up: 2.4, sweep: 50}, gaze: 'target',
-      text: 'Chairs round an open fire, between the saunas and the shed. This is where people stay and talk.'},
+      text: 'Log seats round an open fire, between the saunas and the shed. This is where people stay and talk.'},
     {key: 'end', label: 'Kiva pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
       text: 'A small, light set-up that raises money for the Trust and brings new people to one of its reserves.'}
   ]},
