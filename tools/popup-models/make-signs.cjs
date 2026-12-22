@@ -1,4 +1,4 @@
-// Draws every sign that carries the Sama name or look, from the site's own logo.svg, colours and fonts, into tex/.
+// Draws every sign that carries the SAMA name or look, from the site's own logo.svg, colours and fonts, into tex/.
 // Usage: npm install && node make-signs.cjs   (needs Playwright), then rebuild the models that use them:
 // node models.mjs ../../models/popup sign,wall_sign,signpost,checkin_desk,welcome_board
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
@@ -13,11 +13,11 @@ const serif = (x, y, size, t, ink = GREEN, at = 'middle') => `<text x="${x}" y="
 const sans = (x, y, size, t, ink = GREEN, at = 'middle') => `<text x="${x}" y="${y}" font-family="Inter" font-weight="500" font-size="${size}" fill="${ink}" text-anchor="${at}">${t}</text>`;
 const SIGNS = {   // [width, height, background, drawing]
   // On the willow wall, facing the car park steps
-  sign_wall: [720, 960, CREAM, logo(255, 60, 480) + serif(360, 735, 210, 'Sama') + sans(415, 878, 76, 'Entrance') + `<path d="M205 852H75M75 852l46-42M75 852l46 42" fill="none" stroke="${AMBER}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`],
+  sign_wall: [720, 960, CREAM, logo(255, 60, 480) + serif(360, 735, 200, 'SAMA') + sans(415, 878, 76, 'Entrance') + `<path d="M205 852H75M75 852l46-42M75 852l46 42" fill="none" stroke="${AMBER}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`],
   // The board on two posts. It stands in more than one phase, so it doesn't say which
-  sign_entrance: [1080, 720, CREAM, logo(110, 100, 520) + serif(690, 330, 300, 'Sama') + sans(690, 440, 60, 'Sauna and cold plunge') + `<path d="M560 497H820" stroke="${AMBER}" stroke-width="5"/>` + sans(690, 565, 42, 'Bennett’s Patch') + sans(690, 624, 42, 'with Avon Wildlife Trust')],
+  sign_entrance: [1080, 720, CREAM, logo(110, 100, 520) + serif(690, 320, 250, 'SAMA') + sans(690, 440, 60, 'Sauna and cold plunge') + `<path d="M560 497H820" stroke="${AMBER}" stroke-width="5"/>` + sans(690, 565, 42, 'Bennett’s Patch') + sans(690, 624, 42, 'with Avon Wildlife Trust')],
   sign_plunge: [600, 240, CREAM, logo(50, 30, 180) + serif(352, 148, 90, 'Cold plunge')],
-  checkin: [900, 240, GREEN, logo(70, 26, 188, CREAM, GOLD) + serif(510, 130, 120, 'Check in', CREAM) + sans(510, 194, 38, 'Welcome to Sama', CREAM)],
+  checkin: [900, 240, GREEN, logo(70, 26, 188, CREAM, GOLD) + serif(510, 130, 120, 'Check in', CREAM) + sans(510, 194, 38, 'Welcome to SAMA', CREAM)],
   board_welcome: [660, 972, DEEP, logo(292, 44, 175, CREAM, GOLD) + serif(330, 340, 110, 'Welcome', CREAM) + `<path d="M200 380H460" stroke="${GOLD}" stroke-width="4"/>`
     + ['Check in at the desk', 'Change on your left', 'Robes and towels inside'].map((t, i) => sans(330, 460 + i * 64, 40, t, CREAM)).join('') + ['Tea and water,', 'help yourself'].map((t, i) => sans(330, 684 + i * 58, 40, t, GOLD)).join('') + sans(330, 840, 40, 'Shoes off, phones away', CREAM) + serif(330, 918, 58, 'breathe', GOLD)]
 };

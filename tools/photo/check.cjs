@@ -50,7 +50,7 @@ let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok 
         check(s.type === 'image/jpeg' && s.size > 1e5 && /EDITED$/.test(s.text), 'share sheet gets the picture and prompt: ' + s.name);
       } else { const [g] = await Promise.all([c.waitForEvent('page'), p.click('#photogo')]); await g.waitForLoadState(); await g.bringToFront(); await g.click('textarea'); await g.keyboard.press('Control+V'); const got = await g.waitForFunction(() => window.__got, null, {timeout: 5000}).then(h => h.jsonValue(), () => null);
         check(got && got.files.join() === 'image/png' && /EDITED$/.test(got.text), 'one paste gives the picture and prompt'); await g.close(); await p.bringToFront(); }
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#photosave')]); check(/^sama-.*jpg$/.test(d.suggestedFilename()), 'Save picture: ' + d.suggestedFilename());
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#photosave')]); check(/^SAMA-.*jpg$/.test(d.suggestedFilename()), 'Save picture: ' + d.suggestedFilename());
     }
     await p.click('#photoclose');
   }

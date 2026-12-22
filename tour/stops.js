@@ -47,7 +47,7 @@ export const TOURS = {
       text: 'Two metal tubs of cold water under the veranda. Step out of the heat, take a breath, and get in.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {deg: 160, dist: 5.2, up: 2.4, sweep: 50}, gaze: 'target',
       text: 'Log seats round an open fire, between the saunas and the shed. This is where people stay and talk.'},
-    {key: 'end', label: 'Sama pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'SAMA pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
       text: 'A small, light set-up that raises money for the Trust and brings new people to one of its reserves.'}
   ]},
   phase2: {name: 'Vision', blurb: 'The bigger idea: a wild, warm place for 30 guests.', stops: [
@@ -93,7 +93,7 @@ export const TOURS = {
       text: 'Three ways to rinse off, straight across the path from the saunas: pull the cord on the pop-up’s bucket, stand under the cold shower, or take the hot one.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {from: S(1.5, 2.5, 11.4), to: S(-.2, 2.3, 12.5)}, gaze: 'target',
       text: 'Everyone ends up here: log seats from other reserves round an open fire, in the middle of it all.'},
-    {key: 'end', label: 'Sama at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'SAMA at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
       text: 'A community place to get warm, eat and look around, that earns money for the Trust and leaves the site wilder than it found it.'}
   ]}
 };
@@ -123,5 +123,5 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
   {key: 'visitors', label: 'Visiting saunas · seat 15', title: 'Weekend visitors', at: {kinds: ['sauna_black'], up: 2.7}, lookUp: -1.4, cam: {from: S(1.4, 2.9, 7.6), to: S(2, 2.9, 9), fov: 66}, gaze: 'target',
     text: 'At weekends, two more come and share their takings: this black one for five and a second blue one for ten, across the path. They more than double the places without buying anything.'},
   from('phase1', 'fire', {cam: {from: S(1.0, 2.3, 6.9), to: S(-.6, 2.4, 6.4), fov: 62}, text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
-  from('phase1', 'end', {label: 'Sama in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, all of it movable, and open most of the year. From here the Vision takes two or three more years.'})
+  from('phase1', 'end', {label: 'SAMA in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, all of it movable, and open most of the year. From here the Vision takes two or three more years.'})
 ]};

@@ -200,7 +200,7 @@ export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, fo
       const copied = png ? copyPicture(true) : copyPrompt(); jpg = await shot.jpg;
       if (url) URL.revokeObjectURL(url);
       const d = new Date(), two = n => String(n).padStart(2, '0');
-      url = URL.createObjectURL(jpg); name = `sama-${{current: 'today', phase1: 'pop-up', growth: 'growth', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
+      url = URL.createObjectURL(jpg); name = `SAMA-${{current: 'today', phase1: 'pop-up', growth: 'growth', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
       $('photoimg').src = url; $('photogo').textContent = canShare ? 'Send to Gemini' : 'Open Gemini'; $('photocopyimg').hidden = !png;
       if (canShare) {
         say(await copied ? 'Your picture is ready and the prompt is copied.' : 'Your picture is ready.');

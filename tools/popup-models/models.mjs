@@ -1,4 +1,4 @@
-// Pop-up element models for the Sama sauna site planner. Units: metres, Y up, origin on the ground at the
+// Pop-up element models for the SAMA sauna site planner. Units: metres, Y up, origin on the ground at the
 // centre of the footprint. Long axis along X; the "front" faces +X (vehicles, trailer) or +Z (seats, signs).
 import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';
@@ -393,7 +393,7 @@ function stepBox(m, w, x, z, ry = 0) {
   m.box('stain2', [1.24, .84, .04], [0, 1.35, .05]);
   m.add('face', new THREE.PlaneGeometry(1.2, .8), [0, 1.35, .0705]);
   m.box('oak', [1.34, .05, .1], [0, 1.795, .05]);
-  await save(m, {n: 'Entrance sign', s: '1.2 × 0.8 m board', spec: '1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the Sama logo and name.', replaces: 'sign'});
+  await save(m, {n: 'Entrance sign', s: '1.2 × 0.8 m board', spec: '1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the SAMA logo and name.', replaces: 'sign'});
 }
 {
   const m = real('signpost');

@@ -76,7 +76,7 @@ export function initGallery() {
       $('gallerysave').hidden = false; $('galleryabout').textContent = '';
     } catch (e) { console.warn(e); if (one === r) $('galleryabout').textContent = 'The full picture could not be loaded. Check your connection and try again.'; }
   }
-  $('gallerysave').onclick = () => { const a = el('a'); a.href = url; a.download = `sama-${PHASE[one.phase].toLowerCase()}-render-${one.id.slice(0, 5)}.jpg`; document.body.append(a); a.click(); a.remove(); };
+  $('gallerysave').onclick = () => { const a = el('a'); a.href = url; a.download = `SAMA-${PHASE[one.phase].toLowerCase()}-render-${one.id.slice(0, 5)}.jpg`; document.body.append(a); a.click(); a.remove(); };
   let sure = 0;
   $('gallerydelete').onclick = async e => {
     const b = e.currentTarget; if (Date.now() - sure > 4000) { sure = Date.now(); b.textContent = 'Press again to delete'; setTimeout(() => { b.textContent = 'Delete'; }, 4000); return; }
