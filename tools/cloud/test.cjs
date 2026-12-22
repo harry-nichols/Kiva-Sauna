@@ -137,9 +137,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       await dev.pg.evaluate(() => { const o = kivaDebug.objects.find(o => o.userData.kind === 'person_host'); kivaDebug.select(o); document.getElementById('del').click(); });
       await phase('growth'); await dev.pg.evaluate(() => { kivaDebug.select(kivaDebug.objects.find(o => o.userData.kind === 'table')); document.getElementById('dup').click(); });
       await phase('phase2'); await move('hottub_wood', 20, 12);
-      await dev.pg.evaluate(() => { const v = {weekends: 5, sessions: 7, fill: 45, cost: 12.5, trust: 2, friends: .5, paid: 1.5}; for (const k in v) { const e = document.getElementById('fin-' + k); e.value = v[k]; e.dispatchEvent(new Event('input', {bubbles: true})); } kivaFeatures.set('phase1', 'bughotel', false); kivaFeatures.set('growth', 'mural', false); });
+      await dev.pg.evaluate(() => { const v = {weekends: 5, sessions: 7, fill: 45, cost: 12.5, trust: 2, friends: .5}; for (const k in v) { const e = document.getElementById('fin-' + k); e.value = v[k]; e.dispatchEvent(new Event('input', {bubbles: true})); } kivaFeatures.set('phase1', 'bughotel', false); kivaFeatures.set('growth', 'mural', false); });
       const before = await state();
-      check(who + ': the changes were made', before.logs[0]?.[0] === -4 && before.hosts === 0 && before.tables === 3 && before.vision[0]?.[0] === 20 && before.money.features?.phase1?.bughotel === false && before.money.people === 1.5, before);
+      check(who + ': the changes were made', before.logs[0]?.[0] === -4 && before.hosts === 0 && before.tables === 3 && before.vision[0]?.[0] === 20 && before.money.features?.phase1?.bughotel === false, before);
       await dev.open(); // straight away, before the save has had time to finish
       check(who + ': reload at once keeps everything', JSON.stringify(await state()) === JSON.stringify(before), await state());
       check(who + ': and asks nothing', !await dev.shown('cloudbar') && !await dev.shown('newer'), [await dev.shown('cloudbar'), await dev.shown('newer')]);
@@ -159,7 +159,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (signedIn) { // saved, but the page is reloaded before it hears back, and changed again meanwhile
         await dev.pg.route(/documents:commit/, async rt => { await rt.fetch(); await rt.abort(); }); await phase('phase2'); await move('hottub_wood', 21, 12); await wait(2200); await move('hottub_wood', 22, 12);
         await dev.pg.unroute(/documents:commit/); await dev.open(); check('a save cut off by a reload asks nothing', !await dev.shown('cloudbar') && (await state()).vision[0][0] === 22, await state()); }
-      if (signedIn) { await wait(1500); d = await savedDoc(); check(who + ': all in the saved version', d.layouts.phase1.some(o => o.kind === 'log_stack' && o.x === -4) && d.layouts.phase1.some(o => o.kind === 'bin') && d.layouts.growth && d.layouts.phase2 && d.finance.people === 1.5, d); }
+      if (signedIn) { await wait(1500); d = await savedDoc(); check(who + ': all in the saved version', d.layouts.phase1.some(o => o.kind === 'log_stack' && o.x === -4) && d.layouts.phase1.some(o => o.kind === 'bin') && d.layouts.growth && d.layouts.phase2 && d.finance.cost === 12.5, d); }
       redesign = null;
     };
     await fetch(base + 'site/live', {method: 'DELETE', headers: {authorization: 'Bearer owner'}});

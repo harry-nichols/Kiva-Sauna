@@ -11,9 +11,8 @@ const basic = id => +!POPUP_ITEMS.some(i => i[4] === id && i[7]), all = () => 1;
 // An item's cost for the part of it that is there, to the nearest £5 unless it is whole
 const part = (cost, n) => n === 1 ? cost : Math.round(cost * n / 5) * 5;
 
-// Full-time paid people in each phase, as Harry set them. The Vision takes two people on every shift, plus organising. The Pop-up has one
-// on every shift. Paid hours go to running sessions first. Volunteers build, maintain and improve the site, and don't run the Pop-up.
-export const PEOPLE = {phase1: .5, growth: 1, phase2: 2};
+// Every hour it takes to run and organise the sauna is paid, in every phase. If one of us or a volunteer joins a session, that is extra help:
+// it is never counted on, and it doesn't lower the cost. Volunteers build and look after the site. The Vision has two people on every shift, the others one.
 export const CREW = 2, RATE = 14.10, FULL_TIME = 37.5;   // people on a shift, the real Living Wage, hours a week
 const shift = sessions => sessions * 1.25 + 2.5;         // hours: a session and changeover each, plus lighting up and closing
 // What an employer pays for one person's hours in a week (2026-27 weekly thresholds): holiday pay, National Insurance, pension
@@ -23,10 +22,10 @@ export function wage(hours) {
 }
 // The same for several full-time people, or a part of one
 export const payroll = people => Math.floor(people) * wage(FULL_TIME) + wage(people % 1 * FULL_TIME);
-// How a week's hours split: `running` is the shifts, `gap` the running hours nobody is paid for, `rest` everything nobody is paid for
-export function staff(sessions, days, organising, people, crew = CREW) {
-  const running = days * shift(sessions) * crew, total = running + organising, paid = Math.min(people * FULL_TIME, total);
-  return {running, total, people, paid, gap: Math.max(0, running - paid), rest: total - paid, cost: payroll(paid / FULL_TIME)};
+// A week's paid hours: `running` is the shifts, `people` how many full-time people that all comes to
+export function staff(sessions, days, organising, crew = CREW) {
+  const running = days * shift(sessions) * crew, paid = running + organising, people = paid / FULL_TIME;
+  return {running, organising, paid, people, cost: payroll(people)};
 }
 export const VAT_AT = 90000, VAT = 1 / 6; // 20% on top is one sixth of the price paid
 
@@ -46,6 +45,7 @@ export const TEN = 550;                                       // assumed hire of
 export const FIVE = Math.round(TEN * 195 / 245 / 10) * 10;    // scaled by published list prices, £195 and £245
 const TRIP = 32 * .9;                                         // one trailer, about 32 road miles, 90p a mile
 export const DAYS = 2;                                        // it opens on Saturday and Sunday, with both saunas hired and our own staff
+export const ORGANISING = 2;                                  // paid hours of organising for each weekend, a guess, the same as a week in Growth
 export const START = {weekends: 4, sessions: 6, fill: 60, cost: 11, trust: 3, friends: 1};
 export const discount = weekends => Math.min(.2, (weekends - 1) * .05);
 
@@ -60,8 +60,7 @@ export const FULL_SETUP = popupItems().spend;
 // `once` is what is spent on set-up. `there` can say which saunas are hired and whether there is a fire: they are switches in the Features list.
 export function popup({weekends, sessions, fill, cost, trust, friends}, once = FULL_SETUP, {ten = 1, five = 1, fire = true} = {}) {
   const saunas = ten + five, seats = 10 * ten + 5 * five, open = weekends * DAYS, places = open * sessions * seats, guests = places * fill / 100, price = cost + trust + friends;
-  const logs = wood(sessions, saunas, seats ? open : 0, {fire}), hours = saunas ? DAYS * shift(sessions) : 0, paid = Math.min(hours, PEOPLE.phase1 * FULL_TIME);
-  const team = {running: hours, paid, gap: hours - paid, cost: payroll(paid / FULL_TIME)};
+  const logs = wood(sessions, saunas, seats ? open : 0, {fire}), team = saunas ? staff(sessions, DAYS, ORGANISING, 1) : staff(0, 0, 0);
   const costs = [
     ['Sauna hire', weekends * (TEN * ten + FIVE * five) * (1 - discount(weekends))],
     ['Paid staff', weekends * team.cost],
@@ -106,19 +105,19 @@ export function yearCash(r) {
 export const VISION = {
   weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
-  organising: 16, people: PEOPLE.phase2, crew: CREW, fixed: 11000, foodTakings: 700, foodCut: .12,
+  organising: 16, crew: CREW, fixed: 11000, foodTakings: 700, foodCut: .12,
   stoves: 3,
   tubCare: 1500, looCare: 1000                                // hot tub water treatment and emptying the toilets, a year
 };
 
 // ---- Growth: the same sums for the stage in between. One barrel, a tea table, no members' ticket, hot tub or composting toilets yet ----
-// One full-time person's week covers four days of sessions. The weeks, takings and fixed costs are guesses.
+// Four days of sessions and the organising come to about one full-time person. The weeks, takings and fixed costs are guesses.
 // On two of the four days, two horse box saunas come too. Their owners bring, heat, staff and insure them, sell their own tickets at `rate` and pay
 // us `cut` of that for the pitch. So they cost us nothing to run, and the only thing at risk is the income. They fill as well as our own sauna does.
 export const GROWTH = {
   weeks: 40, days: 4, sessions: 5, seats: 10, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 0, visits: 1, memberPrice: 8.5, membership: 5,
-  people: PEOPLE.growth, crew: 1, organising: 2, fixed: 5000, foodTakings: 150, foodCut: .12,
+  crew: 1, organising: 2, fixed: 5000, foodTakings: 150, foodCut: .12,
   visiting: {boxes: 2, seats: 6, days: 2, rate: 15, cut: .15},
   stoves: 1, tubCare: 0, looCare: 0
 };
@@ -142,7 +141,7 @@ function yearOf(plan, change = {}, on = all, more = []) {
   const food = days * v.foodTakings * v.foodCut * share('stalls'), tickets = full * price + cheap * v.memberPrice;
   const o = v.visiting, visitors = o ? v.weeks * o.days * v.sessions * o.boxes * o.seats * share('visitors') * v.fill / 100 : 0, pitch = o ? visitors * o.rate * o.cut : 0, sales = tickets + food + pitch;
   const saunas = sum(bought), worn = wear(share, sum(more), 15, plan.wear), upkeep = v.tubCare * share('hottub') + v.looCare * share('toilets');
-  const logs = wood(v.sessions, v.stoves, days, {fire: share('fire') > 0, tub: share('hottub'), snug: share('snug') > 0}), team = staff(v.sessions, v.days, v.organising, v.people, v.crew);
+  const logs = wood(v.sessions, v.stoves, days, {fire: share('fire') > 0, tub: share('hottub'), snug: share('snug') > 0}), team = staff(v.sessions, v.days, v.organising, v.crew);
   const costs = [
     ['VAT', sales > VAT_AT ? sales * VAT : 0],
     ['Paid staff', v.weeks * team.cost],

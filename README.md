@@ -179,10 +179,10 @@ The site is public. Never add badger setts, bat roosts, nests or the places of r
 **Finances** (beneath the phases) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
 of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
 weekends with sliders, open Saturday and Sunday with both saunas hired; Growth and the Vision are each a year on fixed assumptions (`GROWTH` and `VISION` in `model.js`, one set of sums).
-Paid staff, on the real Living Wage, run the sessions: `PEOPLE` in `model.js` holds how many full-time people each phase has. A slider
-changes the Vision's. Volunteers build and look after the site. Every part of the panel collapses (`PARTS` in `finance.js`). Everything is in `finance/`:
+Every hour of running and organising is paid, on the real Living Wage, in every phase: `staff()` in `model.js` works out the hours from the
+sessions, `crew` and `organising`. Anyone who joins a session unpaid is extra, so it never lowers the cost. Volunteers build and look after the site. Every part of the panel collapses (`PARTS` in `finance.js`). Everything is in `finance/`:
 
-- `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
+- `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` adds up the hours; update them each April.
 - `popupCash()` and `yearCash()` in `model.js` are the cashflow chart: the Pop-up by week from January 2027, the others by year. When things are paid for is an assumption, written above each one.
 - Set-up costs are in three groups: free or donated, built by us, bought. `group()` in `items.js` reads the group from how each item is come by, its third column. Prices are what we would pay, so for donated things that is only collecting and finishing them. Items are left out with their switch in Features.
 - In the Vision the profit pays back the set-up first, then all goes to the Trust: `payback`, `trustAfter` and `year()` in `vision()`.

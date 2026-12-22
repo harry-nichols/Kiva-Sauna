@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, VISION, RATE, FULL_TIME, PEOPLE, CREW, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=33';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash} from './model.js?v=34';
 import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=20';
 import {GRANTS} from '../plan/permissions.js?v=1';
 import * as features from '../features/features.js?v=8';
@@ -27,6 +27,9 @@ const TAGS = 'Items marked “from a listed price” start from a price on a UK 
 
 const TEAM = `Paid staff earn the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out on a normal week. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
 
+// Harry's rule: nothing depends on an unpaid hour
+const EXTRA = 'If one of us or a volunteer joins a session, that is extra help. It isn’t needed, and it doesn’t lower the cost. Volunteers build and look after the site.';
+
 const WEAR_NOTES = [
   `Depreciation spreads the cost of each thing evenly over the years it lasts, in today’s prices. Repairs start small and build up as things age. The lives start from published figures where there are some, but the repair costs are guesses. Things that were donated at first are replaced at full price.`,
   `Barrel saunas last ${link('10 to 20 years', 'https://sweatdecks.com/blogs/sauna-blog/how-long-does-sauna-last')}, so about 12 new on a busy public site. Second-hand ones are taken to be about 4 years old, leaving 8, and to need twice the repairs. The barrels need oiling ${link('once or twice a year', 'https://www.oceanic-saunas.co.uk/knowledge-hub/sauna-living-advice/how-long-do-timber-saunas-last-in-british-weather')}.`,
@@ -46,8 +49,7 @@ const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="
 const PARTS = [
   ['run', 'Weekends, guests and ticket', true, `${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>${PRICE.map(slider).join('')}`],
   ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['grants', 'Grants to try for', false], ['costs', 'Running costs', false],
-  ['crew', 'Paid staff', false, `<div class="fin-in" id="finhours"><label for="fin-paid">Full-time paid staff</label><output for="fin-paid"></output>
-    <input type="range" id="fin-paid" min="0" max="2" step="0.5" aria-describedby="fincrew"></div><p id="fincrew" class="fin-note"></p>`],
+  ['crew', 'Paid staff', false, '<p id="fincrew" class="fin-note"></p>'],
   ['year', 'A normal year', false], ['pay', 'Paying back the set-up', false], ['margin', 'Margin per session', false], ['wear', 'Wear and tear', false], ['notes', 'What is assumed', false, '<ul id="finnotes"></ul>']
 ];
 
@@ -66,21 +68,19 @@ export function initFinance() {
   panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
   let phase = 'phase1';
-  let yearPeople = VISION.people;   // full-time people. Saved hours from when there was only one paid person are ignored
-  const peopleIn = p => p === 'phase2' ? yearPeople : PEOPLE[p], year = (change = {}) => yearIn(phase, {people: peopleIn(phase), ...change});
+  const year = change => yearIn(phase, change);
   // Only sliders that were moved are saved, so the others follow the starting figures when those are updated. Switches moved in the Features list are saved here too
   const KEY = 'sauna-site-finance-v1';
   const get = () => {
     const d = {}, f = Object.fromEntries(Object.entries(features.get()).filter(([, v]) => Object.keys(v || {}).length));
     for (const k in START) if (run[k] !== START[k]) d[k] = run[k];
-    if (yearPeople !== VISION.people) d.people = yearPeople;
     if (Object.keys(f).length) d.features = f;
     return d;
   };
   function set(d) {
     const num = (v, or, min, max) => typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : or;
     for (const [k, , min, max] of [...RUN, ...PRICE]) run[k] = num(d?.[k], START[k], min, max);
-    yearPeople = num(d?.people, VISION.people, 0, 2);
+    // `people` in older saves was the Vision's paid staff. All the hours are paid now, so it is ignored
     // Older saves kept items left out of the Pop-up in `setup`. Their other choices, and their ways of hiring the saunas, are gone
     const pop = {...d?.features?.phase1};
     for (const i of POPUP_ITEMS) if (d?.setup?.[i[4]] === 'skip' && !i[7]) pop[i[4]] = false;
@@ -170,7 +170,7 @@ export function initFinance() {
     q('#finnotes').innerHTML = [
       `The groups in the set-up costs are what we think could be donated, built or bought. Lent ground mats, free woodchip and a free fire bowl are the least certain. Hiring the mats instead would add about £260.`,
       `The cashflow assumes building materials are bought through February and March, everything else for set-up in March, and half the sauna hire at the start of February to book it, with the rest a week before opening. The first weekend is 3 and 4 April 2027. Both charities get their share as the tickets are used.`,
-      `Half a full-time person, ${PEOPLE.phase1 * FULL_TIME} hours a weekend, runs the sessions, including lighting up and closing. They are paid only for the weekends it opens. A second person at every session isn’t counted. Volunteers build, maintain and improve the site. Our own organising time isn’t counted.`,
+      `One paid person runs every session, including lighting up and closing, plus ${ORGANISING} paid hours of organising a weekend, which is a guess. They are paid only for the weekends it opens. ${EXTRA} A second paid person at every session, training before the first weekend and planning before April aren’t counted.`,
       `Assumed sauna hire for a weekend: £${TEN} for the ten-seater, and about £${FIVE} for the five-seater, scaled from published hire prices for the two sizes. Neither is a quote.`,
       `Booking more weekends takes off 5% for each extra one, up to 20%${off ? ` (${off}% here)` : ''}. The size of the discount is a guess.`,
       'Delivery is 90p a mile for each trailer, one 32-mile trip every weekend. The hire is assumed to include a cold plunge.',
@@ -256,12 +256,12 @@ export function initFinance() {
       'Growth is what a summer of volunteer days could have ready for October 2027. It runs until the Vision is built, two or three years later. Nothing is dug in or fixed down, and most of it is given or home-made.',
       `${v.seats ? `${v.seats} guests at once in one barrel sauna` : 'No sauna of our own'}, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}. It closes for 12 weeks, for holidays, building and the worst of the weather. The weeks are a guess.`,
       TEAM,
-      'Volunteers build, plant and maintain. Their travel and food aren’t counted.',
+      `One paid person runs every session in our own sauna, plus ${v.organising} paid hours a week of organising, a guess. ${EXTRA} Volunteers’ travel and food aren’t counted.`,
       'The barrel sauna is second hand, at about £8,000: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. No UK price for a used 10-seater was found.',
       ...(r.visitors ? [`At weekends ${v.visiting.boxes} horse box saunas come too, with ${v.visiting.seats} seats each. Their owners bring, heat, staff and insure them, and keep the rest of each £${v.visiting.rate} ticket. Paying us ${v.visiting.cut * 100}% is the top of the ${link('10% to 15% landowners usually get', 'https://discuss.britishsaunasociety.org.uk/t/operating-a-sauna-in-the-uk-securing-land-site-agreements/119')}. No owner has been asked, and we assume they fill as well as our own. Without them there would be ${gbp(r.pitch)} a year less.`,
         'Nothing from the visiting saunas’ tickets is set aside for either charity. The Trust gains through the profit.'] : []),
       `The woven panels are made from willow and hazel cut on the reserves, with a weaver to teach the first day. Bought ${link('hurdles are about £92 each', 'https://wovenwood.co.uk/collections/willow-fencing')}, or £650 for the seven. They stand on the ground and hold no soil, so nothing is dug near the newt pond. They hide the road but hardly quieten it. The soil goes in for the Vision, once an ecologist has agreed.`,
-      `A local trader or the volunteers run the tea table. It takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
+      `A local trader runs the tea table. It takes about £${v.foodTakings} a day and pays us ${v.foodCut * 100}%, or ${gbp(r.food)} a year. That is a guess.`,
       `Insurance, marketing and utilities are put at ${gbp(v.fixed)} a year, a guess.`,
       `The newt DNA test is ${link('£250 to £500 a pond', 'https://ecologybydesign.co.uk/ecology-resources/costs-of-an-ecological-impact-assessment')} plus VAT, and free if the Trust has a licensed surveyor. A sauna that stays needs planning permission. This assumes the Pop-up’s temporary permission covers Growth too. If it doesn’t, that is another £760 or so.`,
       ...FIRE(r.logs, v.weeks * v.days, false, v.stoves),
@@ -276,7 +276,7 @@ export function initFinance() {
       ...WEAR_NOTES,
       `The saunas are second hand, at about £8,000 each: £3,600 for the barrel, £1,500 for a new stove and flue, £2,300 for the base, flue fitting and delivery, and £600 to repair it. The barrel is half the price of a new one, listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}. ${link('A US guide', 'https://restoresuite.com/blogs/blog/what-is-a-used-sauna-worth')} says used ones fetch 30% to 50% after 3 to 5 years. No UK price for a used 10-seater was found. New ones would be about £11,000 each.`,
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
-      `${CREW} people on every shift, plus ${v.organising} hours a week of organising. Paid hours go to running sessions first. Volunteers build and look after the site on top, and their travel and food aren’t counted.`,
+      `${CREW} people on every shift, plus ${v.organising} hours a week of organising, all paid. ${EXTRA} Volunteers’ travel and food aren’t counted.`,
       TEAM,
       `Full time is ${FULL_TIME} hours a week, paid for the ${v.weeks} weeks it is open plus holiday pay. A year-round salary for the other ${52 - v.weeks} weeks, sickness cover and recruitment aren’t counted.`,
       `Set-up counts materials and equipment, with volunteers doing the general building work. Water, power, drainage and stove fitting stay in, as they need qualified people, and so do the council’s fees and an ecologist. The ecology line is £1,170 for a survey, £1,110 for the report, £600 for bats and £450 for newts, from ${link('one firm’s prices', 'https://ecologybydesign.co.uk/ecology-resources/costs-of-an-ecological-impact-assessment')} with VAT, plus guesses of £1,000 for a licence and £1,000 for drawings. Water and power are the least certain: it depends on what already reaches the shed. The lamps and the tea urn need power.`,
@@ -307,16 +307,9 @@ export function initFinance() {
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('fin-run').hidden = !pop; for (const id of ['year', 'pay', 'margin', 'wear']) $('fin-' + id).hidden = pop;
     const r = pop ? drawRun() : drawYear();
-    const t = r.team, el = $('fin-paid');
-    $('finhours').hidden = phase !== 'phase2';   // only the Vision's staffing can be changed
-    if (pop) $('fincrew').innerHTML = t.paid ? `<b>Half a full-time person runs the sessions.</b> That is ${t.paid} paid hours a weekend, about ${gbp(t.cost * r.weeks)} for the run. ${t.gap ? `The other ${t.gap} hour${t.gap === 1 ? '' : 's'} of the ${t.running} needed ${t.gap === 1 ? 'is' : 'are'} for one of us to cover. ` : ''}Volunteers build, maintain and improve the site.` : 'No sauna is switched on, so nobody is needed to run it.';
-    else if (phase === 'growth') $('fincrew').innerHTML = `<b>One full-time person runs every session in our own sauna.</b> Visiting saunas bring their own staff. That takes ${t.running} of the ${FULL_TIME} hours in their week, and costs ${gbp(t.cost * r.weeks)} a year. Volunteers build, maintain and improve the site.`;
-    else {
-      el.value = t.people; el.style.setProperty('--p', t.people / el.max); el.previousElementSibling.textContent = t.people;
-      el.setAttribute('aria-valuetext', `${t.people} full time, ${t.paid} hours a week`);
-      $('fincrew').innerHTML = (t.gap ? `<b>Paid staff cover ${t.paid} of the ${t.running} running hours a week.</b> Volunteers would have to run the other ${t.gap}.` : `<b>Paid staff run every session</b>, two at a time. That takes ${t.running} of their ${t.paid} hours a week.`)
-        + ` ${t.gap ? `The ${t.rest - t.gap} hours of organising are unpaid too.` : `The rest goes on organising, which leaves ${t.rest} hours of that unpaid.`} ${t.paid ? `They cost ${gbp(t.cost * r.weeks)} a year.` : ''}`;
-    }
+    const t = r.team, full = Math.round(t.people * 10) / 10;
+    $('fincrew').innerHTML = !t.paid ? 'No sauna is switched on, so nobody is needed to run it.'
+      : `<b>Every hour is paid.</b> ${pop || phase === 'growth' ? 'One person runs' : 'Two people run'} each session${phase === 'growth' ? ' in our own sauna, and visiting saunas bring their own staff' : ''}. That takes ${t.running} hours a ${pop ? 'weekend' : 'week'}, plus ${t.organising} of organising, or about ${full} full-time ${full === 1 ? 'person' : 'people'}. It costs ${gbp(t.cost * r.weeks)} ${pop ? 'for the run' : 'a year'}. ${EXTRA}`;
     figure('crew', `${gbp(t.cost * r.weeks)}${pop ? '' : ' a year'}`);
     const per = pop ? '' : '<small> a year</small>';
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);
@@ -351,7 +344,6 @@ export function initFinance() {
     if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); q('.fin-body').scrollTop = 0; }
   });
   panel.addEventListener('input', e => {
-    if (e.target.id === 'fin-paid') { yearPeople = +e.target.value; draw(); save(); return; }
     const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); save(); }
   });
   for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); const c = e.target.closest('[data-step]'); if (c && +c.dataset.step !== stepAt[phase]) showStep(+c.dataset.step); });
@@ -360,7 +352,7 @@ export function initFinance() {
   // Switched in the Features list, or something was added or deleted on the map
   addEventListener('kiva-features', () => { if (!panel.hidden) draw(); save(); });
   // The few figures the Features panel shows under its title
-  const summary = p => { if (p in YEARS) { const r = yearIn(p, {people: peopleIn(p)}); return {setup: r.open, trust: r.trust, left: r.left, payback: r.payback}; }
+  const summary = p => { if (p in YEARS) { const r = yearIn(p); return {setup: r.open, trust: r.trust, left: r.left, payback: r.payback}; }
     if (p !== 'phase1') return null;
     const {r, setup} = pop(); return {setup: setup.spend, trust: r.trust, before: r.budget}; };
   window.kivaFinance = {get, summary, gbp, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
