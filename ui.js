@@ -101,7 +101,7 @@
   $('view').addEventListener('pointerdown', hide, { once: true });
 
   // Layers: the switches stay open so several can be tried, but step aside for the two that open a panel of their own
-  const layers = $('layers'), shows = ['inside', 'noisebtn', 'wildbtn'].map($);
+  const layers = $('layers'), shows = ['inside', 'noisebtn', 'wildbtn', 'growbtn'].map($);
   layers.addEventListener('click', e => { const b = e.target.closest('#noisebtn, #wildbtn'); if (b && e.isTrusted) layers.hidePopover(); });
   const busy = () => $('layersbtn').classList.toggle('busy', shows.some(b => b.classList.contains('on')));
   shows.forEach(b => new MutationObserver(busy).observe(b, { attributes: true, attributeFilter: ['class'] }));
