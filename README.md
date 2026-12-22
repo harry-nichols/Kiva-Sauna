@@ -109,7 +109,7 @@ Buttons are grouped by what they are for, and a new one goes in the group it bel
 
 - `#menu`, behind the menu button: signing in, saving, loading, adding labels, credits.
 - `#plans`, beneath the phases: money and plans for the phase being shown (Finances). Give the button class `glass`.
-- `#quick`, top right: showing the site off (Tour, Photo view). On phones `ui.js` moves this group into the menu.
+- `#quick`, top right: showing the site off (Tour, Photo view, Gallery). On phones `ui.js` moves this group into the menu.
 - `#build`, the left column: changing the layout (Add). On phones it stacks up from the bottom right corner. Its panels start at `--buildtop`.
 - `#dock`, the bar at the bottom: moving about, Layers, time, sound, Reset. Anything drawn over the site is a switch in `#layers`.
 
@@ -162,7 +162,7 @@ In the pop-up one paid person, on the real Living Wage, runs every session, unle
 splits the running hours between one paid person and volunteers. Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
-- `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
+- `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, with the supplier's host, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
 - The Pop-up's set-up is a budget, not a cost: `popup().budget` is the most the run can spend and still break even. `setupPlan()` buys `POPUP_ITEMS` in list order while it lasts and puts the rest on the ask list. Choices made by hand are saved in the browser.
 - In the Vision the profit pays back the set-up first, then all goes to the Trust: `payback`, `trustAfter` and `year()` in `vision()`.
 - `items.js`: what each phase costs to set up, item by item, following the layouts. The check fails when a layout changes, so the costs get looked at too.
@@ -186,6 +186,17 @@ Google's terms do not allow its 3D map to be stored or read by a machine, so the
 `initPhoto` call in `index.html` takes out the map, the curtain shaped from it, and the overlays. Add any new overlay, or anything made from the map, to it.
 `node tools/photo/check.cjs <folder with node_modules/three> <output folder> [desk|phone]` tests this with a pink stand-in for the map.
 AI results are artist's impressions and should be labelled as such.
+
+## Render gallery
+
+In the Photo view box, **Make a realistic picture** sends the camera, layout and time of day to Blender, and the picture appears under
+**Gallery** when it is made. It needs a login (`login.js`); each person sees only their own pictures, can ask for 5 a day (Harry 20) and keep 24.
+
+- `gallery/`: the button, the gallery and sending a request. A request is one document in Firestore, `renders/{id}`; the finished JPEG goes in `parts` under it, because Firebase's file storage needs a paid plan.
+- `tools/cloud/firestore.rules`: who may do what, and the daily limit. Harry has to publish these by hand when they change.
+- `tools/render/worker.py`: the helper. It runs on a computer of Harry's, looks for requests, renders and puts the pictures back. While it is off, requests wait. GitHub's own machines may not be used for this: their terms rule out running them as part of an app.
+- `tools/render/setup-mac.sh`: sets the helper up on a Mac. Steps are in `tools/render/README.md`.
+- Test: `tools/render/test.cjs`, from the button to the finished picture.
 
 ## Labels
 

@@ -1,0 +1,29 @@
+/* The render gallery. Uses the colours and glass style from ui.css; the button is in the row at the top right (#quick there), which ui.js moves into the menu on phones. */
+#gallerybtn{position:relative}
+#gallerynew{position:absolute;top:-4px;right:0;min-width:20px;padding:4px 6px;border-radius:99px;background:var(--acc);color:#fff;font:600 12px/1 var(--sans);text-align:center}
+#gallerynew[hidden]{display:none}
+#gallery{width:min(860px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
+#gallery .photohead{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
+#gallery .photohead button{height:40px;padding:0}
+#gallery [hidden]{display:none}
+#gallery .photonote{font-size:13px}
+#gallerylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+#gallerylist>.go{justify-self:start}
+#gallery .rcard{display:grid;grid-template-columns:1fr auto;gap:2px 8px;height:auto;padding:8px 8px 11px;border-radius:18px;text-align:left;align-items:baseline;white-space:normal}
+.rcard img{grid-column:1/-1;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:7px;background:var(--fill)}
+.rcard span,.rcard small{padding:0 4px}
+.rcard small{color:var(--mute);font-size:12px}
+.rcard:is(.waiting,.working,.failed) img{filter:saturate(.35);opacity:.6}
+.rcard.working img{animation:making 2.4s ease-in-out infinite alternate}
+@keyframes making{to{opacity:.95}}
+#gallerybig{display:block;max-width:100%;max-height:62dvh;margin:10px auto 0;border-radius:14px}
+#gallery .go,#photo #photorender{background:var(--acc);color:#fff}
+#gallery .danger{color:var(--danger)}
+#photo #photorender{width:100%;margin-top:14px}
+#photo #photorendersay{margin-top:8px}
+#photoquick{font:600 14px/1.4 var(--sans);margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#photo:has(#photorender) #photogo{background:var(--fill);color:inherit}
+#photorender:disabled{opacity:.6}
+@media(max-width:720px){
+ #gallerylist{grid-template-columns:1fr 1fr;gap:10px}#gallery .rcard{grid-template-columns:1fr}
+}

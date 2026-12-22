@@ -11,7 +11,7 @@ const p = popup(START);
 assert.equal(p.guests, 432); near(p.trust, 1296); near(p.friends, 432); near(p.income, 4752); assert.equal(FIVE, 440);
 near(p.costs[0][1], 4 * 990 * .85); near(p.cash.at(-1), p.left); near(discount(1), 0); near(discount(6), .2);
 near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.paid, 20); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(staff(5, 4, 16, 99).paid, 37.5); near(p.takings, p.trust + p.friends + p.income);
-for (let w = 1; w <= 6; w++) for (const [days, sessions, way] of [[2, 6, 'both'], [2, 8, 'both'], [1, 3, 'bothday'], [1, 2, 'tenday'], [2, 6, 'ten'], [1, 3, 'operator']]) for (const fill of [20, 60, 100]) {
+for (let w = 1; w <= 6; w++) for (const [days, sessions, way] of [[2, 6, 'both'], [2, 8, 'both'], [1, 3, 'bothday'], [2, 6, 'staffed'], [1, 2, 'tenday'], [2, 6, 'ten'], [1, 3, 'operator']]) for (const fill of [20, 60, 100]) {
   const i = {...START, weekends: w, days, sessions, way, fill}, r = popup(i);
   near(popup({...i, cost: r.need}).left, 0, 1e-6);   // the break-even share really does break even
 }
@@ -77,6 +77,7 @@ for (let b = -2000; b <= 3000; b += 50) {
 }
 near(setupPlan(FULL_SETUP).spend, FULL_SETUP); assert.equal(setupPlan(sum(musts) * (1 + SPARE)).rows.filter(r => r.state === 'buy').length, musts.length);
 { const s = setupPlan(0, {insurance: 'buy', chairs: 'skip', woodchip: 'fund'}); near(s.spend, 440); near(s.left, -440); near(s.give + s.fund, sum(POPUP_ITEMS) - 400 - POPUP_ITEMS.find(i => i[4] === 'chairs')[1]); }
+{ const s = popup({...START, way: 'staffed'}, 0); assert.equal(s.team.paid, 0); near(s.costs.find(c => c[0] === 'Supplier’s host')[1], 4 * 20 * 15); near(s.left - p.budget, p.team.cost * 4 - 1200); console.log('both days, staffed hire', Math.round(s.left)); }
 const mornings = way => popup({...START, days: 1, sessions: 3, way}, 0);
 { const m = mornings('both'); near(m.guests, 108); near(m.team.paid, 6.25); near(m.costs[0][1], 4 * 990 * .85); near(mornings('bothday').costs[0][1], 4 * 990 * .85 * .56); near(mornings('operator').costs[0][1], 108 * 9.5); assert.equal(mornings('operator').team.paid, 0); }
 console.log('budget', Math.round(p.budget), ' one morning', Object.keys(WAYS).map(w => `${w} ${Math.round(mornings(w).left)}`).join(', '), ' one day', Object.keys(WAYS).map(w => `${w} ${Math.round(popup({...START, days: 1, way: w}, 0).left)}`).join(', '));

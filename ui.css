@@ -51,6 +51,9 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}h1 sma
 #phases button small{font:500 9.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;opacity:.55}
 .rule{width:1px;height:20px;background:var(--line);margin:0 5px}
 
+/* Four phases must fit a 320px phone: put any word that can be left out there in <i>, as in <b>Current<i> state</i></b> */
+#phases button i{font-style:normal}#phases button b{font:inherit;white-space:pre}
+
 /* Plans: buttons about the phase being shown, centred beneath the phases. A new one needs only class glass, an icon and a span */
 #plans{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;display:flex;gap:8px;width:max-content}
 #plans>button.on{background:var(--on)}
@@ -186,7 +189,9 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 /* Below 1400px a panel at the side would run into the dock, so panels stop above it: --foot is the room they leave */
 :root{--foot:0px}
 @media(max-width:1399px){:root{--foot:calc(var(--bar) + 10px)}}
-@media(max-width:1180px){h1 small{display:none}}
+@media(max-width:1320px){h1 small{display:none}}
+@media(max-width:1180px){#phases button{padding:0 14px}}
+@media(max-width:900px){#phases button i{display:none}}
 /* No room beneath the phases once a panel is open on the right: the plans sit beside Add instead */
 @media(min-width:721px) and (max-width:1180px){.mid{position:static}#plans{position:fixed;translate:none;left:calc(var(--sl) + var(--gap) + 124px);top:calc(var(--st) + var(--gap) + var(--bar) + 14px)}}
 @media(min-width:721px) and (max-width:860px){#plans{flex-direction:column;align-items:flex-start}#plans>button{padding:0 14px}#plans>button svg{display:none}}
@@ -244,7 +249,8 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #note .keys{display:none}
  dialog{padding:22px 18px 18px;border-radius:24px}
 }
-@media(max-width:350px){#dock button{font-size:9.5px}#plans>button{padding:0 12px}#plans>button:not(#resetview) svg{display:none}}
+@media(max-width:400px){#phases{gap:0;padding:4px 3px}#phases button{font-size:12.5px;padding:0}#phases button small{font-size:8.5px;letter-spacing:.05em}}
+@media(max-width:350px){#phases button{font-size:11.5px}#dock button{font-size:9.5px}#plans>button{padding:0 12px}#plans>button:not(#resetview) svg{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}}
 /* Keep the selected-object bar clear of the open library on narrower desktops */
 @media(min-width:721px) and (max-width:1400px){
@@ -292,5 +298,8 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.wild-ope
 #newer,#cloudbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:calc(100vw - var(--gap)*2);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;border-radius:24px;font-size:14px}
 #newer[hidden],#cloudbar[hidden],#cloudbar:not([hidden])~#newer{display:none}
 #newer .go,#cloudbar .go{background:var(--acc);color:#fff}
+
+/* A new picture in the gallery: on phones its number is inside the menu, so the menu button carries the dot */
+@media(max-width:720px){#menu #gallerynew{position:static;margin-left:auto}body:has(#gallerynew:not([hidden])) #morebtn::after{content:'';position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc)}}
 
 #menu .credit{padding:4px 14px 8px;font-size:12px;color:var(--mute)}#menu .credit a{color:inherit;text-underline-offset:3px}
