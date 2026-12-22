@@ -211,9 +211,9 @@
 </dialog>
 <script src="ui.js?v=33"></script>
 <script src="config.js?v=4"></script>
-<script type="module">import('./plan/plan.js?v=1').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=31').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
-<script type="module">import('./features/panel.js?v=5').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
+<script type="module">import('./plan/plan.js?v=3').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=32').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./features/panel.js?v=6').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
@@ -227,7 +227,7 @@ import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surr
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=26';
 import {openShed} from './models/site/shed-inside.js?v=9';
 import {registerScreens} from './noise/screens.js?v=26';
-import * as features from './features/features.js?v=5';
+import * as features from './features/features.js?v=6';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');

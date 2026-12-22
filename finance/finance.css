@@ -6,7 +6,7 @@
 .fin-head{display:flex;align-items:center;gap:8px;padding:12px 8px 8px 18px;flex:none}
 #finance h2{font:400 24px/1.1 var(--serif);flex:1}
 .fin-head .seg{background:var(--fill);border-radius:999px;padding:3px}
-.fin-head .seg button{height:34px}
+.fin-head .seg button{height:34px;padding:0 11px}
 /* The figures stay in view while the rest scrolls */
 .fin-raised{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:4px 18px 14px;border-bottom:1px solid var(--line)}
 .fin-raised .lead{grid-column:1/-1}
@@ -34,9 +34,18 @@
 .fin-bar i{grid-column:1/-1;height:12px}
 .fin-bar em{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--ink)}
 .fin-bar.out em{background:light-dark(#aaa79f,#74777a)}
-#fincover p{font-size:13.5px;line-height:1.45;margin:4px 0 14px}
+.fin-cover p{font-size:13.5px;line-height:1.45;margin:4px 0 14px}
 #finance details{border-top:1px solid var(--line)}
-#finance summary{cursor:pointer;padding:12px 0;font:600 13.5px/1.3 var(--sans)}
+#finance summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 0;font:600 15px/1.3 var(--sans);list-style:none}
+#finance summary::-webkit-details-marker{display:none}
+#finance summary::before{content:'';width:7px;height:7px;margin:0 3px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;flex:none}
+#finance details[open]>summary::before{transform:rotate(45deg)}
+#finance summary span{flex:1}
+#finance summary output{font:500 13px/1.3 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+#finance details>:last-child{margin-bottom:12px}
+#finance .fin-sub{border:0}#finance .fin-sub summary{font-size:13.5px;min-height:44px}#finance .fin-sub>summary output{color:var(--ink);font-weight:600}
+#finance .fin-warn{padding-bottom:10px}
+@media(prefers-reduced-motion:reduce){#finance summary::before{transition:none}}
 #finance summary:focus-visible,#finance a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 #finance a{color:inherit;text-underline-offset:2px}
 #finance table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
@@ -61,11 +70,9 @@
  /* A selected object's bar takes the panel's place until it is deselected */
  body:has(#sel[style*="block"]) #finance{display:none}
 }
-/* Paid and volunteer hours */
-.fin-crew{padding:0 12px 6px;margin:10px 0 4px;border-radius:12px;background:var(--fill)}
-#finance .fin-crew .fin-note{padding:0 0 4px;color:var(--ink)}
+#fin-crew #fincrew{color:var(--ink)}
 /* Wear and tear, year by year */
-#finwear{--new:var(--acc);--fix:light-dark(#2a78d6,#3987e5)}
+#finance{--new:var(--acc);--fix:light-dark(#2a78d6,#3987e5)}
 #finance .fin-per th,#finance .fin-per td{padding:5px 0}
 #finance .fin-per thead th{font-size:12px;color:var(--mute);text-align:right;padding-left:12px;white-space:nowrap}
 #finance .fin-per .dep>*{background:var(--fill2);font-weight:600}
@@ -74,7 +81,7 @@
 .fin-key span{display:flex;align-items:center;gap:6px}
 .fin-key i{width:10px;height:10px;border-radius:3px;background:var(--fix)}
 .fin-key i.new{background:var(--new)}
-.fin-key i.line{height:0;width:14px;border-radius:0;background:none;border-top:2px dashed var(--ink)}
+#fin-wear .fin-key i.line{height:0;width:14px;border-radius:0;background:none;border-top:2px dashed var(--ink)}
 .fin-years{position:relative;display:flex;height:120px;border-bottom:1px solid var(--mute)}
 .fin-years u{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55;pointer-events:none;z-index:1}
 #finance .fin-years button{flex:1;min-width:0;height:100%;padding:0 2px;border-radius:4px 4px 0 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;background:none}
@@ -84,32 +91,26 @@
 .fin-years i.new{background:var(--new);border-radius:4px 4px 0 0}
 .fin-axis{display:flex;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 .fin-axis span{flex:1;text-align:center;padding-top:3px}
-#finwear #finwearyear{min-height:4.4em;color:var(--ink)}
-/* The Pop-up's set-up budget, the item choices and the ask list */
-#finbudget{padding:12px;margin:12px 0 4px;border-radius:12px;background:var(--fill)}
-#finance #finbudget h3{margin:0;font-size:13.5px}
-#finbudgetsum{display:block;font:600 34px/1.15 var(--sans);letter-spacing:-.03em}
-#finance .fin-plans thead th{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
-#finance .fin-plans tbody>*>*{vertical-align:middle}
-#finance .fin-plans button{width:100%;min-height:44px;padding:6px 10px;margin:0;border-radius:10px;background:var(--fill);justify-content:flex-start;text-align:left;font:500 13px/1.3 var(--sans);white-space:normal}
-#finance .fin-plans .on button{background:var(--ink);color:light-dark(#fff,#16181a)}
-#finance .fin-plans .short{color:var(--danger)}
-#fin-way{width:auto;max-width:220px}
-.fin-fill{position:relative;height:12px;border-radius:4px;background:var(--fill2);overflow:hidden}
-.fin-fill i{display:block;height:100%;background:var(--trust)}
-.fin-fill i.over{background:var(--danger)}
-.fin-fill u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
-#finance h4{font:600 13px/1.3 var(--sans);margin:10px 0 2px}
-.fin-item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.35}
-.fin-item small{display:block;font-size:11.5px;color:var(--mute)}
-.fin-item select{width:104px;height:36px;padding:0 6px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:inherit;font:500 13px var(--sans);cursor:pointer}
-.fin-item select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.fin-item option{color:#222;background:#fff}
-.fin-item.buy select{border-color:var(--trust);color:var(--trust)}
-.fin-item.skip label{color:var(--mute);text-decoration:line-through}
-.fin-item.skip small{text-decoration:none;display:inline-block}
-.fin-asks{margin:14px 0;padding:2px 12px 12px;border-radius:12px;background:var(--fill)}
-#finance .fin-asks h3{margin:10px 0 2px}
-#fincopy{background:var(--ink);color:light-dark(#fff,#16181a)}
-#fincopied{font-size:12.5px;margin-left:10px}
-@media(max-width:720px){.fin-item select{height:44px}}
+#finance #finwearyear{min-height:4.4em;color:var(--ink)}
+/* Cashflow: money in above the line, money out below it, and the balance */
+.fin-key i.out{background:var(--new)}
+#fin-cash .fin-key i.line{height:2px;width:14px;border-radius:0;background:var(--ink)}
+.fin-flow{position:relative}
+.fin-flow svg{display:block;width:100%;height:auto;overflow:visible}
+.fin-flow text{font:11px var(--sans);fill:var(--mute);font-variant-numeric:tabular-nums}
+.fin-flow line{stroke:var(--line)}
+.fin-flow .zero{stroke:var(--mute)}
+.fin-flow path{fill:var(--fix)}
+.fin-flow path.out{fill:var(--new)}
+.fin-flow polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fin-flow circle{fill:var(--ink);stroke:var(--solid);stroke-width:2}
+.fin-cols{position:absolute;top:0;right:0;bottom:0;display:flex}
+#finance .fin-cols button{flex:1;min-width:0;height:100%;padding:0;border-radius:4px;background:none}
+#finance .fin-cols button:active{transform:none}
+#finance .fin-cols button[aria-pressed=true]{background:var(--fill2)}
+#finance .fin-cols button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#finstep{min-height:150px;padding:10px 12px 2px;margin-top:8px;border-radius:12px;background:var(--fill);font-size:13px}
+#finstep p{display:flex;justify-content:space-between;gap:12px}
+#finstep b{font-weight:600;font-variant-numeric:tabular-nums}
+#finance #finstep table{margin-bottom:4px}
+#finance #finstep th,#finance #finstep td{padding:4px 0}
