@@ -148,8 +148,8 @@ The site is public. Never add badger setts, bat roosts, nests or the places of r
 **Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
 of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
 weekends with sliders; the Vision is a year on fixed assumptions.
-In the pop-up one paid person, on the real Living Wage, runs every session, unless a sauna operator brings its own staff. In the Vision a slider
-splits the running hours between one paid person and volunteers. Everything is in `finance/`:
+Paid staff, on the real Living Wage, run the sessions: `PEOPLE` in `model.js` holds how many full-time people each phase has. A slider
+changes the Vision's. Volunteers build and look after the site. Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
 - `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, with the supplier's host, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
