@@ -217,7 +217,7 @@
 <script src="guide/guide.js?v=1"></script>
 <script src="config.js?v=4"></script>
 <script type="module">import('./plan/plan.js?v=6').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=35').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=36').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <script type="module">import('./features/panel.js?v=8').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
@@ -951,7 +951,7 @@ import('./photo/photo.js?v=13').then(m=>m.initPhoto({getLayout:()=>objects.filte
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
-import('./tour/tour.js?v=15').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
+import('./tour/tour.js?v=16').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- Render ---- */

@@ -108,7 +108,7 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
     text: 'Volunteers wove these from willow and hazel cut on the reserves. They stand on weighted feet along the line of the Vision’s wall. They hide the road for now. The soil that quietens it comes later, once an ecologist has agreed.'},
   from('phase2', 'viewing', {text: 'A screen made from old boards looks out over the scrub. Beside it are the volunteers’ tool store and a wildflower stall, built from pallets over the summer.'}),
   from('phase1', 'bikes'),
-  from('phase1', 'checkin', {text: 'Walk in through the big metal doors, as at the pop-up. The host is now a full-time member of staff.'}),
+  from('phase1', 'checkin', {text: 'Walk in through the big metal doors, as at the pop-up. A paid host is there for every session.'}),
   from('phase1', 'changing'),
   {key: 'corner', label: 'Books and armchairs', title: 'Things people gave', at: {kinds: ['crate_shelf'], up: 1.5}, look: S(-.3, .8, -1.6), cam: {from: S(-2.2, 1.65, 1.5), to: S(-1.4, 1.6, 1.2), fov: 62}, gaze: 'target',
     text: 'Armchairs, a rug and shelves made from old crates. The concrete floor and the old lights stay as they are for now.'},
