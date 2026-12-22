@@ -52,11 +52,11 @@ export const PROJECTS = [
   {id: 'p-canvas', step: 'phase1', stage: 2, name: 'Canvas over the graffiti', bar: [1.2, 2.3], who: ['young', 'all'], goal: 'A calm, clean back wall for the Pop-up, with no cleaning chemicals and nothing fixed to the shed.', see: {at: [1, -4.7], from: [-1.5, -15]}, jobs: [
     {...job('canvas', 10, 'Make and hang four canvas sheets', 'Four 3.7 × 2.7 m cotton sheets, eyelets, cord, eight long battens, two stepladders'), parts: ['Stitch 51 m of hems, 4 h', 'Fit about 100 eyelets, 2 h', 'Cut the battens and tie them on, 2 h', 'Hang the sheets, two people for an hour, 2 h']}],
     first: 'A look behind the boards and gutter for bats and early nests', care: 'Leave gaps at the top and ends so bats and birds can get out. Check the ties after strong wind. Adults on the ladders.'},
-  {id: 'p-change', step: 'phase1', stage: 2, name: 'Changing areas and bucket shower', bar: [1.3, 2.6], who: ['skilled', 'all'], goal: 'Somewhere private to change and somewhere cold to rinse.', see: ['bucket_shower', 'shower'], jobs: [
+  {id: 'p-change', step: 'phase1', stage: 2, name: 'Changing areas and bucket shower', bar: [1.3, 2.6], who: ['skilled', 'all'], goal: 'Somewhere private to change and somewhere cold to rinse.', see: ['bucket_shower'], jobs: [
     job('changing', 12, 'Make two canvas changing areas', 'Four canvas sheets, 38 × 63 mm battens, hooks, two plank benches, flame-retardant spray'),
-    job('showers', 5, 'Make the bucket shower', 'Two posts and a rail, wooden bucket, steel bar, rope, hose and float valve, a pallet, four paving blocks'),
-    job('shower2', 4, 'Make a second bucket shower', 'The same again')],
-    care: 'Have a second person check that the bucket frame can’t tip or drop before anyone stands under it.'},
+    job('showers', 5, 'Make the bucket shower', 'Two posts and a rail, wooden bucket, steel bar, rope, hose and float valve, a pallet, four paving blocks, a barrow of stones to stand it on'),
+    task(1, 'Test how fast the ground soaks up water at the shower', 'Pour ten buckets on the spot, one after another, and watch where it goes. If it runs toward the paved path, move the shower or bank up the stones on that side')],
+    care: 'Rinse water only, with no soap or shampoo, because it goes straight into the ground. Have a second person check that the bucket frame can’t tip or drop before anyone stands under it.'},
   {id: 'p-welcome', step: 'phase1', stage: 2, name: 'Signs, map and bikes', bar: [1.5, 2.8], who: ['young', 'all'], goal: 'People find their way in, and find out about the reserve.', see: ['reserve_board'], jobs: [
     job('map', 6, 'Paint the reserve map and sightings board', 'Reclaimed boards, two posts on weighted feet, outdoor paint, blackboard paint'),
     job('signs', 2, 'Paint the welcome sign', 'One board, two posts, outdoor paint'), job('signpost', 2, 'Paint a second sign for the tubs', 'One board and a post'),
@@ -136,7 +136,8 @@ export const PROJECTS = [
   {id: 'g-sauna', step: 'growth', stage: 3, name: 'Bathing area and visiting saunas', bar: [7.5, 9], who: ['skilled', 'trade'], goal: 'Tubs, showers and fire in good order, and room for two more saunas to visit at weekends.', see: ['sauna_black'], jobs: [
     task(4, 'Find sauna owners and agree terms', 'Dates, a share of tickets, their insurance and stove certificates. A trial weekend first'),
     job('visitors', 3, 'Make standing for the two visiting saunas', 'Wheel boards, chocks, signs, lent ground mats. They come up the paved path from the field'),
-    job('plunge', 3, 'Set up the plunge tubs', 'Metal tubs, steps, hoses'), job('showers', 4, 'Improve the showers', 'New rope, buckets and splash boards', 9),
+    job('plunge', 3, 'Set up the plunge tubs', 'Metal tubs, steps, hoses'), job('showers', 1, 'Move the bucket shower beside the new one', 'New rope and stones', 5),
+    job('shower_cold', 8, 'Build a screened cold shower', 'Old boards, four posts, a pallet floor, hose, tap and shower head, stones. It stands on the ground and nothing is dug'),
     job('fire', 1, 'Repair the fire circle', '', 2), job('logs', 1, 'Turn and treat the log seats', '', 5)],
     first: 'The insurer agreeing how visiting saunas are covered'},
   {id: 'g-paths', step: 'growth', stage: 3, name: 'Paths after the Pop-up', bar: [8, 9], who: ['young', 'all'], goal: 'Safe, dry paths before the wet months.', see: ['firepit'], jobs: [
@@ -166,7 +167,7 @@ export const PROJECTS = [
     job('softs', 2, 'Replace the worn chairs and rugs', '', 3), job('robes', 1, 'Set up the robes and towels', 'Robes, towels, rail')],
     first: 'Checking the shed’s structure and who owns repairs'},
   {id: 'v-services', step: 'phase2', stage: 2, name: 'Water, power and toilets', bar: [17, 20], who: ['trade', 'all'], goal: 'Proper supplies, so the site can open all year.', see: ['compost_loo'], jobs: [
-    job('water', 10, 'Put in water, power and drainage', 'A plumber and an electrician, about 4 weeks. Volunteers put the ground back'),
+    job('water', 10, 'Put in water, power and drainage', 'A plumber and an electrician, about 4 weeks. The showers’ waste pipe runs about 15 m along the veranda to the toilet’s drain, falling at least 1 in 40, so have that drain found and its depth measured first. Volunteers put the ground back'),
     job('toilets', 32, 'Build the composting toilets', 'A kit, delivered to the car park. The maker of a similar one says two days for two people'), job('lamps', 6, 'Help wire in the lamps', 'An electrician makes the connections', 8)],
     first: 'Planning permission and the ecologist on site for any trench', care: 'Trenches only when the ecologist says so. Cover or ramp them every night so animals can get out.'},
   {id: 'v-path', step: 'phase2', stage: 2, name: 'Step-free path from the gate', bar: [18, 20], who: ['trade', 'all'], goal: 'Wheelchairs and pushchairs can reach the shed.', see: {at: [-34, 9]}, jobs: [
@@ -177,7 +178,7 @@ export const PROJECTS = [
     job('snugin', 16, 'Fit out the inside', 'Bench, chairs, rug, lamps, blankets')], first: 'Planning permission'},
   {id: 'v-saunas', step: 'phase2', stage: 2, name: 'Three barrel saunas and the hot tub', bar: [19, 23], who: ['skilled', 'trade'], goal: 'Room for 30 guests at once.', see: ['hottub_wood', 'barrel_sauna'], jobs: [
     job('saunas', 72, 'Place and test three barrels', 'Three second-hand barrels, stoves, paving pads. A stove fitter'), job('hottub', 10, 'Set up the wood-fired hot tub', 'Tub, base, water treatment kit'),
-    job('plunge', 2, 'Add the third plunge tub', 'Tub and step', 5), job('showers', 14, 'Build two screened showers', 'Boards, trays, pipework'), job('fire', 3, 'Rebuild the fire circle', 'Fire bowl, log store', 4), job('chairs', 2, 'Finish the veranda seats', 'Chairs, rug, low table'), job('festoon', 2, 'Hang the veranda lights', '30 m of festoon lights')],
+    job('plunge', 2, 'Add the third plunge tub', 'Tub and step', 5), job('showers', 1, 'Mend the bucket shower', 'Rope, bucket', 5), job('shower_cold', 6, 'Build the cold shower’s new screen and tray', 'Boards, tray', 7), job('shower_hot', 7, 'Build the hot shower', 'Boards, tray, water heater. A plumber and an electrician connect it'), job('fire', 3, 'Rebuild the fire circle', 'Fire bowl, log store', 4), job('chairs', 2, 'Finish the veranda seats', 'Chairs, rug, low table'), job('festoon', 2, 'Hang the veranda lights', '30 m of festoon lights')],
     care: 'Every spot is more than 50 m from the newt pond. The ecologist still has to agree them.'},
   {id: 'v-willow', step: 'phase2', stage: 3, name: 'Living willow wall', bar: [20, 27], who: ['young', 'all', 'skilled'], goal: '46 m of soil-packed wall that takes the edge off the Portway.', see: ['earthcurve'], jobs: [
     {...job('willow', 165, 'Build the double willow wall', 'Willow panels, posts, liner, about 41 m³ of clean soil'), parts: ['Set about 50 posts, 30 h', 'Fix about 50 panels and the liner, 45 h', 'Barrow, lift and pack about 590 loads of soil, 80 h', 'Plant it up, 10 h']}],

@@ -21,7 +21,7 @@ const WORDS = {
   plunge: ['oval galvanised metal plunge tub', 'oval galvanised metal plunge tubs'],
   plunge_round: ['round galvanised metal plunge tub', 'round galvanised metal plunge tubs'],
   hottub: ['square hot tub', 'square hot tubs'],
-  shower: ['outdoor shower', 'outdoor showers'], bucket_shower: ['wooden bucket shower with a pull cord, hung between two timber posts', 'wooden bucket showers with pull cords, hung between timber posts'],
+  shower: ['timber-screened cold outdoor shower', 'timber-screened cold outdoor showers'], shower_hot: ['timber-screened hot outdoor shower with a small wall heater', 'timber-screened hot outdoor showers'], bucket_shower: ['wooden bucket shower with a pull cord, hung between two timber posts', 'wooden bucket showers with pull cords, hung between timber posts'],
   firepit: ['fire pit', 'fire pits'], woodstore: ['log store', 'log stores'], log_stack: ['plain stack of cut logs', 'plain stacks of cut logs'],
   chair: ['wooden Adirondack chair', 'wooden Adirondack chairs'], bench: ['wooden bench', 'wooden benches'],
   table: ['picnic table', 'picnic tables'], lowtable: ['low table', 'low tables'], beanbag: ['bean bag', 'bean bags'], parasol: ['parasol', 'parasols'],
