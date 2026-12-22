@@ -1,6 +1,6 @@
 // The Features button and its panel: everything added since the site as it is today, by category, each with a switch.
 // What is on the list, and which of it is on, comes from features.js. The figures at the top come from the Finances.
-import * as features from './features.js?v=3';
+import * as features from './features.js?v=4';
 const $ = id => document.getElementById(id), body = document.body;
 const STATE = {buy: 'to buy', give: 'to be donated', fund: 'to be funded'};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };

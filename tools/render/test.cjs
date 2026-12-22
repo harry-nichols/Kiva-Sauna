@@ -46,7 +46,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const ada = await person({width: 1280, height: 800}, MAIL);   // the owner
     await ada.js(() => { const k = kivaDebug, g = a => [a[0], a[1] + k.heightAt(a[0], a[2]), a[2]]; k.camera.position.set(...g([10, 1.7, 14])); k.orbit.target.set(...g([2, 1.2, 4])); k.camera.lookAt(k.orbit.target); k.camera.updateMatrixWorld(); });
     await ada.shoot(); let s = await shows(ada); check('signed out: only the Gemini steps', !s.length, s); await ada.snap('photo-view-visitor');
-    await ada.signIn(); await ada.shoot(); s = await shows(ada); check('the owner gets the gallery and the picture button', s.length === 4, s); await ada.snap('photo-view'); let t = await ada.ask(); check('request sent', /^Sent/.test(t), t);
+    await ada.signIn(); await ada.js(() => document.querySelector('#phases button[data-p=growth]').click()); await wait(1500); await ada.shoot(); s = await shows(ada); check('Growth: says it can’t be made yet', !s.includes('photorender') && /Growth aren’t available/.test(await ada.text('photorendersay')), s); await ada.snap('growth');
+    await ada.js(() => { document.getElementById('photo').close(); document.querySelector('#phases button[data-p=phase1]').click(); }); await wait(1500);
+    await ada.shoot(); s = await shows(ada); check('the owner gets the gallery and the picture button', s.length === 4, s); await ada.snap('photo-view'); let t = await ada.ask(); check('request sent', /^Sent/.test(t), t);
     await ada.js(() => document.getElementById('photo').close()); await ada.click('gallerybtn'); await wait(1500);
     check('it shows as waiting, with the computer off', await ada.js(() => document.querySelectorAll('.rcard.waiting').length === 1) && /off or asleep/.test(await ada.text('gallerysay')), await ada.text('gallerysay')); await ada.snap('gallery-waiting');
 

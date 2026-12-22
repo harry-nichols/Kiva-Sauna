@@ -4,7 +4,7 @@
 import {login} from '../login.js';
 
 const $ = id => document.getElementById(id), KEEP = 24, PER_DAY = 20;   // the same numbers are in the rules
-const PHASE = {current: 'Today', phase1: 'Pop-up', phase2: 'Vision'}, OPEN = ['waiting', 'working'];
+const PHASE = {current: 'Today', phase1: 'Pop-up', growth: 'Growth', phase2: 'Vision'}, OPEN = ['waiting', 'working'], RULES = ['current', 'phase1', 'phase2'];   // RULES: the phases the rules take a request for
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const pic = (bytes, alt) => { const i = el('img'); i.alt = alt; if (bytes) i.src = URL.createObjectURL(new Blob([bytes.toUint8Array()], {type: 'image/jpeg'})); return i; };
 const day = ms => Math.floor(ms / 864e5), clock = h => { const m = Math.round(h * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
@@ -94,7 +94,8 @@ export function initGallery() {
   const note = el('p', 'photonote'); note.id = 'photorendersay'; note.setAttribute('role', 'status'); $('photoimg').after(go, note, quick);
   const idle = () => { go.disabled = false; go.textContent = 'Make a realistic picture'; };
   const forHarry = () => { for (const e of [$('gallerybtn'), go, note, quick]) e.hidden = !login.owner; if (!login.owner && dlg.open) dlg.close(); }; forHarry();
-  $('photo').addEventListener('kiva-shot', e => { shot = e.detail; note.textContent = 'A realistic picture takes several minutes and goes to your gallery. It keeps everything exactly where you put it.'; idle(); });
+  $('photo').addEventListener('kiva-shot', e => { shot = e.detail; const can = RULES.includes(shot.ask.phase); go.hidden = !login.owner || !can;
+    note.textContent = !can ? `Realistic pictures of ${PHASE[shot.ask.phase] || 'this phase'} aren’t available yet.` : 'A realistic picture takes several minutes and goes to your gallery. It keeps everything exactly where you put it.'; idle(); });
   go.onclick = async () => {
     go.disabled = true; go.textContent = 'Sending…';
     try { await send(shot); note.textContent = 'Sent. It will appear in your gallery when it is ready.'; go.textContent = 'Sent'; refresh().catch(() => {}); }

@@ -3,7 +3,7 @@
 A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trust shed, Bennett's Patch, Bristol.
 
 - Open `index.html` (served by GitHub Pages) on a phone or laptop.
-- **Current / Phase 1: Pop-up / Phase 2: Vision** switch between three layouts.
+- **Phase 0 Current state / Phase 1 Pop-up / Phase 2 Growth / Phase 3 Vision** switch between four layouts. In the code they are `current`, `phase1`, `growth` and `phase2`: the Vision keeps its older key because saved layouts use it.
 - **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser, or for everyone when Harry is signed in (`tools/cloud/README.md`); **Copy layout** exports all phases as text.
 - **3D map** shows Google Photorealistic 3D Tiles (via Cesium ion asset 2275207), cut to the site boundary. Paste your own Cesium ion token; it is kept only in your browser. The tiles are shown live and are never stored in this repo.
 
@@ -34,14 +34,14 @@ against the LiDAR. Vehicle sizes are typical, and a survey can't show how soft t
 
 ## The Vision's wildlife mural
 
-In the Vision only, a painted mural covers the graffiti on the shed's north side, with a strip of meadow along the Avon gable.
+In Growth and the Vision, a painted mural covers the graffiti on the shed's north side, with a strip of meadow along the Avon gable.
 `showMural()` in `models/realism/realism.js` swaps it in, and its two images (about 290 KB) load the first time the Vision is shown.
 The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node tools/mural/make-mural.mjs /tmp` and
 `python3 tools/mural/paint.py /tmp`, and raise the `?v=` numbers on `realism.js`. It is a proposal that Avon Wildlife Trust has not agreed to.
 
 ## Guided tours
 
-**Tour** plays a guided tour of the Pop-up (about 4 minutes) or the Vision (about 5), from the car park in. The camera glides to each stop and
+**Tour** plays a guided tour of the Pop-up (about 4 minutes), Growth or the Vision (about 5), from the car park in. The camera glides to each stop and
 hovers while a label and a description fade in. Touching the picture pauses it to look around; the bar has back, pause, next and end, and so do the
 arrow keys, Space and Escape. With reduced motion switched on it fades between still views instead.
 
@@ -128,7 +128,7 @@ screens in the layout. Everything is in `noise/`:
   (© OpenStreetMap contributors, ODbL) and Environment Agency LiDAR (Open Government Licence v3.0).
 - `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
   along the whole road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it, including against Defra's map.
-  `node tools/noise/line.mjs` prints the drops, length and cost of Phase 2's wall, or of a line you pass it.
+  `node tools/noise/line.mjs` prints the drops, length and cost of the Vision's wall, or of a line you pass it.
 - The Vision's willow wall is drawn as curves in `tools/layout/willow-wall.cjs`, which `tools/layout/make-layout.cjs` cuts into
   2 m pieces. Run it on its own for the length and the clear width of the way in.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
@@ -157,9 +157,9 @@ The site is public. Never add badger setts, bat roosts, nests or the places of r
 
 **Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
 of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
-weekends with sliders; the Vision is a year on fixed assumptions.
-In the pop-up one paid person, on the real Living Wage, runs every session, unless a sauna operator brings its own staff. In the Vision a slider
-splits the running hours between one paid person and volunteers. Everything is in `finance/`:
+weekends with sliders; Growth and the Vision are each a year on fixed assumptions (`GROWTH` and `VISION` in `model.js`, one set of sums).
+Paid staff, on the real Living Wage, run the sessions: `PEOPLE` in `model.js` holds how many full-time people each phase has. A slider
+changes the Vision's. Volunteers build and look after the site. Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
 - `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, with the supplier's host, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
