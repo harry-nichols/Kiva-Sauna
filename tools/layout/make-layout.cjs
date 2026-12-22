@@ -173,7 +173,7 @@ const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(2.0,10.4,H),Q(3.6,3.6)
  qs(TX-.3,N(.62)),Q(-2.6,-.7,PI),Q(-4.8,-7.2,PI),qs(-8.2,-5.58),qs(-4.8,-4.22,PI),Q(-11.0,-1.0,H),
  ['person_lite',-41,-28,H],['person_lite',-35.6,-28.6,H],['person_lite',-20.6,-17.2,2.07],['person_lite',-14.6,-11.4,2.2],
  Q(.9,-9.2,H),Q(-1.0,-8.8,PI),Q(1.6,-6.6,H),Q(-13.9,-5.2,-H),Q(-14.3,-7.4,-H+.4),Q(-2.6,13.0,.5)];
-const pG=[...oneString,...sofa,tubs[0],tubs[1],...saunasG,...buckets,...fire,...yardG,...hubG,...lampsG,...hurdles,signA,...bikes,...carParkWalk,
+const pG=[...oneString,...sofa,tubs[0],tubs[1],...saunasG,...buckets,...fire,...yardG,...hubG,...lampsG,...hurdles,signA,...bikes,
  ...bays([-45.5,-42.7,-39.9,-37.1],-33.0,H),...bays([-45.8,-43.2,-40.6,-38],-22.7,-H),...peopleG,...interiorG];
 // Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
 // Vision: kept close, the strip between canopy and saunas and the fire circle.
@@ -288,12 +288,12 @@ const wild2=wild(p2,chip2,(tryAt,rnd,pick,chips)=>{
  for(let i=0;i<30;i++){const p=W('',-9+rnd()*5,7+rnd()*6);tryAt(pick(['wild_bush','wild_bush','wild_dogwood']),p[1],p[2])}
 });
 // Growth, its first autumn: meadow and sedge grown on in pots and set out with seed, so low and patchy. Along the new panels, round the sauna, beside the paths and
-// thinly over the open grass, with a few bushes that are scrub left to grow. Hedges and shrubs wait for the winter planting season.
+// thinly over the open grass, with a few bushes that are scrub left to grow. Nothing within 50 m of the newt pond (Harry, 22 Dec: "Keep the newt pond away"). Hedges and shrubs wait for the winter planting season.
 const wildG=wild(pG,chipG,(tryAt,rnd,pick,chips)=>{const low=['wild_meadow','wild_meadow','wild_sedge'];
  for(const [,x,z,r] of hurdles)for(const k of[1,-1])for(const t of[-.45,.45])tryAt(pick(low),x+t*Math.cos(r)+k*.65*Math.sin(r),z-t*Math.sin(r)+k*.65*Math.cos(r));
  for(const o of pG.filter(o=>/sauna|stall|volunteer/.test(o[0]))){const P=rect(o),c=[0,1].map(j=>(P[0][j]+P[2][j])/2);P.forEach((p,i)=>{const q=P[(i+1)%4];for(const t of[0,.35,.7]){const x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t,d=Math.hypot(x-c[0],z-c[1]);tryAt(pick(low),x+(x-c[0])/d*.75,z+(z-c[1])/d*.75)}})}
  chips.slice(0,4).forEach(p=>p.forEach(([x,z],i)=>{if(i%4)return;const c=[0,1].map(j=>p.reduce((t,v)=>t+v[j],0)/p.length),d=Math.hypot(x-c[0],z-c[1]);tryAt(pick(low),x+(x-c[0])/d*.8,z+(z-c[1])/d*.8)}));
- for(let i=0;i<34;i++){const p=W('',-6+rnd()*15,12+rnd()*7);tryAt(pick([...low,'wild_bush']),p[1],p[2])}});
+ for(let i=0;i<34;i++){const p=W('',-6+rnd()*15,12+rnd()*4);if(p[2]<13.5)tryAt(pick([...low,'wild_bush']),p[1],p[2])}});
 console.log('phase2 planting:',wild2.length,'clumps; growth',wildG.length);
 for(const [k,p] of Object.entries(chip))if(rings(p).flat().some(([x,z])=>x>LIMIT(x,z)))console.log(k,'woodchip past the eastern limit');
 const bad=check('phase1',p1)+check('phase1',[...p1,...Object.values(EXTRAS).flat()])+check('growth',pG)+check('phase2',p2);

@@ -57,7 +57,7 @@ export const TOURS = {
       text: 'A pair of composting toilets at the edge of the car park, well away from the newt pond. There is no sewer to dig and almost no water used.'},
     {key: 'boardwalk', label: 'Boardwalk', title: 'Up through the green', at: {kinds: ['boardwalk_climb'], up: .4}, cam: {deg: 288, dist: 6.4, up: 3.4, sweep: 20}, via: [[-32.5, 5, -21.5]],
       text: 'A boardwalk climbs from the car park to the yard, through planting left to grow wild.'},
-    {key: 'mural', label: 'Wildlife mural', title: 'The wildlife wall', at: S(-1, 2.5, -2.85), look: S(.4, 1.4, -2.8), cam: {from: S(-7.4, 2.3, -5.6), to: S(-4.8, 2.2, -6.2)}, via: [[-23.5, 7, -15.5], [-17, 6, -9.5]],
+    {key: 'mural', label: 'Wildlife mural', title: 'The wildlife wall', at: {...S(-1, 2.5, -2.85), on: 'mural'}, look: S(.4, 1.4, -2.8), cam: {from: S(-7.4, 2.3, -5.6), to: S(-4.8, 2.2, -6.2)}, via: [[-23.5, 7, -15.5], [-17, 6, -9.5]],
       text: 'Painted over today’s graffiti: badgers, bats, deer and slow worms, running from night at one end to day at the other. It is an idea for the Trust to shape.'},
     {key: 'food', label: 'Coffee and tacos', title: 'Eat outside', at: {kinds: ['eco_stall_coffee', 'eco_stall_taco'], up: 2.9}, lookUp: -1.6, cam: {from: S(-9, 2.5, -5.2), to: S(-6.4, 2.3, -4.2)}, gaze: 'target',
       text: 'Two timber stalls with turf roofs and solar panels, and picnic tables in the yard. You don’t need a sauna booking to stop for a coffee.'},
@@ -95,3 +95,28 @@ export const TOURS = {
       text: 'A community place to get warm, eat and look around, that earns money for the Trust and leaves the site wilder than it found it.'}
   ]}
 };
+
+// Growth stands between the two, so stops it shares are borrowed from them, with the words that differ written over
+const from = (phase, key, change = {}) => ({...TOURS[phase].stops.find(s => s.key === key), ...change});
+TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could build by October 2027.', stops: [
+  from('phase1', 'parking', {text: 'The same old tarmac and the same short walk. What has changed since the pop-up is at the top of the steps.'}),
+  {key: 'steps', label: 'Steps to the yard', title: 'Up to the yard', at: {x: -20.4, z: -16.6, up: 1}, look: {x: -18.4, z: -15.5, up: 1}, cam: {deg: 292, dist: 10.5, up: 3.4, sweep: 18}, via: [[-31, 5, -24]],
+    text: 'The steps from the car park are the ones that are there today.'},
+  from('phase2', 'mural', {title: 'The first big change', text: 'Volunteers have painted a wildlife mural over the graffiti: badgers, bats, deer and slow worms. The design is an idea for the Trust to shape.'}),
+  from('phase2', 'food', {label: 'Tea and coffee', title: 'Stop for a coffee', at: {kinds: ['eco_stall_coffee'], up: 2.9}, text: 'One stall, built from reclaimed timber, with two picnic tables. You don’t need a sauna booking to use it.'}),
+  {key: 'willow', label: 'Woven willow panels', title: 'The start of the willow wall', at: {kinds: ['hurdle'], one: 3, up: 1.9}, lookUp: -.7, cam: {from: {x: -11.2, z: -5.4, up: 2}, to: {x: -11.8, z: -4, up: 1.9}}, gaze: 'target',
+    text: 'Woven panels on weighted feet, along the line of the Vision’s wall. They hide the road for now. The soil that quietens it comes later, once an ecologist has agreed.'},
+  from('phase2', 'viewing', {text: 'A screen made from old boards looks out over the scrub. Beside it are the volunteers’ tool store and a wildflower stall, all built over the summer.'}),
+  from('phase1', 'bikes'),
+  from('phase1', 'checkin', {text: 'Walk in through the big metal doors, as at the pop-up. The host is now a full-time member of staff.'}),
+  from('phase1', 'changing'),
+  {key: 'corner', label: 'Books and armchairs', title: 'Things people gave', at: {kinds: ['crate_shelf'], up: 1.5}, look: S(-.3, .8, -1.6), cam: {from: S(-2.2, 1.65, 1.5), to: S(-1.4, 1.6, 1.2), fov: 62}, gaze: 'target',
+    text: 'Armchairs, a rug and shelves made from old crates. The concrete floor and the old lights stay as they are for now.'},
+  from('phase1', 'veranda', {text: 'A sofa made from pallets, two garden chairs and a string of lights. It is dry out here whatever the weather.'}),
+  from('phase2', 'discovery', {text: 'Other nature reserves to visit, what is in season and how to join in, on a wall that volunteers built.'}),
+  from('phase1', 'plunge', {text: 'Two second-hand metal tubs of cold water, now here to stay. Bucket showers stand at the end of the veranda.'}),
+  {key: 'barrel', label: 'Barrel sauna · seats 10', title: 'A sauna of our own', at: {kinds: ['barrel_sauna'], up: 2.8}, lookUp: -1.5, cam: {from: S(-.9, 2.8, 7.6), to: S(-.6, 2.8, 9.6), fov: 62}, via: [S(2.4, 2.4, 7)], gaze: 'target',
+    text: 'One second-hand, wood-fired barrel for ten takes the place of the hired trailers. The Vision adds more beside it.'},
+  from('phase1', 'fire', {text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
+  from('phase1', 'end', {label: 'Kiva in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, open all year and paying its way. From here the Vision takes two or three more years.'})
+]};

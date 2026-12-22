@@ -3,7 +3,7 @@
 //
 // index.html calls frame() before drawing. While it returns true the tour owns the camera; when paused it hands the camera back to
 // OrbitControls, so anyone can look around and then carry on from where the tour was.
-import {TOURS} from './stops.js?v=8';
+import {TOURS} from './stops.js?v=10';
 
 const RAMP = 1.6;     // seconds the hover takes to get up to speed, and to settle
 const OVERLAP = 1.3;  // seconds of hover blended into the end of each glide, so the camera never stops dead
@@ -42,6 +42,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
   // A place is {kinds, up} (the middle of those objects, wherever they have been moved), {shed: [x, y, z]} (metres from the shed's middle,
   // y above its floor) or {x, z, up} (site metres, up above the ground). Returns null when the layout has none of those objects.
   function where(p) {
+    if (p.on && window.kivaFeatures && !window.kivaFeatures.isOn(getPhase(), p.on)) return null;   // switched off in the Features list
     if (p.shed) return shedPoint(...p.shed);
     if (!p.kinds) return V(p.x, heightAt(p.x, p.z) + (p.up ?? 0), p.z);
     let all = objects.filter(o => p.kinds.includes(o.userData.kind));
@@ -178,7 +179,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
   function start(phase) {
     const fresh = !run;
     if (fresh) { opener = document.activeElement; $('labcancel')?.click(); if (isInside()) $('inside').click(); }
-    run = {phase, map: run?.map, other: phase === 'phase1' ? 'phase2' : 'phase1', stops: [], i: 0, t: 0, hold: true, g: null};
+    run = {phase, map: run?.map, other: {phase1: 'growth', growth: 'phase2', phase2: 'phase1'}[phase], stops: [], i: 0, t: 0, hold: true, g: null};
     $('tourpick').hidePopover?.(); document.body.classList.add('touring'); root.hidden = false; root.classList.remove('off'); show(false); orbit.enabled = false;
     fadeEl.classList.add('up'); clearTimeout(cutTimer); awake(true);
     cutTimer = setTimeout(() => {
