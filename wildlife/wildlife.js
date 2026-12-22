@@ -132,17 +132,19 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   const ray = new THREE.Raycaster(), from = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
   const top = (x, z) => { const t = getTiles(); if (!t) return null; ray.set(from.set(x, 300, z), down); const h = ray.intersectObject(t, true)[0]; return h && Math.abs(h.point.y) < 120 ? h.point.y : null; };
   // Heights for the outside sheet, a few at a time so the page stays smooth. Tiles sharpen as they load, so it runs again until they settle.
+  let draping = false;
   function drape() {
-    const me = ++job, p = outer.geometry.attributes.position, tiles = getTiles(); let i = 0;
+    const me = ++job, p = outer.geometry.attributes.position, tiles = getTiles(); let i = 0; draping = true;
     (function some() {
-      if (me !== job || !on) return;
+      if (me !== job || !on) { if (me === job) draping = false; return; }
       const t0 = performance.now();
       while (i < p.count && performance.now() - t0 < 8) {
         const x = p.getX(i), z = p.getZ(i), y = tiles && !inside(x, z) ? top(x, z) : null;
         p.setY(i++, y === null ? heightAt(x, z) + .3 : y + 1);
       }
+      p.needsUpdate = true; // show what is done so far
       if (i < p.count) return void setTimeout(some);
-      p.needsUpdate = true; outer.geometry.computeBoundingSphere(); placePins();
+      draping = false; outer.geometry.computeBoundingSphere(); placePins();
     })();
   }
   const spots = {};
@@ -150,8 +152,9 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   let runs = 0, lastTiles;
   setInterval(() => {
     if (!on || !map) return;
-    const t = getTiles(); if (t !== lastTiles) { lastTiles = t; runs = 0; }
-    if (runs < (t ? 6 : 1)) { runs++; drape(); }
+    const t = getTiles(); if (t !== lastTiles) { lastTiles = t; runs = 0; draping = false; }
+    // Let a pass finish before starting the next, or slow ones would never get to the end
+    if (!draping && runs < (t ? 6 : 1)) { runs++; drape(); }
   }, 4000);
 
   // ---- pins ----
