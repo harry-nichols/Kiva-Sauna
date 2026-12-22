@@ -7,16 +7,19 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const [repo,out,phaseArg,ask]=process.argv.slice(2);const want=ask?JSON.parse(require('fs').readFileSync(ask,'utf8')):null,phase=want?want.phase:phaseArg;const NM=path.resolve(process.env.MODULES||'node_modules')+'/';
 fs.mkdirSync(out,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp'};
-const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';
+// Serves the site copy and nothing else: the helper's key is in the folder above, so a path or link that leads out of the copy gets a 404
+const root=fs.realpathSync(repo),inside=p=>{try{const f=fs.realpathSync(path.join(root,p));return f.startsWith(root+path.sep)?f:null}catch{return null}};
+const srv=http.createServer((q,r)=>{let p;try{p=decodeURIComponent(q.url.split('?')[0])}catch{r.writeHead(400);return r.end()}if(p==='/')p='/index.html';
  if(q.method==='POST'){const w=fs.createWriteStream(path.join(out,path.basename(p)));q.pipe(w);w.on('finish',()=>{r.writeHead(200);r.end()});return}
  if(p==='/config.js'){r.writeHead(200,{'content-type':'text/javascript'});return r.end('')}
  if(p.endsWith('_lite.glb'))p=p.replace('_lite','');  // the full-detail people
- fs.readFile(path.join(repo,p),(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mime[path.extname(p)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+ const f=inside(p);if(!f){r.writeHead(404);return r.end()}
+ fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mime[path.extname(p)]||'application/octet-stream'});r.end(d)})}).listen(0,'localhost',async()=>{   // this computer only, not the network
  const port=srv.address().port,b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
  const pg=await b.newPage({viewport:{width:1280,height:720}});pg.on('pageerror',e=>console.log('ERR',e.message));
  await pg.route('**/*',rt=>{const u=rt.request().url();const m=u.match(/cdn\.jsdelivr\.net\/npm\/([^@\/]+(?:\/[^@\/]+)?)@[^\/]+\/(.*)$/);
   if(m){const f=NM+m[1]+'/'+m[2];return fs.existsSync(f)?rt.fulfill({path:f,contentType:'text/javascript'}):rt.abort()}
-  return u.startsWith('http://localhost')?rt.continue():rt.abort()});
+  return new URL(u).origin===`http://localhost:${port}`||/^(data|blob):/.test(u)?rt.continue():rt.abort()});
  if(want)await pg.addInitScript(w=>{localStorage.setItem('sauna-site-layout-v5',JSON.stringify({v:2,phase:w.phase,layouts:{[w.phase]:w.layout}}))},want);
  await pg.goto(`http://localhost:${port}/`);await pg.waitForFunction(()=>window.kivaDebug);
  await pg.evaluate(p=>{document.querySelector(`#phases button[data-p="${p}"]`)?.click()},phase);

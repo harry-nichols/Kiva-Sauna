@@ -10,7 +10,7 @@
   // Categories: the scene script adds one flat run of buttons; group them into collapsible sections
   const CATS = [
     ['Sauna & bathing', ['trailer', 'barrel', 'barrel_sauna', 'plunge', 'plunge_round', 'hottub', 'hottub_wood', 'shower', 'bucket_shower', 'steps', 'firepit'], /sauna|plunge|tub|shower|bath|fire/i],
-    ['Decking & paths', ['deck', 'boardwalk', 'boardwalk_climb', 'rug'], /deck|boardwalk|path|rug|mat/i],
+    ['Decking & paths', ['deck', 'boardwalk', 'rug'], /deck|boardwalk|path|rug|mat/i],
     ['Seating', ['bench', 'log_bench', 'log_seat', 'chair', 'table', 'lowtable', 'beanbag', 'reserve_log'], /bench|chair|table|seat|bean|stool|lounger/i],
     ['Indoors & cosy', ['pallet_sofa', 'armchair', 'floor_cushion', 'floor_lamp', 'lantern_set', 'tea_table', 'robe_rail', 'crate_shelf', 'plant_pot', 'welcome_board', 'rug_kilim', 'rug_berber', 'bunting', 'shoe_bench', 'blanket_basket', 'mirror_stand', 'banquette', 'long_table', 'stool', 'tea_bar', 'bookcase', 'pendant_lamp', 'hanging_plant', 'lockers', 'wall_art', 'checkin_desk', 'changing_canvas', 'changing_area'], /cushion|sofa|lamp|lantern|cosy/i],
     ['Lighting & signs', ['lights', 'festoon', 'festoon_bay', 'festoon_post', 'festoon_rail', 'sign', 'signpost', 'infoboard', 'hooded_light', 'reserve_board', 'discovery_wall', 'trail_post'], /light|festoon|lamp|sign|board/i],

@@ -301,36 +301,6 @@ function stepBox(m, w, x, z, ry = 0) {
   await save(m, {n: 'Boardwalk section', s: '2.4 × 1.2 m', spec: 'Modular boardwalk: 144 x 28 mm boards across three 47 x 90 mm runners, 120 mm high'});
 }
 
-// The way up from the car park to the yard: five level platforms joined by four flights of three steps, with handrails. It is made for one spot,
-// the bank north-west of the shed (carParkWalk in tools/layout/make-layout.cjs), so its legs reach that ground. Model x = distance along - 6.
-{
-  const m = real('boardwalk_climb'), END = 12, W = 1.2, Y = 1.78, RISE = .5 / 3, GO = .3, E = W / 2 - .04;   // Y: how far the ground under the origin lies below site zero
-  // Site ground height along the line, every 0.4 m from 2.2 m on: at the left edge, the middle and the right edge (heightAt in index.html)
-  const G = [[-2.2, -2.2, -2.19], [-2.21, -2.2, -2.19], [-2.21, -2.2, -2.2], [-2.22, -2.21, -2.15], [-2.23, -2.16, -2.07], [-2.17, -2.09, -2], [-2.1, -2.02, -1.93], [-2.04, -1.95, -1.86], [-1.97, -1.88, -1.79],
-    [-1.91, -1.82, -1.72], [-1.85, -1.74, -1.64], [-1.71, -1.67, -1.57], [-1.48, -1.59, -1.49], [-1.28, -1.51, -1.41], [-1.1, -1.36, -1.34], [-.94, -1.2, -1.31], [-.82, -1.08, -1.3], [-.72, -.97, -1.21], [-.62, -.87, -1.1],
-    [-.54, -.78, -1], [-.46, -.69, -.85], [-.39, -.57, -.66], [-.34, -.44, -.5], [-.3, -.36, -.38], [-.26, -.3, -.29], [-.22, -.26, -.24]];
-  const lerp = (a, b, t) => a + (b - a) * t, ground = (s, z) => { const q = Math.max(0, Math.min(G.length - 1.001, (s - 2.2) / .4)), i = Math.floor(q), at = r => z < 0 ? lerp(r[1], r[0], -z / .6) : lerp(r[1], r[2], z / .6); return lerp(at(G[i]), at(G[i + 1]), q - i) + Y; };
-  const decks = [[0, 2.4], [3, 5.1], [5.7, 6.9], [7.5, 8.4], [9, END]].map(([a, b], i) => [a, b, -2.08 + .5 * i + Y]);
-  const leg = (s, z, top) => { const g = ground(s, z) - .06; if (top - g > .2) m.box('timber2', [.075, top - g, .075], [s - 6, (top + g) / 2, z]); };
-  decks.forEach(([a, b, top], i) => {
-    const n = Math.round((b - a) / .15), p = (b - a) / n;
-    for (let k = 0; k < n; k++) m.box(shade('timber', Math.floor(rand() * 3)), [p - .006, .028, W], [a + (k + .5) * p - 6, top - .014, 0]);
-    [-.5, 0, .5].forEach(z => m.box('timber2', [b - a, .09, .047], [(a + b) / 2 - 6, top - .073, z]));
-    const next = decks[i + 1]; if (!next) return;
-    for (const z of [-.5, .5]) m.beam('timber2', .047, .2, [b - 6 - .02, top - .1, z], [next[0] - 6 + .02, next[2] - .15, z]);   // stringers
-    for (let k = 0; k < 2; k++) for (const d of [.073, .222]) m.box(shade('timber', k + (d > .1)), [.144, .035, W - .04], [b + k * GO + d - 6, top + (k + 1) * RISE - .0175, 0]);
-  });
-  // Handrails on both sides wherever there is a step or a drop; every other post is also a leg
-  const posts = [[2.35, 0], [3.05, 1], [4.05, 1], [5.05, 1], [5.75, 2], [6.85, 2], [7.55, 3], [8.35, 3], [9.05, 4], [10.1, 4], [11.15, 4]].map(([s, i]) => [s, decks[i][2]]);
-  for (const z of [-E, E]) {
-    posts.forEach(([s, top]) => { leg(s, z, top - .02); m.box('timber2', [.07, .99, .07], [s - 6, top + .435, z]); });
-    for (let i = 1; i < posts.length; i++) { const [a, ta] = posts[i - 1], [b, tb] = posts[i];
-      m.beam('timber', .09, .04, [a - 6 - .03, ta + .95, z], [b - 6 + .03, tb + .95, z]); m.beam('timber2', .03, .09, [a - 6, ta + .5, z], [b - 6, tb + .5, z]); }
-  }
-  await save(m, {n: 'Stepped boardwalk', s: '12 × 1.2 m', facing: 'Climbs toward +X, 2 m in all. Made for the bank by the car park. Origin: ground, centre.',
-    spec: 'Five level platforms joined by four flights of three steps (167 mm rise, 300 mm tread), with 0.95 m handrails: 144 x 28 mm boards on 47 x 90 mm runners and 75 mm legs that rest on the ground'});
-}
-
 /* ---------- 4. Seating ---------- */
 // Chunky rustic bench like the concept render: 1.8 m long, 0.38 m deep, 0.45 m seat height.
 {

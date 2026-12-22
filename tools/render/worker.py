@@ -84,9 +84,12 @@ def made_today(args, more=0):
 
 
 def update_site(args):
-    """Follow the live site, so its newest models are used. Without a connection the copy we have is good enough. Only for the helper's own copy: changes made in it are lost."""
+    """Follow the live site, so its newest models and layouts are used. They only run inside the browser that export.cjs opens.
+    The scripts that run on this computer itself (tools/render) stay as they are until someone runs setup-mac.sh again, so a change
+    merged to the site can't reach the key by itself. Without a connection the copy we have is good enough."""
     git = ['git', '-C', REPO]
-    if args.follow and (subprocess.run(git + ['fetch', '-q', '--depth', '1', 'origin', 'main']).returncode or subprocess.run(git + ['reset', '-q', '--hard', 'FETCH_HEAD']).returncode): say('Could not update the site copy; using the one here')
+    if args.follow and (subprocess.run(git + ['fetch', '-q', '--depth', '1', 'origin', 'main']).returncode
+                        or subprocess.run(git + ['checkout', '-q', 'FETCH_HEAD', '--', '.', ':(exclude)tools/render']).returncode): say('Could not update the site copy; using the one here')
 
 
 def one(db, doc, args):
@@ -126,11 +129,11 @@ def main():
     ap = argparse.ArgumentParser(); add = ap.add_argument
     add('--work', required=True); add('--key', help='service account key; leave out where the computer has its own Google identity'); add('--project')
     add('--node', default='node'); add('--modules', default=os.environ.get('MODULES', 'node_modules')); add('--width', type=int, default=2048); add('--samples', type=int, default=40)
-    add('--device', default='auto', choices=('auto', 'cpu')); add('--every', type=float, default=20, help='seconds between looks'); add('--once', action='store_true'); add('--follow', action='store_true', help='make this copy of the site the same as the live one before each picture')
+    add('--device', default='auto', choices=('auto', 'cpu')); add('--every', type=float, default=20, help='seconds between looks'); add('--once', action='store_true'); add('--follow', action='store_true', help='bring the models and layouts in this copy up to date before each picture')
     args = ap.parse_args(); args.work, args.modules = os.path.abspath(os.path.expanduser(args.work)), os.path.abspath(os.path.expanduser(args.modules)); os.makedirs(args.work, exist_ok=True)
     db = firestore.Client.from_service_account_json(os.path.expanduser(args.key)) if args.key else firestore.Client(project=args.project)
     waiting = lambda s: sorted(db.collection('renders').where(filter=FieldFilter('status', '==', s)).stream(), key=lambda d: d.get('made'))
-    first, beat, mine = True, 0., os.path.getmtime(__file__)
+    first, beat = True, 0.
     while True:
         try:
             if first:   # anything half made when this last stopped goes back in the queue
@@ -140,7 +143,6 @@ def main():
             queue = waiting('waiting')
             if queue: one(db, queue[0], args); beat = 0.; continue
             if args.once: return
-            if os.path.getmtime(__file__) != mine: say('Updated: starting again'); return   # launchd starts the new version
         except GoogleAPICallError as e:
             say('Cannot reach the database:', e.message)
             if args.once: raise

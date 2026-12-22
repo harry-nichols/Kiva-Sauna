@@ -297,6 +297,7 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-ope
 /* offer of the site's newer layout, shown over a viewer's own saved one */
 #newer,#cloudbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:calc(100vw - var(--gap)*2);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;border-radius:24px;font-size:14px}
 #newer[hidden],#cloudbar[hidden],#cloudbar:not([hidden])~#newer{display:none}
+#newer:not([hidden])~#note,#cloudbar:not([hidden])~#note{display:none}   /* one message at a time in this spot */
 #newer .go,#cloudbar .go{background:var(--acc);color:#fff}
 
 /* A new picture in the gallery: on phones its number is inside the menu, so the menu button carries the dot */

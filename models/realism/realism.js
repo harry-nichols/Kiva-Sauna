@@ -200,7 +200,7 @@ export function roadMaterial(m, tint) {
 export function weather(m) {
   if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.userData.weathered || m.emissiveIntensity * (m.emissive.r + m.emissive.g) > .1) return;
   m.userData.weathered = true;
-  const wood = m.metalness < .3 && m.color.r > m.color.b * 1.35;
+  const wood = m.metalness < .3 && !/^(sheet|hem)/.test(m.name) && m.color.r > m.color.b * 1.35;
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vON=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON;' + NOISE)

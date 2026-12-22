@@ -28,7 +28,6 @@ export const POPUP_ITEMS = [
   ['Bug hotel with painted tiles', 15, COMMUNITY, false, 'bughotel', false, 'give'],
   ['One painted sign', 20, MAKE, false, 'signs', false, 'give'],
   ['Bike rack for six from pallets', 20, MAKE, false, 'bikes', false, 'give'],
-  ['Stepped boardwalk up from the car park, 12 m long, with handrails', 850, MAKE, false, 'boardwalk', false, 'fund'],   // about £610 of decking, the rest posts, rails and fixings; the old steps still work without it
   ['Second bucket shower', 50, MAKE, false, 'shower2', false, 'give', true],
   ['Two garden chairs', 20, USED, false, 'chairs', false, 'give', true],
   ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false, 'tea', false, 'give', true],
@@ -54,7 +53,7 @@ export const VISION_ITEMS = [
   ['Three metal plunge tubs with steps', 2100, BUY, true, 0, 'plunge'],
   ['Making the gate path step-free', 2000, FIT, false, 0, 'gatepath'],
   ['Two curtained changing areas and three booths', 900, MAKE, false, 0, 'changing'],
-  ['Boardwalks, 20 m², with handrails on the climb from the car park', 1090, MAKE, false, {boardwalk: 850}, 'boardwalk'],
+  ['Boardwalk by the showers and toilet door, 6 m²', 240, MAKE, false, {}, 'boardwalk'],
   ['Boarded floor over the shed’s concrete, 66 m²', 3500, MAKE, true, 0, 'floor'],
   ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, {tea: 50}, 'benches'],
   ['Lockers and bookcase', 800, MAKE, false, 0, 'lockers'],

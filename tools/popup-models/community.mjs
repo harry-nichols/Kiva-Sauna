@@ -88,8 +88,8 @@ export async function communityModels(real, save) {
     await save(m, meta); }
 
   /* ---------- Plain canvas over the graffiti on the shed's north wall (Harry, 22 Dec 2026) ---------- */
-  { const m = make('wall_canvas'), w = 3.44, y0 = .36, y1 = 2.62; m.mat('sheet', {color: 0xcfc2a6, roughness: 1, doubleSide: true}); m.mat('hem', {color: 0xb9ab8d, roughness: 1, doubleSide: true}); m.mat('rope', {color: 0xc9b48a, roughness: 1});
-    const fold = (x, k) => .012 * Math.sin(x * 9.1 + .6) * (.35 + .65 * k) + .009 * Math.sin(x * 21 + 2) * (1 - k * .5) + .02 * Math.sin(k * Math.PI);   // gathers at the ties, a slight belly in the middle
+  { const m = make('wall_canvas'), w = 3.44, y0 = .36, y1 = 2.62; m.mat('sheet', {color: 0xe8d6b0, roughness: 1, doubleSide: true}); m.mat('hem', {color: 0xcdb98f, roughness: 1, doubleSide: true}); m.mat('rope', {color: 0xc9b48a, roughness: 1});
+    const fold = (x, k) => (1 - k) ** 3 * .012 * Math.cos((x + w / 2 - .12) / (w - .24) * 14 * Math.PI) + .022 * Math.sin(k * Math.PI) * (1 + .5 * Math.sin(x * 1.7 + 1)) + .014 * Math.sin(x * 5.3 + k * .8) * (.5 + .5 * Math.sin(x * 2.1));   // puckers at the ties, then a slack, slightly uneven belly
     const g = new THREE.PlaneGeometry(w, y1 - y0, 56, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, fold(p.getX(i), .5 - p.getY(i) / (y1 - y0))); g.computeVertexNormals(); m.add('sheet', g, [0, (y0 + y1) / 2, .02]);
     m.box('hem', [w, .05, .006], [0, y1 - .02, .034]); m.box('timber2', [w + .04, .045, .035], [0, y1 + .01, .005]); m.box('timber2', [w + .04, .05, .04], [0, y0, .025]);   // battens along the top and the bottom, so it doesn't flap
     for (let i = 0; i < 8; i++) { const x = -w / 2 + .12 + i * (w - .24) / 7; m.rod('rope', .005, [x, y1 - .03, .042], [x + .015, y1 + .075, .02], 5); m.cyl('steel', .013, .013, .006, [x, y1 - .035, .04], [90, 0, 0], 8); }

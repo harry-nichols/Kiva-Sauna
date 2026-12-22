@@ -15,7 +15,7 @@ export const PLACED = {
   phase1: {
     sauna_blue: {sauna_blue: 1}, sauna_black: {sauna_black: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 1}, shower2: {bucket_shower: 1}, fire: {firepit: 1, log_stack: 1},
     logs: {reserve_log: 5}, benches: {bench: 2}, chairs: {chair: 2}, lowtable: {lowtable: 1}, tea: {tea_table: 1}, desk: {checkin_desk: 1}, changing: {changing_canvas: 2},
-    boardwalk: {boardwalk_climb: 1}, festoon: {festoon_post: 6, festoon_rail: 5}, canvas: {wall_canvas: 4}, signs: {sign: 1}, signpost: {signpost: 1}, map: {reserve_board: 1}, bikes: {bikerack: 1},
+    festoon: {festoon_post: 6, festoon_rail: 5}, canvas: {wall_canvas: 4}, signs: {sign: 1}, signpost: {signpost: 1}, map: {reserve_board: 1}, bikes: {bikerack: 1},
     bughotel: {bug_hotel: 1}, woven: {willow_arch: 1, woven_screen: 1, peg_rail: 1}, wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}
   },
   growth: {
@@ -31,9 +31,9 @@ export const PLACED = {
     benches: {banquette: [1, 500], long_table: [1, 400], bench: [1, 100], tea_bar: [1, 500], stool: [2, 50]}, chairs: {chair: [2, 70], reserve_log: [4, 10], rug: [1, 60], lowtable: [1, 40]},
     softs: {rug_kilim: 1, rug_berber: 1, armchair: 2, lowtable: 1}, lockers: {lockers: [1, 500], bookcase: [1, 300]}, decor: {pendant_lamp: [8, 50], floor_lamp: [1, 60], lantern_set: [1, 60], plant_pot: [1, 40], hanging_plant: [3, 20], wall_art: [1, 80]},
     welcome: {shoe_bench: 1, mirror_stand: 1, welcome_board: 1}, desk: {checkin_desk: 1},
-    boardwalk: {boardwalk_climb: [1, 850], boardwalk: [2, 120]}, lamps: {hooded_light: 15}, festoon: {festoon_bay: 10}, signs: {sign: [2, 100], signpost: [1, 100], menu_board: [1, 75], bin: [1, 75]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
+    boardwalk: {boardwalk: 2}, lamps: {hooded_light: 15}, festoon: {festoon_bay: 10}, signs: {sign: [2, 100], signpost: [1, 100], menu_board: [1, 75], bin: [1, 75]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
     willow: {earthcurve: 24}, discovery: {discovery_wall: 1}, viewing: {viewing_screen: [1, 150], trail_post: [5, 40]}, plantstall: {plant_stall: 1},
-    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 13, wild_hazel: 5, wild_dogwood: 18, wild_sedge: 17, wild_bush: [41, 0]}
+    wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 12, wild_hazel: 5, wild_dogwood: 18, wild_sedge: 17, wild_bush: [39, 0]}
   }
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
@@ -49,7 +49,7 @@ export const GROUPS = [
   ['Saunas and bathing', {sauna_blue: 'Blue sauna, seats 10', sauna_black: 'Black sauna, seats 5', saunas: 'Barrel sauna', plunge: 'Plunge tubs', hottub: 'Wood-fired hot tub', showers: 'Outdoor showers', shower2: 'Second shower', fire: 'Fire bowl and logs'}],
   ['Buildings and food', {snug: 'The Snug, a warm cabin', snugin: 'Inside the Snug', stalls: 'Coffee and taco stalls', picnic: 'Picnic tables', toilets: 'Composting toilets', changing: 'Changing areas', toolstore: 'Volunteers’ tool store'}],
   ['Seating and inside the shed', {logs: 'Log seats', benches: 'Benches', chairs: 'Garden chairs', lowtable: 'Low table', tea: 'Tea urn and mugs', desk: 'Check-in desk', floor: 'Boarded shed floor', lockers: 'Lockers and bookcase', decor: 'Shades, lamps and prints', softs: 'Rugs and armchairs', robes: 'Robes and towels', welcome: 'Shoe bench and mirror'}],
-  ['Paths, lights and signs', {boardwalk: 'Boardwalk from the car park', woodchip: 'Woodchip', gatepath: 'Step-free gate path', mats: 'Ground mats for trailers', lamps: 'Hooded lamps', festoon: 'Festoon lights', signs: 'Signs', signpost: 'Sign by the tubs', map: 'Reserve map and sightings', bikes: 'Bike rack'}],
+  ['Paths, lights and signs', {boardwalk: 'Boardwalk by the showers', woodchip: 'Woodchip', gatepath: 'Step-free gate path', mats: 'Ground mats for trailers', lamps: 'Hooded lamps', festoon: 'Festoon lights', signs: 'Signs', signpost: 'Sign by the tubs', map: 'Reserve map and sightings', bikes: 'Bike rack'}],
   ['Nature and community', {willow: 'Willow noise wall', planting: 'Wild planting', wildlife: 'Wildlife homes', bughotel: 'Bug hotel', woven: 'Woven arch and screen', viewing: 'Viewing screen and trail', discovery: 'Discovery wall', plantstall: 'Wildflower stall', mural: 'Wildlife mural', canvas: 'Canvas over the graffiti', blinds: 'Roof blinds for bats'}],
   ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', water: 'Water, power and drainage', advice: 'Planning and ecology advice', posters: 'Posters and flyers'}],
   ['People and vehicles', {people: 'People', cars: 'Cars', guestbikes: 'Visitors’ bikes'}]
