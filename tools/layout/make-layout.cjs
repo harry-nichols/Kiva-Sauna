@@ -26,6 +26,8 @@ const HW=num('SHED','W')/2,EW=HL-num('TOILET','depth')-.1,DR=num('DOORWAY','x')+
 const N=d=>-HW+d,S=d=>HW-d,Wd=d=>-HL+d,Ea=d=>EW-d,J=d=>DR+d;
 // Both phases: check-in opposite the doors and two changing areas on the left.
 const changing=k=>[W(k,Wd(1.15),1.31,H),W(k,Wd(1.15),-1.31,H)],desk=W('checkin_desk',-2.6,N(1.25));
+// Pop-up: a plain desk in the same spot, just inside the doors (Harry, 22 Dec 2026: "add the reception desk to the pop up, but make it very much just a basic desk")
+const plainDesk=W('basic_desk',-2.6,N(1.25));
 // Vision: a boot bench between the curtains, a mirror beside them, a welcome board and lanterns.
 const arrive=[desk,...changing('changing_area'),
  W('shoe_bench',Wd(2.42),0,H),W('mirror_stand',Wd(2.45),N(.25)),W('welcome_board',J(.55),HW+1.0,-H),W('lantern_set',J(.3),HW+.5)];
@@ -34,7 +36,7 @@ const arrive=[desk,...changing('changing_area'),
 // lights do for indoors. 1.6 m stays clear along the south side from the doors to the kitchen.
 const LX=2.0;// middle of the sitting area along the shed
 // Later that day he asked for "even more basic": what came out is in EXTRAS below, where the Features list can switch it back on.
-const interior1=[...changing('changing_canvas'),W('bench',LX-1,N(.55)),W('bench',LX+1,N(.55))];
+const interior1=[...changing('changing_canvas'),W('bench',LX-1,N(.55)),W('bench',LX+1,N(.55)),plainDesk];
 // Vision: settled and rustic. A built-in banquette and a long oak table on a kilim, woven pendant lamps in place of the festoons,
 // a bookcase with two easy chairs on a wool rug, a tea bar with stools in front of the kitchen, cubbies and a robe bay by the door,
 // botanical prints and hanging plants. The floor is boarded (shed-inside.js).
@@ -159,7 +161,7 @@ const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45
  ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
 // The Pop-up's optional extras by their key in finance/items.js, each where it would stand. The rest of community() stays in.
 const made=community(),only=(...k)=>made.filter(o=>k.includes(o[0]));
-const EXTRAS={chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],desk:[desk],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
+const EXTRAS={chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
  woven:only('willow_arch','woven_screen','peg_rail'),wildlife:only('dead_hedge','hedgehog_home','bird_box')};
 const popFire=fire.map(o=>o[0]==='log_stack'?W('log_stack',4.605,11.044,-.028):o);   // the firewood by the sauna doors, where Harry moved it on the site on 22 Dec 2026
 const p1=[tubs[0],tubs[1],...saunas,bucket1,...popFire,signA,...bikes,...only('reserve_board','bug_hotel'),...wound,...sheets,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
@@ -265,7 +267,7 @@ const LIMIT=(x,z)=>z<-2.75?7.2:z<6?8.8:8.83+.0735*(z-7.08);
 const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');return JSON.parse(t.slice(t.indexOf('[',t.indexOf('POPUP_MODELS')),t.lastIndexOf(']')+1))})();
 const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],shower_hot:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.6,.6,0,0],person_seated:[.65,.84,0,0]});
-for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
+for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],basic_desk:[1.5,.66],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
 SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.earthwall=[4,.5,0,0];SZ.earthcurve=[2,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.container=[6.06,2.44,0,0];SZ.changing_canvas=SZ.changing_canvas||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
 // hired saunas: the ramp reaches past the origin toward -X, so the footprint is off-centre
 SZ.barrel_sauna=[5.57,2.45,-.285,0];SZ.hottub_wood=[3.21,2.0,-.1,0];SZ.eco_stall_taco=[5.74,3.97,0,.26];SZ.snug=[6.76,5.32,0,.4];SZ.compost_loo=[3.72,3.1,0,.32];
@@ -293,7 +295,7 @@ const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {
 const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
 // Where building should stop for wildlife (wildlife/map.json): reported, not counted as a clash
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
-const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
+const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk','basic_desk']);// meant to be in the check-in spot and doorways
 // the Vision's visitors walk round the end of the willow wall instead of straight along the mapped path
 function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','festoon_post','festoon_rail','wall_canvas','wall_sign','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));

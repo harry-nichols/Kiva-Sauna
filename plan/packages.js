@@ -60,7 +60,7 @@ export const PROJECTS = [
   {id: 'p-welcome', step: 'phase1', stage: 2, name: 'Signs, map and bikes', bar: [1.5, 2.8], who: ['young', 'all'], goal: 'People find their way in, and find out about the reserve.', see: ['reserve_board'], jobs: [
     job('map', 6, 'Paint the reserve map and sightings board', 'Reclaimed boards, two posts on weighted feet, outdoor paint, blackboard paint'),
     job('signs', 2, 'Paint the welcome sign', 'One board, two posts, outdoor paint'), job('signpost', 2, 'Paint a second sign for the tubs', 'One board and a post'),
-    job('bikes', 2, 'Make a bike rack for six', 'Three pallets, screws'), job('desk', 3, 'Make a check-in desk', 'Scrap timber'),
+    job('bikes', 2, 'Make a bike rack for six', 'Three pallets, screws'), job('desk', 2, 'Make a plain check-in desk', 'Scrap timber: four legs, rails and a plank top'),
     job('woven', 14, 'Weave the arch, screen and peg rail', 'Coppiced hazel or willow, cut by the end of February')],
     first: 'The Trust agreeing the map and wording'},
   {id: 'p-wild', step: 'phase1', stage: 2, name: 'Bug hotel', bar: [1.6, 2.7], who: ['young'], goal: 'A first wildlife project that a class can finish in a morning.', see: ['bug_hotel'], jobs: [
@@ -121,7 +121,7 @@ export const PROJECTS = [
   {id: 'g-shed', step: 'growth', stage: 2, name: 'A warmer shed', bar: [6, 8.5], who: ['skilled', 'all'], goal: 'The Pop-up’s bare room becomes somewhere people want to stay.', see: ['armchair', 'changing_canvas'], jobs: [
     job('lockers', 3, 'Make shelves for books and games', 'Old crates, screws'), job('welcome', 5, 'Make the boot bench and welcome board', 'Scrap timber, paint'),
     job('softs', 7, 'Build a pallet sofa and collect second-hand chairs', 'Pallets, cushions, a van for a day. Check for fire labels'), job('benches', 2, 'Sand and oil the benches', 'Sandpaper, oil', 4),
-    job('changing', 3, 'Wash and strengthen the changing areas', 'New canvas where it is worn', 12), job('desk', 3, 'Make a check-in desk', 'Scrap timber'), job('festoon', 1, 'Rehang the string lights on the veranda', '', 1), job('lamps', 3, 'Set up seven hooded lamps on the paths', 'Rechargeable motion lamps, 2700 K or warmer, posts on weighted feet')]},
+    job('changing', 3, 'Wash and strengthen the changing areas', 'New canvas where it is worn', 12), job('desk', 2, 'Board in the front of the Pop-up’s check-in desk', 'Scrap timber', 3), job('festoon', 1, 'Rehang the string lights on the veranda', '', 1), job('lamps', 3, 'Set up seven hooded lamps on the paths', 'Rechargeable motion lamps, 2700 K or warmer, posts on weighted feet')]},
   {id: 'g-yard', step: 'growth', stage: 2, name: 'Tea table and picnic tables', bar: [6, 8.7], who: ['skilled', 'all'], goal: 'A reason to stop for people who haven’t booked a sauna.', see: ['tea_table'], jobs: [
     job('stalls', 3, 'Set up the tea table', 'Trestle table, urn, mugs, second-hand parasol. Register for food hygiene, or ask a local trader who already is'),
     job('picnic', 8, 'Make two picnic tables', 'Scaffold boards, bolts'), job('signs', 4, 'Paint the sign and menu, and make a bin', 'Boards, paint'), job('bikes', 1, 'Mend the bike rack', '', 2)],

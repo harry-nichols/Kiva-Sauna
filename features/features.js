@@ -14,7 +14,7 @@ import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} f
 export const PLACED = {
   phase1: {
     sauna_blue: {sauna_blue: 1}, sauna_black: {sauna_black: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 1}, fire: {firepit: 1, log_stack: 1},
-    logs: {reserve_log: 5}, benches: {bench: 2}, chairs: {chair: 2}, lowtable: {lowtable: 1}, tea: {tea_table: 1}, desk: {checkin_desk: 1}, changing: {changing_canvas: 2},
+    logs: {reserve_log: 5}, benches: {bench: 2}, chairs: {chair: 2}, lowtable: {lowtable: 1}, tea: {tea_table: 1}, desk: {basic_desk: 1}, changing: {changing_canvas: 2},
     festoon: {festoon_post: 6, festoon_rail: 5}, canvas: {wall_canvas: 4}, signs: {sign: 1}, signpost: {signpost: 1}, map: {reserve_board: 1}, bikes: {bikerack: 1},
     bughotel: {bug_hotel: 1}, woven: {willow_arch: 1, woven_screen: 1, peg_rail: 1}, wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}
   },
@@ -37,7 +37,7 @@ export const PLACED = {
   }
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
-const SAME = {shower: 'bucket_shower', woodstore: 'log_stack'};
+const SAME = {shower: 'bucket_shower', woodstore: 'log_stack', checkin_desk: 'basic_desk'};
 const knows = (phase, kind) => Object.values(PLACED[phase] || {}).some(has => kind in has), as = (phase, kind) => !knows(phase, kind) && knows(phase, SAME[kind]) ? SAME[kind] : kind;
 // People, cars and visitors' bikes, however many there are
 const LOOSE = [['people', /^person/], ['cars', /^(car|van)$/], ['guestbikes', /^bike$/]];
@@ -54,7 +54,7 @@ export const GROUPS = [
   ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', training: 'First aid and fire training', permission: 'Council fees', water: 'Water, power and drainage', solar: 'Solar panels on the shed roof', advice: 'Ecology surveys and drawings', posters: 'Posters and flyers'}],
   ['People and vehicles', {people: 'People', cars: 'Cars', guestbikes: 'Visitors’ bikes'}]
 ];
-const NAMES = {phase1: {festoon: 'String lights on the veranda', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {saunas: 'Our blue sauna, seats 10', visitors: 'Visiting blue and black saunas', stalls: 'Tea table', festoon: 'String lights on the veranda', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven panels', planting: 'First wildflowers', advice: 'Newt DNA test', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin', woodchip: 'Woodchip paths, log edges'}};
+const NAMES = {phase1: {desk: 'Basic check-in desk', festoon: 'String lights on the veranda', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {saunas: 'Our blue sauna, seats 10', visitors: 'Visiting blue and black saunas', stalls: 'Tea table', festoon: 'String lights on the veranda', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven panels', planting: 'First wildflowers', advice: 'Newt DNA test', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin', woodchip: 'Woodchip paths, log edges'}};
 
 // To add a phase: its costs in COSTS (rows like VISION_ITEMS, saunas included), its objects in PLACED, and DRAWN if it has woodchip, a mural or a new
 // floor. The rest of this file, the panel and the scene go through whatever phases are here.
