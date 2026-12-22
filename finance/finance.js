@@ -1,6 +1,6 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
 import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, setupPlan, vision} from './model.js?v=16';
-import {SPARE, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=7';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=7';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -42,16 +42,25 @@ const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="
 
 // What can happen to each set-up item. Anything not chosen by hand follows the budget
 const CHOICES = [['buy', 'Buy'], ['give', 'Donated'], ['fund', 'Funded'], ['skip', 'Leave out']];
-const PICKS = 'sauna-site-setup-picks-v1';
 
 export function initFinance() {
   const btn = $('financebtn'), panel = document.createElement('section');
   panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
   let picks = {};
-  try { const d = JSON.parse(localStorage.getItem(PICKS)); for (const k in d) if (CHOICES.some(c => c[0] === d[k])) picks[k] = d[k]; } catch (e) {}
-  const savePicks = () => { try { localStorage.setItem(PICKS, JSON.stringify(picks)); } catch (e) {} };
   let yearPaid = VISION.paid;
+  // Only sliders that were moved and items chosen by hand are saved, so the others follow the starting figures when those are updated
+  const KEY = 'sauna-site-finance-v1';
+  const get = () => { const d = {}; for (const k in START) if (run[k] !== START[k]) d[k] = run[k]; if (yearPaid !== VISION.paid) d.yearPaid = yearPaid; if (Object.keys(picks).length) d.setup = {...picks}; return d; };
+  function set(d) {
+    const num = (v, or, min, max) => typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : or;
+    for (const [k, , min, max] of [...RUN, ...PRICE]) run[k] = num(d?.[k], START[k], min, max);
+    run.paid = num(d?.paid, START.paid, 0, 168); yearPaid = num(d?.yearPaid, VISION.paid, 0, 168);
+    // In list order, so the same choices always save as the same text
+    picks = {}; for (const [, , , , key] of POPUP_ITEMS) if (CHOICES.some(c => c[0] === d?.setup?.[key])) picks[key] = d.setup[key];
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(get())); } catch (e) {} dispatchEvent(new Event('kiva-change')); };
+  try { set(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   let phase = 'phase1';
 
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
@@ -268,19 +277,20 @@ export function initFinance() {
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.wy) showYear(+b.dataset.wy);
-    if (b.id === 'fintry') { run.cost = 20 - run.trust - run.friends; run.paid = 0; draw(); }
-    if (b.id === 'finreset') { picks = {}; savePicks(); draw(); q('#finitems select').focus(); }
+    if (b.id === 'fintry') { run.cost = 20 - run.trust - run.friends; run.paid = 0; draw(); save(); }
+    if (b.id === 'finreset') { picks = {}; draw(); save(); q('#finitems select').focus(); }
     if (b.id === 'fincopy') navigator.clipboard.writeText(asks).then(() => { $('fincopied').textContent = 'Copied. Paste it into an email.'; }, () => { $('fincopied').textContent = 'Couldn’t copy here.'; });
     if (b.id === 'finx') { toggle(false); btn.focus(); }
     // The map follows the panel, so the figures and the layout always match
     if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); q('.fin-body').scrollTop = 0; }
   });
   panel.addEventListener('input', e => {
-    if (e.target.id === 'fin-paid') { if (phase === 'phase1') run.paid = +e.target.value; else yearPaid = +e.target.value; draw(); return; }
-    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); }
+    if (e.target.id === 'fin-paid') { if (phase === 'phase1') run.paid = +e.target.value; else yearPaid = +e.target.value; draw(); save(); return; }
+    const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); save(); }
   });
-  panel.addEventListener('change', e => { const k = e.target.dataset.pick; if (k) { picks[k] = e.target.value; savePicks(); draw(); } });
+  panel.addEventListener('change', e => { const k = e.target.dataset.pick; if (k) { set({...get(), setup: {...picks, [k]: e.target.value}}); draw(); save(); } });
   for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p === 'phase2') && p !== phase) { phase = p; draw(); } });
+  window.kivaFinance = {get, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
 }
