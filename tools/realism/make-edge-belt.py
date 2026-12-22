@@ -21,7 +21,7 @@ size.update(sauna_blue=(6.4, 2.1), sauna_black=(5.6, 1.9), trailer=(5.7, 2.3))
 layouts = re.search(r'const DEFAULTS=\{(.*?)\n?\};', page, re.S)[1]
 things = [(k, float(x), float(z), float(r or 0)) for k, x, z, r in re.findall(r'[\["\']{2}(\w+)["\'],(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?', layouts)]
 props = [(i[1], i[2], i[3], 3.7 if i[0] == 'mural_wall' else .5) for i in json.load(open(ROOT + '/models/site/layout.json'))['items']
-         if i[0] in ('mural_wall', 'gate_mesh', 'info_board', 'lamp_column', 'timber_pile', 'boulder_01', 'rock_07')]
+         if i[0] in ('mural_wall', 'gate_mesh', 'info_board', 'floodlight_post', 'timber_pile', 'boulder_01', 'rock_07')]
 old = json.load(open(m.OUT + '/planting.json'))
 
 

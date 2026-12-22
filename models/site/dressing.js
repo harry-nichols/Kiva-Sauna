@@ -18,7 +18,7 @@ const SINK = new Set(['boulder_01', 'rock_07']);
 const LEVEL = {container: -2.25, stairs: 0};   // the stairs are built at their own heights
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json?v=13', BASE)).then(r => r.json());
+  const layout = await fetch(new URL('layout.json?v=14', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = LIGHT;
@@ -33,7 +33,8 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   }
   const group = new THREE.Group();
   group.name = 'Existing site scenery';
-  group.userData.lamps = layout.items.filter(i => i[0] === 'lamp_column').map(i => i.slice(1, 5));   // for the lights at night
+  // For the light at night. streetLamps() expects a post with an arm: a scale of .65 puts the light 6.4 m up, and the shift puts it on the post
+  group.userData.lamps = layout.items.filter(i => i[0] === 'floodlight_post').map(([, x, z]) => [x - 1.45 * .65, z, 0, .65]);
   // Follow the 3D map switch like the rest of the LiDAR model
   group.visible = lidarParts[0] ? lidarParts[0].visible : true;
   scene.add(group);

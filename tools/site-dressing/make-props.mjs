@@ -1,5 +1,5 @@
-// Procedural props for the existing site (Portway gate, chain-link fence, lamp column, bollard, info board, timber pile, mural).
-// Metres, Y up, origin at the base centre on the ground. Usage: node make-props.mjs
+// Procedural props for the existing site (Portway gate, chain-link fence, floodlight post, bollard, info board, timber pile, mural).
+// Metres, Y up, origin at the base centre on the ground. Usage: node make-props.mjs [name ...]
 import { Document, NodeIO } from '@gltf-transform/core';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -212,14 +212,28 @@ function chainLink() {
   chainLinkBay(frame, cloth, -1.25, 1.25, 2.0);
   return { frame, cloth };
 }
-function lampColumn() {
-  // Highway lighting column on the Portway verge: about 10 m, galvanised, single arm with a flat LED lantern
-  const m = new Mesh();
-  cyl(m, [0, 0], 0, 0.9, 0.11, 0.11, DARKGALV, 10);
-  cyl(m, [0, 0], 0.9, 9.6, 0.095, 0.06, GALV, 10);
-  m.tube([[0, 9.5, 0], [0.35, 9.85, 0], [1.2, 10.0, 0]], [0.045, 0.04, 0.035], [GALV, GALV, GALV], 6);
-  box(m, [1.45, 9.97, 0], [0.65, 0.1, 0.28], DARKGALV, { rz: 0.05 });
-  box(m, [1.45, 9.915, 0], [0.5, 0.02, 0.2], C('#e8eef2'), { rz: 0.05 });
+function floodlightPost() {
+  // The car park's one lamp post, at the end of the mural (photos e1ca6a33 and 7dfdab86): about 6.5 m, grey steel with its lower third painted
+  // blue, a round sign at head height and two floodlights splayed at the top. In site axes (x east, z south). Which way the lights face is approximate.
+  const m = new Mesh(), BLUE = C('#1f8fdc'), BLACK = C('#24272a'), LENS = C('#e8eef2');
+  cyl(m, [0, 0], 0, 0.95, 0.1, 0.1, BLUE, 10);
+  cyl(m, [0, 0], 0.95, 1.0, 0.1, 0.07, BLUE, 10);
+  cyl(m, [0, 0], 1.0, 2.4, 0.07, 0.066, BLUE, 10);
+  cyl(m, [0, 0], 2.4, 6.3, 0.066, 0.05, GALV, 10);
+  // round sign, 0.5 m across: the face looks east down the T, the back is painted blue
+  const a = 1.3, out = [Math.sin(a), 0, Math.cos(a)], side = [Math.cos(a), 0, -Math.sin(a)];
+  const disc = (rad, d, col, front) => {
+    const mid = add([0, 2.15, 0], mul(out, d)), n = mul(out, front ? 1 : -1), N = 20;
+    const at = (k) => add(mid, add(mul(side, Math.cos(k / N * 2 * Math.PI) * rad), [0, Math.sin(k / N * 2 * Math.PI) * rad, 0]));
+    for (let k = 0; k < N; k++) front ? m.tri(mid, at(k), at(k + 1), col, n) : m.tri(mid, at(k + 1), at(k), col, n);
+  };
+  disc(0.25, 0.09, C('#c22a26'), true); disc(0.19, 0.095, C('#e9eae6'), true); disc(0.25, 0.085, BLUE, false);
+  for (const ry of [-1.75, 0.95]) {   // one over the parking strip, one over the T
+    const at = (reach, y) => [Math.sin(ry) * reach, y, Math.cos(ry) * reach];
+    m.tube([[0, 6.25, 0], at(0.18, 6.27), at(0.3, 6.36)], [0.025, 0.025, 0.025], [BLACK, BLACK, BLACK], 6);
+    box(m, at(0.32, 6.42), [0.5, 0.1, 0.42], BLACK, { rx: -0.7, ry });
+    box(m, at(0.32 + 0.056 * Math.sin(0.7), 6.42 - 0.056 * Math.cos(0.7)), [0.44, 0.012, 0.36], LENS, { rx: -0.7, ry });
+  }
   return m;
 }
 function infoBoard() {
@@ -282,7 +296,7 @@ const jobs = [
   ...[['gate_portway', portwayGate()], ['chainlink_fence', chainLink()]].map(([n, { frame, cloth }]) => [n, [
     { m: frame, mat: mat('painted_steel', { roughness: 0.6 }) },
     { m: cloth, mat: { name: 'chain_link', color: [1, 1, 1, 0.13], blend: true, doubleSided: true, roughness: 0.7 } }]]),
-  ['lamp_column', [{ m: lampColumn(), mat: mat('galvanised', { roughness: 0.5 }) }]],
+  ['floodlight_post', [{ m: floodlightPost(), mat: mat('painted_steel', { roughness: 0.5 }) }]],
   ['info_board', [{ m: infoBoard(), mat: mat('board') }]],
   ['timber_pile', [{ m: timberPile(7), mat: mat('weathered_timber', { roughness: 0.95 }) }]],
   ['mural_wall', [{ m: muralWall(9), mat: mat('painted_ply', { roughness: 0.8 }) }]],
@@ -290,6 +304,7 @@ const jobs = [
 const bin = path.join(HERE, 'node_modules/.bin/gltf-transform');
 const report = [];
 for (const [name, parts] of jobs) {
+  if (process.argv.length > 2 && !process.argv.includes(name)) continue;
   const raw = path.join(TMP, name + '.raw.glb'), out = path.join(OUT, name + '.glb');
   const tris = await writeGLB(raw, parts);
   execFileSync(bin, ['dedup', raw, raw], { stdio: 'ignore' });
