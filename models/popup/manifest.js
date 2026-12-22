@@ -203,7 +203,7 @@ export const POPUP_MODELS = [
    1.88,
    0.16
   ],
-  "spec": "1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high. Wording is a placeholder.",
+  "spec": "1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the Sama logo and name.",
   "facing": "Lettered face looks +Z. Origin: ground, between the posts.",
   "replaces": "sign",
   "tris": 266,

@@ -1,6 +1,6 @@
 // The sums behind the Transformation plan. Nothing here touches the page, so tools/plan/check.mjs can test it.
-import * as items from '../finance/items.js?v=21';
-import {PROJECTS, STEPS, DAY} from './packages.js?v=5';
+import * as items from '../finance/items.js?v=22';
+import {PROJECTS, STEPS} from './packages.js?v=7';
 
 // Every set-up item in a phase by key: [name, cost, optional extra]. The Pop-up's rows hold the key in a different column from the others.
 const spareRow = ['contingency', 'Kept back for surprises, 10%', items.sum(items.POPUP_BASIC) * items.SPARE, false];
@@ -33,11 +33,9 @@ export function jobs(project, share = full) {
 }
 export const total = (list, key) => list.reduce((t, j) => t + (j[key] || 0), 0);
 
-// One step: its projects with their hours and costs, and how many work days that takes with this many people
-export function plan(phase, people, share = full) {
-  const projects = PROJECTS.filter(p => p.step === phase).map(p => { const list = jobs(p, share); return {...p, list, hours: total(list, 'hours'), cost: total(list, 'cost'), kept: total(list, 'kept'), off: !list.length}; });
-  const site = total(projects.filter(p => !p.desk), 'hours'), desk = total(projects.filter(p => p.desk), 'hours');
-  const need = Math.ceil(site / (people * DAY)), {days} = STEPS[phase];
-  let least = 1; while (Math.ceil(site / (least * DAY)) > days) least++;
-  return {projects, site, desk, cost: total(projects, 'cost'), kept: total(projects, 'kept'), need, days, fits: need <= days, least};
+// One step: its projects in working order, numbered, with their hours and costs. What is switched off keeps its place but has no number
+export function plan(phase, share = full) {
+  let n = 0;
+  const projects = PROJECTS.filter(p => p.step === phase).map(p => { const list = jobs(p, share), off = !list.length; return {...p, list, off, n: off ? 0 : ++n, hours: total(list, 'hours'), cost: total(list, 'cost'), kept: total(list, 'kept')}; });
+  return {projects, count: n, hours: total(projects, 'hours'), cost: total(projects, 'cost'), kept: total(projects, 'kept')};
 }
