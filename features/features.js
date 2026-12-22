@@ -6,7 +6,7 @@
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=15';
+import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=16';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
@@ -58,9 +58,9 @@ const NAMES = {phase1: {showers: 'Cold shower', benches: 'Two scrap timber bench
 
 // To add a phase: its costs in COSTS (rows like VISION_ITEMS, saunas included), its objects in PLACED, and DRAWN if it has woodchip, a mural or a new
 // floor. The rest of this file, the panel and the scene go through whatever phases are here.
-const buys = rows => Object.fromEntries(rows.filter(i => i[5] !== 'contingency').map(i => [i[5], {name: i[0], cost: i[1], extra: false}]));
+const buys = rows => Object.fromEntries(rows.filter(i => i[5] !== 'contingency').map(i => [i[5], {name: i[0], cost: i[1], from: group(i), extra: false}]));
 const COSTS = {
-  phase1: Object.fromEntries(POPUP_ITEMS.map(i => [i[4], {name: i[0], cost: i[1], extra: !!i[7], must: i[5]}])),
+  phase1: Object.fromEntries(POPUP_ITEMS.map(i => [i[4], {name: i[0], cost: i[1], from: group(i), extra: !!i[7], must: i[5]}])),
   growth: buys([...GROWTH_SAUNAS, ...GROWTH_ITEMS]),
   phase2: buys([...SAUNAS, ...VISION_ITEMS])
 };
@@ -129,9 +129,9 @@ export function list(phase) {
   if (!PLACED[phase]) return [];
   const n = count(phase) || {}, total = id => Object.values(n[id] || {}).reduce((t, v) => t + v, 0), listed = new Set();
   const one = (id, name) => { const c = COSTS[phase][id]; listed.add(id);
-    return {id, name: NAMES[phase]?.[id] || name || c?.name, detail: c?.name, cost: c ? c.cost * (share(phase, id) || 1) : null, count: total(id), on: isOn(phase, id), extra: extra(phase, id), must: !!c?.must}; };
+    return {id, name: NAMES[phase]?.[id] || name || c?.name, detail: c?.name, from: c?.from, cost: c ? c.cost * (share(phase, id) || 1) : null, count: total(id), on: isOn(phase, id), extra: extra(phase, id), must: !!c?.must}; };
   const groups = GROUPS.map(([group, names]) => ({group, items: Object.entries(names).flatMap(([id, name]) => {
-    if (id === 'saunas' && inBarrels(phase)) { listed.add(id); const c = COSTS[phase].saunas; return barrels(phase).map((b, i) => ({id: b, name: `${name} ${i + 1}, seats 10`, cost: c.cost / inBarrels(phase), count: 1, on: isOn(phase, b)})); }
+    if (id === 'saunas' && inBarrels(phase)) { listed.add(id); const c = COSTS[phase].saunas; return barrels(phase).map((b, i) => ({id: b, name: `${name} ${i + 1}, seats 10`, cost: c.cost / inBarrels(phase), from: c.from, count: 1, on: isOn(phase, b)})); }
     return COSTS[phase][id] || PLACED[phase][id] || n[id] ? [one(id, name)] : [];
   })}));
   const rest = Object.keys(COSTS[phase]).filter(id => !listed.has(id)).map(id => one(id)); if (rest.length) groups.push({group: 'Other', items: rest});
