@@ -3,7 +3,7 @@
 // so people can walk round but sound has no straight way in.
 //   yard      round the west side of the food yard, ending beside the gate path
 //   garden    starts set back inside the yard's end, covering the gap there, then runs along the edge of the trees, round the fire,
-//             past the hot tub, and stops before the composting toilets, west of the paved path. The path is the only way a trailer can
+//             past the hot tub, and stops just short of the paved path. The path is the only way a trailer can
 //             reach the slab, so nothing stands across it, and nothing stands behind the saunas, which face away from the Portway
 const RUNS = {
   yard: [[-10.6, -12.2], [-13.6, -12.3], [-16.3, -10.6], [-17.7, -7.6], [-17.7, -4.2], [-17, -1.2], [-15.8, 1.4]],

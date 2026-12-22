@@ -39,6 +39,16 @@ In the Vision only, a painted mural covers the graffiti on the shed's north side
 The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node tools/mural/make-mural.mjs /tmp` and
 `python3 tools/mural/paint.py /tmp`, and raise the `?v=` numbers on `realism.js`. It is a proposal that Avon Wildlife Trust has not agreed to.
 
+## Guided tours
+
+**Tour** plays a guided tour of the Pop-up (about 4 minutes) or the Vision (about 5), from the car park in. The camera glides to each stop and
+hovers while a label and a description fade in. Touching the picture pauses it to look around; the bar has back, pause, next and end, and so do the
+arrow keys, Space and Escape. With reduced motion switched on it fades between still views instead.
+
+The stops, their words and their camera moves are in `tour/stops.js`, with notes at the top on adding one. A stop is tied to a kind of object, so it follows
+that object when a layout changes and is skipped when there isn't one. After moving things about, watch the tour once: the glides between stops
+don't steer round new obstacles by themselves. `tour/tour.js` does the flying. Raise the `?v=` numbers when either changes.
+
 ## Time of day
 
 The clock button in the toolbar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
@@ -138,9 +148,11 @@ The site is public. Never add badger setts, bat roosts, nests or the places of r
 **Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
 of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
 weekends with sliders; the Vision is a year on fixed assumptions.
-One slider in both splits the hours between one paid person, on the real Living Wage, and volunteers. Everything is in `finance/`:
+In the pop-up one paid person, on the real Living Wage, runs every session, unless a sauna operator brings its own staff. In the Vision a slider
+splits the running hours between one paid person and volunteers. Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
+- `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
 - The Pop-up's set-up is a budget, not a cost: `popup().budget` is the most the run can spend and still break even. `setupPlan()` buys `POPUP_ITEMS` in list order while it lasts and puts the rest on the ask list. Choices made by hand are saved in the browser.
 - `items.js`: what each phase costs to set up, item by item, following the layouts. The check fails when a layout changes, so the costs get looked at too.
 - `wear.js`: how long each thing in the Vision lasts and what its repairs cost, which gives the yearly wear and tear and the bill year by year. A new Vision item needs an entry here too.

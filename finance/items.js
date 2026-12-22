@@ -2,7 +2,7 @@
 // tools/finance/check.mjs fails when an object is added to or taken out of a layout without a look at this list.
 // Each row: name, cost in pounds, how we get it, whether the cost starts from a listed price (false means a guess),
 // and, in the Vision, how much of it the Pop-up's kit would save, at what the Pop-up paid. Volunteers do the building, so "Made" is materials only.
-const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice';
+const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', HIRE = 'Hired', FIT = 'Qualified trades', PRO = 'Specialist advice', GIVEN = 'Given by the Trust’s reserves', COMMUNITY = 'Built by schools and volunteers';
 
 // The Pop-up is costed as cheaply as it can sensibly be done (Harry, 22 Dec 2026): furniture free or second hand, no extra comforts,
 // everything built by volunteers and canvas for the changing areas. What keeps people safe is not cut.
@@ -14,10 +14,15 @@ export const POPUP_ITEMS = [
   ['Ground mats for the trailers’ way in', 300, HIRE, false, 'mats', true, 'give'],
   ['Two canvas changing areas on batten frames, with hooks and benches', 130, MAKE, true, 'changing', true, 'fund'],
   ['Two cold outdoor showers, from pallets, hose and fittings', 120, MAKE, false, 'showers', true, 'give'],
+  ['Seven warm hooded lamps with motion sensors, for the gate path, sauna steps, showers and toilet', 200, BUY, false, 'lamps', true, 'fund'],
   ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false, 'woodchip', false, 'give'],
   ['One 20 m string of festoon lights for the veranda', 100, BUY, true, 'festoon', false, 'fund'],
   ['Posters and flyers', 50, BUY, false, 'posters', false, 'give'],
-  ['Seven garden chairs', 70, USED, false, 'chairs', false, 'give'],
+  ['Two garden chairs', 20, USED, false, 'chairs', false, 'give'],
+  ['Five log seats, each from a different nature reserve, collected by van', 30, GIVEN, false, 'logs', false, 'give'],
+  ['Reserve map and sightings board from reclaimed boards', 40, COMMUNITY, false, 'map', false, 'give'],
+  ['Woven arch, screen and branch peg rail from coppiced wood', 40, COMMUNITY, false, 'woven', false, 'give'],
+  ['Bug hotel with painted tiles, two dead hedges, hedgehog home and bird box', 40, COMMUNITY, false, 'wildlife', false, 'give'],
   ['Fire bowl, and a log store from pallets', 50, USED, false, 'fire', false, 'give'],
   ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false, 'tea', false, 'give'],
   ['Two benches and a low table from scrap timber', 40, MAKE, false, 'benches', false, 'give'],
@@ -45,7 +50,15 @@ export const VISION_ITEMS = [
   ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, 50],
   ['Lockers and bookcase', 800, MAKE, false],
   ['Eight pendant shades, floor lamp, lanterns, plants and prints', 700, BUY, false],
-  ['Six garden chairs, a rug and a low table', 500, BUY, true, 60],
+  ['Two garden chairs, four log seats, a rug and a low table', 280, BUY, true, 45],
+  ['Fifteen hooded lamps with motion sensors, wired in', 1200, FIT, false, 200],
+  ['Discovery wall, with a nest box camera and screen', 750, MAKE, false],
+  ['Volunteers’ tool store and workbench from reclaimed timber', 600, COMMUNITY, false],
+  ['Wildlife viewing screen and five nature trail posts', 350, COMMUNITY, false],
+  ['Blinds for the roof windows, to keep the night dark for bats', 250, BUY, false],
+  ['Wildflower stall and its first plants', 150, COMMUNITY, false],
+  ['Slow worm bank, bug hotel, bat, bird and hedgehog homes', 150, COMMUNITY, false, 40],
+  ['Reserve map and sightings board', 60, COMMUNITY, false, 40],
   ['Two wool rugs, two second-hand armchairs and a low table', 450, BUY, false],
   ['Robes, towels and blankets', 230, BUY, true],
   ['Shoe bench, mirror and welcome board', 130, MAKE, false],
@@ -69,6 +82,6 @@ export const REUSED = VISION_ITEMS.reduce((t, [, , , , again = 0]) => t + again,
 export const FREE = {
   phase1: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. They are assumed to work: a hired toilet would add about £100 a week.',
     'The two saunas and the two plunge tubs come with the hire. Guests bring their own cars and bikes.'],
-  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 42 wild bushes are scrub left to grow, so they cost nothing.',
+  phase2: ['The shed, veranda, concrete floor, kitchen, toilet, paved path and parking are already on site. The 41 wild bushes are scrub left to grow, so they cost nothing.',
     'Guests bring their own cars and bikes.']
 };

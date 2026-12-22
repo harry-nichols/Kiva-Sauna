@@ -11,13 +11,13 @@
   const CATS = [
     ['Sauna & bathing', ['trailer', 'barrel', 'barrel_sauna', 'plunge', 'plunge_round', 'hottub', 'hottub_wood', 'shower', 'steps', 'firepit'], /sauna|plunge|tub|shower|bath|fire/i],
     ['Decking & paths', ['deck', 'boardwalk', 'rug'], /deck|boardwalk|path|rug|mat/i],
-    ['Seating', ['bench', 'log_bench', 'log_seat', 'chair', 'table', 'lowtable', 'beanbag'], /bench|chair|table|seat|bean|stool|lounger/i],
+    ['Seating', ['bench', 'log_bench', 'log_seat', 'chair', 'table', 'lowtable', 'beanbag', 'reserve_log'], /bench|chair|table|seat|bean|stool|lounger/i],
     ['Indoors & cosy', ['pallet_sofa', 'armchair', 'floor_cushion', 'floor_lamp', 'lantern_set', 'tea_table', 'robe_rail', 'crate_shelf', 'plant_pot', 'welcome_board', 'rug_kilim', 'rug_berber', 'bunting', 'shoe_bench', 'blanket_basket', 'mirror_stand', 'banquette', 'long_table', 'stool', 'tea_bar', 'bookcase', 'pendant_lamp', 'hanging_plant', 'lockers', 'wall_art', 'checkin_desk', 'changing_canvas', 'changing_area'], /cushion|sofa|lamp|lantern|cosy/i],
-    ['Lighting & signs', ['lights', 'festoon', 'festoon_bay', 'sign', 'signpost', 'infoboard'], /light|festoon|lamp|sign|board/i],
-    ['Structures', ['changing', 'changing3', 'woodstore', 'snug', 'eco_stall_coffee', 'eco_stall_taco', 'compost_loo'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
+    ['Lighting & signs', ['lights', 'festoon', 'festoon_bay', 'sign', 'signpost', 'infoboard', 'hooded_light', 'reserve_board', 'discovery_wall', 'trail_post'], /light|festoon|lamp|sign|board/i],
+    ['Structures', ['changing', 'changing3', 'woodstore', 'snug', 'eco_stall_coffee', 'eco_stall_taco', 'compost_loo', 'willow_arch', 'woven_screen', 'peg_rail', 'viewing_screen', 'volunteer_base', 'plant_stall'], /hut|booth|store|shed|shelter|fence|screen|gate/i],
     ['Noise screens', ['fence2', 'fence3', 'reclaimed', 'logwall', 'earthwall', 'earthcurve', 'willowchip', 'willowwall', 'gabion', 'strawwall', 'bund', 'hurdle', 'hedgerow', 'trickle'], /noise|gabion/i],
     ['Vehicles', ['car', 'van'], /car|van|bike|bus|truck/i],
-    ['Nature', ['planter', 'tree', 'wild_meadow', 'wild_sedge', 'wild_dogwood', 'wild_bush', 'wild_hazel', 'habitat_pile'], /tree|plant|shrub|hedge|grass|log/i],
+    ['Nature', ['planter', 'tree', 'wild_meadow', 'wild_sedge', 'wild_dogwood', 'wild_bush', 'wild_hazel', 'habitat_pile', 'bug_hotel', 'dead_hedge', 'hedgehog_home', 'bird_box', 'bat_box', 'slowworm_bank'], /tree|plant|shrub|hedge|grass|log/i],
     ['Scale & zones', ['person', 'marker'], /person|marker|zone/i]
   ];
   const sections = new Map();

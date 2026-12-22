@@ -3,13 +3,13 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather, standingPlant} from '../realism/realism.js?v=30';
-import {lamp} from '../realism/daylight.js?v=22';
-import {POPUP_MODELS as KIT} from './manifest.js?v=33';
-import {PEOPLE} from './people.js?v=33';
+import {weather, standingPlant} from '../realism/realism.js?v=33';
+import {lamp} from '../realism/daylight.js?v=24';
+import {POPUP_MODELS as KIT} from './manifest.js?v=34';
+import {PEOPLE} from './people.js?v=34';
 export const POPUP_MODELS = [...KIT, ...PEOPLE];
 
-const BASE = new URL('./', import.meta.url), V = '?v=33'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=35'; // raise with the ?v= on this file in index.html
 
 // Photoreal models (tools/popup-models/real.mjs) name their materials skin_*. Each skin is a small scanned texture
 // (models/popup/tex, CC0) shared by every model that uses it, so it downloads once. UVs in the GLBs are metres / UV_SPAN.

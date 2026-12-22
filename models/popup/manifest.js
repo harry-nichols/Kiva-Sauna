@@ -1126,6 +1126,292 @@ export const POPUP_MODELS = [
   "kb": 38.7
  },
  {
+  "key": "woven_screen",
+  "file": "woven_screen.glb",
+  "n": "Woven willow screen",
+  "s": "1.8 × 1.7 m",
+  "size": [
+   1.85,
+   1.75,
+   0.7
+  ],
+  "spec": "Hurdle of willow or hazel rods woven round nine stakes, 1.8 m long and about 1.7 m high. Stands on weighted feet, so nothing is dug in.",
+  "facing": "Runs along X. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 4736,
+  "kb": 88.6
+ },
+ {
+  "key": "willow_arch",
+  "file": "willow_arch.glb",
+  "n": "Woven welcome arch",
+  "s": "2.4 × 1.1 m",
+  "size": [
+   2.39,
+   2.55,
+   1.12
+  ],
+  "spec": "Coppiced poles bent into an arch 2.5 m high with woven sides, 2.2 m clear width. Held by weighted feet rather than dug in.",
+  "facing": "Walk through along Z; 2.2 m clear between the sides. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 6696,
+  "kb": 127
+ },
+ {
+  "key": "dead_hedge",
+  "file": "dead_hedge.glb",
+  "n": "Dead hedge",
+  "s": "2.4 × 0.7 m",
+  "size": [
+   2.61,
+   1.17,
+   0.83
+  ],
+  "spec": "Cut branches stacked between two rows of stakes, about 1 m high. Shelter for wrens, hedgehogs and insects; topped up as it rots down.",
+  "facing": "Runs along X. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 3440,
+  "kb": 80.8
+ },
+ {
+  "key": "reserve_log",
+  "file": "reserve_log.glb",
+  "n": "Reserve log seat",
+  "s": "0.45 m",
+  "size": [
+   0.47,
+   0.43,
+   0.48
+  ],
+  "spec": "Sawn log 0.43 m high with a nature reserve’s name burned into the top; each copy takes the next of five names. The Trust would choose the reserves and supply the logs.",
+  "facing": "Name reads from +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 136,
+  "kb": 108.4,
+  "files": [
+   "reserve_log.glb",
+   "reserve_log_2.glb",
+   "reserve_log_3.glb",
+   "reserve_log_4.glb",
+   "reserve_log_5.glb"
+  ]
+ },
+ {
+  "key": "bug_hotel",
+  "file": "bug_hotel.glb",
+  "n": "Bug hotel with school tiles",
+  "s": "1.4 × 0.6 m",
+  "size": [
+   1.44,
+   1.74,
+   0.63
+  ],
+  "spec": "Reclaimed boards filled with logs, bricks, straw and twigs, 1.8 m high, under a row of eight tiles painted by a class.",
+  "facing": "Cells and painted tiles face +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 8362,
+  "kb": 174
+ },
+ {
+  "key": "reserve_board",
+  "file": "reserve_board.glb",
+  "n": "Reserve map and sightings board",
+  "s": "2.2 × 0.6 m",
+  "size": [
+   2.44,
+   2.26,
+   0.59
+  ],
+  "spec": "Hand-painted sketch map of what to see on the reserve beside a chalkboard for today’s sightings, 2.2 m high with a small roof. Placeholder artwork, not agreed with the Trust.",
+  "facing": "Reads from +Z. Origin: ground, midway between the posts.",
+  "replaces": null,
+  "tris": 848,
+  "kb": 127.8
+ },
+ {
+  "key": "peg_rail",
+  "file": "peg_rail.glb",
+  "n": "Branch peg rail",
+  "s": "1.7 × 0.6 m",
+  "size": [
+   1.73,
+   1.73,
+   0.56
+  ],
+  "spec": "Seven forked branches on reclaimed boards, for towels and robes. Free-standing, 1.7 m high.",
+  "facing": "Pegs face +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 616,
+  "kb": 20.8
+ },
+ {
+  "key": "hedgehog_home",
+  "file": "hedgehog_home.glb",
+  "n": "Hedgehog home",
+  "s": "0.9 × 0.7 m",
+  "size": [
+   1.23,
+   0.43,
+   0.95
+  ],
+  "spec": "Untreated timber box with an entrance tunnel, covered with leaves and twigs. Best somewhere quiet and shady, and left alone.",
+  "facing": "Tunnel opens at +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 1122,
+  "kb": 32.5
+ },
+ {
+  "key": "bird_box",
+  "file": "bird_box.glb",
+  "n": "Bird box on a pole",
+  "s": "0.2 m",
+  "size": [
+   0.2,
+   2.51,
+   0.3
+  ],
+  "spec": "Untreated timber nest box with a 32 mm hole, 2.3 m up a pole. Best facing between north and east.",
+  "facing": "Hole faces +Z. Origin: ground, at the pole.",
+  "replaces": null,
+  "tris": 178,
+  "kb": 11.2
+ },
+ {
+  "key": "bat_box",
+  "file": "bat_box.glb",
+  "n": "Bat boxes on a pole",
+  "s": "0.3 m",
+  "size": [
+   0.3,
+   4.61,
+   0.5
+  ],
+  "spec": "Two rough-sawn untreated boxes 4 m up. They can’t legally be opened without a licence once up, so the Trust should lead on these.",
+  "facing": "One box each at +Z and -Z. Origin: ground, at the pole.",
+  "replaces": null,
+  "tris": 278,
+  "kb": 13.1
+ },
+ {
+  "key": "hooded_light",
+  "file": "hooded_light.glb",
+  "n": "Hooded light, motion sensor",
+  "s": "0.4 m",
+  "size": [
+   0.26,
+   2.3,
+   0.52
+  ],
+  "spec": "Rechargeable or solar lamp under a full hood, 2.1 m up on a post: very warm (2700 K or less), no light above or to the sides, off until someone walks by. An ecologist should approve the lights.",
+  "facing": "Lamp hangs toward +Z. Origin: ground, at the post.",
+  "replaces": null,
+  "tris": 632,
+  "kb": 15.1
+ },
+ {
+  "key": "discovery_wall",
+  "file": "discovery_wall.glb",
+  "n": "Discovery wall",
+  "s": "2.5 × 0.2 m",
+  "size": [
+   2.52,
+   2.21,
+   0.25
+  ],
+  "spec": "Panel about the Trust’s reserves, the seasons and how to join in, with a small screen showing the nest box camera. Placeholder artwork, not agreed with the Trust.",
+  "facing": "Reads from +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 336,
+  "kb": 108.3
+ },
+ {
+  "key": "trail_post",
+  "file": "trail_post.glb",
+  "n": "Nature trail post",
+  "s": "0.15 m",
+  "size": [
+   0.15,
+   1.06,
+   0.16
+  ],
+  "spec": "Oak post 1 m high with an animal or flower and a number cut into it; each copy takes the next of five. Children can take a rubbing.",
+  "facing": "Picture faces +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 74,
+  "kb": 112,
+  "files": [
+   "trail_post.glb",
+   "trail_post_2.glb",
+   "trail_post_3.glb",
+   "trail_post_4.glb",
+   "trail_post_5.glb"
+  ]
+ },
+ {
+  "key": "viewing_screen",
+  "file": "viewing_screen.glb",
+  "n": "Wildlife viewing screen",
+  "s": "2.7 × 0.7 m",
+  "size": [
+   2.71,
+   1.96,
+   0.63
+  ],
+  "spec": "Reclaimed board screen with one slot for standing and one lower down for children and wheelchair users, with elbow shelves and a bench.",
+  "facing": "Watchers stand or sit at -Z and look out toward +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 2410,
+  "kb": 46.7
+ },
+ {
+  "key": "slowworm_bank",
+  "file": "slowworm_bank.glb",
+  "n": "Slow worm bank",
+  "s": "3 × 1.8 m",
+  "size": [
+   2.9,
+   0.95,
+   1.88
+  ],
+  "spec": "Logs, rubble and woodchip under soil and turf, 0.7 m high: somewhere for slow worms and toads to bask and spend the winter. Built on top of hard ground, not dug in. An ecologist should agree the spot.",
+  "facing": "Sunny, open side faces +Z (best facing south). Origin: ground, centre.",
+  "replaces": null,
+  "tris": 3144,
+  "kb": 67.6
+ },
+ {
+  "key": "volunteer_base",
+  "file": "volunteer_base.glb",
+  "n": "Volunteer base",
+  "s": "2.9 × 1.7 m",
+  "size": [
+   2.9,
+   2.37,
+   1.77
+  ],
+  "spec": "Open-fronted reclaimed timber store with a workbench and hand tools, for the volunteer group and build days. Tools would be locked away when nobody is there.",
+  "facing": "Open front at +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 4496,
+  "kb": 75.8
+ },
+ {
+  "key": "plant_stall",
+  "file": "plant_stall.glb",
+  "n": "Wildflower plant stall",
+  "s": "1.9 × 1 m",
+  "size": [
+   1.86,
+   2.1,
+   0.91
+  ],
+  "spec": "Three stepped shelves of potted wildflowers from reclaimed boards, 2.1 m high. Plants could come from the Trust’s own nursery.",
+  "facing": "Shelves face +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 4270,
+  "kb": 101.1
+ },
+ {
   "key": "bikerack",
   "file": "bikerack.glb",
   "n": "Bike rack, 3 Sheffield stands",
