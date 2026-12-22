@@ -1,7 +1,7 @@
 {
  "note": "Camera and target in shed-local metres (x east, z south) and height above the ground, then lens in mm on a 36 mm sensor. saunas, veranda and yard are for both phases; tubs is Pop-up only. clear = no trees or bramble this close to the camera (4.5 m if left out). empty = seats to leave without a person.",
- "saunas": {"camera": [2.0, 4.2, 6.3], "target": [5.6, 0.7, 11.6], "lens": 20},
- "veranda": {"camera": [-4.2, 1.8, 6.4], "target": [3.2, 1.2, 9.95], "lens": 20},
+ "saunas": {"camera": [2.0, 4.2, 6.3], "target": [5.6, 0.7, 11.6], "lens": 20, "empty": {"phase1": [[5.8, 6.7]]}},
+ "veranda": {"camera": [-4.2, 1.8, 6.4], "target": [3.2, 1.2, 9.95], "lens": 20, "empty": {"phase2": [[-0.3, 6.6]]}},
  "tubs": {"camera": [1.5, 1.7, 3.5], "target": [6.0, 1.15, 8.9], "lens": 24},
  "yard": {"camera": [-9.6, 2.0, -6.6], "target": [0, 1.25, -5.8], "lens": 22, "empty": {"phase2": [[-8.2, -5.4]]}}
 }
