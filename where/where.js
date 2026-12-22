@@ -7,13 +7,14 @@
   const SHED = [-2.647514, 51.475169], GATE = [-2.648478, 51.475097], GRID = 'ST 55125 75333';
   // The postcode is the one Avon Wildlife Trust gives for the reserve (avonwildlifetrust.org.uk/node/378). Its houses are about 270 m north-east of the shed.
   const POSTCODE = 'BS9 1RQ';
+  // 'right' puts the words on the left of the dot, clear of the site's own label and the map's "Bristol"
   const PLACES = [
-    ['Sea Mills station', [-2.6500, 51.4799]],
-    ['Clifton Suspension Bridge', [-2.6279, 51.4549]],
+    ['Sea Mills station', [-2.6500, 51.4799], 'right'],
+    ['Clifton Suspension Bridge', [-2.6279, 51.4549], 'right'],
     ['Bristol Temple Meads station', [-2.5806, 51.4491]]
   ];
   const AROUND = [[-2.80, 51.385], [-2.43, 51.555]];   // Portishead and Avonmouth to Keynsham and Yate
-  const LIB = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.', STYLES = 'https://tiles.openfreemap.org/styles/';
+  const LIB = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.', STYLE = 'https://tiles.openfreemap.org/styles/liberty';
   const HASH = {js: 'sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF', css: 'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK'};
 
   const say = ([lng, lat]) => `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
@@ -56,7 +57,7 @@
   }
 
   function mark(at, words, cls, anchor = 'left') {
-    const el = document.createElement('div'); el.className = 'wheremark ' + cls;
+    const el = document.createElement('div'); el.className = 'wheremark ' + cls + (anchor === 'right' ? ' flip' : '');
     el.append(document.createElement('i'), Object.assign(document.createElement('span'), {textContent: words}));
     // The dot, not the words, sits on the spot
     return new maplibregl.Marker({element: el, anchor, offset: [anchor === 'left' ? -7 : 7, 0]}).setLngLat(at).addTo(map);
@@ -66,7 +67,7 @@
     views.forEach(b => { b.classList.toggle('on', b.dataset.w === w); b.setAttribute('aria-pressed', b.dataset.w === w); });
     if (!map) return;
     const quick = jump || still();
-    if (w === 'near') map[quick ? 'jumpTo' : 'flyTo']({center: SHED, zoom: 15.6});
+    if (w === 'near') map[quick ? 'jumpTo' : 'flyTo']({center: SHED, zoom: 15.3});
     else map.fitBounds(AROUND, {padding: 10, animate: !quick});
   }
 
@@ -78,8 +79,7 @@
     try {
       await load();
       if (turn !== opened || !dlg.open) return;
-      const dark = getComputedStyle(dlg).colorScheme === 'dark' || document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme:dark)').matches;
-      map = new maplibregl.Map({container: box, style: STYLES + (dark ? 'dark' : 'positron'), bounds: AROUND, fitBoundsOptions: {padding: 10},
+      map = new maplibregl.Map({container: box, style: STYLE, bounds: AROUND, fitBoundsOptions: {padding: 10},
         minZoom: 7, maxZoom: 18, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: {compact: false}});
       map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
       map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'bottom-right');
@@ -88,8 +88,8 @@
       map.on('zoom', near); near();
       map.once('load', () => { msg.hidden = true; });
       map.on('error', e => { if (map && !map.isStyleLoaded() && msg.hidden === false) failed(); console.warn('Where map', e.error); });
-      PLACES.forEach(([n, at]) => mark(at, n.replace(/ station$/, ''), 'place'));
-      mark(GATE, 'Gate on the Portway', 'gate', 'right');
+      PLACES.forEach(([n, at, side]) => mark(at, n.replace(/ station$/, ''), 'place', side));
+      mark(GATE, 'Portway gate', 'gate', 'right');
       mark(SHED, 'Sama sauna site', 'site');
     } catch (e) { console.warn('Where map', e); if (turn === opened) failed(); }
   }

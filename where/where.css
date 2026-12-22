@@ -1,8 +1,8 @@
 /* The map of where the site is. Uses the colours and dialog style from ui.css. */
 #where{width:min(1320px,calc(100vw - 28px));max-width:none;height:min(900px,calc(100dvh - 28px));max-height:none;padding:0;overflow:hidden}
 #where[open]{display:grid;grid-template-columns:minmax(0,1fr) 340px}
-#wheremap{position:relative;background:light-dark(#eceae5,#15171a)}
-#wheremsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center}
+#wheremap{position:relative;color-scheme:light;background:#eceae5}   /* the map is a light one in both themes */
+#wheremsg{color:#5a5d60;position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center}
 #wheremsg[hidden]{display:none}
 #wherezoom{position:absolute;z-index:2;top:14px;left:14px;display:flex;gap:2px;padding:4px;border-radius:999px}
 #wherezoom button{height:36px;padding:0 16px;font-size:13px;background:none}
@@ -24,13 +24,13 @@
 #wherego:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 /* Marks on the map */
-.wheremark{display:flex;align-items:center;gap:6px;color:light-dark(#16181a,#f3f1ed);font:500 12px/1 var(--sans);white-space:nowrap;pointer-events:none}
-.wheremark i{flex:none;width:14px;height:14px;border-radius:50%;border:3px solid #fff;background:light-dark(#3c4043,#8b9096);box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.wheremark span{text-shadow:0 0 3px light-dark(#fff,#000),0 0 3px light-dark(#fff,#000),0 0 6px light-dark(#fff,#000)}
+.wheremark{display:flex;align-items:center;gap:6px;color:#16181a;font:500 12px/1 var(--sans);white-space:nowrap;pointer-events:none}
+.wheremark i{flex:none;width:14px;height:14px;border-radius:50%;border:3px solid #fff;background:#3c4043;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.wheremark span{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
 .wheremark.site{z-index:2}
 .wheremark.site i{background:var(--acc);box-shadow:0 0 0 7px rgba(196,83,45,.25),0 1px 4px rgba(0,0,0,.4)}
 .wheremark.site span{margin-left:6px;padding:8px 12px;border-radius:999px;background:#b94a26;color:#fff;font-size:13.5px;text-shadow:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.wheremark.gate{flex-direction:row-reverse}
+.wheremark.flip{flex-direction:row-reverse}
 #wheremap:not(.near) .gate{display:none}
 #where .maplibregl-ctrl-group button{height:36px;width:36px;padding:0;border-radius:0;background-color:#fff}
 

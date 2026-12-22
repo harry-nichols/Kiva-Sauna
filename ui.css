@@ -306,7 +306,7 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-ope
 /* A new picture in the gallery: on phones its number is inside the menu, so the menu button carries the dot */
 @media(max-width:720px){#menu #gallerynew{position:static;margin-left:auto}body:has(#gallerynew:not([hidden])) #morebtn::after{content:'';position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc)}}
 
-#menu .credit{padding:4px 14px 8px;font-size:12px;color:var(--mute)}#menu .credit a{color:inherit;text-underline-offset:3px}
+#menu .credit{max-width:270px;padding:4px 14px 8px;font-size:12px;color:var(--mute)}#menu .credit a{color:inherit;text-underline-offset:3px}
 
 /* Slower devices (models/realism/detail.js): blurring what is behind the panels costs a lot on every redraw, so they are solid instead */
 .lite .glass,.lite .lab,.lite dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
