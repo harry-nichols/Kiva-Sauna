@@ -6,23 +6,26 @@ const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree su
 
 // The Pop-up is costed as cheaply as it can sensibly be done (Harry, 22 Dec 2026): furniture free or second hand, no extra comforts,
 // everything built by volunteers and canvas for the changing areas. What keeps people safe is not cut.
+// In the order they would be bought. After the usual four columns: a short key that saved choices use, whether we can't open without it,
+// and whom to ask when the budget doesn't reach ("give": likely to be donated as a thing, "fund": needs money).
 export const POPUP_ITEMS = [
-  ['Insurance', 400, BUY, false],
-  ['Ground mats for the trailers’ way in', 300, HIRE, false],
-  ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false],
-  ['First aid and fire safety kit', 150, BUY, false],
-  ['Two canvas changing areas on batten frames, with hooks and benches', 130, MAKE, true],
-  ['Two cold outdoor showers, from pallets, hose and fittings', 120, MAKE, false],
-  ['One 20 m string of festoon lights for the veranda', 100, BUY, true],
-  ['Seven garden chairs', 70, USED, false],
-  ['Fire bowl, and a log store from pallets', 50, USED, false],
-  ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false],
-  ['Posters and flyers', 50, BUY, false],
-  ['Two benches and a low table from scrap timber', 40, MAKE, false],
-  ['Two painted signs', 40, MAKE, false],
-  ['Check-in desk from scrap timber', 20, MAKE, false],
-  ['Bike rack for six from pallets', 20, MAKE, false]
+  ['Insurance', 400, BUY, false, 'insurance', true, 'fund'],
+  ['First aid and fire safety kit', 150, BUY, false, 'firstaid', true, 'fund'],
+  ['Ground mats for the trailers’ way in', 300, HIRE, false, 'mats', true, 'give'],
+  ['Two canvas changing areas on batten frames, with hooks and benches', 130, MAKE, true, 'changing', true, 'fund'],
+  ['Two cold outdoor showers, from pallets, hose and fittings', 120, MAKE, false, 'showers', true, 'give'],
+  ['Woodchip, 230 m² laid 75 mm deep, about six loads', 150, FREEBIE, false, 'woodchip', false, 'give'],
+  ['One 20 m string of festoon lights for the veranda', 100, BUY, true, 'festoon', false, 'fund'],
+  ['Posters and flyers', 50, BUY, false, 'posters', false, 'give'],
+  ['Seven garden chairs', 70, USED, false, 'chairs', false, 'give'],
+  ['Fire bowl, and a log store from pallets', 50, USED, false, 'fire', false, 'give'],
+  ['Tea urn, mugs and water jugs for a borrowed table', 50, USED, false, 'tea', false, 'give'],
+  ['Two benches and a low table from scrap timber', 40, MAKE, false, 'benches', false, 'give'],
+  ['Two painted signs', 40, MAKE, false, 'signs', false, 'give'],
+  ['Check-in desk from scrap timber', 20, MAKE, false, 'desk', false, 'give'],
+  ['Bike rack for six from pallets', 20, MAKE, false, 'bikes', false, 'give']
 ];
+export const SPARE = .1;   // kept back for surprises, on whatever the Pop-up buys
 
 export const SAUNAS = [['Three second-hand 10-seat barrel saunas, with new stoves', 24000, 'Bought second hand', false]];
 export const VISION_ITEMS = [
@@ -58,10 +61,8 @@ export const VISION_ITEMS = [
   ['Check-in desk', 100, MAKE, false, 20]
 ];
 export const sum = list => list.reduce((t, [, v]) => t + v, 0);
-for (const list of [POPUP_ITEMS, VISION_ITEMS]) {
-  list.push(['Contingency, 10%', Math.round(sum(list) * .1 / 50) * 50, '', false]);
-  list.sort((a, b) => (a[2] ? 0 : 1) - (b[2] ? 0 : 1) || b[1] - a[1]);
-}
+VISION_ITEMS.push(['Contingency, 10%', Math.round(sum(VISION_ITEMS) * .1 / 50) * 50, '', false]);
+VISION_ITEMS.sort((a, b) => (a[2] ? 0 : 1) - (b[2] ? 0 : 1) || b[1] - a[1]);
 export const REUSED = VISION_ITEMS.reduce((t, [, , , , again = 0]) => t + again, 0);
 
 // Placed in the layouts or standing on the site, but not a set-up cost

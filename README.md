@@ -48,6 +48,14 @@ sunset the festoon bulbs, sauna windows, fire pit and lighting columns come on. 
 light, and only the nearest 8 (4 on phones) light their surroundings, so night costs little more than day. To give a new
 model lights, add it to `KIND` in that file; a GLB material named `glow` lights up by itself.
 
+## Sound
+
+The Sound button plays what the site would sound like from wherever the camera is: the Portway, birds (owls after dark), people, the fire, the saunas
+and ambient music. Zooming in moves you closer, so the road and the site trade places. `sound/sound.js` works out each sound's level in dB at the camera.
+The road uses the noise layer's map and walls, so the Road noise slider can be heard as it moves. The other levels are typical figures (`DB` at the top
+of the file), not measurements. The seven loops are 5 minutes each, about 13.5 MB in all, and nothing downloads until the button is pressed.
+`tools/sound/make-loops.py` builds them, `tools/sound/check.cjs` tests them, and sources and licences are in `sound/CREDITS.md`.
+
 ## Pop-up models
 
 The Add library loads real-size GLB models of the pop-up elements from `models/popup/` (about 500 KB in all,
@@ -81,7 +89,7 @@ Every phase shows the site as it is today. Trees and undergrowth now come from `
 (`models/site/`, about 930 KB). They are drawn as instanced meshes in 40 m tiles, and phones draw half of the infill.
 Sources and how things were placed are in `models/CREDITS.md`. To move things, edit
 `tools/site-dressing/make-layout.py` and run `python3 make-layout.py` there; to rebuild the models, run
-`npm install`, then `node make-trees.mjs`, `node make-props.mjs`, `node make-container.mjs` (the green shipping container by the car park stairs) and `bash polyhaven.sh`.
+`npm install`, then `node make-trees.mjs`, `node make-props.mjs`, `node make-container.mjs` (the green shipping container), `node make-stairs.mjs` (the steps to the car park) and `bash polyhaven.sh`.
 
 ## Interface
 
@@ -133,6 +141,7 @@ weekends with sliders; the Vision is a year on fixed assumptions.
 One slider in both splits the hours between one paid person, on the real Living Wage, and volunteers. Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
+- The Pop-up's set-up is a budget, not a cost: `popup().budget` is the most the run can spend and still break even. `setupPlan()` buys `POPUP_ITEMS` in list order while it lasts and puts the rest on the ask list. Choices made by hand are saved in the browser.
 - `items.js`: what each phase costs to set up, item by item, following the layouts. The check fails when a layout changes, so the costs get looked at too.
 - `wear.js`: how long each thing in the Vision lasts and what its repairs cost, which gives the yearly wear and tear and the bill year by year. A new Vision item needs an entry here too.
 - `finance.js`, `finance.css`: the button and panel, with the sources in "What is assumed".

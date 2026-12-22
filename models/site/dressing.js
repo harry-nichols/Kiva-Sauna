@@ -14,10 +14,10 @@ const PLANTS = new Set(['birch_a', 'birch_b', 'birch_c', 'scrub_a', 'scrub_b', '
 const TILE = 40;
 const SINK = new Set(['boulder_01', 'rock_07']);
 // Stands level, with its roof where the 2021 LiDAR has it: 12.67 m above sea level, less the 2.59 m box and the model's zero at 12.33 m
-const LEVEL = {container: -2.25};
+const LEVEL = {container: -2.25, stairs: 0};   // the stairs are built at their own heights
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json?v=11', BASE)).then(r => r.json());
+  const layout = await fetch(new URL('layout.json?v=12', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = matchMedia('(pointer: coarse)').matches;

@@ -1,9 +1,9 @@
 // Checks the sums behind the Finances panel: node tools/finance/check.mjs
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {popup, vision, START, FIVE, discount, wage, staff} from '../../finance/model.js';
+import {popup, setupPlan, FULL_SETUP, vision, START, FIVE, discount, wage, staff} from '../../finance/model.js';
 import {WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
 // By hand: 4 weekends x 2 days x 6 sessions x 15 places at 60%
@@ -57,6 +57,19 @@ for (const [phase, want] of Object.entries(COSTED)) {
   for (const [kind] of JSON.parse(row[1])) if (!/^(person|car|bike$)/.test(kind)) placed[kind] = (placed[kind] || 0) + 1;
   assert.deepEqual(placed, want, `the ${phase} layout no longer matches finance/items.js`);
 }
-for (const list of [POPUP_ITEMS, VISION_ITEMS]) for (const [name, cost, , , again = 0] of list) assert.ok(cost > 0 && again <= cost, name);
-near(p.cash[0], -sum(POPUP_ITEMS)); near(v.setup, sum(VISION_ITEMS));
-console.log('Pop-up set-up', sum(POPUP_ITEMS), ' Vision set-up', sum(VISION_ITEMS) + sum(SAUNAS), ' reused', REUSED); console.log('all checks passed');
+for (const [name, cost, , , again = 0] of VISION_ITEMS) assert.ok(cost > 0 && again <= cost, name);
+near(p.cash[0], -FULL_SETUP); near(FULL_SETUP, sum(POPUP_ITEMS) * 1.1);
+
+// The set-up budget: spending exactly the budget breaks even, whatever was spent, and buying by hand can overspend it but the automatic choices can't
+assert.equal(new Set(POPUP_ITEMS.map(i => i[4])).size, POPUP_ITEMS.length);
+const pays = {...START, cost: 15, paid: 0}; near(popup(pays, popup(pays).budget).left, 0); near(popup(START, 0).budget, p.budget); near(popup(START, 0).left, p.budget);
+const musts = POPUP_ITEMS.filter(i => i[5]);
+for (let b = -2000; b <= 3000; b += 50) {
+  const s = setupPlan(b); assert.ok(s.spend <= Math.max(0, b) + .01, `overspent at £${b}`); near(s.bought + s.give + s.fund, sum(POPUP_ITEMS));
+  if (s.rows.some(r => r.must && r.state !== 'buy')) assert.ok(!s.rows.some(r => !r.must && r.state === 'buy'), `an extra was bought before an essential at £${b}`);
+}
+near(setupPlan(FULL_SETUP).spend, FULL_SETUP); assert.equal(setupPlan(sum(musts) * (1 + SPARE)).rows.filter(r => r.state === 'buy').length, musts.length);
+{ const s = setupPlan(0, {insurance: 'buy', chairs: 'skip', woodchip: 'fund'}); near(s.spend, 440); near(s.left, -440); near(s.give + s.fund, sum(POPUP_ITEMS) - 400 - 70); }
+console.log('budget', Math.round(p.budget), ' volunteers at £20', Math.round(popup({...START, cost: 15, paid: 0}).budget));
+near(v.setup, sum(VISION_ITEMS));
+console.log('Pop-up set-up', FULL_SETUP, ' Vision set-up', sum(VISION_ITEMS) + sum(SAUNAS), ' reused', REUSED); console.log('all checks passed');
