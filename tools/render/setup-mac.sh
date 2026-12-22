@@ -12,10 +12,11 @@ xcode-select -p >/dev/null 2>&1 || { echo "First run: xcode-select --install   T
 mkdir -p "$D/bin" "$HOME/Library/LaunchAgents"
 if [ -n "${1:-}" ]; then grep -q '"private_key"' "$1" || { echo "$1 is not a Firebase key file."; exit 1; }; install -m 600 "$1" "$D/key.json"; fi
 
-echo "1/4 The site"; if [ -d "$D/site" ]; then git -C "$D/site" pull -q --ff-only; else git clone -q --depth 1 --branch "${KIVA_BRANCH:-main}" https://github.com/harry-nichols/kiva-sauna.git "$D/site"; fi
+echo "1/4 The site"; [ -d "$D/site" ] || git clone -q --depth 1 https://github.com/harry-nichols/kiva-sauna.git "$D/site"
+git -C "$D/site" fetch -q --depth 1 origin "${KIVA_BRANCH:-main}" && git -C "$D/site" reset -q --hard FETCH_HEAD   # a copy of its own, always the same as the live site
 echo "2/4 Blender (a big download)"
-export UV_PYTHON_INSTALL_DIR="$D/python" UV_CACHE_DIR="$D/cache" PLAYWRIGHT_BROWSERS_PATH="$D/browsers"
-[ -x "$D/bin/uv" ] || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$D/bin" UV_NO_MODIFY_PATH=1 sh >/dev/null 2>&1
+export UV_PYTHON_INSTALL_DIR="$D/python" UV_CACHE_DIR="$D/cache" PLAYWRIGHT_BROWSERS_PATH="$D/browsers" npm_config_cache="$D/cache/npm"
+[ -x "$D/bin/uv" ] || curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="$D/bin" sh >/dev/null
 [ -d "$D/v" ] || "$D/bin/uv" venv -q --python 3.13 "$D/v"
 "$D/bin/uv" pip install -q --python "$D/v/bin/python" -r "$D/site/tools/render/requirements.txt"
 NODE="$("$D/v/bin/python" -c 'import nodejs_wheel, os; print(os.path.join(os.path.dirname(nodejs_wheel.__file__), "bin", "node"))')"
