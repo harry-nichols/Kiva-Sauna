@@ -33,7 +33,7 @@ export const PROJECTS = [
   {id: 'p-permission', step: 'phase1', name: 'Permission, safety and money', bar: [0, 2.8], who: ['team'], desk: true, crew: '2 or 3', goal: 'Everyone who has to say yes has said yes, and the first grant is asked for.', jobs: [
     task(12, 'Agree dates, areas and limits with Avon Wildlife Trust', 'A short written agreement and a marked-up site plan'),
     task(6, 'Ask the council whether the four weekends need planning permission', 'Temporary use is allowed for 28 days a year, but not within the grounds of a building, so get the answer in writing'),
-    task(6, 'Walk the site with an ecologist', 'Ask the Trust for one of its own. Agree the paths, the lamps and what must not be moved'),
+    task(6, 'Walk the site with an ecologist', 'Ask the Trust for one of its own. Agree the paths, the lights and what must not be moved'),
     task(6, 'Test the water, power, toilet and kitchen in the shed', 'Someone qualified for the electrics'),
     task(20, 'Apply for a small grant and ask for donations', 'The ask list in Finances. Quartet’s Express grant is up to £5,000 and takes 8 to 12 weeks'),
     task(14, 'Write the risk assessment, fire plan and sauna rules'),
@@ -72,10 +72,13 @@ export const PROJECTS = [
     job('bughotel', 14, 'Build and fill the bug hotel', 'Pallets or boards, bamboo, straw, bricks, eight tiles painted at school'),
     job('wildlife', 14, 'Make dead hedges, a hedgehog home and a bird box', 'Cut branches, untreated boards')],
     care: 'Bring materials in. Don’t gather logs or leaves from the reserve.'},
-  {id: 'p-lights', step: 'phase1', name: 'Safe lights', bar: [2.2, 2.8], who: ['all'], crew: '2 or 3', goal: 'Every step and path can be seen after dark without lighting up the trees.', see: ['hooded_light'], jobs: [
-    job('lamps', 8, 'Set up seven hooded lamps', 'Rechargeable motion lamps, 2700 K or warmer, posts on weighted feet'),
-    job('festoon', 5, 'Hang the festoon lights', 'One 20 m string, hooks, an outdoor socket')],
-    first: 'The ecologist agreeing where the lamps go', care: 'No lamps facing the scrub or trees. Bats use the dark edges.'},
+  {id: 'p-canvas', step: 'phase1', name: 'Canvas over the graffiti', bar: [1.2, 2.3], who: ['young', 'all'], crew: '4 to 8', goal: 'A calm, clean back wall for the Pop-up, with no cleaning chemicals and nothing fixed to the shed.', see: {at: [1, -4.7], from: [-1.5, -15]}, jobs: [
+    {...job('canvas', 14, 'Make and hang four canvas sheets', 'Four 3.7 × 2.7 m cotton sheets, eyelets, cord, eight long battens, two stepladders'), parts: ['Fold and stitch the hems, 5 h', 'Fit the eyelets, 2 h', 'Cut the battens and tie them on, 3 h', 'Hang the sheets, 4 h']}],
+    first: 'A look behind the boards and gutter for bats and early nests', care: 'Leave gaps at the top and ends so bats and birds can get out. Check the ties after strong wind. Adults on the ladders.'},
+  {id: 'p-lights', step: 'phase1', name: 'String lights', bar: [2.2, 2.8], who: ['all'], crew: '2 or 3', goal: 'A warm glow under the veranda that doesn’t light up the trees.', see: ['festoon_post'], jobs: [
+    job('festoon', 6, 'Wind the string lights round the posts and rail', 'One 50 m low-voltage string, 2700 K or warmer, soft ties, a timer, an outdoor socket. No nails'),
+    task(1, 'Put torches by the door', 'Four, for clearing up and for the steps and paths, which have no lights')],
+    first: 'Checking the shed has a safe socket', care: 'Adults on the steps. Lights off when the last guest leaves. Bats use the dark edges, so nothing goes on the trees, bird box or bug hotel.'},
   {id: 'p-open', step: 'phase1', name: 'Open for four weekends', bar: [2.6, 3.9], who: ['team', 'all'], crew: '4 to 6', goal: 'A tested, tidy site for each April weekend. A paid person runs the sessions.', see: ['sauna_blue'], jobs: [
     job('posters', 10, 'Put up posters and invite the neighbours', 'Printed posters and flyers'),
     task(16, 'Guide the saunas in and out', 'Three people to walk each trailer along the field route'),
@@ -116,7 +119,7 @@ export const PROJECTS = [
   {id: 'g-shed', step: 'growth', name: 'A warmer shed', bar: [6, 8.5], who: ['skilled', 'all'], crew: '4 to 6', goal: 'The Pop-up’s bare room becomes somewhere people want to stay.', see: ['armchair', 'changing_canvas'], jobs: [
     job('lockers', 10, 'Make shelves for books and games', 'Old crates, screws'), job('welcome', 12, 'Make the boot bench and welcome board', 'Scrap timber, paint'),
     job('softs', 14, 'Build a pallet sofa and collect second-hand chairs', 'Pallets, cushions, a van for a day. Check for fire labels'), job('benches', 4, 'Sand and oil the benches', 'Sandpaper, oil', 10),
-    job('changing', 8, 'Wash and strengthen the changing areas', 'New canvas where it is worn', 24), job('desk', 6, 'Make a check-in desk', 'Scrap timber'), job('festoon', 5, 'Hang one string of lights on the veranda', '20 m string, hooks'), job('lamps', 6, 'Check the lamps and add three more', 'Hooded lamps with motion sensors', 10)]},
+    job('changing', 8, 'Wash and strengthen the changing areas', 'New canvas where it is worn', 24), job('desk', 6, 'Make a check-in desk', 'Scrap timber'), job('festoon', 5, 'Hang one string of lights on the veranda', '20 m string, hooks'), job('lamps', 12, 'Set up ten hooded lamps on the paths', 'Rechargeable motion lamps, 2700 K or warmer, posts on weighted feet')]},
   {id: 'g-yard', step: 'growth', name: 'Tea stall and tables', bar: [6, 8.7], who: ['skilled', 'all'], crew: '4 to 8', goal: 'A reason to stop for people who haven’t booked a sauna.', see: ['eco_stall_coffee'], jobs: [
     job('stalls', 110, 'Build one timber stall for tea and coffee', 'Reclaimed frame and boards, roof membrane, turf, a food hygiene check before it opens'),
     job('picnic', 16, 'Make two picnic tables', 'Scaffold boards, bolts'), job('signs', 10, 'Paint the sign and menu, and make a bin', 'Boards, paint'), job('bikes', 2, 'Mend the bike rack', '', 6)],

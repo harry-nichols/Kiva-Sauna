@@ -1,5 +1,6 @@
 // Sun, sky and lights for any time of day: the sun follows its real path over the site, the sky and everything lit by it
 // change colour with the sun's height, and lamps, festoons and windows come on by themselves around sunset.
+import {POST, RAIL, spaced} from '../popup/string-lights.js?v=1';
 import * as THREE from 'three';
 
 const LIGHT = matchMedia('(pointer: coarse)').matches;
@@ -119,6 +120,8 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
   const bays = (n, span, h, sag) => Array.from({length: n}, (_, i) => { const x = -span / 2 + .25 + i * .5; return [x, h - sag * (1 - (2 * x / span) ** 2) - .095, 0, .34]; });
   const KIND = {   // bulbs: [x, y, z, halo size]; at: where the light comes from; power in candela
     festoon_bay: {bulbs: bays(6, 3, 2.4, .25), at: [[0, 2, 0]], power: 2.6},
+    festoon_post: {bulbs: spaced(POST, .15).map(p => [...p, .13]), at: [[0, 1.3, .3]], power: .8},   // dim and warm: enough to see the veranda by, not to light the trees
+    festoon_rail: {bulbs: spaced(RAIL, .15).map(p => [...p, .13]), at: [[0, 2, .25]], power: 1.2},
     festoon: {bulbs: bays(20, 10, 2.95, .5), at: [[-2.6, 2.3, 0], [2.6, 2.3, 0]], power: 5},
     lights: {bulbs: [0, 1, 2, 3, 4].map(i => [.25 + i * .5, 2.85 - Math.sin(i / 4 * Math.PI) * .25, 0, .4]), at: [[1.2, 2.4, 0]], power: 4},
     trailer: {bulbs: [], at: [[0, 1.6, 1.9]], power: 3.5},

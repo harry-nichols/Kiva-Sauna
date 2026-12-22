@@ -4,7 +4,7 @@
 // Proportions are read off the photos, not measured. Everything follows SHED and DOORWAY in index.html, so change those after the tape survey.
 // Shed-local metres: x along the shed (east positive), z towards the canopy, y up from the yard.
 import * as THREE from 'three';
-import {unlit, lamp} from '../realism/daylight.js?v=24';
+import {unlit, lamp} from '../realism/daylight.js?v=25';
 
 let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 function canvas(w, h, draw) {

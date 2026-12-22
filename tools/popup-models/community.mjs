@@ -2,6 +2,7 @@
 // the reserve map, homes for wildlife, and the Vision's discovery wall, trail, viewing screen, volunteer base and plant stall.
 // Also the hooded lights. Generic designs at sensible sizes; nothing here is a product. Pictures: mktex-community.py.
 import {THREE} from './kit.mjs';
+import {POST, RAIL, spaced} from '../../models/popup/string-lights.js';
 
 const D = Math.PI / 180;
 export async function communityModels(real, save) {
@@ -78,6 +79,21 @@ export async function communityModels(real, save) {
   { const m = make('hooded_light'), H = 2.25, p = [[0, 0, 0], [0, 1.5, 0], [0, H - .1, 0], [0, H, .12], [0, H - .03, .3]].map(v => new THREE.Vector3(...v)); m.add('iron', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 26, .02, 7)); m.cyl('iron', .05, .06, .06, [0, .03, 0], undefined, 10);
     m.add('iron', new THREE.CylinderGeometry(.045, .13, .13, 20, 1, true), [0, H - .12, .3]); m.add('iron', new THREE.CylinderGeometry(.12, .035, .125, 20, 1, true).scale(-1, -1, 1), [0, H - .12, .3]); m.cyl('iron', .045, .045, .01, [0, H - .055, .3], undefined, 16); m.cyl('glow', .05, .05, .012, [0, H - .11, .3], undefined, 14); m.box('pv', [.16, .012, .12], [0, H + .03, -.03], [-14, 0, 0]);
     await save(m, {n: 'Hooded light, motion sensor', s: '0.4 m', facing: 'Lamp hangs toward +Z. Origin: ground, at the post.', spec: 'Rechargeable or solar lamp under a full hood, 2.1 m up on a post: very warm (2700 K or less), no light above or to the sides, off until someone walks by. An ecologist should approve the lights.'}); }
+
+  /* ---------- String lights wound round the veranda's posts and front rail, in place of the Pop-up's lamps (Harry, 22 Dec 2026: "like christmas lights") ---------- */
+  for (const [key, run, meta] of [['festoon_post', POST, {n: 'String lights round a post', s: '1.7 m', facing: 'Same on every side. Origin: ground, at the middle of the post.', spec: 'Low-voltage string of small, very warm bulbs wound four times round one of the veranda’s paired posts, from 0.3 to 2 m up. Tied on, not nailed.'}],
+    ['festoon_rail', RAIL, {n: 'String lights along the rail', s: '3.2 m', facing: 'Run along X. Origin: ground below the middle of the rail.', spec: 'The same string wound six times round one bay of the veranda’s front rail, 2.1 m up.'}]]) {
+    const m = make(key), n = run.turns * 16, pts = Array.from({length: n + 1}, (_, i) => new THREE.Vector3(...run.at(i / n)));
+    m.add('black', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .1), n * 2, .003, 3)); for (const p of spaced(run, .15)) m.add('glow', new THREE.SphereGeometry(.013, 6, 5), p);
+    await save(m, meta); }
+
+  /* ---------- Plain canvas over the graffiti on the shed's north wall (Harry, 22 Dec 2026) ---------- */
+  { const m = make('wall_canvas'), w = 3.44, y0 = .36, y1 = 2.62; m.mat('sheet', {color: 0xcfc2a6, roughness: 1, doubleSide: true}); m.mat('hem', {color: 0xb9ab8d, roughness: 1, doubleSide: true}); m.mat('rope', {color: 0xc9b48a, roughness: 1});
+    const fold = (x, k) => .012 * Math.sin(x * 9.1 + .6) * (.35 + .65 * k) + .009 * Math.sin(x * 21 + 2) * (1 - k * .5) + .02 * Math.sin(k * Math.PI);   // gathers at the ties, a slight belly in the middle
+    const g = new THREE.PlaneGeometry(w, y1 - y0, 56, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, fold(p.getX(i), .5 - p.getY(i) / (y1 - y0))); g.computeVertexNormals(); m.add('sheet', g, [0, (y0 + y1) / 2, .02]);
+    m.box('hem', [w, .05, .006], [0, y1 - .02, .034]); m.box('timber2', [w + .04, .045, .035], [0, y1 + .01, .005]); m.box('timber2', [w + .04, .05, .04], [0, y0, .025]);   // battens along the top and the bottom, so it doesn't flap
+    for (let i = 0; i < 8; i++) { const x = -w / 2 + .12 + i * (w - .24) / 7; m.rod('rope', .005, [x, y1 - .03, .042], [x + .015, y1 + .075, .02], 5); m.cyl('steel', .013, .013, .006, [x, y1 - .035, .04], [90, 0, 0], 8); }
+    await save(m, {n: 'Canvas over the wall', s: '3.5 × 2.3 m', facing: 'Hangs flat against a wall behind it, at -Z. Origin: ground, at the wall.', spec: 'Plain cotton canvas sheet with eyelets, tied to a batten under the eaves and held down by a second batten. A gap is left at the top and ends, so any bats or birds can still get out. Nothing is fixed to the boards.'}); }
 
   /* ---------- Pop-up basics (Harry, 22 Dec 2026: "the bucket with a pull cord type" of shower, and "simply a stack of wood") ---------- */
   { const m = make('bucket_shower'), Y = 2.22, A = 14 * D, R0 = .15, R1 = .185, H = .34; m.mat('rope', {color: 0xc9b48a, roughness: 1});

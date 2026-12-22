@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, setupPlan, FULL_SETUP, vision, growth, START, WAYS, FIVE, discount, wage, payroll, staff} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=14';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=15';
 import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -104,7 +104,7 @@ features.set('phase2', 'saunas', true); assert.deepEqual(features.get(), {});
 features.set('phase2', 'hottub', false); near(now().open, v.open - 4500 - 450); near(v.upkeep - now().upkeep, 1500);
 features.set('phase2', 'snug', false); assert.ok(!features.isOn('phase2', 'snugin')); features.set('phase2', 'snugin', true); assert.ok(features.isOn('phase2', 'snug'));
 features.reset('phase2'); near(now().left, v.left);
-features.set('phase1', 'festoon', true); near(setupPlan(5000, {}, S1).spend, FULL_SETUP + 110); features.set('phase1', 'festoon', false); assert.deepEqual(features.get(), {});
+features.set('phase1', 'tea', true); near(setupPlan(5000, {}, S1).spend, FULL_SETUP + 55); features.set('phase1', 'tea', false); assert.deepEqual(features.get(), {});
 features.set('phase1', 'boardwalk', false); near(setupPlan(5000, {}, S1).spend, FULL_SETUP - 935); assert.equal(setupPlan(5000, {}, S1).rows.find(r => r.key === 'boardwalk').state, 'skip'); features.reset('phase1');
 // Deleting some, all or adding more by hand
 layouts.phase2 = layouts.phase2.filter((k, i, l) => k !== 'hooded_light' || l.indexOf(k) === i); features.recount(); near(S2('lamps'), 1 / 15);

@@ -37,7 +37,7 @@ const WORDS = {
   eco_stall_coffee: ['timber coffee stall', 'timber coffee stalls'], eco_stall_taco: ['timber taco stall', 'timber taco stalls'],
   earthcurve: 'a curved, planted wall of woven willow', wild_meadow: 'patches of tall meadow grass', wild_sedge: 'clumps of sedge and fern',
   wild_dogwood: 'dogwood shrubs with red stems', wild_hazel: 'coppiced hazel',
-  festoon: 'strings of warm festoon bulbs', festoon_bay: 'strings of warm festoon bulbs', lights: 'strings of warm festoon bulbs',
+  festoon: 'strings of warm festoon bulbs', festoon_bay: 'strings of warm festoon bulbs', wall_canvas: 'plain, undyed cotton canvas hung in four sheets that hide the back wall of the shed, with no writing on them', festoon_post: 'strings of tiny warm bulbs wound round the timber posts and front rail of the veranda like Christmas lights', festoon_rail: 'strings of tiny warm bulbs wound round the timber posts and front rail of the veranda like Christmas lights', lights: 'strings of warm festoon bulbs',
   deck: 'timber decking', boardwalk: 'a timber boardwalk', boardwalk_climb: 'a stepped timber boardwalk with handrails', marker: null,
   earthwall: 'a planted wall of woven willow', willowchip: 'a woven willow wall', willowwall: 'a woven willow wall', hurdle: 'woven willow hurdles',
   hedgerow: 'a native hedge', bund: 'a planted earth bank', strawwall: 'a straw bale wall', logwall: 'a stacked log wall',

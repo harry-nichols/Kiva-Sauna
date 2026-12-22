@@ -3,9 +3,9 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {weather, standingPlant} from '../realism/realism.js?v=33';
-import {lamp} from '../realism/daylight.js?v=24';
-import {POPUP_MODELS as KIT} from './manifest.js?v=36';
+import {weather, standingPlant} from '../realism/realism.js?v=34';
+import {lamp} from '../realism/daylight.js?v=25';
+import {POPUP_MODELS as KIT} from './manifest.js?v=37';
 import {PEOPLE} from './people.js?v=34';
 export const POPUP_MODELS = [...KIT, ...PEOPLE];
 
