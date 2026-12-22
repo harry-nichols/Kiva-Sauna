@@ -14,7 +14,7 @@ mkdir -p "$D/bin" "$HOME/Library/LaunchAgents"
 if [ -n "${1:-}" ]; then grep -q '"private_key"' "$1" || { echo "$1 is not a Firebase key file."; exit 1; }; install -m 600 "$1" "$D/key.json"; fi
 if [ -f "$D/key.json" ] && [ ! -s "$D/owner.txt" ] && [ -z "${KIVA_OWNER:-}" ]; then echo "Say whose requests to make: KIVA_OWNER=<the Google address they sign in to the site with> bash setup-mac.sh"; exit 1; fi
 
-echo "1/4 The site"; [ -d "$D/site" ] || git clone -q --depth 1 https://github.com/harry-nichols/kiva-sauna.git "$D/site"
+echo "1/4 The site"; [ -d "$D/site" ] || git clone -q --depth 1 https://github.com/harry-nichols/Sama-Sauna.git "$D/site"
 git -C "$D/site" fetch -q --depth 1 origin "${KIVA_BRANCH:-main}" && git -C "$D/site" reset -q --hard FETCH_HEAD   # a copy of its own, always the same as the live site
 echo "2/4 Blender (a big download)"
 export UV_PYTHON_INSTALL_DIR="$D/python" UV_CACHE_DIR="$D/cache" PLAYWRIGHT_BROWSERS_PATH="$D/browsers" npm_config_cache="$D/cache/npm"

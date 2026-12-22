@@ -27,7 +27,7 @@ Pick a work folder outside the repo, say `~/stills`, then:
 `worker.py` makes the pictures Harry asks for on the site, and nobody else's. To run it on a Mac with an Apple chip:
 
 1. In the Firebase console: **Project settings > Service accounts > Generate new private key**. The file opens the whole project, so keep it on the Mac and out of this repo.
-2. `curl -fsSLO https://raw.githubusercontent.com/harry-nichols/kiva-sauna/main/tools/render/setup-mac.sh && KIVA_OWNER=<Google address> bash setup-mac.sh ~/Downloads/<key file>.json`, with the address Harry signs in to the site with. It is used once, to look up Harry's user ID, and isn't kept.
+2. `curl -fsSLO https://raw.githubusercontent.com/harry-nichols/Sama-Sauna/main/tools/render/setup-mac.sh && KIVA_OWNER=<Google address> bash setup-mac.sh ~/Downloads/<key file>.json`, with the address Harry signs in to the site with. It is used once, to look up Harry's user ID, and isn't kept.
 
 It then starts by itself at login and uses the live site's newest models and layouts. Its own scripts change only when the script is fetched and run again, as plain `bash setup-mac.sh`. It wakes nothing: a sleeping Mac makes its pictures when it is opened again.
 `~/KivaRenders/helper.log` says what it is doing, `~/KivaRenders/work/last.log` holds Blender's own words, and `bash setup-mac.sh stop` ends it.
