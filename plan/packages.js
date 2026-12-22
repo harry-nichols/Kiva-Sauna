@@ -157,7 +157,7 @@ export const PROJECTS = [
     job('contingency', 0, 'Keep a tenth back for surprises')],
     care: 'Building work of this size falls under the CDM safety rules, so a principal designer and a principal contractor have to be named. Over 500 person-days, HSE has to be told.'},
   {id: 'v-hedge', step: 'phase2', name: 'Hedge, shrubs and meadow', bar: [10, 14], who: ['young', 'all'], crew: '10 to 20', goal: 'The wild edges start growing first, because they take longest.', see: ['wild_hazel'], jobs: [
-    job('planting', 60, 'Plant native shrubs and sedges', 'Bare-root plants, November to March. Spades, guards, mulch'), job('woodchip', 16, 'Relay the woodchip', 'Two or three free loads'),
+    job('planting', 60, 'Plant native shrubs and sedges', 'Bare-root plants, November to March. Spades, guards, mulch'), job('woodchip', 20, 'Relay the woodchip, and edge the entrance path with logs', 'About three free loads, and 20 m of fallen trunks'),
     job('wildlife', 14, 'Add and mend the wildlife homes, and refill the bug hotel', 'Untreated boards, logs, bamboo, straw', 50)],
     first: 'The ecologist agreeing where holes can be dug', care: 'Come back in dry spells in the first two summers to water.'},
   {id: 'v-shed', step: 'phase2', name: 'Inside the shed', bar: [11, 16], who: ['skilled', 'all'], crew: '4 to 8', goal: 'Winter work under a roof: a warm floor, a long table and a tea bar.', see: ['long_table'], jobs: [
@@ -184,7 +184,7 @@ export const PROJECTS = [
     {...job('willow', 260, 'Build the double willow wall', 'Willow panels, posts, liner, about 41 m³ of clean soil'), parts: ['Set the posts, 60 h', 'Fix the panels and liner, 80 h', 'Barrow and pack the soil, about 590 loads, 100 h', 'Plant it up, 20 h']}],
     first: 'Planning permission and the newt decision', care: 'The heaviest job on the site. Hire a small dumper if the ecologist agrees. Plant between November and March.'},
   {id: 'v-food', step: 'phase2', name: 'Food yard', bar: [22, 27], who: ['skilled', 'all'], crew: '4 to 8', goal: 'Two stalls that bring in money and visitors every open day.', see: ['eco_stall_taco'], jobs: [
-    job('stalls', 220, 'Build both stalls and the solar roof', 'Reclaimed frames and boards, membrane, turf, panels. An electrician connects them'), job('picnic', 6, 'Mend and oil the tables', '', 24), job('signs', 10, 'Paint new signs, menu and bin', 'Boards, paint'), job('bikes', 4, 'Fit a steel bike rack', 'A bolt-down rack')]},
+    job('stalls', 220, 'Build both stalls and the solar roof', 'Reclaimed frames and boards, membrane, turf, panels. An electrician connects them'), job('picnic', 6, 'Mend and oil the tables', '', 24), job('signs', 12, 'Paint new signs, menu and bin, and the logo sign for the willow wall', 'Boards, paint'), job('bikes', 4, 'Fit a steel bike rack', 'A bolt-down rack')]},
   {id: 'v-learn', step: 'phase2', name: 'Nature and learning', bar: [24, 30], who: ['young', 'all'], crew: '6 to 12', goal: 'Refreshed each year with the groups who made it.', see: ['discovery_wall'], jobs: [
     job('discovery', 25, 'Refresh the panels and add a nest box camera and screen', 'Oak frame, new panels, camera, screen', 50), job('viewing', 8, 'Repaint the screen and trail', '', 40), job('map', 6, 'Repaint the map', '', 14), job('mural', 16, 'Touch up the mural', 'Paint', 90),
     job('plantstall', 6, 'Mend and restock the plant stall', '', 16), job('toolstore', 30, 'Rebuild the tool store in reclaimed timber', 'Boards, posts, roof sheet', 60)]},
