@@ -17,7 +17,7 @@ for (const phase of ORDER) {
   const r = plan(phase, 10), cost = [...ITEMS[phase].values()].filter(i => !i.extra).reduce((t, i) => t + i.cost, 0);
   assert.equal(Math.round(r.cost + r.kept), Math.round(cost));   // every pound of the list is in a project
   // Switching an item off takes away its cost and hours, and nothing else
-  for (const key of ITEMS[phase].keys()) { const q = plan(phase, 10, (p, k) => standard(p, k) && !(p === phase && k === key)); assert.ok(q.cost <= r.cost && q.site + q.desk <= r.site + r.desk, key); }
+  for (const key of ITEMS[phase].keys()) { const q = plan(phase, 10, (p, k) => +(standard(p, k) && !(p === phase && k === key))); assert.ok(q.cost <= r.cost && q.site + q.desk <= r.site + r.desk, key); }
   console.log(phase.padEnd(7), `${r.projects.length} projects, ${r.site} h on site, ${r.desk} h organising, ${r.need} of ${r.days} work days with 10 people, at least ${r.least} people, £${Math.round(r.cost)} (£${Math.round(r.kept)} carried over)`);
   for (const p of r.projects) console.log('   ', p.name.padEnd(42), `${p.hours} h`.padStart(6), `£${Math.round(p.cost)}`.padStart(8));
 }

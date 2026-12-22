@@ -25,7 +25,7 @@ export function initPlan() {
   panel.id = 'plan'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Transformation plan');
   const KEY = 'sauna-site-plan-v1'; let phase = ORDER[0], people = 10, who = '', open = new Set();
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d?.people >= 4 && d.people <= 25) people = Math.round(d.people); } catch (e) {}
-  const on = (p, key) => window.kivaFeatures ? window.kivaFeatures.isOn(p, key) : standard(p, key);
+  const share = (p, key) => window.kivaFeatures ? window.kivaFeatures.share(p, key) : +standard(p, key);
 
   panel.innerHTML = `<div class="plan-head"><h2>Transformation plan</h2><button class="ghost icon" id="planx" aria-label="Close the plan"><svg><use href="#i-x"/></svg></button></div>
     <div class="seg plan-steps" role="group" aria-label="Step">${ORDER.map(p => `<button data-step="${p}">To ${STEPS[p].name}</button>`).join('')}</div>
@@ -67,7 +67,7 @@ export function initPlan() {
 
   let now = null;
   function draw() {
-    const s = STEPS[phase], r = now = plan(phase, people, on), key = document.activeElement?.closest?.('#plan [data-step], #plan [data-go]');
+    const s = STEPS[phase], r = now = plan(phase, people, share), key = document.activeElement?.closest?.('#plan [data-step], #plan [data-go]');
     panel.querySelectorAll('[data-step]').forEach(b => { b.classList.toggle('on', b.dataset.step === phase); b.setAttribute('aria-pressed', b.dataset.step === phase); });
     $('planhours').textContent = (r.site + r.desk).toLocaleString('en-GB'); $('plandays').textContent = r.need; $('plancost').textContent = gbp(r.cost);
     $('plandaysname').textContent = `work days, ${people} people`;

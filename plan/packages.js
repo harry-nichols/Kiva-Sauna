@@ -40,16 +40,13 @@ export const PROJECTS = [
     job('insurance', 4, 'Get public liability cover', 'Quotes that name saunas, open fire and volunteers'),
     job('firstaid', 4, 'Buy the first aid and fire kit', 'First aid kit, fire blankets, extinguishers, sand bucket'),
     task(8, 'Book the saunas and the person who runs them', 'Written quotes, and a delivery plan for the field route')],
-    care: 'If the grant comes late, open with the old steps and fewer extras. The switches in Features show what that saves.'},
+    care: 'If the grant comes late, open with fewer extras. The switches in Features show what that saves.'},
   {id: 'p-tidy', step: 'phase1', name: 'Clear and clean the yard and shed', bar: [.3, 1.9], who: ['young', 'all'], crew: '8 to 15', goal: 'A safe, swept yard and an empty, dry shed.', see: ['changing_canvas'], jobs: [
     task(20, 'Pick litter and glass from the yard, path and car park', 'Gloves, litter pickers, sacks. Borrow from the Trust or the council'),
+    task(8, 'Scrub and check the green steps from the car park', 'Stiff brooms, non-slip strips. Test every tread and both handrails'),
     task(24, 'Empty, sweep and wash the shed and veranda', 'Brooms, buckets, dust masks'),
     task(16, 'Trim growth that hangs over the paths', 'Loppers and hand saws. Finish by the end of February, before birds nest')],
     first: 'The walk with the ecologist', care: 'Leave log piles, rubble and leaf heaps where they are. Newts and slow worms shelter in them all winter. No bramble or scrub is cleared.'},
-  {id: 'p-boardwalk', step: 'phase1', name: 'Boardwalk from the car park', bar: [1, 2.7], who: ['skilled', 'all'], crew: '4 to 6', goal: 'A 12 m stepped walk with handrails up the bank. It stays for every later phase.', see: ['boardwalk_climb'], jobs: [
-    {...job('boardwalk', 90, 'Build the stepped boardwalk', 'Decking boards, 100 mm posts, bearers, rails, coach screws, non-slip strips, concrete pads'),
-      parts: ['Measure the bank and mark the line, 6 h', 'Cut and build the frames, 34 h', 'Lay the decking and treads, 26 h', 'Fit both handrails, 16 h', 'Non-slip strips, then a load and trip check, 8 h']}],
-    first: 'The Trust’s and ecologist’s agreement, and the money', care: 'It stands on ground the Wildlife map marks as “stop”. Use pads on the surface, no digging, and one narrow line of trampling.'},
   {id: 'p-woodchip', step: 'phase1', name: 'Woodchip paths', bar: [2, 2.8], who: ['young', 'all'], crew: '10 to 15', goal: 'Dry, soft ground from the gate to the saunas.', see: ['firepit'], jobs: [
     job('woodchip', 40, 'Barrow and rake 17 m³ of woodchip', 'Six loads from tree surgeons, about 245 barrow loads. Six barrows, shovels and rakes'),
     job('mats', 6, 'Lay the ground mats for the trailers', 'Hired or borrowed track mats, laid the day before delivery')],
@@ -129,8 +126,9 @@ export const PROJECTS = [
     job('plunge', 8, 'Set up the plunge tubs', 'Metal tubs, steps, hoses'), job('showers', 10, 'Improve the showers', 'New rope, buckets and splash boards', 20),
     job('fire', 4, 'Repair the fire circle', '', 8), job('logs', 2, 'Turn and treat the log seats', '', 10)],
     first: 'The council and insurer agreeing to a sauna that stays'},
-  {id: 'g-paths', step: 'growth', name: 'Paths after the Pop-up', bar: [8, 9], who: ['young', 'all'], crew: '8 to 12', goal: 'Safe, dry paths before the wet months.', see: ['boardwalk_climb'], jobs: [
-    job('woodchip', 24, 'Top up the woodchip', 'Three or four free loads', 40), job('boardwalk', 10, 'Tighten, scrub and check the boardwalk', 'Screws, stiff brooms', 90)]},
+  {id: 'g-paths', step: 'growth', name: 'Paths after the Pop-up', bar: [8, 9], who: ['young', 'all'], crew: '8 to 12', goal: 'Safe, dry paths before the wet months.', see: ['firepit'], jobs: [
+    job('woodchip', 24, 'Top up the woodchip', 'Three or four free loads', 40),
+    task(6, 'Scrub and check the green steps', 'Stiff brooms, non-slip strips')]},
   {id: 'g-launch', step: 'growth', name: 'October launch', bar: [8.6, 9.5], who: ['team', 'all'], crew: '10 to 20', goal: 'A free open day where the people who built it show it off.', see: ['firepit'], jobs: [
     task(30, 'Train the volunteers who look after the site'), task(24, 'Hold a practice day'), task(40, 'Run the open day', 'Guided walks, tea, taster sessions'), task(8, 'Invite neighbours, funders and the press')]},
 
@@ -155,7 +153,7 @@ export const PROJECTS = [
     job('toilets', 40, 'Build the composting toilets', 'A kit, delivered to the car park'), job('lamps', 12, 'Help wire in the lamps', 'An electrician makes the connections', 20)],
     first: 'Planning permission and the ecologist on site for any trench', care: 'Trenches only when the ecologist says so. Cover or ramp them every night so animals can get out.'},
   {id: 'v-path', step: 'phase2', name: 'Step-free path from the gate', bar: [18, 20], who: ['trade', 'all'], crew: '4 to 6', goal: 'Wheelchairs and pushchairs can reach the shed.', see: {at: [-34, 9]}, jobs: [
-    job('gatepath', 16, 'Regrade and surface the path', 'A contractor with a small digger, about 2 weeks. Volunteers edge and seed the sides'), job('boardwalk', 16, 'Add the yard boardwalks', 'Two pieces, 2.4 m each', 106)],
+    job('gatepath', 16, 'Regrade and surface the path', 'A contractor with a small digger, about 2 weeks. Volunteers edge and seed the sides'), job('boardwalk', 16, 'Add the yard boardwalks', 'Two pieces, 2.4 m each')],
     first: 'The same permission as the water and power, so do both together'},
   {id: 'v-snug', step: 'phase2', name: 'The Snug', bar: [17, 22], who: ['skilled', 'trade'], crew: '4 to 8', goal: 'A warm cabin for quiet days, talks and school visits.', see: ['snug'], jobs: [
     {...job('snug', 320, 'Build the 6 × 3.6 m cabin', 'Timber frame, insulation, larch boards, second-hand windows, roof, stove'), parts: ['Pads and floor frame, 50 h', 'Wall and roof frames, 90 h', 'Boards, insulation and windows, 110 h', 'Roof and deck, 50 h', 'Lining and finish, 20 h', 'A qualified fitter fits the stove']},
