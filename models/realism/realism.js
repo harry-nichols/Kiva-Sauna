@@ -1,7 +1,7 @@
 // Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
 // green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
-import {DAY, unlit} from './daylight.js?v=24';
+import {DAY, unlit} from './daylight.js?v=26';
 
 const url = f => new URL(f + '?v=28', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
@@ -200,7 +200,7 @@ export function roadMaterial(m, tint) {
 export function weather(m) {
   if (!m || !m.isMeshStandardMaterial || m.map || m.transparent || m.userData.weathered || m.emissiveIntensity * (m.emissive.r + m.emissive.g) > .1) return;
   m.userData.weathered = true;
-  const wood = m.metalness < .3 && m.color.r > m.color.b * 1.35;
+  const wood = m.metalness < .3 && !/^(sheet|hem)/.test(m.name) && m.color.r > m.color.b * 1.35;
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vON=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON;' + NOISE)

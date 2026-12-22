@@ -223,7 +223,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #build{top:auto;left:auto;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap));flex-direction:column-reverse;align-items:center}
  #build>button{width:var(--bar);padding:0}#build>button span{display:none}
  #build>.glass{width:46px;height:46px;padding:0}
- body:is(.noise-open,.finance-open,.wild-open,.plan-open) #build>.glass,body:has(#sel[style*="block"],#labedit:not([hidden]),#labhint:not([hidden])) #build>.glass{display:none}
+ body:is(.noise-open,.finance-open,.wild-open,.plan-open,.feat-open) #build>.glass,body:has(#sel[style*="block"],#labedit:not([hidden]),#labhint:not([hidden])) #build>.glass{display:none}
  #menu{min-width:264px}
  #menu button{height:48px;font-size:15px}
  #menu #quick{display:contents}
@@ -288,7 +288,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 @media(max-width:720px){.lab{height:24px;padding:0 9px;font-size:11.5px}.lab.site small{display:none}}
 
 /* --aside is the room a panel open on the right takes on wide screens. The map's credit has to stay in view: beside the dock, or above it when there is no room */
-body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.wild-open{--aside:342px}
+body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-open{--aside:410px}.wild-open{--aside:342px}
 @media(min-width:721px){#attr{right:calc(var(--sr) + var(--gap) + var(--aside));max-width:min(40vw,calc(50vw - 380px))}:is(.noise-open,.finance-open,.wild-open,.plan-open) #attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:26vw}}
 @media(min-width:721px) and (max-width:1599px){#attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:30vw}}
 @media(min-width:721px){#quickrule{display:none}}

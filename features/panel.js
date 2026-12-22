@@ -1,6 +1,6 @@
 // The Features button and its panel: everything added since the site as it is today, by category, each with a switch.
 // What is on the list, and which of it is on, comes from features.js. The figures at the top come from the Finances.
-import * as features from './features.js?v=4';
+import * as features from './features.js?v=6';
 const $ = id => document.getElementById(id), body = document.body;
 const FROM = {buy: 'to buy', make: 'built by us', free: 'free or donated'};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -58,6 +58,6 @@ export function initFeatures() {
   listEl.addEventListener('change', e => { const id = e.target.dataset.id; if (id) features.set(phase(), id, e.target.checked); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   // One panel at a time on this side, and on a phone one at a time altogether
-  new MutationObserver(() => { if (!panel.hidden && (body.classList.contains('lib-open') || matchMedia('(max-width:720px)').matches && /noise-open|finance-open|wild-open/.test(body.className))) toggle(false); }).observe(body, {attributes: true, attributeFilter: ['class']});
+  new MutationObserver(() => { if (!panel.hidden && (body.classList.contains('lib-open') || matchMedia('(max-width:720px)').matches && /noise-open|finance-open|wild-open|plan-open/.test(body.className))) toggle(false); }).observe(body, {attributes: true, attributeFilter: ['class']});
   $('phases').addEventListener('click', later); addEventListener('kiva-features', later); addEventListener('kiva-change', later);
 }
