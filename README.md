@@ -103,6 +103,9 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 `models/popup/manifest.js`. To change a model, edit `tools/popup-models/models.mjs`, then run
 `npm install && npm run build` in that folder.
 
+The Vision's entrance path (woodchip between logs, from the car park steps round the willow wall) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
+its outline to `CHIP` and its logs to `LOGS` in `index.html`. The sign beside it is `wall_sign`; `tools/popup-models/make-wall-sign.cjs` draws its picture from `logo.svg`.
+
 ## Transformation plan
 
 The Transformation plan button (`plan/`) shows how the site gets from today to the Pop-up, to Growth and to the Vision: numbered projects in working order, with hours, materials, cost, who can do them and when.

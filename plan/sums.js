@@ -1,5 +1,5 @@
 // The sums behind the Transformation plan. Nothing here touches the page, so tools/plan/check.mjs can test it.
-import * as items from '../finance/items.js?v=20';
+import * as items from '../finance/items.js?v=21';
 import {PROJECTS, STEPS} from './packages.js?v=6';
 
 // Every set-up item in a phase by key: [name, cost, optional extra]. The Pop-up's rows hold the key in a different column from the others.
