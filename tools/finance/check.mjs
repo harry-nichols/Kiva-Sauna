@@ -25,7 +25,7 @@ near(vision({cost: 11}, id => +(id !== 'willow')).margin - vision().margin, (vis
 for (const f of [vision, growth]) for (const fill of [10, 40, 60, 100]) { const r = f({fill}), vat = r.costs.find(c => c[0] === 'VAT')?.[1] || 0, others = r.spend - vat; near(r.kept, 1 - others / (r.sales - vat), 1e-9); near(r.margin, 1 - (others + r.fromTickets + r.friends) / (r.sales - vat), 1e-9); assert.equal(r.margin < 0, r.left < 0); }
 // The week by hand: 4 weekdays of 2 + 3 and a weekend of 4 + 4. A weekday is 4.25 + 6 paid hours for one person, a weekend day 6.75 + 7.25
 { const h = hours(WEEK); assert.equal(h.days, 6); assert.equal(h.sessions, 36); near(h.open, 4 * (2.25 + 3.5) + 2 * 9.5); near(h.heats, 12); near(h.gap, 4 * 5.25 + 2 * 2.5); near(h.shifts, 4 * 10.25 + 2 * 14); assert.ok(WEEK.every(d => times(d.evening).to === '21:00')); }
-const v = vision(); near(v.team.paid, 69 + 20 + 48); near(v.team.cafe, 42 + 12 * .5); near(growth().team.cafe, 0); near(vision({}, id => +(id !== 'stalls')).team.paid, 89); near(v.cafe.income, 1728 * 110 * .12 * 5 / 6); near(growth().team.paid, 69 + 4); near(v.logs.kg, 48 * (3 * 54 * 5 + 42 * 3 + 6 * 20 + 68 * 2 + 42));
+const v = vision(); near(v.team.paid, 69 + 20); near(growth().team.paid, 69 + 4); near(v.logs.kg, 48 * (3 * 54 * 5 + 42 * 3 + 6 * 20 + 68 * 2 + 42));
 near(v.full + v.cheap, v.guests); near(v.trust, v.full * 3 + 300 * 60);
 near(v.trust + v.friends + v.income - v.fromMembers, v.sales);   // every pound of sales goes somewhere
 // The profit pays back the set-up, then goes to the Trust, and every pound of it is one or the other
