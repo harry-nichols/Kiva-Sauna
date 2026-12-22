@@ -50,7 +50,7 @@ export const VISION_ITEMS = [
   ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false, 0, 'snugin'],
   ['Water, power and drainage, with about 22 m of pipe to and from the showers', 12300, FIT, false, 0, 'water'],
   ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
-  ['Double willow wall, 64 m, with soil', 10400, MAKE, true, 0, 'willow'],
+  ['Double willow wall, 64 m. Willow, posts and soil come from the site, so this pays for soil tests, liner, fixings and a weaver’s day', 2000, MAKE, true, 0, 'willow'],
   ['Ecology surveys and report, drawings, and a newt licence if one is needed', 5350, PRO, true, 0, 'advice'],
   ['Council fees: planning, sign-off of conditions and building control', 1800, FEE, true, 0, 'permission'],
   ['Fire alarms, extinguishers, emergency lights and a defibrillator', 1800, BUY, false, 0, 'firstaid'],
@@ -107,7 +107,7 @@ export const GROWTH_ITEMS = [
   ['Volunteers’ tool store and workbench from pallets and second-hand roof sheets', 250, COMMUNITY, false, 0, 'toolstore'],
   ['Two second-hand metal plunge tubs, with home-made steps', 240, SECOND, false, 0, 'plunge'],
   ['Seven warm hooded lamps with motion sensors', 200, BUY, false, 0, 'lamps'],
-  ['First 12 m of the Vision’s double willow wall, with soil. Panels woven from willow and hazel cut on the reserves', 900, COMMUNITY, false, 0, 'willow'],
+  ['First 12 m of the Vision’s double willow wall. Willow, posts and soil come from the site, so this pays for soil tests, liner, fixings and a weaver’s day', 950, COMMUNITY, false, 0, 'willow'],
   ['Discovery wall from old boards, with printed panels', 150, COMMUNITY, false, 0, 'discovery'],
   ['Two canvas changing areas on batten frames', 130, MAKE, true, {changing: 130}, 'changing'],
   ['Woodchip, 290 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
@@ -134,9 +134,9 @@ export const GROWTH_ITEMS = [
   ['Bug hotel with painted tiles', 15, COMMUNITY, false, {bughotel: 15}, 'bughotel']
 ];
 // What each thing in Growth saves the Vision, in pounds, by its key in GROWTH_ITEMS. Things the Vision replaces with something else save nothing.
-// The willow wall saves more than Growth pays: volunteers weave its panels, and the Vision would buy them. So the Vision pays only for the 52 m still to build.
+// The willow wall: Harry, 22 Dec: "It will be materials gathered from the site, including the soil". Growth keeps £80 of liner, £40 of fixings and £580 of soil tests for the Vision. The weaver comes again.
 // The horse box sauna is one of those: the Vision has three barrels. It could be sold or lent on, which isn't counted.
-export const GROWTH_KEPT = {advice: 450, firstaid: 250, willow: 1950, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 30, lamps: 200, plantstall: 50,
+export const GROWTH_KEPT = {advice: 450, firstaid: 250, willow: 700, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 30, lamps: 200, plantstall: 50,
   softs: 50, planting: 80, signs: 40, welcome: 30, map: 40, fire: 40, logs: 30, wildlife: 15, bughotel: 15, desk: 20};
 export const kept = has => Object.entries(GROWTH_KEPT).reduce((t, [key, v]) => t + (has(key) ? v : 0), 0);
 
