@@ -6,7 +6,7 @@
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=20';
+import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=21';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
