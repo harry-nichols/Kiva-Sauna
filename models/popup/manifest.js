@@ -1325,6 +1325,38 @@ export const POPUP_MODELS = [
   "kb": 15.1
  },
  {
+  "key": "bucket_shower",
+  "file": "bucket_shower.glb",
+  "n": "Bucket shower with a pull cord",
+  "s": "1.3 × 1 m",
+  "size": [
+   1.32,
+   2.64,
+   0.95
+  ],
+  "spec": "Wooden bucket on a bar between two posts, 2.6 m high. Pull the cord and it tips cold water over you, then a hose fills it again. Stands on weighted feet, so nothing is dug in.",
+  "facing": "The bather stands on the pallet facing +Z; the cord hangs in front. Origin: ground, centre of the pallet.",
+  "replaces": null,
+  "tris": 1380,
+  "kb": 37.7
+ },
+ {
+  "key": "log_stack",
+  "file": "log_stack.glb",
+  "n": "Stack of logs",
+  "s": "1.8 × 0.7 m",
+  "size": [
+   1.81,
+   0.91,
+   0.76
+  ],
+  "spec": "About 140 split logs stacked on two poles, 0.9 m high. No store: a tarpaulin goes over it in the rain.",
+  "facing": "Cut ends face +Z and -Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 7164,
+  "kb": 114.4
+ },
+ {
   "key": "discovery_wall",
   "file": "discovery_wall.glb",
   "n": "Discovery wall",
@@ -1338,7 +1370,7 @@ export const POPUP_MODELS = [
   "facing": "Reads from +Z. Origin: ground, centre.",
   "replaces": null,
   "tris": 336,
-  "kb": 108.3
+  "kb": 107.3
  },
  {
   "key": "trail_post",

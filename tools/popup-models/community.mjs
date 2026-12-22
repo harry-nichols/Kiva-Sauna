@@ -79,6 +79,27 @@ export async function communityModels(real, save) {
     m.add('iron', new THREE.CylinderGeometry(.045, .13, .13, 20, 1, true), [0, H - .12, .3]); m.add('iron', new THREE.CylinderGeometry(.12, .035, .125, 20, 1, true).scale(-1, -1, 1), [0, H - .12, .3]); m.cyl('iron', .045, .045, .01, [0, H - .055, .3], undefined, 16); m.cyl('glow', .05, .05, .012, [0, H - .11, .3], undefined, 14); m.box('pv', [.16, .012, .12], [0, H + .03, -.03], [-14, 0, 0]);
     await save(m, {n: 'Hooded light, motion sensor', s: '0.4 m', facing: 'Lamp hangs toward +Z. Origin: ground, at the post.', spec: 'Rechargeable or solar lamp under a full hood, 2.1 m up on a post: very warm (2700 K or less), no light above or to the sides, off until someone walks by. An ecologist should approve the lights.'}); }
 
+  /* ---------- Pop-up basics (Harry, 22 Dec 2026: "the bucket with a pull cord type" of shower, and "simply a stack of wood") ---------- */
+  { const m = make('bucket_shower'), Y = 2.22, A = 14 * D, R0 = .15, R1 = .185, H = .34; m.mat('rope', {color: 0xc9b48a, roughness: 1});
+    for (let i = 0; i < 6; i++) m.box(['timber', 'timber2', 'timber3'][i % 3], [.96, .025, .13], [0, .105, -.36 + i * .145]); for (const x of [-.42, 0, .42]) m.box('timber2', [.08, .09, .86], [x, .047, 0]);   // pallet to stand on
+    for (const s of [-1, 1]) { m.boxB('oak2', [.085, 2.62, .085], [s * .56, 0, -.1]); m.beam('timber2', .1, .07, [s * .56, .035, -.52], [s * .56, .035, .42]); m.beam('timber2', .06, .05, [s * .56, .05, -.48], [s * .56, .85, -.12]);
+      m.box('stone', [.2, .13, .2], [s * .56, .135, .3]); m.box('stone', [.2, .13, .2], [s * .56, .135, -.42]); }
+    m.box('oak2', [1.3, .09, .09], [0, 2.6, -.1]); m.rod('iron', .012, [-.56, Y + .04, -.1], [.56, Y + .04, -.1], 8);   // top rail, and the bar the bucket tips on
+    // The bucket: staves and two hoops, resting tipped a little toward the bather
+    const at = (x, y, z) => { const c = Math.cos(A), n = Math.sin(A); return [x, Y + y * c - z * n, -.1 + y * n + z * c]; }, N = 14;
+    for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, w = 2 * Math.PI * R1 / N * .98, g = new THREE.BoxGeometry(w, H, .02); g.rotateX(Math.atan2(R1 - R0, H)); g.translate(0, 0, (R0 + R1) / 2); g.rotateY(a); g.rotateX(A); g.translate(0, Y, -.1); m.add(['oak', 'timber', 'timber3'][i % 3], g); }
+    for (const [y, r] of [[-.1, .172], [.1, .19]]) { const g = new THREE.CylinderGeometry(r + .004, r, .025, 28, 1, true); g.translate(0, y, 0); g.rotateX(A); g.translate(0, Y, -.1); m.add('iron', g); }
+    { const g = new THREE.CylinderGeometry(R0, R0, .02, 24); g.translate(0, -H / 2 + .02, 0); g.rotateX(A); g.translate(0, Y, -.1); m.add('timber2', g); }
+    { const g = new THREE.CircleGeometry(R1 - .02, 24); g.rotateX(-Math.PI / 2); g.translate(0, H / 2 - .06, 0); g.rotateX(A); g.translate(0, Y, -.1); m.add('pv', g); }
+    const rim = at(0, H / 2, R1); m.rod('rope', .008, rim, [.02, 1.36, rim[2] + .05], 7); m.rod('oak', .018, [-.06, 1.35, rim[2] + .05], [.1, 1.35, rim[2] + .05], 9);   // the cord and its handle
+    m.rod('black', .011, [.5, .1, -.16], [.5, 2.5, -.16], 7); m.rod('black', .011, [.5, 2.5, -.16], [.06, 2.5, -.16], 7); m.rod('black', .011, [.06, 2.5, -.16], [.06, 2.42, -.16], 7);   // hose that refills it
+    await save(m, {n: 'Bucket shower with a pull cord', s: '1.3 × 1 m', facing: 'The bather stands on the pallet facing +Z; the cord hangs in front. Origin: ground, centre of the pallet.', spec: 'Wooden bucket on a bar between two posts, 2.6 m high. Pull the cord and it tips cold water over you, then a hose fills it again. Stands on weighted feet, so nothing is dug in.'}); }
+  { const m = make('log_stack'), r = R(m), L = .36, W = 1.7; let y = .07;
+    for (const z of [-.11, .11]) log(m, [-W / 2 - .03, .035, z], [W / 2 + .03, .035, z], .035);   // two poles keep it off the ground
+    for (let row = 0; row < 9; row++) { const top = 1 - Math.max(0, row - 6) * .16; for (let i = 0; i < 16; i++) { const x = (-W / 2 + .055 + (i + (row % 2) * .5) * .106) * top, q = r(.043, .054); if (x > W / 2) continue; const z = r(-.02, .02); log(m, [x, y + q, z - L / 2], [x + r(-.006, .006), y + q, z + L / 2], q, 8); } y += .092; }
+    for (const [x, z, a] of [[.55, .42, .5], [.82, .36, 1.2], [.3, .46, -.3]]) log(m, [x - Math.cos(a) * .17, .05, z - Math.sin(a) * .17], [x + Math.cos(a) * .17, .05, z + Math.sin(a) * .17], .05, 8);
+    await save(m, {n: 'Stack of logs', s: '1.8 × 0.7 m', facing: 'Cut ends face +Z and -Z. Origin: ground, centre.', spec: 'About 140 split logs stacked on two poles, 0.9 m high. No store: a tarpaulin goes over it in the rain.'}); }
+
   /* ---------- Vision ---------- */
   { const m = make('discovery_wall'), w = 2.4, h = 1.3, y = 1.5; m.box('oak', [w + .12, h + .12, .05], [0, y, 0]); face(m, 'discovery.jpg', w, h, [0, y, .028]); m.box('black', [.4, .27, .03], [.95, 1.72, .045]); face(m, 'nestcam.jpg', .37, .235, [.95, 1.72, .062]);
     for (const x of [-1.1, 1.1]) m.boxB('oak2', [.07, 2.2, .05], [x, 0, -.02]); m.box('oak2', [w + .1, .035, .2], [0, .8, .1]);

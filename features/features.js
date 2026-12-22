@@ -13,7 +13,7 @@ import {POPUP_ITEMS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=13';
 // the first until that has all of its own. tools/finance/check.mjs fails when this no longer matches the layouts in index.html.
 export const PLACED = {
   phase1: {
-    sauna_blue: {sauna_blue: 1}, sauna_black: {sauna_black: 1}, plunge: {plunge: 2}, showers: {shower: 1}, shower2: {shower: 1}, fire: {firepit: 1, woodstore: 1},
+    sauna_blue: {sauna_blue: 1}, sauna_black: {sauna_black: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 1}, shower2: {bucket_shower: 1}, fire: {firepit: 1, log_stack: 1},
     logs: {reserve_log: 5}, benches: {bench: 2}, chairs: {chair: 2}, lowtable: {lowtable: 1}, tea: {tea_table: 1}, desk: {checkin_desk: 1}, changing: {changing_canvas: 2},
     boardwalk: {boardwalk_climb: 1}, lamps: {hooded_light: 7}, festoon: {festoon_bay: 5}, signs: {sign: 1}, signpost: {signpost: 1}, map: {reserve_board: 1}, bikes: {bikerack: 1},
     bughotel: {bug_hotel: 1}, woven: {willow_arch: 1, woven_screen: 1, peg_rail: 1}, wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}
@@ -29,6 +29,9 @@ export const PLACED = {
     wildlife: {slowworm_bank: 1, bug_hotel: 1, bat_box: 1, bird_box: 1, hedgehog_home: 1}, planting: {wild_meadow: 13, wild_hazel: 5, wild_dogwood: 18, wild_sedge: 17, wild_bush: [41, 0]}
   }
 };
+// A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
+const SAME = {shower: 'bucket_shower', woodstore: 'log_stack'};
+const knows = (phase, kind) => Object.values(PLACED[phase] || {}).some(has => kind in has), as = (phase, kind) => !knows(phase, kind) && knows(phase, SAME[kind]) ? SAME[kind] : kind;
 // People, cars and visitors' bikes, however many there are
 const LOOSE = [['people', /^person/], ['cars', /^(car|van)$/], ['guestbikes', /^bike$/]];
 // Items the scene draws without an object: the woodchip on the ground, the mural and the shed's new floor
@@ -66,7 +69,8 @@ const barrel = id => /^barrel(\d+)$/.exec(id)?.[1] - 1;
 // Which item each object belongs to, given all the kinds in a layout in order. Kinds the design doesn't have are 'add:<kind>'
 export function owners(phase, kinds) {
   const seen = {};
-  return kinds.map(kind => {
+  return kinds.map(k => {
+    const kind = as(phase, k);
     const loose = LOOSE.find(l => l[1].test(kind)); if (loose) return loose[0];
     const n = seen[kind] = (seen[kind] || 0) + 1;
     if (kind === 'barrel_sauna' && inBarrels(phase)) return 'barrel' + n;
@@ -77,7 +81,7 @@ export function owners(phase, kinds) {
 }
 function count(phase) {
   if (!layout) return null;
-  if (!counts[phase]) { const kinds = layout(phase), n = counts[phase] = {}; owners(phase, kinds).forEach((id, i) => { (n[id] ||= {})[kinds[i]] = (n[id][kinds[i]] || 0) + 1; }); }
+  if (!counts[phase]) { const kinds = layout(phase).map(k => as(phase, k)), n = counts[phase] = {}; owners(phase, kinds).forEach((id, i) => { (n[id] ||= {})[kinds[i]] = (n[id][kinds[i]] || 0) + 1; }); }
   return counts[phase];
 }
 const NEEDS = {snugin: 'snug'};   // no furniture inside a cabin that isn't there
