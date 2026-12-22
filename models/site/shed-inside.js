@@ -4,7 +4,7 @@
 // Proportions are read off the photos, not measured. Everything follows SHED and DOORWAY in index.html, so change those after the tape survey.
 // Shed-local metres: x along the shed (east positive), z towards the canopy, y up from the yard.
 import * as THREE from 'three';
-import {unlit, lamp} from '../realism/daylight.js?v=26';
+import {unlit, lamp} from '../realism/daylight.js?v=27';
 
 let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 function canvas(w, h, draw) {
@@ -160,6 +160,7 @@ export function openShed({SHED, DOORWAY, TOILET, P, shed, southWall, doors, roof
   [-.36, -.14, .06, .23].forEach(f => hang(f * L, -.6, 1.25, .07)); hang(E - 1.1, 1.7, .07, 1.1);
   /* The Vision boards the floor over and swaps the batten lights for pendant lamps (placed as objects in the layout); the Pop-up
      keeps the bare concrete and the old lights, as nothing there is fixed. */
+  tubes.forEach(o => { o.userData.solo = true; });   // switched one by one, so never joined to other parts (joinParts in detail.js)
   let boarded = null;
   const concrete = floor.material, lifted = () => !roofG.visible, setPhase = (k, boards = true) => {
     const vision = k === 'phase2';

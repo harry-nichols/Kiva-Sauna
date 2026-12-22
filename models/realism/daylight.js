@@ -2,9 +2,13 @@
 // change colour with the sun's height, and lamps, festoons and windows come on by themselves around sunset.
 import {POST, RAIL, spaced} from '../popup/string-lights.js?v=1';
 import * as THREE from 'three';
+import {LIGHT, wake} from './detail.js?v=1';
 
-const LIGHT = matchMedia('(pointer: coarse)').matches;
 const {degToRad, smoothstep, clamp, lerp} = THREE.MathUtils;
+
+// Every lit surface works through all the lamp lights at every pixel. Skip the ones that are off or out of reach: same picture, far less work by day.
+{ const C = THREE.ShaderChunk, [a, b] = [C.lights_fragment_begin.indexOf('NUM_POINT_LIGHTS'), C.lights_fragment_begin.indexOf('NUM_SPOT_LIGHTS')];
+  if (a > 0 && b > a) C.lights_fragment_begin = C.lights_fragment_begin.slice(0, a) + C.lights_fragment_begin.slice(a, b).replace('RE_Direct( directLight', 'if ( directLight.visible ) RE_Direct( directLight') + C.lights_fragment_begin.slice(b); }
 
 /* ---- Where the sun is ----
    Spring equinox (20 March) at the site, in clock time (GMT): sunrise about 06:15, sunset about 18:20. */
@@ -92,6 +96,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
   let hours = 14; const dir = new THREE.Vector3(), tiles = {tint: new THREE.Color(1, 1, 1), group: null};
   tintOf(lookAt(34), noonTint);
   function set(h) {
+    wake(600);   // long enough for the light from the sky to catch up
     hours = h; sunAt(h, dir);
     const alt = THREE.MathUtils.radToDeg(Math.asin(dir.y)), l = lookAt(alt), night = smoothstep(-alt, 3, 9);
     U.uSun.value.copy(dir); U.uStar.value = l.star; U.uDisc.value = smoothstep(alt, -3, 0);
@@ -183,7 +188,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     const best = [...sources].sort((a, b) => a.at.distanceTo(focus) - b.at.distanceTo(focus)).slice(0, SLOTS);
     slots.forEach(s => { if (s.src && !best.includes(s.src)) s.src = null; });
     const held = new Set(slots.map(s => s.src)), free = slots.filter(s => !s.src);
-    best.filter(b => !held.has(b)).forEach(b => { const s = free.shift(); s.src = b; s.level = 0; s.p.position.copy(b.at); s.p.color.copy(b.c); s.p.distance = b.power > 20 ? 22 : 13; });
+    best.filter(b => !held.has(b)).forEach(b => { const s = free.shift(); s.src = b; s.level = 0; s.p.position.copy(b.at); s.p.color.copy(b.c); s.p.distance = b.power > 20 ? 22 : 13; if (glow > 0) wake(600); });
   }
   function frame(focus, objects) {
     const now = performance.now();

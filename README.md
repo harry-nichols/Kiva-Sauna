@@ -61,8 +61,9 @@ model lights, add it to `KIND` in that file; a GLB material named `glow` lights 
 ## Moving smoke and water
 
 `effects/effects.js` draws the smoke from the flues, steam off the hot tub, the fire pit's flames and the ripples on the water. It all moves on the
-graphics card from one clock: one extra draw call, and nothing to work out for each frame. It fades out beyond 110 m. The switch is in Layers, and it
-starts off for anyone whose device asks for less motion. The flue tops are listed in `FX` at the top of the file; change them if a model's flue moves.
+graphics card from one clock, in one extra draw call. It fades out beyond 75 m and follows the detail level: half the puffs at 1, only fire and water at
+2, still at 3. While it is in view it asks for up to 24 redraws a second, and stops after two minutes untouched. The switch is in Layers, and it starts
+off for anyone whose device asks for less motion. The flue tops are listed in `FX` at the top of the file; change them if a model's flue moves.
 
 ## Sound
 
@@ -71,6 +72,17 @@ and ambient music. Zooming in moves you closer, so the road and the site trade p
 The road uses the noise layer's map and walls, so the Road noise slider can be heard as it moves. The other levels are typical figures (`DB` at the top
 of the file), not measurements. The seven loops are 5 minutes each, about 13.5 MB in all, and nothing downloads until the button is pressed.
 `tools/sound/make-loops.py` builds them, `tools/sound/check.cjs` tests them, and sources and licences are in `sound/CREDITS.md`.
+
+## Speed and slower devices
+`models/realism/detail.js` decides how much is drawn, and when:
+
+- **Only when needed.** The page redraws when the view or the scene changes, and about once a second at rest. Anything that animates must call `wake()` on each frame it moves, or `wake(ms)` to keep drawing for a while.
+- **Shadows** are redrawn only when something that casts one, or the sun, changes. Moving effects should not cast shadows.
+- **Copies** of the same part (cars, lamps, wall panels) are drawn together, and the shed's fixed parts are joined by material. The real objects are untouched, so picking and moving work as before. Mark a shed part `userData.solo` if it is switched on and off by itself.
+- **Detail** runs from 0 (full) to 3 (lightest): picture sharpness, shadow size, how fine the 3D map is, and blur behind the panels. It drops a level when a device can't hold about 24 frames a second, and rises again if that passes. `onDetail(fn)` tells other code.
+- **Small devices** (4 GB of memory or less, or 4 processor cores or fewer) start at level 2 with half-size plant pictures and the lighter people. Phones always get the smaller ground pictures. Run `tools/realism/make-small.py` after changing the ground, tree, plant or thicket pictures.
+
+Add `?detail=0` to `?detail=3` to the address to try a level.
 
 ## Pop-up models
 

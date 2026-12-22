@@ -304,3 +304,8 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-ope
 @media(max-width:720px){#menu #gallerynew{position:static;margin-left:auto}body:has(#gallerynew:not([hidden])) #morebtn::after{content:'';position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc)}}
 
 #menu .credit{padding:4px 14px 8px;font-size:12px;color:var(--mute)}#menu .credit a{color:inherit;text-underline-offset:3px}
+
+/* Slower devices (models/realism/detail.js): blurring what is behind the panels costs a lot on every redraw, so they are solid instead */
+.lite .glass,.lite .lab,.lite dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite .glass{background:light-dark(#faf9f6,#1c1e20)}
+.lite #quick>button.glass{background:none}
