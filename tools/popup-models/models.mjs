@@ -5,6 +5,7 @@ import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';
 import {foodModels} from './food.mjs';
 import {ecoModels} from './eco.mjs';
 import {interiorModels} from './interior.mjs';
+import {communityModels} from './community.mjs';
 import {RealModel} from './real.mjs';
 import {Model, THREE, rand, roundedRect} from './kit.mjs';
 import fs from 'node:fs';
@@ -656,6 +657,7 @@ function booths(m, n) {
 await foodModels(real, save);
 await ecoModels(real, save, stepBox, await interiorModels(real));
 await interiorModels(real, save);
+await communityModels(real, save);
 
 /* ---------- 9. Vehicles ---------- */
 // Bodies are lofted from cross-sections every 5 cm along the length, so they taper in plan, have a narrower

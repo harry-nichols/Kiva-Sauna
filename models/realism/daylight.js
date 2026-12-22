@@ -128,6 +128,7 @@ export function createDaylight({renderer, scene, sun, hemi, heightAt}) {
     floor_lamp: {bulbs: [[0, 1.44, 0, .55]], at: [[0, 1.35, 0]], power: 3},
     pendant_lamp: {bulbs: [[0, 2.08, 0, .5]], at: [[0, 1.85, 0]], power: 3.2},
     lantern_set: {bulbs: [[-.12, .27, -.05, .3], [.16, .2, 0, .24]], at: [[0, .45, 0]], power: 1.2},
+    hooded_light: {bulbs: [[0, 2.13, .3, .3]], at: [[0, 1.75, .4]], power: 8, color: 0xffa95c},   // warm, hooded and low: light on the ground, none sideways or up
     firepit: {bulbs: [[0, .5, 0, 1.5]], at: [[0, .8, 0]], power: 7, color: 0xff8a3c},
   };
   const WARM = new THREE.Color(0xffb469);
