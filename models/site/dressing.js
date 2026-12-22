@@ -91,10 +91,5 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   };
   dropBlobs(); setTimeout(dropBlobs, 1500); setTimeout(dropBlobs, 5000);
 
-  // Credit line for the free models
-  const small = document.querySelector('h1 small');
-  if (small && !document.getElementById('sceneryCredits')) {
-    small.insertAdjacentHTML('beforeend', ' · <a id="sceneryCredits" href="models/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">model credits</a>');
-  }
   return group;
 }
