@@ -30,7 +30,7 @@
  <button id="wherex" class="icon" aria-label="Close" autofocus><svg><use href="#i-x"/></svg></button>
  <div id="whereinfo">
   <h2 id="whereT">Where the site is</h2>
-  <p>The old timber shed at Bennett’s Patch and White’s Paddock, an Avon Wildlife Trust nature reserve beside the Portway and the River Avon.</p>
+  <p>The timber shed at Bennett’s Patch and White’s Paddock, an Avon Wildlife Trust nature reserve beside the Portway and the River Avon.</p>
   <dl>
    <div><dt>Address</dt><dd>Bennett’s Patch and White’s Paddock, Portway (A4), Bristol</dd></div>
    <div><dt>Postcode</dt><dd>${POSTCODE}<small>Covers homes about 270 m from the shed, so use the coordinates to find the gate</small></dd>${copy(POSTCODE, 'the postcode')}</div>
