@@ -2,8 +2,8 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=28';
-import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=17';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=30';
+import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=20';
 
 // How much of each item is there comes from the Features list as share(id): 0 when switched off, 1 as designed (features/features.js).
 // Without one, the sums are for the designs as they stand: everything in the Vision, and the Pop-up without its optional extras.
@@ -122,7 +122,8 @@ export function yearCash(r) {
 export const VISION = {
   weeks: 48, week: WEEK, seats: 30, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
-  organising: 20, crew: CREW, fixed: 14000, foodTakings: 140, foodCut: .12,   // takings are for each session. The fixed costs and organising rose with the sessions, by a guess
+  organising: 20, crew: CREW, fixed: 14000, foodTakings: 110, foodCut: .12, solar: 600,   // takings are for each session. The fixed costs and organising rose with the sessions, by a guess.
+  // One stand takes less than the two stalls did (£140), as there is one queue and one small kitchen: a guess. `solar` is what the shed's panels save on power bills in a year
   stoves: 3,
   tubCare: 2300, looCare: 1800                                // hot tub water treatment and emptying the toilets, a year
 };
@@ -159,11 +160,12 @@ function yearOf(plan, change = {}, on = all, more = []) {
   const o = v.visiting, visitors = o ? v.weeks * hours(v.week.slice(-1)).sessions * o.seats * share('visitors') * v.fill / 100 : 0, pitch = o ? visitors * o.rate * o.cut : 0, sales = tickets + food + pitch;
   const saunas = sum(bought), worn = wear(share, sum(more), 15, plan.wear), upkeep = v.tubCare * share('hottub') + v.looCare * share('toilets');
   const logs = wood({days, open: v.weeks * time.open, heats: v.weeks * time.heats, gap: v.weeks * time.gap}, v.stoves, {fire: share('fire') > 0, tub: share('hottub'), snug: share('snug') > 0}), team = staff(time.shifts * v.crew, v.organising);
+  const saved = (v.solar || 0) * share('solar');   // off the power bill
   const costs = [
     ['VAT', sales > VAT_AT ? sales * VAT : 0],
     ['Paid staff', v.weeks * team.cost],
     ['Firewood', logs.cost],
-    ['Insurance, marketing, utilities', v.fixed],
+    ['Insurance, marketing, utilities', v.fixed - saved],
     ['Hot tub water and toilets', upkeep],
     ['Depreciation', worn.wear],
     ['Repairs', worn.repairs],
@@ -177,6 +179,6 @@ function yearOf(plan, change = {}, on = all, more = []) {
   // Harry's rule: the profit pays back the set-up first, then all of it goes to the Trust. Profit is after wear and tear is set aside.
   const left = income - spend, trust = fromTickets + fromMembers, setUp = setup + saunas, payback = left > 0 ? setUp / left : null;
   const year = n => { const owed = Math.max(0, setUp - Math.max(0, left) * n), profit = Math.max(0, left * n - setUp) - Math.max(0, left * (n - 1) - setUp); return {year: n, owed, profit, trust: trust + profit}; };
-  return {v, time, open: setUp, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, visitors, pitch, trust, fromTickets, fromMembers,
+  return {v, time, open: setUp, payback, year, trustAfter: trust + Math.max(0, left), session, places, guests, full, cheap, price, sales, food, saved, visitors, pitch, trust, fromTickets, fromMembers,
     friends: full * v.friends, costs, spend, income, left, setup, items: [...bought, ...items], upkeep, saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
 }

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=28';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=30';
 import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -104,6 +104,8 @@ features.set('phase2', 'saunas', true); assert.deepEqual(features.get(), {});
 features.set('phase2', 'hottub', false); near(now().open, v.open - 4500 - 450); near(v.upkeep - now().upkeep, 2300);
 features.set('phase2', 'snug', false); assert.ok(!features.isOn('phase2', 'snugin')); features.set('phase2', 'snugin', true); assert.ok(features.isOn('phase2', 'snug'));
 features.reset('phase2'); near(now().left, v.left);
+features.set('phase2', 'solar', false); near(now().open, v.open - 9500 - 950); near(now().costs.find(c => /utilities/.test(c[0]))[1], 14000); near(growth().saved, 0); features.reset('phase2');   // the panels only ever lower the Vision's power bill
+features.set('phase2', 'stalls', false); near(v.food, 1728 * 110 * .12); near(now().food, 0); features.reset('phase2');
 features.set('phase1', 'tea', true); near(popupItems(S1).spend, FULL_SETUP + 55); features.set('phase1', 'tea', false); assert.deepEqual(features.get(), {});
 features.set('phase1', 'logs', false); near(popupItems(S1).spend, FULL_SETUP - POPUP_ITEMS.find(i => i[4] === 'logs')[1] * 1.1, 5); assert.ok(!popupItems(S1).items.some(i => i[4] === 'logs')); features.reset('phase1');
 // Deleting some, all or adding more by hand

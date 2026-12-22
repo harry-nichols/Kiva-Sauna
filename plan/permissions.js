@@ -63,6 +63,7 @@ export const NEEDS = {
       need('Ecology surveys and report', 'The council normally can’t decide without them, near a pond with newt records. The surveyor has to be qualified and licensed.', 'Free only if the Trust has the right person. Otherwise about £3,300 with VAT', 'The council', SPECIES),
       need('A newt licence, if any work could harm them', 'Digging within 250 m of the pond is the risk. Keeping off that ground can avoid it.', 'Part of the ecology line', 'Natural England', ['Newt guidance', 'https://www.gov.uk/guidance/great-crested-newts-surveys-and-mitigation-for-development-projects']),
       need('Building control for drains, toilets and wiring', 'It is a fixed fee that can’t be donated. The Snug is 21.6 m², so it is probably exempt itself.', 'About £600, a guess', 'Building control', EXEMPT),
+      need('An asbestos test of the shed’s roof', 'The sheets look like fibre cement, which often contains asbestos in buildings from before 2000. Test them before the solar panels go on. If they do contain it, the panels need another place or a new roof.', 'In the solar line', 'A surveyor', ['HSE on asbestos', 'https://www.hse.gov.uk/asbestos/']),
       need('Named site safety roles', 'With several trades, a principal designer and principal contractor are needed. Above 500 person-days HSE has to be told. The volunteers alone come to about 310.', 'A volunteer with the right skills can do it', '', CDM),
       need('Water safety for the hot tub', 'Legionella has to be assessed, and the water treated and tested.', 'In the yearly running costs', '', ['HSE on spa pools', 'https://hse.gov.uk/legionnaires/spa-pools.htm']),
       need('Stoves that meet the smoke rules', 'Three saunas, the Snug and the hot tub all burn wood in a smoke control area.', 'Free to ask', 'The council', SMOKE)],
@@ -71,6 +72,7 @@ export const NEEDS = {
       need('Donated drawings and engineering', 'An architect, planner or engineer can give time. Their work still has to meet the same standard.', '£1,000 is allowed in case'),
       need('A defibrillator', 'Heat and cold water strain the heart.', 'Often grant funded')],
     skip: [
+      need('Separate permission for the solar panels', 'Panels on a roof like this are normally allowed if they stay 1 m from its edges and within 20 cm of its surface, and these do. Put them in the main application anyway.', '', 'The council', ['Planning Portal', 'https://www.planningportal.co.uk/permission/common-projects/solar-panels-non-domestic/planning-permission-solar-panels-mounted-on-a-non-domestic-building']),
       need('Martyn’s Law', 'It starts at 200 people on site at once.', '')]
   }
 };

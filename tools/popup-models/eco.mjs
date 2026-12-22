@@ -1,6 +1,6 @@
-// Eco Vision kit: barrel sauna for 10, wood-fired hot tub for 5, reclaimed-timber food stalls with green roofs,
+// Eco Vision kit: barrel sauna for 10, wood-fired hot tub for 5, a reclaimed-timber coffee and taco stand with a green roof,
 // the Snug (a small warm cabin) and a twin composting toilet. Generic designs at typical sizes; no product is chosen yet.
-// Names and signs are invented, the same ones as the old truck and trailer.
+// Names and signs are invented.
 import {THREE} from './kit.mjs';
 
 const face = (m, key, map, w, h, pos, rot) => { if (!m.mats.has(key)) m.mat(key, {color: 0xffffff, roughness: .75, map}); m.add(key, new THREE.PlaneGeometry(w, h), pos, rot); };
@@ -10,7 +10,7 @@ const turn = m => { for (const l of m.parts.values()) for (const g of l) g.rotat
 function mats(m) {
   m.mat('pane', {color: 0x141a1c, roughness: .05, metalness: .3, opacity: .82});
   m.mat('sedum', {color: 0x6f8a45, roughness: 1}); m.mat('sedum.flat', {color: 0x7c9148, roughness: 1, doubleSide: true}); m.mat('straw.flat', {color: 0xb9a468, roughness: 1, doubleSide: true}); m.mat('sedum3.flat', {color: 0x5d7a3e, roughness: 1, doubleSide: true}); m.mat('sedum2', {color: 0x8d7f4a, roughness: 1}); m.mat('sedum3', {color: 0x56733d, roughness: 1});
-  m.mat('soil', {color: 0x3b3027, roughness: 1}); m.mat('zinc', {color: 0x8e9498, roughness: .5, metalness: .45});
+  m.mat('straw', {color: 0xd9b45c, roughness: .9}); m.mat('soil', {color: 0x3b3027, roughness: 1}); m.mat('zinc', {color: 0x8e9498, roughness: .5, metalness: .45});
   m.mat('iron', {color: 0x26272a, roughness: .6, metalness: .4}); m.mat('pv', {color: 0x10182c, roughness: .15, metalness: .5});
   m.mat('butt', {color: 0x2f4a3a, roughness: .6, metalness: .3}); m.mat('cream', {color: 0xe6dfcc, roughness: .8, metalness: .3});
   return m;
@@ -140,32 +140,44 @@ export async function ecoModels(real, save, stepBox, kit = {}) {
     stepBox(m, .7, tx - R - .3, 0, -90);
     await save(m, {n: 'Wood-fired hot tub (5)', s: '1.9 m tub, 3.3 × 1.9 m in all', spec: 'Typical round timber hot tub for 5 to 6, 1.9 m across and 1.0 m deep (about 1,600 L), heated by an outside wood stove with a flue, a guard rail and a 2-tread step. Insulated lid not shown. Water can be kept for weeks with a filter and low chlorine, then let down onto the ground well away from the river.'});
   }
-  /* ---------- Food stalls: reclaimed-timber kiosks with green roofs, on ground screws ---------- */
-  const stall = async (key, title, name, menu, nameSize, spec) => {
-    const m = mats(real(key)), w = 3.8, d = 2.3, yf = 2.75, yb = 2.35, h = {a: -1.25, b: 1.25, y0: 1.1, y1: 2.1};
-    walls(m, {w, d, yf, yb, lining: false, openings: [{side: 'f', ...h}, {side: 'l', a: -.2, b: .6, y0: .2, y1: 2.15}]});
-    // inside: lined in pale ply, a back shelf, a dark front below the counter
+  /* ---------- Coffee and taco stand: one reclaimed-timber kiosk with two hatches and a green roof, on ground screws (Harry, 22 Dec 2026: "both coffee shop and taco place") ---------- */
+  {
+    const m = mats(real('eco_stall_taco')), w = 4.8, d = 2.3, yf = 2.75, yb = 2.35, y0 = 1.1, y1 = 2.1, hatches = [-1.17, 1.17], half = .92;   // coffee on the left as you face it, tacos on the right
+    walls(m, {w, d, yf, yb, lining: false, openings: [...hatches.map(c => ({side: 'f', a: c - half, b: c + half, y0, y1})), {side: 'l', a: -.2, b: .6, y0: .2, y1: 2.15}]});
+    // inside: lined in pale ply, a half-height partition between the two ends, back shelves, a dark front below the counters
     m.add('cream', new THREE.BoxGeometry(w - .08, yb - .25, .03), [0, (yb + .2) / 2, -d / 2 + .04]); for (const s of [-1, 1]) m.add('cream', new THREE.BoxGeometry(.03, yb - .25, d - .1), [s * (w / 2 - .04), (yb + .2) / 2, 0]);
-    m.add('black', new THREE.BoxGeometry(w - .1, h.y0 - .25, .03), [0, (h.y0 + .2) / 2, d / 2 - .04]); m.add('cream', new THREE.BoxGeometry(w - .1, .03, d - .1), [0, yb - .04, 0]); m.add('stain', new THREE.BoxGeometry(w - .1, .03, d - .1), [0, .2, 0]);
-    m.box('oak2', [w - .3, .04, .4], [0, 1.0, -d / 2 + .28]); m.box('oak2', [w - .3, .04, .3], [0, 1.7, -d / 2 + .22]); for (const [x, hh] of [[-1.2, .3], [-.8, .22], [-.2, .35], [.5, .2], [1.0, .28]]) m.cyl(x > 0 ? 'zinc' : 'butt', .09, .09, hh, [x, 1.02 + hh / 2, -d / 2 + .28], undefined, 10);
-    const at = greenRoof(m, {w: w + .9, d: d + 1.5, yf: yf + .23, yb: yb - .1, z0: .35});
-    // serving hatch: lit inside, counter of scaffold boards, shutter propped open as an awning
-    m.add('glow', new THREE.BoxGeometry(1.6, .04, .1), [0, 2.05, d / 2 - .4]);
-    m.box('oak', [2.7, .05, .55], [0, h.y0 - .01, d / 2 + .1]); for (const x of [-1.2, 1.2]) m.beam('stain', .04, .04, [x, h.y0 - .35, d / 2 + .02], [x, h.y0 - .03, d / 2 + .33]);
-    for (let i = 0; i < 5; i++) m.box(BOARDS[i], [2.5, .022, .19], [0, h.y1 + .13 + .037 * i, d / 2 + .1 + .187 * i], [11, 0, 0]);
-    for (const x of [-1.15, 1.15]) m.rod('iron', .012, [x, h.y0 + .45, d / 2 + .02], [x, h.y1 + .23, d / 2 + .75], 6);
-    for (const [x, y] of [[-.7, .16], [-.2, .2], [.5, .14]]) m.cyl('cream', .05, .04, y, [x, h.y0 + .02 + y / 2, d / 2 + .12], undefined, 10);
-    m.box('stain', [nameSize[0] + .1, nameSize[1] + .08, .03], [0, .68, d / 2 + .02]); face(m, 'face.name', name, ...nameSize, [0, .68, d / 2 + .04]);
-    m.box('stain', [.62, .46, .03], [1.52, 1.62, d / 2 + .02]); face(m, 'face.menu', menu, .56, .4, [1.52, 1.62, d / 2 + .04]);
-    // side door, small solar panel on the roof, rainwater butt at the back corner
-    m.box('timber2', [.02, 1.9, .76], [-w / 2 - .02, 1.17, .2]); m.box('iron', [.03, .1, .03], [-w / 2 - .04, 1.15, .5]);
-    m.add('pv', new THREE.BoxGeometry(1.5, .03, .95), at(-.9, -1.0, .26), [-6, 0, 0]); m.box('zinc', [1.56, .02, 1.0], at(-.9, -1.0, .23), [-6, 0, 0]);
+    m.add('black', new THREE.BoxGeometry(w - .1, y0 - .25, .03), [0, (y0 + .2) / 2, d / 2 - .04]); m.add('cream', new THREE.BoxGeometry(w - .1, .03, d - .1), [0, yb - .04, 0]); m.add('stain', new THREE.BoxGeometry(w - .1, .03, d - .1), [0, .2, 0]);
+    m.box('oak2', [w - .3, .04, .45], [0, 1.0, -d / 2 + .3]); m.box('oak2', [w - .3, .04, .3], [0, 1.75, -d / 2 + .22]);
+    // coffee end: an espresso machine with cups on top, a grinder, and jars on the shelf
+    m.board('zinc', [.72, .4, .4], [-1.3, 1.24, -d / 2 + .32], [0, 0, 0], {ch: .03}); m.box('iron', [.74, .05, .42], [-1.3, 1.46, -d / 2 + .32]); m.box('black', [.6, .14, .02], [-1.3, 1.2, -d / 2 + .53]);
+    for (const x of [-1.48, -1.12]) m.rod('iron', .018, [x, 1.27, -d / 2 + .52], [x, 1.25, -d / 2 + .66], 6);
+    for (let i = 0; i < 6; i++) m.cyl('cream', .035, .028, .07, [-1.55 + i * .1, 1.52, -d / 2 + .32], undefined, 10);
+    m.cyl('iron', .08, .09, .3, [-.68, 1.17, -d / 2 + .3], undefined, 12); m.cyl('butt', .1, .05, .16, [-.68, 1.4, -d / 2 + .3], undefined, 12);
+    for (const [x, hh] of [[-1.7, .24], [-1.4, .2], [-1.1, .24], [-.75, .18]]) m.cyl('butt', .08, .08, hh, [x, 1.77 + hh / 2, -d / 2 + .22], undefined, 10);
+    // taco end: a hot plate, two pans, a hood above it
+    m.board('iron', [.8, .1, .4], [1.25, 1.08, -d / 2 + .32], [0, 0, 0], {ch: .015}); for (const x of [1.05, 1.42]) m.cyl('zinc', .13, .11, .1, [x, 1.18, -d / 2 + .32], undefined, 14);
+    m.box('zinc', [1.0, .22, .5], [1.25, 1.95, -d / 2 + .34]); for (const [x, hh] of [[.5, .2], [.72, .26], [1.9, .22]]) m.cyl('cream', .08, .08, hh, [x, 1.02 + hh / 2, -d / 2 + .28], undefined, 10);
+    const at = greenRoof(m, {w: w + .9, d: d + 1.5, yf: yf + .23, yb: yb - .1, z0: .35});   // no solar panel here: the shed's roof carries them (models/site/solar.js)
+    // a hatch each: lit inside, counter of scaffold boards, shutter propped open as an awning
+    for (const c of hatches) {
+      m.add('glow', new THREE.BoxGeometry(1.2, .04, .1), [c, 2.05, d / 2 - .4]);
+      m.box('oak', [2 * half + .2, .05, .55], [c, y0 - .01, d / 2 + .1]); for (const x of [c - .8, c + .8]) m.beam('stain', .04, .04, [x, y0 - .35, d / 2 + .02], [x, y0 - .03, d / 2 + .33]);
+      for (let i = 0; i < 5; i++) m.box(BOARDS[i], [2 * half, .022, .19], [c, y1 + .13 + .037 * i, d / 2 + .1 + .187 * i], [11, 0, 0]);
+      for (const x of [c - .85, c + .85]) m.rod('iron', .012, [x, y0 + .45, d / 2 + .02], [x, y1 + .23, d / 2 + .75], 6);
+    }
+    // coffee counter: takeaway cups and a cake under a dome. Taco counter: sauce bottles and a tray
+    for (const [x, n] of [[-1.85, 5], [-1.72, 3]]) for (let i = 0; i < n; i++) m.cyl('cream', .042, .032, .05, [x, y0 + .04 + i * .035, d / 2 + .1], undefined, 10);
+    m.cyl('oak2', .15, .15, .02, [-.62, y0 + .03, d / 2 + .1], undefined, 18); m.cyl('soil', .1, .1, .08, [-.62, y0 + .08, d / 2 + .1], undefined, 16);
+    for (const [x, k] of [[.5, 'butt'], [.6, 'cream'], [.7, 'butt']]) m.cyl(k, .03, .035, .18, [x, y0 + .1, d / 2 + .12], undefined, 10);
+    m.box('zinc', [.42, .025, .26], [1.5, y0 + .03, d / 2 + .1]); for (let i = 0; i < 4; i++) m.add('straw', new THREE.CylinderGeometry(.06, .06, .035, 12, 1, false, 0, Math.PI), [1.36 + i * .095, y0 + .05, d / 2 + .1], [0, 90, 90]);
+    // one name over both hatches' fronts, and a menu for each
+    m.box('stain', [3.06, .43, .03], [0, .66, d / 2 + .02]); face(m, 'face.name', 'tex/name_stand.jpg', 2.98, .355, [0, .66, d / 2 + .04]);
+    for (const [x, k] of [[-2.27, 'coffee'], [2.27, 'taco']]) { m.box('stain', [.25, .62, .03], [x, 1.6, d / 2 + .03]); face(m, 'face.' + k, `tex/menu_${k}_tall.jpg`, .22, .58, [x, 1.6, d / 2 + .05]); }
+    m.box('timber2', [.02, 1.9, .76], [-w / 2 - .02, 1.17, .2]); m.box('iron', [.03, .1, .03], [-w / 2 - .04, 1.15, .5]);   // side door
     waterButt(m, w / 2 + .1, -d / 2 - .25, yb - .1);
-    for (let i = 0; i < 7; i++) { const x = -1.5 + i * .5; m.add('glow', new THREE.SphereGeometry(.03, 8, 6), [x, yf + .0 - .12, d / 2 + .95]); }
-    await save(m, {n: title, s: '3.8 × 2.3 m, roof 4.7 × 3.8 m', spec});
-  };
-  await stall('eco_stall_coffee', 'Eco stall, coffee', 'tex/name_coffee.jpg', 'tex/menu_coffee.jpg', [1.68, .275], 'Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the coffee truck: no engine or generator.');
-  await stall('eco_stall_taco', 'Eco stall, tacos', 'tex/name_taco.jpg', 'tex/menu_taco.jpg', [1.9, .342], 'Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the taco trailer: cooking on induction or bottled gas, not a generator.');
+    for (let i = 0; i < 9; i++) { const x = -2 + i * .5; m.add('glow', new THREE.SphereGeometry(.03, 8, 6), [x, yf + .0 - .12, d / 2 + .95]); }
+    await save(m, {n: 'Coffee and taco stand', s: '4.8 × 2.3 m, roof 5.7 × 3.8 m', spec: 'One timber-frame kiosk for both: a coffee hatch and a taco hatch, each 1.8 m wide. Clad in reclaimed boards, 4.8 x 2.3 m, on ground screws (no concrete), with a sedum roof and a rainwater butt. Cooking on induction or bottled gas, not a generator. The name is invented.'});
+  }
   /* ---------- The Snug: a small warm cabin, 6 x 3.6 m ---------- */
   {
     const m = mats(real('snug')), w = 6, d = 3.6, yf = 2.95, yb = 2.4, F = .2; m.mat('pane.clear', {color: 0x8fa3a6, roughness: .05, metalness: .3, opacity: .22});   // clear glass: the inside is really there now

@@ -51,3 +51,11 @@ chalk(420,300,'Coffee',[('Flat white',''),('Latte',''),('Mocha',''),('Tea','')],
 chalk(420,300,'Tacos',[('Mushroom',''),('Chicken',''),('Bean',''),('Fish','')],'tex/menu_taco.jpg')
 # Bin label 0.3 x 0.15
 im=Image.new('RGB',(240,120),(52,92,70));d=ImageDraw.Draw(im);centred(d,20,'RECYCLING',F(B,32),(244,244,236),240);centred(d,68,'and litter',F(R,26),(222,230,220),240);im.save('tex/bin.jpg',quality=80)
+# The Vision's coffee and taco stand: one name board 2.98 x 0.355 -> 1192x142, and a tall menu 0.22 x 0.58 -> 176x464 by each hatch
+bg=(38,72,63);im=Image.new('RGB',(1192,142),bg);d=ImageDraw.Draw(im);d.rectangle([5,5,1186,136],outline=(214,178,120),width=3)
+centred(d,14,'Otter & Bean',F(SB,66),(244,238,220),1192);centred(d,99,'COFFEE  ·  TACOS  ·  CAKE',F(B,25),(248,200,84),1192)
+bean(d,300,60,34,(214,178,120),bg);bean(d,892,60,34,(214,178,120),bg);im.save('tex/name_stand.jpg',quality=86)
+for k,t,l in (('coffee','Coffee',('Flat white','Latte','Mocha','Tea','Cake')),('taco','Tacos',('Mushroom','Chicken','Bean','Fish','Soup'))):
+    im=Image.new('RGB',(176,464),(38,42,40));d=ImageDraw.Draw(im);d.rectangle([4,4,171,459],outline=(150,112,72),width=4);centred(d,26,t,F(SB,40),(248,214,130),176);d.line([(30,88),(146,88)],fill=(230,230,220),width=2)
+    for i,x in enumerate(l):centred(d,116+i*64,x,F(R,25),(236,236,226),176)
+    im.save(f'tex/menu_{k}_tall.jpg',quality=86)

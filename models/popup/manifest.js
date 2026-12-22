@@ -642,36 +642,20 @@ export const POPUP_MODELS = [
   "kb": 68.8
  },
  {
-  "key": "eco_stall_coffee",
-  "file": "eco_stall_coffee.glb",
-  "n": "Eco stall, coffee",
-  "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
-  "size": [
-   4.94,
-   3.54,
-   4.09
-  ],
-  "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the coffee truck: no engine or generator.",
-  "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
-  "replaces": null,
-  "tris": 17658,
-  "kb": 357.7
- },
- {
   "key": "eco_stall_taco",
   "file": "eco_stall_taco.glb",
-  "n": "Eco stall, tacos",
-  "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
+  "n": "Coffee and taco stand",
+  "s": "4.8 × 2.3 m, roof 5.7 × 3.8 m",
   "size": [
-   4.94,
+   5.94,
    3.54,
    4.09
   ],
-  "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the taco trailer: cooking on induction or bottled gas, not a generator.",
-  "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
+  "spec": "One timber-frame kiosk for both: a coffee hatch and a taco hatch, each 1.8 m wide. Clad in reclaimed boards, 4.8 x 2.3 m, on ground screws (no concrete), with a sedum roof and a rainwater butt. Cooking on induction or bottled gas, not a generator. The name is invented.",
+  "facing": "Long side along X. Both serving hatches face +Z, coffee at -X and tacos at +X; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 17658,
-  "kb": 354.8
+  "tris": 22806,
+  "kb": 475.1
  },
  {
   "key": "snug",
