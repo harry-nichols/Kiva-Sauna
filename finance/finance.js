@@ -1,6 +1,6 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=14';
-import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=5';
+import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=15';
+import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=6';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -21,7 +21,6 @@ const LISTED = [link('Adirondack chair, £70', 'https://www.thompson-morgan.com/
   link('fire bowl, £425', 'https://www.blackcountrymetalworks.co.uk/classic-steel-fire-pit-80cm.htm'), link('gas shower heater, £218', 'https://ukcampingandleisure.co.uk/products/kampa-geyser-lpg-gas-hot-water-system-water-heater-shower-1'),
   link('10-litre urn, £102', 'https://www.nextdaycatering.co.uk/product/72344/buffalo-manual-fill-water-boiler-10ltr'), link('pallet sofa cushions, £50 a set', 'https://opalretail.co.uk/products/light-grey-pallet-cushion-set-garden-seating-comfort-outsunny'),
   link('cotton robe, £12', 'https://www.absolutehometextiles.co.uk/100-cotton-value-range-kimono-bathrobes/'), link('bike stand, £50', 'https://cyclehoop.com/product/sheffield-stand/')].join('; ');
-const CHIP = m2 => `Woodchip is costed as loose chip from tree surgeons, which is a guess. In ${link('500-litre bags at £128', 'https://www.screwfix.com/p/hallstone-play-grade-wood-chippings-500ltr/583HA')}, the same ${m2} m² would cost about ${gbp(Math.ceil(m2 * .075 / .5) * 128)}.`;
 const TAGS = 'Items marked “from a listed price” start from a price on a UK shop’s site, with a guess on top for fixings or delivery. The rest are guesses. None is a quote.';
 
 const TEAM = `The paid person earns the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out on a normal week. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
@@ -107,7 +106,7 @@ export function initFinance() {
     cover(r, `Cost share, ${pence(run.cost)} a booking`, r.left >= 0 ? `Costs are covered, and the ${gbp(r.left)} left over is reinvested in the site, for maintenance and repairs.`
       : `${gbp(-r.left)} short, which someone would have to cover. ${r.need === null ? '' : `Breaking even needs about ${pence(Math.ceil(r.need * 2) / 2)} of each ticket for costs. `}${full ? `Or ${full}% of places filled at this price.` : 'Filling every place would not be enough at this price.'}`);
     q('#fincosts').innerHTML = table([...r.costs.map(([n, v]) => [n, gbp(v)]), ['Total', gbp(r.spend), 'sum']]);
-    items(POPUP_ITEMS, 'Bought once, however many weekends it runs. Most of it could be used again in the Vision.');
+    items(POPUP_ITEMS, 'Bought once, however many weekends it runs. Kept to the basics: furniture that is free or second hand, no extra comforts, and everything built by volunteers. Only a little of it would last into the Vision.');
     q('#fincash').innerHTML = `<p class="fin-note">Running total of the cost share, less costs.</p>` + table(r.cash.map((v, n) => [n ? `After weekend ${n}` : 'Set-up, before opening', gbp(v)]));
     const off = Math.round(discount(run.weekends) * 100);
     q('#finnotes').innerHTML = [
@@ -119,7 +118,10 @@ export function initFinance() {
       'The lights and the tea urn need power at the shed, which hasn’t been checked.',
       `${CREW} people on every shift, plus 5 hours of organising a weekend. Volunteers cover what the paid person doesn’t, and do the set-up on top. Their travel and food aren’t counted.`,
       TEAM,
-      TAGS, `Listed prices used: ${LISTED}.`, CHIP(230),
+      'Set-up is the least it can sensibly cost. It depends on being given or finding cheap furniture, scrap timber and pallets. The showers are cold, and guests bring their own towels. Insurance, the first aid and fire kit, and mats to stop the trailers sinking are not cut.',
+      `The changing areas are four ${link('3.7 × 2.7 m cotton canvas sheets, £14 each', 'https://www.screwfix.com/p/heavy-duty-cotton-twill-dust-sheet-12-x-9/42620')}, plus battens, hooks and flame-retardant spray. An insurer may ask for certified flame-retardant canvas, which costs more.`,
+      `Woodchip is 17 m³, about six small tipper loads. Tree surgeons ${link('often give it away', 'https://www.chiprun.co.uk/')}, so this is £25 a load towards delivery. If each load cost £75, it would be £450. In ${link('500-litre bags at £128', 'https://www.screwfix.com/p/hallstone-play-grade-wood-chippings-500ltr/583HA')} it would be about ${gbp(35 * 128)}.`,
+      TAGS, `The lights are ${link('one 20 m string, £97', 'https://www.currys.co.uk/products/4lite-4l28001-festoon-led-light-string-20-m-10272480.html')}.`,
       `A typical UK sauna fills ${TYPICAL} of its places over a year, so 60% is hopeful, though weekends do better.`,
       'Not included: business rates, or any planning or ecology work.'
     ].map(t => `<li>${t}</li>`).join('');
