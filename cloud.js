@@ -23,18 +23,20 @@ export async function initCloud() {
   // A site label with nothing changed is left out. The toilet's always stays: labels.js reads a list without any site label as an old one.
   const labels = () => window.kivaLabels.get().filter(l => !l.key || l.key === 'toilet' || Object.keys(l).length > 1);
   const PLAIN = {labels: '[{"key":"toilet"}]', finance: '{}'};
-  let last = read(LAST) || {};  // what this device last had in common with the saved version: {time, all, labels, finance}
+  let last = read(LAST) || {};  // what this device last had in common with the saved version: {time, all, labels, finance}, and `sent`, marks of saves not confirmed since
   const finance = () => window.kivaFinance ? window.kivaFinance.get() : JSON.parse(last.finance || PLAIN.finance);
   const bundle = () => JSON.stringify({v: 2, ...window.kivaLayout.get(), labels: labels(), finance: finance()});
   const remember = (time, all = bundle()) => { const d = JSON.parse(all); last = {time, all, labels: JSON.stringify(d.labels), finance: JSON.stringify(d.finance)}; write(LAST, last); };
+
+  const mark = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; };
 
   // ---- the saved version ----
   async function fetchSaved() { // {time, data} or null when nothing has been saved yet
     const r = await fetch(`${doc}?${key}`, {cache: 'no-store'});
     if (r.status === 404) return null;
     if (!r.ok) throw Object.assign(new Error('read ' + r.status), {status: r.status});
-    const d = await r.json(), data = JSON.parse(d.fields.data.stringValue);
-    return {time: d.updateTime, data: {...data, layouts: data.layouts || {}, base: data.base || {}, labels: data.labels || JSON.parse(PLAIN.labels), finance: data.finance || {}}};
+    const d = await r.json(), text = d.fields.data.stringValue, data = JSON.parse(text);
+    return {time: d.updateTime, text, data: {...data, layouts: data.layouts || {}, base: data.base || {}, labels: data.labels || JSON.parse(PLAIN.labels), finance: data.finance || {}}};
   }
   async function send(all, keepalive) {
     // Saves only if the saved version is still the one this device last saw, so one device can't wipe out another's work
@@ -61,7 +63,7 @@ export async function initCloud() {
     if (busy) return later(300);
     const all = bundle();
     if (all === last.all) return saved();
-    busy = true; say('Saving…');
+    busy = true; say('Saving…'); last.sent = [...last.sent || [], mark(all)].slice(-20); write(LAST, last);
     let again = 0;
     try { remember(await send(all, keepalive === true && all.length < 60000), all); if (bundle() !== all) again = WAIT; else saved(); }
     catch (e) {
@@ -100,6 +102,8 @@ export async function initCloud() {
       const s = await fetchSaved();
       if (!owner) return visit(s);
       if (!s) { last.time = ''; last.all = ''; send = true; }
+      // This device's own save, which got there although the page was reloaded or lost its connection before hearing back
+      else if (s.time !== last.time && last.sent?.includes(mark(s.text))) { remember(s.time, s.text); send = bundle() !== last.all; if (!send) saved(); }
       else if (s.time === last.time) { send = bundle() !== last.all; if (!send) saved(); }
       else if (bundle() === last.all) { take(s); saved(); }
       else ask(s);
@@ -128,7 +132,7 @@ export async function initCloud() {
       if (!s) { last.time = ''; last.all = ''; send = true; }
       else if (!changed) { take(s); saved(); }
       else {
-        window.kivaLayout.publish(null); window.kivaLayout.set({layouts: {...s.data.layouts, ...mine.layouts}, base: {...mine.base, ...s.data.base}});
+        window.kivaLayout.publish(null); window.kivaLayout.set({layouts: {...s.data.layouts, ...mine.layouts}, base: {...mine.base, ...s.data.base}, from: {...s.data.from, ...mine.from}});
         if (bundle() === JSON.stringify(s.data)) { remember(s.time); saved(); } else ask(s);
       }
     } catch (e) { console.warn(e); say('Can’t reach the saved version. Your changes are kept on this device', true); setTimeout(() => { if (owner) join(); }, RETRY); }
