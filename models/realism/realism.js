@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=27';
 import {LIGHT, WEAK} from './detail.js?v=1';
 
-const url = f => new URL(f + '?v=29', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=30', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones and slower computers (LIGHT, in detail.js) get half-size ground textures, fewer texture reads and less undergrowth
 export {LIGHT};
 const loader = new THREE.TextureLoader();
-const SMALL = new Set(['trees.webp', 'plants.webp', 'thicket.webp']);   // half-size copies (tools/realism/make-small.py) for WEAK devices
+const SMALL = new Set(['trees.webp', 'plants.webp', 'thicket.webp', 'young.webp']);   // half-size copies (tools/realism/make-small.py) for WEAK devices
 const kept = {};   // each picture is loaded and held in memory once, however many things use it
 const tex = (f, srgb = true) => {
   if (WEAK && SMALL.has(f)) f = f.replace('.webp', '-s.webp');
@@ -307,10 +307,13 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   const trees = tex('trees.webp'), plants = tex('plants.webp');
   const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 3, .5);
   batch(rooted(plan.trees), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
+  // The two stands of young planted trees, close together as in Harry's photo: tools/realism/make-young-trees.py
+  if (plan.young) { const young = tex('young.webp'), ym = spriteMaterial(young, 4, 1, .12); ym.userData.stand = true; batch(rooted(plan.young), ym, .3125, tops.young, shadowMaterial(young, 4, 1)); }
   // Two drawings of each common plant, picked at random, and bramble spread wider than it is tall
   const twin = {0: 8, 1: 9, 7: 10, 4: 11}, wide = k => k < 2 || k > 6 && k < 11 ? 1.35 : 1;
   const mixed = rows => rows.map(([x, z, h, k]) => [x, z, h, twin[k] && R() < (k === 4 ? .3 : .5) ? twin[k] : k]);
   batch(mixed(rooted(plan.under)).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 3));
+  batch(rooted(plan.youngUnder || []), pm, wide, tops.plants);
   batch(mixed(rooted(plan.bank || [])), pm, wide, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 3));   // brambles past the toilet door: make-toilet-end.py
   batch(mixed(rooted(plan.bankDeep || [])).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
   batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);

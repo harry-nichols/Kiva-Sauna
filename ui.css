@@ -162,6 +162,8 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 #selname{font:600 15px/1.2 var(--sans);letter-spacing:-.01em}
 #info{font-size:12.5px;line-height:1.4;color:var(--mute);margin-top:3px;max-width:52ch;font-variant-numeric:tabular-nums}
 .selrow{display:flex;gap:8px;align-items:center}
+#onplants{font-size:12.5px;line-height:1.4;font-weight:600;margin-top:4px;color:light-dark(#b3370f,#ffa27a)}
+#onplants[hidden]{display:none}
 #sel .seg{background:var(--fill);border-radius:999px;padding:3px}
 #sel .seg button{height:36px}
 #sel .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.18)}

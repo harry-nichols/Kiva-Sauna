@@ -258,6 +258,7 @@ if reserve: rows = [r for r in rows if signed(np.array(r[0]), np.array(r[1]), re
 for x, z, h, k in [r for r in rows if not reserve or signed(np.array(r[0]), np.array(r[1]), reserve) < 0]:   # the thin stems LiDAR can't pick out between the crowns
     for _ in range(4):
         rows.append((x + rng.normal(0, 2.2), z + rng.normal(0, 2.2), h * rng.uniform(.55, .95), rng.choice([9, 9, 9, 2, 0])))
+rows += [(x, z, h, {0: 0, 1: 9}.get(k, 9)) for x, z, h, k in plan.get('young', [])]   # the two planted stands, already as close together as they grow
 road = np.array(site.road); far = []
 while len(far) < 9000:                                          # wooded slopes past the survey: suggested, not surveyed
     a, r = rng.uniform(0, 2 * math.pi), 60 + rng.random() ** 1.5 * 420; x, z = math.cos(a) * r, math.sin(a) * r
@@ -270,7 +271,7 @@ scatter('trees', trees, R[:, 0], site.height(R[:, 0], R[:, 1]), R[:, 1], rng.uni
 
 mounds = [P.bramble(f'bramble{k}', np.random.default_rng(60 + k), [cane, brleaf], canes=60, leaves=24) for k in range(5)]; bushes = [P.scrub(f'scrub{k}', np.random.default_rng(70 + k), [twig if k % 2 else limbs, scrubleaf], leaves=6500) for k in range(4)]
 tufts = [P.tuft(f'tuft{k}', np.random.default_rng(80 + k), [blade], h=.25, blades=150) for k in range(5)]; tall = [P.tuft(f'tall{k}', np.random.default_rng(90 + k), [straw], h=.9, blades=200, spread=.2, flop=.8, width=.004) for k in range(3)]
-U = np.array([(r[0], r[1], r[2], r[3]) for key in ('under', 'bank', 'bankDeep') for r in plan[key]], float); extra = U[(U[:, 1] > 8) | (U[:, 0] > 8)]; extra = np.concatenate([extra + np.c_[rng.normal(0, .9, (len(extra), 2)), np.zeros((len(extra), 2))] for _ in range(2)]); U = np.concatenate([U, extra])
+U = np.array([(r[0], r[1], r[2], r[3]) for key in ('under', 'bank', 'bankDeep', 'youngUnder') for r in plan[key]], float); extra = U[(U[:, 1] > 8) | (U[:, 0] > 8)]; extra = np.concatenate([extra + np.c_[rng.normal(0, .9, (len(extra), 2)), np.zeros((len(extra), 2))] for _ in range(2)]); U = np.concatenate([U, extra])
 reach = np.where(np.isin(U[:, 3], (0, 1, 7, 8, 9, 10)), np.maximum(U[:, 2], .55) * .95, .5)   # how far each mound spreads
 U = U[~bare(U[:, 0], U[:, 1], reach) & (np.hypot(U[:, 0] - cx, U[:, 1] - cz) > view.get('clear', 4.5) + reach) & seen(U[:, 0], U[:, 1], 14, -8)]; gy = site.height(U[:, 0], U[:, 1]); kind = U[:, 3].astype(int)
 for name, lib, kinds, size in (('brambles', mounds, (0, 1, 7, 8, 9, 10), 1.), ('scrub', bushes, (5, 6), 2.), ('long grass', tall, (2, 4, 11, 3), .9)):
