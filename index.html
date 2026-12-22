@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css?v=13">
 <link rel="stylesheet" href="noise/noise.css?v=4">
-<link rel="stylesheet" href="finance/finance.css?v=4">
+<link rel="stylesheet" href="finance/finance.css?v=5">
 <link rel="stylesheet" href="photo/photo.css?v=2">
 </head>
 <body>
@@ -152,7 +152,7 @@
 </dialog>
 <script src="ui.js?v=26"></script>
 <script src="config.js?v=2"></script>
-<script type="module">import('./finance/finance.js?v=7').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./finance/finance.js?v=8').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
@@ -631,12 +631,12 @@ function buildFence(){outline.clear();const BAND=2,pts=[];
  outline.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(p=>p.clone().setY(p.y+.25))),edgeMat))}
 buildFence();setTimeout(buildFence,3000);
 // Google's woodland is a canopy shell with nothing under it, so at walking height the cut edge showed sky beneath the trees.
-// A dark curtain just outside the boundary fills from our ground up to the map's surface there; over open ground it stays flat.
+// A dark green curtain, the colour of the map's trees, just outside the boundary fills from our ground up to the map's surface there; over open ground it stays flat.
 const skirtMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});skirtMat.userData.keepWhole=true;
 const skirt=new THREE.Mesh(new THREE.BufferGeometry(),skirtMat);skirt.name='Map edge curtain';skirt.frustumCulled=false;scene.add(skirt);
 const skirtRay=new THREE.Raycaster();
 function buildSkirt(){if(!tiles)return;let A=0;BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length];A+=a[0]*b[1]-b[0]*a[1]});
- const pos=[],col=[],lo=new THREE.Color(0x1a1611),hi=new THREE.Color(0x3b3228),ring=[];
+ const pos=[],col=[],lo=new THREE.Color(0x0f1714),hi=new THREE.Color(0x223332),ring=[];
  BOUNDARY.forEach((a,i)=>{const b=BOUNDARY[(i+1)%BOUNDARY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/1.5));
   let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(A<0){nx=-nx;nz=-nz}
   for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n+nx*.35,z=a[1]+(b[1]-a[1])*k/n+nz*.35,g=heightAt(x,z);
