@@ -116,7 +116,7 @@ const people1=[...everyone.map(o=>o[0]==='person_seated'&&o[1]===W('',-4.85,5.1)
 // The hot tub (5) is in front of the veranda by the plunge tubs. The path stays open, and everything is west of the bramble LIMIT.
 const saunas2=[10.75,14.85,18.95].map(z=>W('barrel_sauna',5.6,z,-.06));
 const HT=[5.9,7.2],C2=[-1.75,8.65];   // the Vision's fire is half a metre nearer the veranda than the Pop-up's, where it has been since the third sauna stood beside it
-const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',...HT),W('woodstore',5.6,12.8)];
+const tubs2=[W('plunge',1.0,4.7),W('plunge',3.0,4.7),W('plunge',5.0,4.7),W('signpost',6.3,4.9,H),W('hottub_wood',...HT),W('woodstore',5.6,16.9)];
 const FA=[1.5,2.6,3.6,5.4],fire2=[W('firepit',...C2),...FA.map(a=>W('reserve_log',C2[0]+RR*Math.sin(a),C2[1]+RR*Math.cos(a),a+PI))];
 // Behind the shed (the graffiti side) the yard becomes a small court: the coffee stall on the north side and the taco stall on the east, both reclaimed
 // timber with green roofs in place of the truck and trailer; the Snug, a small warm cabin, on the west side facing them; tables in the middle.
@@ -343,7 +343,7 @@ const wild=(L,chipL,clear,place,there=[])=>{let sd=4242;const rnd=()=>(sd=(sd*16
 // layouts "seem to keep changing"). Plants in the way of what moved are taken out below. [row of p2, where it was]
 const WAS=new Map([[saunas2[2],W('barrel_sauna',-2.6,14.75,-H+.04)],[showers2[0],W('shower',-6.4,6.4,1.06)],[showers2[1],W('bucket_shower',-5.2,7.15,2.63)],[showers2[2],W('shower_hot',-4.05,8.3,.53)],
  ...[['eco_stall_coffee',-4.65,-10.0],['eco_stall_taco',.1,-7.2,-H],['bin',-7.6,-10.6],['menu_board',-7.3,-7.4],['volunteer_base',2.3,-11.1],['plant_stall',-1.2,-10.2],['bird_box',3.3,-9.2,-H]].map(o=>[p2.find(q=>q[0]===o[0]),W(...o)]),
- [hub.filter(o=>o[0]==='trail_post').at(-1),W('trail_post',2.6,-4.2,PI)],[lamps2.at(-2),W('hooded_light',-7.55,6.3)]]);
+ [hub.filter(o=>o[0]==='trail_post').at(-1),W('trail_post',2.6,-4.2,PI)],[lamps2.at(-2),W('hooded_light',-7.55,6.3)],[tubs2.at(-1),W('woodstore',5.6,12.8)]]);
 const chipWas=[strip,blob(...C2,2.7,1),ribbon([[.2,8.4],[.9,10.5],[1.3,13],[1.4,15.2]],1.0),blob(1.5,10.8,1.4,1),blob(1.5,14.9,1.4,2),blob(-2.4,11.2,1.3,3)];
 const p2was=p2.map(o=>WAS.get(o)||o),wild2=wild(p2was,chipWas,[boxL(-4,10.4,-.6,12),boxL(3.6,5.6,8.6,9.2)],(tryAt,rnd,pick,chips)=>{
  // both sides of the wall, taller on the outside
@@ -373,7 +373,9 @@ const bad=check('phase1',p1)+check('phase1',[...p1,...Object.values(EXTRAS).flat
 const cw=p=>typeof p[0][0]==='number'?p.map(([x,z])=>W('',x,z).slice(1,3)):p.map(cw);
 const offChip=(l,polys)=>{const ps=polys.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));return l.filter(([,x,z])=>!ps.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45)))};
 // room round what moved, and clear ground in front of the showers and the third sauna's door
-const room=[...WAS.keys()].map(o=>{const [k,x,z,t]=o,[w,d,ox,oz]=SZ[k];SZ._=[w+.5,d+.5,ox,oz];return rect(['_',x,z,t])}),front2=[boxL(-3.9,11.8,-.6,17.4),boxL(-.6,16,3.4,20.6),boxL(-2.6,-10.6,3.4,-9)];
+const room=[...WAS.keys()].map(o=>{const [k,x,z,t]=o,[w,d,ox,oz]=SZ[k];SZ._=[w+.5,d+.5,ox,oz];return rect(['_',x,z,t])}),front2=[boxL(-4.9,9,-.6,17.8),boxL(-.6,16,3.4,20.6),boxL(-2.6,-10.6,3.4,-9),
+ // round the veranda's west corner, inside the willow wall: a main walkway (Harry, 22 Dec 16:10)
+ [[-10.9,1.5],[-3.8,1.5],[-3.8,11],[-4.8,11],[-5.5,9.2],[-6.1,8.9],[-6.1,7.95],[-7.81,6.96],[-9.64,6.2],[-10.9,5.8]].map(([x,z])=>W('',x,z).slice(1,3))];
 const set2=offChip(wild2,[...paths2,...later.phase2]).filter(([,x,z])=>!room.some(p=>sat(p,sq(x,z,.4)))&&!front2.some(p=>inPoly([x,z],p))),setG=offChip(wildG,later.growth);console.log('plants moved off the added woodchip:',wild2.length-set2.length,'Vision,',wildG.length-setG.length,'Growth');
 // Nothing is lost when something is moved on to it: each plant that made room in front of the shed goes to the nearest free ground (Harry, 22 Dec 2026: "why has vision lost loads of shrubbery")
 const lost=offChip(wild2,later.phase2).filter(o=>!set2.includes(o)&&toLocal(o[1],o[2])[1]>0),again=wild(p2,[...chip2,...soft2],front2,tryAt=>{
