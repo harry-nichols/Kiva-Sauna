@@ -16,7 +16,7 @@ Pick a work folder outside the repo, say `~/stills`, then:
 3. `MODULES=<node_modules> node export.cjs ../.. ~/stills/exp/phase1 phase1`, and again for `phase2`. Repeat after a layout change
 4. Optional: `v/bin/python board_photo.py <photo 9b606372> ~/stills/board.png` puts the real information board in the picture
 5. `v/bin/python render.py --work ~/stills --phase phase1 --view veranda --width 800 --samples 12 --out test.png` for a quick look,
-   then `--width 2400 --samples 72` for the finished one
+   then `--width 2400 --samples 40` for the finished one (72 looks the same and takes much longer)
 
 6. `v/bin/python finish.py out.png out.jpg` adds a light camera finish
 
