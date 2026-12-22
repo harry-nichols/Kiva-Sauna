@@ -18,7 +18,7 @@ const SINK = new Set(['boulder_01', 'rock_07']);
 const LEVEL = {container: -2.25, stairs: 0};   // the stairs are built at their own heights
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json?v=12', BASE)).then(r => r.json());
+  const layout = await fetch(new URL('layout.json?v=13', BASE)).then(r => r.json());
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = LIGHT;

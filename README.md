@@ -20,8 +20,19 @@ real walls on the shed; and plants trees and scrub in full green leaf at their s
 half-size ground textures, cheaper shading and half the undergrowth, and any device that runs slowly drops its render
 resolution a step. About 3.3 MB in all. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
 in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`,
-`make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `../site-dressing/make-gate-path.py`, `make-edge-belt.py`. The last one plants
+`make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `../site-dressing/make-gate-path.py`, `make-edge-belt.py`, `make-young-trees.py`, `make-small.py`. `make-edge-belt.py` plants
 the belt of trees and scrub that hides the cut edge of the 3D map; run it again when the boundary or the layouts change.
+
+### Existing trees and shrubs
+
+`make-young-trees.py` plants the two stands of young trees south-west of the shed and writes `models/realism/claim.png`, a map of the ground that existing
+trees and shrubs stand on. Where they are and how tall comes from the 2021 and 2024 EA LiDAR, plus three summers of growth. The front edge by the veranda, the
+birches along it and the info board come from Harry's photo of December 2026. Single stems inside the stands are an even filling, not a count, and low scrub
+is the least certain: much of it stood in September 2021 and was gone in April 2024.
+
+`claim/claim.js` reads that map. It says in the selection panel when an object stands on 1 square metre or more of existing growth, and colours the ground
+while something is dragged, or with **Existing trees and shrubs** in Layers. Planting that the design adds is never in it. `kivaClaim.list()` in the browser
+console lists every clash in the phase being shown.
 
 ## Paths and the trailer route
 

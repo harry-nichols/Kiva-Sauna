@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parents[2] / 'models/realism'
-for name, quality in [('ground-col', 82), ('ground-nrm', 88), ('trees', 85), ('plants', 85), ('thicket', 85)]:
+for name, quality in [('ground-col', 82), ('ground-nrm', 88), ('trees', 85), ('plants', 85), ('thicket', 85), ('young', 85)]:
     im = Image.open(HERE / f'{name}.webp')
     # premultiplied while resizing, so no pale edges creep in round the leaves
     small = im.convert('RGBa').resize((im.width // 2, im.height // 2), Image.LANCZOS).convert('RGBA') if im.mode == 'RGBA' else im.resize((im.width // 2, im.height // 2), Image.LANCZOS)

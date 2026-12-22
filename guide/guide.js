@@ -43,7 +43,7 @@
     ['hub', 'A community hub in the Vision', 'More from Avon Wildlife Trust to see and do, including a wildlife wall, a bug hotel and a nature trail.', '22 December'],
     ['tour', 'Guided tours', 'A tour each for the Pop-up, Growth and the Vision.', '22 December']
   ];
-  const ALSO = 'Also new: a page on who is behind this and why (in the menu, top left), a map of Bristol that shows where the site is (also in the menu), the Sound button, the Wildlife map, a simpler Finances panel with a cashflow chart, and tidier buttons on phones and computers.';
+  const ALSO = 'Also new: existing trees and shrubs shown where they really stand, with a warning if you place something on them (colour the ground from Layers), a page on who is behind this and why (in the menu, top left), a map of Bristol that shows where the site is (also in the menu), the Sound button, the Wildlife map, a simpler Finances panel with a cashflow chart, and tidier buttons on phones and computers.';
 
   // Lazy, so nothing downloads on visits where the guide stays shut
   const pic = name => `<img src="guide/pics/${name}.webp?v=${PICS}" alt="" width="860" height="538" loading="lazy" decoding="async">`;
