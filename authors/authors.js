@@ -6,9 +6,10 @@
   const PHOTO = {src: 'authors/authors.jpg?v=1', w: 1200, h: 1328, alt: 'Harry and Emily smiling in waterproofs on a misty hillside path'};
   const NAMES = 'Harry and Emily';
   const WHAT = 'This is a 3D model of a sauna we’d like to open at an old shed on an Avon Wildlife Trust nature reserve in Bristol. It is a proposal, and nothing is agreed yet.';
+  // Harry's own words: change them only when Harry asks
   const WHY = [
-    'We want to do two things for Avon Wildlife Trust: raise money for its work, and get more people out to the wild places it looks after.',
-    'Our idea is a small pop-up sauna at Bennett’s Patch, beside the Portway, for four weekends in April 2027. If it goes well, local people can help build what comes next.'
+    'We want to do two things for Avon Wildlife Trust: raise money for their work, and bring more people out to the wild places they look after.',
+    'SAMA means stillness, and for four weekends in April 2027, we’re bringing a small pop-up sauna to Bennett’s Patch beside the Portway. It’s a chance to breathe new life into an overlooked corner of Bristol and gather a community around it.'
   ];
 
   const $ = id => document.getElementById(id), KEY = 'sauna-site-authors-v1';

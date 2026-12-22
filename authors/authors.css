@@ -17,14 +17,14 @@
 @media(min-width:721px){
  #authors[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
  /* On short screens the photo fills the height and stays put while the words scroll. Both faces are near its middle, so neither is cropped */
- #authorspic{position:sticky;top:0;align-self:start}
- #authorspic img{max-height:calc(100dvh - 28px);object-fit:cover}
+ #authorspic{align-self:stretch}
+ #authorspic img{position:sticky;top:0;height:100%;max-height:calc(100dvh - 28px);object-fit:cover}
  #authors #authorswords{padding-top:64px}
 }
 @media(max-width:720px){
  #authorsx{width:48px;height:48px}
  #authors #authorsx{background:var(--solid);box-shadow:var(--shadow)}
- #authorspic img{max-height:max(230px,34dvh);object-fit:cover;object-position:50% 55%}
+ #authorspic img{max-height:max(230px,28dvh);object-fit:cover;object-position:50% 55%}
  #authorswords{padding:20px 20px 18px}
- #authorswords h2{font-size:28px}
+ #authorswords h2{margin-top:16px;font-size:28px}
 }
