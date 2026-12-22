@@ -28,13 +28,13 @@ const WORDS = {
   person: ['person', 'people'], car: ['parked car', 'parked cars'], van: ['parked van', 'parked vans'],
   coffee_truck: ['coffee truck', 'coffee trucks'], taco_trailer: ['taco trailer', 'taco trailers'],
   bikerack: ['bike rack', 'bike racks'], bike: ['bicycle', 'bicycles'], bin: ['bin', 'bins'],
-  checkin_desk: ['check-in desk', 'check-in desks'], changing_canvas: ['changing area screened with canvas sheets', 'changing areas screened with canvas sheets'], changing_area: ['curtained changing area', 'curtained changing areas'],
+  basic_desk: ['plain desk made from scrap timber', 'plain desks made from scrap timber'], checkin_desk: ['check-in desk', 'check-in desks'], changing_canvas: ['changing area screened with canvas sheets', 'changing areas screened with canvas sheets'], changing_area: ['curtained changing area', 'curtained changing areas'],
   sign: ['sign', 'signs'], signpost: ['sign', 'signs'], wall_sign: ['cream sign with a green leaf logo and an arrow, on the woven willow wall', 'cream signs with a green leaf logo and an arrow'], menu_board: ['menu board', 'menu boards'], infoboard: ['information board', 'information boards'],
   planter: ['planter', 'planters'], tree: ['young birch tree', 'young birch trees'], rug: null,   // asking for rugs by number made Gemini lay an extra one outside
   barrel_sauna: ['wooden barrel sauna', 'wooden barrel saunas'], hottub_wood: ['wood-fired hot tub', 'wood-fired hot tubs'], snug: ['small timber cabin', 'small timber cabins'],
   log_bench: ['log bench', 'log benches'], log_seat: ['group of log seats', 'groups of log seats'], habitat_pile: ['log pile for wildlife', 'log piles for wildlife'],
   changing3: ['row of three changing booths', 'rows of three changing booths'], compost_loo: ['timber composting toilet block', 'timber composting toilet blocks'],
-  eco_stall_coffee: ['timber coffee stall', 'timber coffee stalls'], eco_stall_taco: ['timber taco stall', 'timber taco stalls'],
+  eco_stall_taco: ['timber coffee and taco stand', 'timber coffee and taco stands'],
   earthcurve: 'a curved, planted wall of woven willow', wild_meadow: 'patches of tall meadow grass', wild_sedge: 'clumps of sedge and fern',
   wild_dogwood: 'dogwood shrubs with red stems', wild_hazel: 'coppiced hazel',
   festoon: 'strings of warm festoon bulbs', festoon_bay: 'strings of warm festoon bulbs', wall_canvas: 'plain, undyed cotton canvas hung in four sheets that hide the back wall of the shed, with no writing on them', festoon_post: 'strings of tiny warm bulbs wound round the timber posts and front rail of the veranda like Christmas lights', festoon_rail: 'strings of tiny warm bulbs wound round the timber posts and front rail of the veranda like Christmas lights', lights: 'strings of warm festoon bulbs',
@@ -82,7 +82,7 @@ export function writePrompt({phase, hours, ratio, view, kinds = [], things, shed
     'The first attached picture is only a rough 3D mock-up. Use it as a guide to layout and nothing else. Rebuild every surface, plant, object and person from scratch as they look in real life, so that no trace of a computer render is left. Do not just retouch it.',
     'If a second picture is attached, it is a real photo of this site. Copy its real materials, weathering, ground, plants and natural colours. Do not copy its layout, viewpoint, weather or people. If there is no second picture, ignore this paragraph.',
     `LAYOUT, keep exactly: the camera position, angle and framing, and the position, size, shape, main colour and number of all buildings, objects, paths and people. ${things.length ? `Easy to see in the mock-up: ${things.join(', ')}. ` : ''}Do not add, repeat, remove, move or resize anything. If something is small or unclear, leave it plain and in shadow.`,
-    ...(shed ? ['The long, low building is an old timber shed with a corrugated metal roof and an open timber canopy along one side. Keep its proportions, posts, doors and openings. Graffiti or a mural belongs only on outside walls that show it in the mock-up. Do not paint or hang anything new, inside or out.'] : []),
+    ...(shed ? ['The long, low building is an old timber shed with a corrugated roof (any dark panels on it are solar panels) and an open timber canopy along one side. Keep its proportions, posts, doors and openings. Graffiti or a mural belongs only on outside walls that show it in the mock-up. Do not paint or hang anything new, inside or out.'] : []),
     ...(cutaway ? ['The shed roof and front wall have been lifted off on purpose to show the inside. Keep them off.'] : []),
     `CAMERA: an unedited documentary photo from a ${drone ? 'DJI Mavic 3 drone' : 'Canon EOS R6, handheld'}, ${view.lens} mm lens${drone ? '' : ', f/4'}. ${drone ? 'Slight haze softens the distance.' : 'Focus is on the middle of the scene; the nearest foreground and the far trees are slightly soft.'} Natural contrast, some bright highlights and some shadows close to black, fine grain, muted true colours. No HDR look, no glow, no even studio light, no over-sharpening.`,
     `LIGHT: ${LIGHT.find(([h]) => hours < h)[1]}. Shadows fall in the same direction as in the mock-up.`,
@@ -200,7 +200,7 @@ export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, fo
       const copied = png ? copyPicture(true) : copyPrompt(); jpg = await shot.jpg;
       if (url) URL.revokeObjectURL(url);
       const d = new Date(), two = n => String(n).padStart(2, '0');
-      url = URL.createObjectURL(jpg); name = `sama-${{current: 'today', phase1: 'pop-up', growth: 'growth', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
+      url = URL.createObjectURL(jpg); name = `SAMA-${{current: 'today', phase1: 'pop-up', growth: 'growth', phase2: 'vision'}[getPhase()]}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
       $('photoimg').src = url; $('photogo').textContent = canShare ? 'Send to Gemini' : 'Open Gemini'; $('photocopyimg').hidden = !png;
       if (canShare) {
         say(await copied ? 'Your picture is ready and the prompt is copied.' : 'Your picture is ready.');

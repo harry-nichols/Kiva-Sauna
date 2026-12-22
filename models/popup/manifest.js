@@ -203,7 +203,7 @@ export const POPUP_MODELS = [
    1.88,
    0.16
   ],
-  "spec": "1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the Sama logo and name.",
+  "spec": "1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the SAMA logo and name.",
   "facing": "Lettered face looks +Z. Origin: ground, between the posts.",
   "replaces": "sign",
   "tris": 266,
@@ -594,6 +594,22 @@ export const POPUP_MODELS = [
   "kb": 107.5
  },
  {
+  "key": "basic_desk",
+  "file": "basic_desk.glb",
+  "n": "Basic desk",
+  "s": "1.5 × 0.7 m",
+  "size": [
+   1.5,
+   0.78,
+   0.65
+  ],
+  "spec": "Plain desk from scrap timber, 1.5 x 0.66 m, 0.78 m high, with room for a host behind it at -Z (allow 0.9 m)",
+  "facing": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 708,
+  "kb": 13.5
+ },
+ {
   "key": "barrel_sauna",
   "file": "barrel_sauna.glb",
   "n": "Barrel sauna (10)",
@@ -626,36 +642,20 @@ export const POPUP_MODELS = [
   "kb": 68.8
  },
  {
-  "key": "eco_stall_coffee",
-  "file": "eco_stall_coffee.glb",
-  "n": "Eco stall, coffee",
-  "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
-  "size": [
-   4.94,
-   3.54,
-   4.09
-  ],
-  "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the coffee truck: no engine or generator.",
-  "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
-  "replaces": null,
-  "tris": 17658,
-  "kb": 357.7
- },
- {
   "key": "eco_stall_taco",
   "file": "eco_stall_taco.glb",
-  "n": "Eco stall, tacos",
-  "s": "3.8 × 2.3 m, roof 4.7 × 3.8 m",
+  "n": "Coffee and taco stand",
+  "s": "4.8 × 2.3 m, roof 5.7 × 3.8 m",
   "size": [
-   4.94,
+   5.94,
    3.54,
    4.09
   ],
-  "spec": "Timber-frame kiosk clad in reclaimed boards, 3.8 x 2.3 m, on ground screws (no concrete), with a sedum roof, a solar panel, a rainwater butt and a hatch 2.5 m wide. Replaces the taco trailer: cooking on induction or bottled gas, not a generator.",
-  "facing": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
+  "spec": "One timber-frame kiosk for both: a coffee hatch and a taco hatch, each 1.8 m wide. Clad in reclaimed boards, 4.8 x 2.3 m, on ground screws (no concrete), with a sedum roof and a rainwater butt. Cooking on induction or bottled gas, not a generator. The name is invented.",
+  "facing": "Long side along X. Both serving hatches face +Z, coffee at -X and tacos at +X; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
   "replaces": null,
-  "tris": 17658,
-  "kb": 354.8
+  "tris": 22806,
+  "kb": 475.1
  },
  {
   "key": "snug",
@@ -1382,7 +1382,7 @@ export const POPUP_MODELS = [
    1.3,
    0.1
   ],
-  "spec": "Painted board with the Sama logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.",
+  "spec": "Painted board with the SAMA logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.",
   "facing": "Lettered face looks +Z, with the wall behind it at -Z. Origin: ground, at the wall.",
   "replaces": null,
   "tris": 278,

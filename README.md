@@ -1,4 +1,4 @@
-# Sama x Avon Wildlife Trust: sauna site model
+# SAMA x Avon Wildlife Trust: sauna site model
 
 A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trust shed, Bennett's Patch, Bristol.
 
@@ -105,7 +105,7 @@ Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and
 
 The Vision's entrance path (woodchip between logs, from the car park steps round the willow wall) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
 its outline to `CHIP` and its logs to `LOGS` in `index.html`. The paths and patches added to every phase on 22 Dec 2026 are under "More woodchip across the site"
-in the same script, which also prints each phase's square metres of woodchip and metres of logs for `finance/items.js` and `plan/packages.js`. The sign beside it is `wall_sign`; `tools/popup-models/make-signs.cjs` draws it and every other sign with the Sama name from `logo.svg`.
+in the same script, which also prints each phase's square metres of woodchip and metres of logs for `finance/items.js` and `plan/packages.js`. The sign beside it is `wall_sign`; `tools/popup-models/make-signs.cjs` draws it and every other sign with the SAMA name from `logo.svg`.
 
 ## Transformation plan
 
@@ -124,8 +124,8 @@ The Pop-up's string lights are wound along the path in `models/popup/string-ligh
 **Look inside** (a switch in Layers) lifts the roof and front wall. The Pop-up and the Vision are furnished differently, from 25 indoor models built by
 `tools/popup-models/interior.mjs` (textures: `mktex-interior.py`). They are in the Add list under "Indoors & cosy".
 
-- **Pop-up**: the basics only, free or second hand and built by volunteers. Two canvas changing areas on batten frames, a check-in desk, two plain
-  benches with a low table, and a trestle tea table in front of the kitchen. The cosier pieces are still in the Add list.
+- **Pop-up**: the basics only, free or second hand and built by volunteers. Two canvas changing areas on batten frames, a plain desk to check in at and two
+  plain benches. A low table and a trestle tea table in front of the kitchen can be switched on in Features. The cosier pieces are still in the Add list.
 - **Vision**: settled and rustic. A boarded floor, a built-in banquette with a long oak table, a bookcase with two easy chairs, a tea bar with
   stools, cubbies and a robe bay, woven pendant lamps in place of the batten lights, hanging plants and botanical prints.
 

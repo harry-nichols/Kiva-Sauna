@@ -25,6 +25,7 @@ Sizes come from these typical supplier specs; swap in the exact kit when it is c
 | Jute rug | 2.3 x 1.6 m | standard 160 x 230 cm rug |
 | Barrel sauna | 3 m long, 2.05 m across | typical 3 m barrel sauna; none chosen yet |
 | Hot tub, shower, fire pit, picnic table, planter | 2.2 x 2.2 m; 1 x 1 m; 1.05 m across; 1.8 x 1.5 m; 1.2 x 0.5 m | typical garden products; none chosen yet |
+| Basic desk | 1.5 x 0.66 m, 0.78 m high | typical desk |
 | Check-in desk | 1.6 x 0.7 m, counter 1.04 m high | typical reception counter |
 | Coffee truck | 4.9 x 2.0 x 2.6 m, about 1 m more on the hatch side | typical small step-van. The name Heron & Bean is invented |
 | Taco trailer | 4.4 m with drawbar x 2.1 m x 2.5 m, about 1 m more on the hatch side | typical street-food trailer. The name Taco Otter is invented |

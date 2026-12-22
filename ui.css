@@ -45,7 +45,7 @@ button.danger{color:var(--danger)}
 .brand button{flex:none}
 /* The logo: also in logo.svg, and thicker for browser tabs in favicon.svg and icon-180.png */
 .logo{flex:none;width:14px;height:32px;margin-right:4px;fill:light-dark(#4a5134,#bcc79f)}.logo path{stroke:light-dark(#4a5134,#bcc79f);stroke-width:10}.logo circle{fill:light-dark(#a7743a,#d99c56);stroke:light-dark(#a7743a,#d99c56);stroke-width:12}
-.wm{font:400 27px/1 var(--serif);letter-spacing:.01em}
+.wm{font:400 25px/1 var(--serif);letter-spacing:.04em}
 h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 .mid{position:relative}
 #phases{padding:4px;border-radius:999px}

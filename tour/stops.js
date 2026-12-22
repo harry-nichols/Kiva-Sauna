@@ -29,7 +29,7 @@ export const TOURS = {
       text: 'Avon Wildlife Trust’s old timber shed sits in a quiet yard at Bennett’s Patch. The pop-up leaves the building as it is, with plain canvas hung over the graffiti, and everything can be taken away again.'},
     {key: 'bikes', label: 'Bike rack', title: 'Or come by bike', at: {kinds: ['bikerack'], up: .9}, cam: {deg: 262, dist: 6.5, up: 2, sweep: 34}, gaze: 'target',
       text: 'There is a rack beside the shed. The woodchip path from the Portway gate comes out here too, for anyone on foot.'},
-    {key: 'checkin', label: 'Check-in', title: 'Check in', at: {kinds: ['checkin_desk', 'person_host'], up: 1.15}, look: S(-2.9, 1.05, -1.5), cam: {from: S(-.5, 1.7, 1.6), to: S(-1, 1.6, 1), fov: 60}, via: FRONT,
+    {key: 'checkin', label: 'Check-in', title: 'Check in', at: {kinds: ['basic_desk', 'checkin_desk', 'person_host'], up: 1.15}, look: S(-2.9, 1.05, -1.5), cam: {from: S(-.5, 1.7, 1.6), to: S(-1, 1.6, 1), fov: 60}, via: FRONT,
       text: 'Walk straight in through the big metal doors. A host just inside finds your booking and shows you round.'},
     {key: 'changing', label: 'Changing areas', title: 'Get changed', at: {kinds: ['changing_area', 'changing_canvas'], up: 1.9}, look: S(-6, 1.1, .1), cam: {from: S(-1.5, 1.6, 1.2), to: S(-2.2, 1.55, 1.6), fov: 64},
       text: 'Two screened changing areas on the left as you come in, inside and out of the wind. Swimwear on, then out to the heat.'},
@@ -47,7 +47,7 @@ export const TOURS = {
       text: 'Two metal tubs of cold water under the veranda. Step out of the heat, take a breath, and get in.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {deg: 160, dist: 5.2, up: 2.4, sweep: 50}, gaze: 'target',
       text: 'Log seats round an open fire, between the saunas and the shed. This is where people stay and talk.'},
-    {key: 'end', label: 'Sama pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'SAMA pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
       text: 'A small, light set-up that raises money for the Trust and brings new people to one of its reserves.'}
   ]},
   phase2: {name: 'Vision', blurb: 'The bigger idea: a wild, warm place for 30 guests.', stops: [
@@ -59,8 +59,8 @@ export const TOURS = {
       text: 'Steps with a green handrail climb from the car park, past the green shipping container, to the yard at the top.'},
     {key: 'mural', label: 'Wildlife mural', title: 'The wildlife wall', at: {...S(-1, 2.5, -2.85), on: 'mural'}, look: S(.4, 1.4, -2.8), cam: {from: S(-7.4, 2.3, -5.6), to: S(-4.8, 2.2, -6.2)}, via: [[-23.5, 7, -15.5], [-17, 6, -9.5]],
       text: 'Painted over today’s graffiti: badgers, bats, deer and slow worms, running from night at one end to day at the other. It is an idea for the Trust to shape.'},
-    {key: 'food', label: 'Coffee and tacos', title: 'Eat outside', at: {kinds: ['eco_stall_coffee', 'eco_stall_taco'], up: 2.9}, lookUp: -1.6, cam: {from: S(-9, 2.5, -5.2), to: S(-6.4, 2.3, -4.2)}, gaze: 'target',
-      text: 'Two timber stalls with turf roofs and solar panels, and picnic tables in the yard. You don’t need a sauna booking to stop for a coffee.'},
+    {key: 'food', label: 'Coffee and tacos', title: 'Eat outside', at: {kinds: ['eco_stall_taco'], up: 2.9}, lookUp: -1.6, cam: {from: S(-9, 2.5, -5.2), to: S(-6.4, 2.3, -4.2)}, gaze: 'target',
+      text: 'One timber stand with a turf roof does both: coffee from one hatch, tacos from the other. The picnic tables are right in front. You don’t need a sauna booking to stop for a coffee.'},
     {key: 'plants', label: 'Wildflower stall', title: 'Take some wild home', at: {kinds: ['plant_stall'], up: 2.2}, look: S(.6, 1.1, -11), cam: {from: S(-2, 2.2, -5.6), to: S(-1.3, 2, -7), fov: 62}, gaze: 'target',
       text: 'Pots of native wildflowers for sale, grown by volunteers. Their tool store and workbench stand next to it, at the quiet end of the yard.'},
     {key: 'snug', label: 'The Snug', title: 'The Snug', at: {kinds: ['snug'], up: 3.2}, lookUp: -1.7, cam: {deg: 105, dist: 7.6, distTo: 5.4, up: .5, sweep: 24}, gaze: 'target',
@@ -93,7 +93,7 @@ export const TOURS = {
       text: 'Three ways to rinse off, straight across the path from the saunas: pull the cord on the pop-up’s bucket, stand under the cold shower, or take the hot one.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {from: S(1.5, 2.5, 11.4), to: S(-.2, 2.3, 12.5)}, gaze: 'target',
       text: 'Everyone ends up here: log seats from other reserves round an open fire, in the middle of it all.'},
-    {key: 'end', label: 'Sama at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'SAMA at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
       text: 'A community place to get warm, eat and look around, that earns money for the Trust and leaves the site wilder than it found it.'}
   ]}
 };
@@ -123,5 +123,5 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
   {key: 'visitors', label: 'Visiting saunas · seat 15', title: 'Weekend visitors', at: {kinds: ['sauna_black'], up: 2.7}, lookUp: -1.4, cam: {from: S(1.4, 2.9, 7.6), to: S(2, 2.9, 9), fov: 66}, gaze: 'target',
     text: 'At weekends, two more come and share their takings: this black one for five and a second blue one for ten, across the path. They more than double the places without buying anything.'},
   from('phase1', 'fire', {cam: {from: S(1.0, 2.3, 6.9), to: S(-.6, 2.4, 6.4), fov: 62}, text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
-  from('phase1', 'end', {label: 'Sama in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, all of it movable, and open most of the year. From here the Vision takes two or three more years.'})
+  from('phase1', 'end', {label: 'SAMA in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, all of it movable, and open most of the year. From here the Vision takes two or three more years.'})
 ]};

@@ -1,4 +1,4 @@
-// Pop-up element models for the Sama sauna site planner. Units: metres, Y up, origin on the ground at the
+// Pop-up element models for the SAMA sauna site planner. Units: metres, Y up, origin on the ground at the
 // centre of the footprint. Long axis along X; the "front" faces +X (vehicles, trailer) or +Z (seats, signs).
 import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';
@@ -87,10 +87,10 @@ const FACING = {
  "beanbag": "Round. Origin: ground, centre.",
  "rug": "2.3 m along X, 1.6 m along Z. Origin: ground, centre.",
  "checkin_desk": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
+ "basic_desk": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
  "barrel_sauna": "Long side along X. Door, porch and step at -X; half-moon window at +X. Origin: ground, centre of the barrel.",
  "hottub_wood": "Tub toward -X with its step at -X; stove and flue at +X. Origin: ground, 0.2 m from the tub's centre toward the stove.",
- "eco_stall_coffee": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
- "eco_stall_taco": "Long side along X. Serving hatch faces +Z; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
+ "eco_stall_taco": "Long side along X. Both serving hatches face +Z, coffee at -X and tacos at +X; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
  "snug": "Long side along X. Glazed door, windows and covered deck face +Z; side window at +X. Origin: ground, centre of the walls.",
  "compost_loo": "Doors and landing face +Z; the ramp runs along the +X side from behind. Origin: ground, centre of the walls.",
  "log_seat": "Round group. Origin: ground, centre.",
@@ -393,7 +393,7 @@ function stepBox(m, w, x, z, ry = 0) {
   m.box('stain2', [1.24, .84, .04], [0, 1.35, .05]);
   m.add('face', new THREE.PlaneGeometry(1.2, .8), [0, 1.35, .0705]);
   m.box('oak', [1.34, .05, .1], [0, 1.795, .05]);
-  await save(m, {n: 'Entrance sign', s: '1.2 × 0.8 m board', spec: '1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the Sama logo and name.', replaces: 'sign'});
+  await save(m, {n: 'Entrance sign', s: '1.2 × 0.8 m board', spec: '1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the SAMA logo and name.', replaces: 'sign'});
 }
 {
   const m = real('signpost');

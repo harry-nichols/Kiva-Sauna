@@ -100,7 +100,7 @@ export async function communityModels(real, save) {
     m.box('timber2', [w + .02, h + .02, .024], [0, y, .012]); face(m, 'sign_wall.jpg', w, h, [0, y, .0255]);
     for (const s of [-1, 1]) { m.box('timber', [.05, h + .1, .045], [s * (w / 2 + .02), y, .022]); m.box('timber', [w + .09, .05, .045], [0, y + s * (h / 2 + .025), .022]); }
     for (const s of [-1, 1]) m.box('timber2', [w - .1, .07, .06], [0, y + s * .38, -.03]);   // battens tied to the wall's posts
-    await save(m, {n: 'Entrance sign for a wall', s: '1 × 1.3 m', facing: 'Lettered face looks +Z, with the wall behind it at -Z. Origin: ground, at the wall.', spec: 'Painted board with the Sama logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.'}); }
+    await save(m, {n: 'Entrance sign for a wall', s: '1 × 1.3 m', facing: 'Lettered face looks +Z, with the wall behind it at -Z. Origin: ground, at the wall.', spec: 'Painted board with the SAMA logo and an arrow to the way in, 0.9 x 1.2 m in a timber frame, its middle 1.2 m up. Tied to the willow wall’s own posts, so it needs none of its own.'}); }
 
   /* ---------- Pop-up basics (Harry, 22 Dec 2026: "the bucket with a pull cord type" of shower, and "simply a stack of wood") ---------- */
   { const m = make('bucket_shower'), Y = 2.22, A = 14 * D, R0 = .15, R1 = .185, H = .34; m.mat('rope', {color: 0xc9b48a, roughness: 1});

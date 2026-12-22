@@ -53,7 +53,7 @@
   <nav aria-label="Parts of the guide">${[...GUIDE.map(g => [g[0], g[1]]), ['new', 'Recently added']].map(([k, n]) => `<button data-to="${k}">${n}</button>`).join('')}</nav>
   <button id="guidex" class="ghost icon" aria-label="Close the guide"><svg><use href="#i-x"/></svg></button></div>
  <div id="guidebody" tabindex="-1">
-  <header><img src="guide/pics/hero.webp?v=${PICS}" alt="The Vision seen from above: a timber shed with a veranda, barrel saunas and a fire pit among trees" width="1600" height="700" loading="lazy"><div><h3>Welcome to Sama at Bennett’s Patch</h3>
+  <header><img src="guide/pics/hero.webp?v=${PICS}" alt="The Vision seen from above: a timber shed with a veranda, barrel saunas and a fire pit among trees" width="1600" height="700" loading="lazy"><div><h3>Welcome to SAMA at Bennett’s Patch</h3>
    <p>A 3D model of how an old Avon Wildlife Trust shed in Bristol could become a community sauna. It is a proposal, and nothing is agreed yet.</p></div></header>
   ${GUIDE.map(([k, n, cards]) => `<section id="guide-${k}"><h3>${n}</h3><ul>${cards.map(card).join('')}</ul></section>`).join('')}
   <section id="guide-new"><h3>Recently added</h3><ul>${NEW.map(([p, t, w, d]) => `<li>${pic(p)}<h4>${t}</h4><p>${w}</p><p class="guidewhere"><time>${d}</time></p></li>`).join('')}</ul><p>${ALSO}</p></section>
