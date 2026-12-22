@@ -1,7 +1,7 @@
 // Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
 // green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
-import {DAY, unlit} from './daylight.js?v=25';
+import {DAY, unlit} from './daylight.js?v=26';
 
 const url = f => new URL(f + '?v=28', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones get half-size ground textures, fewer texture reads and less undergrowth
