@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, vision, START, FIVE, discount, wage, staff} from '../../finance/model.js';
+import {WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
 import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, sum} from '../../finance/items.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -22,7 +23,21 @@ const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}
 for (const w of [1, 2, 4, 6]) show(`${w} weekends`, popup({...START, weekends: w}));
 show('6 wk, 8, 100%', popup({...START, weekends: 6, sessions: 8, fill: 100})); console.log('need', p.need.toFixed(2));
 for (const fill of [40, 50, 60]) show(`Vision ${fill}%`, vision({fill}));
-console.log(v.costs, 'saunas', v.saunas, 'site', v.setup, 'wear', v.wear); ;
+console.log(v.costs, 'saunas', v.saunas, 'site', v.setup);
+
+// Wear and tear: every item is covered, no part costs more than its item, and saving the average always covers the next bill
+const buys = [...SAUNAS, ...VISION_ITEMS], split = {};
+for (const [, item, list] of WEAR) split[item] = (split[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
+assert.deepEqual([...Object.keys(split), ...LASTING].sort(), buys.map(k => k[0]).sort(), 'finance/wear.js no longer matches finance/items.js');
+for (const [item, cost] of Object.entries(split)) near(cost, buys.find(k => k[0] === item)[1]);
+const w = wear(); near(v.bill, w.wear + w.repairs);
+near(w.groups.reduce((t, g) => t + g.wear + g.repairs, 0), v.bill);
+near(w.parts.find(k => k.name === 'sauna barrels').wear, 28500 / 12);
+let pot = 0, all = 0; const span = 4200;   // years after which every life has come round a whole number of times
+for (let y = 1; y <= span; y++) { const {repairs, replace} = wearYear(y); pot += w.wear - replace; all += repairs + replace; assert.ok(pot > -1e-3, `the replacement pot runs out in year ${y}`); }
+near(all / span, v.bill);   // the year-by-year bills average out to the yearly figure
+console.log(w.groups.map(g => `${g.name}: £${Math.round(g.wear)} + £${Math.round(g.repairs)}`).join('\n'));
+console.log('wear', Math.round(w.wear), 'repairs', Math.round(w.repairs), 'bill', Math.round(v.bill), 'by year', w.years.map(y => Math.round(y.repairs + y.replace)).join(' '));
 
 // What stands in each layout, leaving out people, cars and bikes. When this fails, a layout has changed: look at
 // finance/items.js, change the costs to suit, then update the counts here.

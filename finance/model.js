@@ -3,6 +3,7 @@
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
 import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, sum} from './items.js?v=3';
+import {wear} from './wear.js?v=1';
 
 // Running the site takes two people on every shift, plus organising. One paid person covers some of those hours and
 // volunteers the rest. Volunteers also do the unskilled set-up work; trades that need a qualified person are costed.
@@ -66,30 +67,30 @@ export function popup({weekends, sessions, fill, cost, trust, friends, paid}) {
 export const VISION = {
   weeks: 48, days: 4, sessions: 5, seats: 30, fill: 60, cost: 10, trust: 3, friends: 2,
   members: 300, visits: 8, memberPrice: 8.5, membership: 5,   // each member's first booking is at the full price
-  organising: 16, paid: 35, fixed: 14000, foodTakings: 700, foodCut: .12,
+  organising: 16, paid: 35, fixed: 11000, foodTakings: 700, foodCut: .12,
   stoves: 3,
-  upkeep: 2500,                                               // hot tub water treatment and emptying the toilets, a year
-  life: 10                                                    // years before the saunas and hot tub need replacing
+  upkeep: 2500                                                // hot tub water treatment and emptying the toilets, a year
 };
 
 export function vision(change = {}) {
   const v = {...VISION, ...change}, days = v.weeks * v.days, places = days * v.sessions * v.seats, guests = places * v.fill / 100;
   const cheap = Math.min(guests, v.members * (v.visits - 1)), full = guests - cheap, price = v.cost + v.trust + v.friends;
   const food = days * v.foodTakings * v.foodCut, tickets = full * price + cheap * v.memberPrice, sales = tickets + food;
-  const saunas = sum(SAUNAS), tub = VISION_ITEMS.find(k => k[0].includes('hot tub'))[1];
+  const saunas = sum(SAUNAS), worn = wear();
   const logs = wood(v.sessions, v.stoves, days, true), team = staff(v.sessions, v.days, v.organising, v.paid);
   const costs = [
     ['VAT', sales > VAT_AT ? sales * VAT : 0],
     ['Paid person', v.weeks * team.cost],
     ['Firewood', logs.cost],
-    ['Insurance, marketing, repairs', v.fixed],
+    ['Insurance, marketing, utilities', v.fixed],
     ['Hot tub water and toilets', v.upkeep],
-    ['Wear on saunas and hot tub', (saunas + tub) / v.life],
+    ['Wear and tear: set aside to replace things', worn.wear],
+    ['Wear and tear: repairs', worn.repairs],
     ['Cleaning and supplies', days * v.sessions * v.seats / 7.5 * 3],
     ['Card and booking fees', tickets * .02 + 240]
   ].filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]);
   const spend = costs.reduce((t, [, c]) => t + c, 0), income = full * v.cost + cheap * v.memberPrice + food;
   const fromTickets = full * v.trust, fromMembers = v.members * v.membership * 12;
   return {v, places, guests, full, cheap, price, sales, food, trust: fromTickets + fromMembers, fromTickets, fromMembers,
-    friends: full * v.friends, costs, spend, income, left: income - spend, setup: sum(VISION_ITEMS), saunas, wear: (saunas + tub) / v.life, logs, team, weeks: v.weeks};
+    friends: full * v.friends, costs, spend, income, left: income - spend, setup: sum(VISION_ITEMS), saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
 }

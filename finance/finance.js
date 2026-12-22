@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=10';
+import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=11';
 import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=3';
 
 const $ = id => document.getElementById(id);
@@ -25,6 +25,15 @@ const CHIP = m2 => `Woodchip is costed as loose chip from tree surgeons, which i
 const TAGS = 'Items marked “from a listed price” start from a price on a UK shop’s site, with a guess on top for fixings or delivery. The rest are guesses. None is a quote.';
 
 const TEAM = `The paid person earns the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out on a normal week. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
+
+const WEAR_NOTES = [
+  `Wear and tear spreads the cost of each thing evenly over the years it lasts (straight-line depreciation), in today’s prices. Repairs start small and build up as things age. The lives start from published figures where there are some, but the repair costs are guesses.`,
+  `Barrel saunas last ${link('10 to 20 years', 'https://sweatdecks.com/blogs/sauna-blog/how-long-does-sauna-last')}, so 12 is used for a busy public site. The barrels need oiling ${link('once or twice a year', 'https://www.oceanic-saunas.co.uk/knowledge-hub/sauna-living-advice/how-long-do-timber-saunas-last-in-british-weather')}.`,
+  `Sauna stoves are listed at ${link('15 to 25 years', 'https://teloswellness.co.uk/blogs/journal/sauna-heater-guide')}, which we take to mean home use. These burn about 1,300 hours a year, perhaps four times as much, so 5 years is assumed. Three stoves and flues are put at £4,500 of the £33,000. Stones need changing ${link('at least once a year', 'https://huum.eu/education/how-frequently-should-sauna-rocks-be-replaced')}.`,
+  `A wood-fired hot tub lasts ${link('10 to 20 years', 'https://baltresto.com/blog/how-long-does-a-wood-fired-hot-tub-last-maintenance-care-guide')} and willow hurdles ${link('5 to 7', 'https://wovenwood.co.uk/collections/willow-fencing')}. We use 10 and 6.`,
+  'Volunteers do the repairs and general rebuilding, so those count materials only. The shed’s own roof, walls and veranda aren’t included, because who looks after them isn’t settled.',
+  'An earlier version had £14,000 for insurance, marketing, utilities and repairs together. Repairs are now counted separately, so £11,000 is left for the rest. That split is a guess.'
+];
 
 // key, label, min, max, step, how to show it
 const RUN = [['weekends', 'Weekends', 1, 6, 1, v => v], ['sessions', 'Sessions a day, Saturday and Sunday', 6, 8, 1, v => v], ['fill', 'Places filled', 0, 100, 1, v => v + '%']];
@@ -54,6 +63,7 @@ export function initFinance() {
      </div>
      <div id="finyear"></div>
      <h3>Does it cover its costs?</h3><div id="fincover"></div>
+     <div id="finwear"></div>
      <details><summary>Where the costs come from</summary><div id="fincosts"></div></details>
      <details><summary>What set-up pays for</summary><div id="finsetup"></div></details>
      <details><summary>Cash, step by step</summary><div id="fincash"></div></details>
@@ -106,6 +116,31 @@ export function initFinance() {
     return r;
   }
 
+  // Wear and tear in the Vision: the yearly bill, when replacements fall due, and what wears fastest
+  const names = list => list.map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const yearText = y => `<b>Year ${y.year}: ${gbp(y.repairs + y.replace)}</b>. ${gbp(y.repairs)} of repairs and ${gbp(y.replace)} of replacements: ${names(y.due.slice(0, 3))}${y.due.length > 3 ? `, plus ${y.due.length - 3} smaller` : ''}.`;
+  let wearAt = 5;
+  function drawWear(r) {
+    const w = r.worn, top = Math.max(...w.years.map(y => y.repairs + y.replace)), h = n => (n / top * 100).toFixed(2) + '%';
+    const peak = w.years.find(y => y.repairs + y.replace === top), ten = w.years.slice(0, 10).reduce((t, y) => t + y.repairs + y.replace, 0);
+    q('#finwear').innerHTML = `<h3>Wear and tear</h3>
+      <p>The maintenance bill averages <b>${gbp(r.bill)} a year</b>, or about ${Math.round(r.bill / r.guests * 100)}p a booking: ${gbp(w.repairs)} of repairs, and ${gbp(w.wear)} set aside for replacing things as they wear out.</p>
+      <p class="fin-note">The real bill is uneven. The first ten years come to ${gbp(ten)}, then year ${peak.year} alone costs ${gbp(top)}, when the ${names(peak.due.slice(0, 2))} are due. Setting the same amount aside every year covers it.</p>
+      <div class="fin-key"><span><i class="new"></i>Replacements</span><span><i></i>Repairs</span><span><i class="line"></i>Average, ${gbp(r.bill)}</span></div>
+      <div class="fin-years" role="group" aria-label="Maintenance bill in each of the first ${w.years.length} years"><u style="bottom:${h(r.bill)}"></u>${w.years.map(y => `<button data-wy="${y.year}" aria-label="Year ${y.year}, ${gbp(y.repairs + y.replace)}"><i class="new" style="height:${h(y.replace)}"></i><i style="height:${h(y.repairs)}"></i></button>`).join('')}</div>
+      <div class="fin-axis" aria-hidden="true">${w.years.map(y => `<span>${y.year === 1 || y.year % 5 === 0 || y === peak ? y.year : ''}</span>`).join('')}</div>
+      <p class="fin-note" id="finwearyear" aria-live="polite"></p>
+      <details><summary>What wears out, and how fast</summary>
+      <p class="fin-note">The average for each year, repairs and replacements together.</p>${table([...w.groups.map(g => [`${g.name}<small>${cap(g.lives.map(p => `${p.name} ${p.life} year${p.life > 1 ? 's' : ''}`).join(', '))}</small>`, gbp(g.wear + g.repairs)]), ['Total a year', gbp(r.bill), 'sum']])}
+      <p class="fin-note">If everything wore out a third faster, the bill would be about ${gbp(r.bill * 4 / 3)} a year, leaving ${gbp(r.left - r.bill / 3)} to reinvest.</p></details>`;
+    showYear(wearAt);
+  }
+  function showYear(n) {
+    wearAt = n; q('#finwearyear').innerHTML = yearText(vision().worn.years[n - 1]);
+    panel.querySelectorAll('[data-wy]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wy === n));
+  }
+
   function drawYear() {
     const r = vision({paid: yearPaid}), v = r.v, low = vision({fill: 40, paid: yearPaid}), n = x => (Math.round(x / 10) * 10).toLocaleString('en-GB');
     q('#finyear').innerHTML = `<h3>A normal year</h3>` + table([
@@ -113,15 +148,19 @@ export function initFinance() {
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], [`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)],
       [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)]]) +
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`;
-    cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year is reinvested in the site, for maintenance and repairs.`} It also needs about ${gbp(r.setup + r.saunas)} to set up, which no part of the ticket pays for.`);
+    cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year is reinvested in the site. Wear and tear is already paid for.`} It also needs about ${gbp(r.setup + r.saunas)} to set up, which no part of the ticket pays for.`);
     q('#fincosts').innerHTML = table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']]);
     items([...SAUNAS, ...VISION_ITEMS], `About ${gbp(REUSED)} of this could be reused from the Pop-up.`);
-    const open = r.setup + r.saunas, cash = r.left + r.wear;
-    q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Wear on the saunas and hot tub isn’t cash, so it isn’t counted here.</p>` + table([['Set-up and saunas', gbp(-open)], ...[1, 2, 3].map(y => [`After year ${y}`, gbp(-open + cash * y)])]);
+    drawWear(r);
+    // Cash pays each year's real repairs and replacements, not the even share set aside
+    const open = r.setup + r.saunas; let run = -open;
+    const after = r.worn.years.slice(0, 5).map(y => [`After year ${y.year}`, gbp(run += r.left + r.bill - y.repairs - y.replace)]);
+    q('#fincash').innerHTML = `<p class="fin-note">Running total, before any grant or sponsor. Each year pays for the repairs and replacements that fall in it.</p>` + table([['Set-up and saunas', gbp(-open)], ...after]);
     q('#finnotes').innerHTML = [
       `${v.seats} guests at once in three barrel saunas, ${v.sessions} sessions a day, ${v.days} days a week, ${v.weeks} weeks a year, ${v.fill}% full. A typical UK sauna fills ${TYPICAL}.`,
       `A Trust member books ${v.visits} times a year: the first at £${r.price}, the rest at £${v.memberPrice.toFixed(2)}. All of the £${v.membership} goes to the Trust and all of the £${v.memberPrice.toFixed(2)} covers costs, so member bookings add nothing for Old Sneed Park.`,
-      `The saunas are bought and wear out over 10 years. A barrel sauna for 8 to 10 is listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}, so £11,000 each allows for the stove, flue, base and delivery.`,
+      ...WEAR_NOTES,
+      `A barrel sauna for 8 to 10 is listed at ${link('£7,210 without a stove', 'https://www.wooden-me.uk/product/sauna-barrel-5-9m-d1-97-with-changing-room/')}, so £11,000 each allows for the stove, flue, base and delivery.`,
       `VAT takes a sixth of sales once they pass ${link('£90,000 a year', 'https://www.gov.uk/how-vat-works/vat-thresholds')}. It is counted on the whole ticket, because the charity parts aren’t optional (${link('HMRC on donations', 'https://www.gov.uk/hmrc-internal-manuals/vat-supply-and-consideration/vatsc06110')}). An accountant should check this.`,
       `${CREW} people on every shift, plus ${v.organising} hours a week of organising. Volunteers cover what the paid person doesn’t, and build the site on top. Their travel and food aren’t counted.`,
       TEAM,
@@ -134,7 +173,7 @@ export function initFinance() {
       `The mural is paint only, with a volunteer artist. A paid one, at ${link('£130 to £150 a m²', 'https://www.checkatrade.com/blog/cost-guides/mural-painting-cost/')}, would cost about £5,500.`,
       ...FIRE(r.logs, v.weeks * v.days, true),
       `Hot tub water treatment and emptying the toilets are put at ${gbp(v.upkeep)} a year.`,
-      'Any money left after costs is reinvested in the site, for maintenance and repairs.',
+      'Any money left after costs is reinvested in the site.',
       'Not included: rent, business rates, loan interest and grants.'
     ].map(t => `<li>${t}</li>`).join('');
     return r;
@@ -143,7 +182,7 @@ export function initFinance() {
   function draw() {
     const pop = phase === 'phase1';
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    $('finrun').hidden = !pop; $('finyear').hidden = pop;
+    $('finrun').hidden = !pop; $('finyear').hidden = $('finwear').hidden = pop;
     const r = pop ? drawRun() : drawYear();
     const t = r.team, per7 = pop ? 'weekend' : 'week', el = $('fin-paid');
     $('finpaidname').textContent = `Paid person’s hours a ${per7}`;
@@ -176,6 +215,7 @@ export function initFinance() {
   $('noisebtn').addEventListener('click', () => { if (!panel.hidden) toggle(false); }, true);
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.wy) showYear(+b.dataset.wy);
     if (b.id === 'finx') { toggle(false); btn.focus(); }
     // The map follows the panel, so the figures and the layout always match
     if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); q('.fin-body').scrollTop = 0; }
@@ -184,6 +224,7 @@ export function initFinance() {
     if (e.target.id === 'fin-paid') { if (phase === 'phase1') run.paid = +e.target.value; else yearPaid = +e.target.value; draw(); return; }
     const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); }
   });
+  for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); });
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p === 'phase2') && p !== phase) { phase = p; draw(); } });
 }
