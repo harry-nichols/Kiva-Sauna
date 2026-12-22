@@ -112,14 +112,16 @@ screens in the layout. Everything is in `noise/`:
 
 ## Wildlife
 
-**Wildlife** (beside Finances) lays a heatmap over the ground showing how much each spot matters to wildlife, with numbered key areas. It is a
-guide to habitat, not a survey. Everything is in `wildlife/`:
+**Wildlife** (beside Finances) shows two maps of the ground: how much each spot matters to wildlife, and where building should stop. It has
+numbered key areas, checks whether the layout on screen stands on stop ground, and lists what the project could do for the reserve.
+It rests on published surveys and sightings, but it is not an ecologist's survey. Everything is in `wildlife/`:
 
-- `map.json`: the scores on a 2 m grid and the outlines of the key areas, made by `tools/wildlife/make-map.py`. Its header lists the sources:
-  Natural England's Priority Habitats Inventory and Environment Agency LiDAR (Open Government Licence v3.0), and one pond from OpenStreetMap
-  (© OpenStreetMap contributors, ODbL). How much each habitat counts is a judgement, set in `score()`.
-- `wildlife.js`, `wildlife.css`: the button, heatmap, pins and panel. The words for each area are in `AREAS`. A solid outline follows a
-  published map; a dashed one is our judgement. With the 3D map on, the sheet outside the boundary is laid over the map's own surface.
+- `map.json`: scores and stop zones on a 2 m grid, and the outlines of the key areas, made by `tools/wildlife/make-map.py`. Its header
+  says what each score rests on and lists the sources: Natural England's Priority Habitats Inventory and Environment Agency LiDAR
+  (Open Government Licence v3.0), and one pond from OpenStreetMap (© OpenStreetMap contributors, ODbL).
+- `wildlife.js`, `wildlife.css`: the maps, pins and panel. The words are in `AREAS` and `HELP`; `ev` says whether an area has records.
+  Many of the sightings are CC BY-NC, so they are described and linked, never copied in here. A solid outline follows a published map; a
+  dashed one is ours. With the 3D map on, the sheet outside the boundary is laid over the map's own surface.
 
 The site is public. Never add badger setts, bat roosts, nests or the places of rare species.
 

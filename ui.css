@@ -190,7 +190,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #sel .seg button{flex:1 1 0;height:42px;padding:0 6px}
  .acts{margin:0}.acts button{flex:1 1 0;height:42px;padding:0 6px}
 
- #attr{bottom:auto;top:calc(var(--st) + var(--gap) + var(--bar) + 112px);max-width:72vw;font-size:10px}
+ #attr{bottom:auto;top:calc(var(--st) + var(--gap) + var(--bar) + 60px);max-width:72vw;font-size:10px}
  #note{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:none;text-align:center}
  #note .keys{display:none}
  dialog{padding:22px 18px 18px;border-radius:24px}
@@ -233,11 +233,24 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 }
 @media(max-width:720px){.lab{height:24px;padding:0 9px;font-size:11.5px}.lab.site small{display:none}}
 
-/* Reset view */
-#resetview{position:fixed;z-index:3;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);padding:0 20px 0 16px;font:600 14px/1 var(--sans)}
-#resetview[hidden]{display:none}
+/* The row of buttons under the top bar: Road noise, Finances, Photo view, Reset view and any added later. It is always one row. To add a button, put it in
+   #quick in index.html with class glass, an icon and a span; it needs no position of its own. fitRow in ui.js sets data-fit to the first size that fits:
+   0 full size, 1 and 2 smaller, 3 icon above the label, 4 icons only. --aside is the room a panel open on the right takes on wide screens. */
+body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.wild-open{--aside:342px}
+#quick{--fs:14px;--ic:18px;--pad:16px;position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 102px);right:calc(var(--sr) + var(--gap) + var(--aside));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);height:var(--bar);display:flex;gap:8px;pointer-events:none}
+#quick>button{flex:none;pointer-events:auto;height:100%;padding:0 calc(var(--pad) + 2px) 0 var(--pad);font:600 var(--fs)/1 var(--sans);white-space:nowrap}
+#quick>button>svg{width:var(--ic);height:var(--ic);flex:none}
+#quick>button[hidden]{display:none}
+/* Reset view keeps its place while hidden, so the others don't move or change size when it shows */
+#quick>#resetview{margin-left:auto}#quick>#resetview[hidden]{display:flex;visibility:hidden}
+#quick[data-fit="1"]{--fs:12.5px;--ic:16px;--pad:11px;gap:6px}#quick[data-fit="1"]>button{gap:5px}
+#quick[data-fit="2"]{--fs:11.5px;--ic:15px;--pad:8px;gap:5px}#quick[data-fit="2"]>button{gap:4px}
+#quick[data-fit="3"]{--fs:10px;--ic:17px;--pad:7px;gap:5px}#quick[data-fit="3"]>button{flex-direction:column;justify-content:center;gap:4px;padding:0 var(--pad);border-radius:14px}
+#quick[data-fit="4"]{gap:5px}#quick[data-fit="4"]>button{flex:0 1 var(--bar);min-width:0;padding:0}#quick[data-fit="4"]>button span{display:none}
+@media(min-width:721px){#attr{right:calc(var(--sr) + var(--gap) + var(--aside))}}
 @media(max-width:720px){
- #resetview{top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px;padding:0 16px 0 12px}
+ #quick{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 8px);height:44px}
+ #quick>#resetview{order:9;width:40px;padding:0}#quick>#resetview span{display:none}
 }
 @media(hover:none){#labels circle{opacity:.8}}
 

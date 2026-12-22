@@ -9,8 +9,16 @@ osm.json: a GeoJSON FeatureCollection in WGS84 with the one pond near the site (
   (c) OpenStreetMap contributors, ODbL.
 The trees, scrub, grass and hard ground come from the site model's own files, made from Environment Agency LiDAR.
 
-The scores are a judgement, not a survey: the habitat is real or measured, and how much each habitat counts is set in score() below.
-No species record is placed on the map. Badger setts, bat roosts, nests and rare species must stay off it, because this site is public.
+What the scores and the stop line rest on:
+  - Newts: great crested newts are recorded at the pond (iNaturalist and iRecord, 2023; the Trust's mats, 2022) and about 230 m south
+    (Natural England licence returns, 2017). GOV.UK's planning advice rates harm to land within 50 m of a pond as normally high, and
+    50 to 250 m as high to medium. https://www.gov.uk/guidance/great-crested-newts-advice-for-making-planning-decisions
+  - Slow worms: the Trust's 2018 to 2022 surveys name dense scrub and bramble (refuge, hibernation) and edges (basking) as what they need.
+    https://www.avonwildlifetrust.org.uk/blog/neill-and-kay/slow-worm-surveys-our-volunteers-ground
+  - Woodland, saltmarsh, reeds and mud: Natural England's priority habitats.
+Where the cover and edges are is measured from LiDAR. How many points each one earns is our choice, in score() below. No published survey
+covers the yard itself. Many of the records are CC BY-NC, so they are described and linked in the panel, never copied into this repo.
+Never add badger setts, bat roosts, nests or rare species' places to the map, because this site is public.
 Needs numpy, pillow, shapely and pyproj."""
 import json, sys
 import numpy as np, shapely
@@ -65,36 +73,40 @@ def main(habitats, osm, out):
             for di in range(-2, 3):
                 if 0 <= j + dj < NZ and 0 <= i + di < NX: dense[j + dj, i + di] += 1 / (1 + di * di + dj * dj)
     dense = np.clip(dense / np.percentile(dense[known], 95), 0, 1)
-    s = score(pts, known, hard, leaf, dense, marsh, mud, wood, pond, road)
+    bramble = shapely.distance(g.Polygon(AREAS['bramble'][1]), pts) < 1
+    s, zone = score(pts, known, hard, leaf, dense, bramble, marsh, mud, wood, pond, road)
 
     ring = lambda s, tol=1: [[round(x, 1), round(z, 1)] for x, z in s.simplify(tol).exterior.coords[:-1]]
     view = g.box(X0, Z0, X0 + STEP * (NX - 1), Z0 + STEP * (NZ - 1))
     biggest = lambda s: max(getattr(s, 'geoms', [s]), key=lambda q: q.area)
     areas = {k: {'from': f, 'rings': [[list(q) for q in v] for v in vs]} for k, (f, *vs) in AREAS.items()}
-    areas['pond'] = {'from': 'mapped', 'rings': [ring(pond.buffer(8), .3)]}
+    areas['pond'] = {'from': 'mapped', 'rings': [ring(pond.buffer(1), .3)]}
     areas['wood'] = {'from': 'mapped', 'rings': [ring(biggest(wood.intersection(view)))]}
     areas['river'] = {'from': 'mapped', 'rings': [ring(biggest(shapely.unary_union([marsh, mud]).buffer(1).buffer(-1).intersection(view)))]}
-    json.dump({'src': 'Natural England Priority Habitats Inventory and Environment Agency LiDAR (Open Government Licence v3.0); pond (c) OpenStreetMap contributors (ODbL). Scores are a judgement: see tools/wildlife/make-map.py',
-               'note': 'x = east, z = south, metres from the shed centre. One character per point, rows run north to south: code 35 + score / 2 (0 to 100), space = not known.',
+    json.dump({'src': 'Natural England Priority Habitats Inventory and Environment Agency LiDAR (Open Government Licence v3.0); pond (c) OpenStreetMap contributors (ODbL). How the scores are set: see tools/wildlife/make-map.py',
+               'note': 'x = east, z = south, metres from the shed centre. One character per point, rows run north to south: code 35 + score / 2 (0 to 100), space = not known. zones: s = stop, a = ask first, b = already hard ground.',
                'x0': X0, 'z0': Z0, 'step': STEP, 'nx': NX, 'nz': NZ,
-               'rows': [''.join(' ' if np.isnan(v) else chr(35 + round(v / 2)) for v in row) for row in s], 'areas': areas},
+               'rows': [''.join(' ' if np.isnan(v) else chr(35 + round(v / 2)) for v in row) for row in s], 'zones': [''.join(r) for r in zone], 'areas': areas},
               open(out, 'w'), separators=(',', ':'), ensure_ascii=False)
     print({k: round(float(np.nanmean(s[shapely.contains_properly(shapely.unary_union([g.Polygon(q) for q in v['rings']]), pts)]))) for k, v in areas.items()})
 
 
-def score(pts, known, hard, leaf, dense, marsh, mud, wood, pond, road):
-    """0 to 100. Open grass is the starting point; cover, edges, water and mapped priority habitat add to it."""
-    s = np.where(known, 40 + 24 * leaf + 10 * dense, np.nan)
-    gz, gx = np.gradient(leaf); s += np.clip(np.hypot(gx, gz) * 40, 0, 12)     # where scrub meets grass: basking and feeding
-    s = np.where(known, np.maximum(s, np.where(shapely.distance(g.Polygon(AREAS['bramble'][1]), pts) < 1, 82, 0)), s)
-    d = shapely.distance(pond, pts)                # newts and toads spend most of the year on land near their pond
-    s = np.where(known, np.maximum(s, 100 - d * 1.1), s)
-    inside = shapely.contains_properly(wood, pts); edge = shapely.distance(wood.boundary, pts) < 8
-    s = np.where(inside, np.fmax(s, np.where(edge, 86, 80)), s)
-    s = np.where(shapely.distance(g.LineString(RAIL), pts) < 4, 25, s)
-    s = np.where(shapely.contains_properly(mud, pts), 70, s); s = np.where(shapely.contains_properly(marsh, pts), 86, s)
-    s = np.where(known, s * (1 - np.clip(hard * 1.6 - .3, 0, 1)) + 6 * np.clip(hard * 1.6 - .3, 0, 1), s)
-    return np.where(shapely.distance(road, pts) < 1, 4, s)
+def score(pts, known, hard, leaf, dense, bramble, marsh, mud, wood, pond, road):
+    """0 to 100, and a zone: s = stop, a = ask an ecologist first, b = already hard ground, space = not known, road or railway."""
+    d = shapely.distance(pond, pts); gz, gx = np.gradient(leaf); edge = np.clip(np.hypot(gx, gz) * 40, 0, 12)
+    cover = (leaf > .55) | bramble
+    s = np.where(known, np.select([d < 50, d < 250], [90, 55], 40), np.nan)         # GOV.UK's newt distances
+    s = np.where(known, np.maximum(s, 55 + 15 * leaf + 8 * dense + edge), s)        # slow worm cover and basking edges
+    s = np.where(known & bramble, np.maximum(s, 85), s); s = np.where(known & (d < 1), 100, s)
+    inwood, inmud, inmarsh = (shapely.contains_properly(q, pts) for q in (wood, mud, marsh))
+    s = np.where(inwood, np.fmax(s, 85), s); s = np.where(inmud, 72, s); s = np.where(inmarsh, 86, s)
+    onrail = shapely.distance(g.LineString(RAIL), pts) < 4; onroad = shapely.distance(road, pts) < 1
+    h = np.clip(hard * 1.6 - .3, 0, 1); s = np.where(known, s * (1 - h) + 6 * h, s)
+    s = np.where(onrail, 25, s); s = np.where(onroad, 4, s)
+    yard = Image.fromarray((hard > .5).astype('u1') * 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))   # leaves out narrow paths
+    habitat = inwood | inmud | inmarsh
+    zone = np.select([onrail | onroad, habitat, ~known, np.asarray(yard) > 0, cover | (d < 50)], [' ', 's', ' ', 'b', 's'], 'a')
+    return s, zone
 
 
 if __name__ == '__main__':
