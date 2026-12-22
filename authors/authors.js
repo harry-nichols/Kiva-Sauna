@@ -6,7 +6,7 @@
   const PHOTO = {src: 'authors/authors.jpg?v=1', w: 1200, h: 1328, alt: 'Harry and Emily smiling in waterproofs on a misty hillside path'};
   const NAMES = 'Harry and Emily';
   // Harry's own words, both parts: change them only when Harry asks
-  const WHAT = 'This is a proposal for a 3D model of an urban renewal project we’d like to propose for Bennett’s Patch and White’s Paddock.';
+  const WHAT = 'This is a 3D model of an urban renewal project we’d like to propose for Bennett’s Patch and White’s Paddock.';
   const WHY = [
     'We want to do two things for Avon Wildlife Trust: raise money for their work, and bring more people out to the wild places they look after.',
     'SAMA means stillness, and for four weekends in April 2027, we’re bringing a small pop-up sauna to Bennett’s Patch beside the Portway. It’s a chance to breathe new life into an overlooked corner of Bristol and gather a community around it.'

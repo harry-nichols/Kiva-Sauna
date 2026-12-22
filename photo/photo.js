@@ -64,7 +64,7 @@ const LIGHT = [   // up to this hour: what the light is like. The sky follows a 
   [24, `night. ${LAMPS}, and the rest falls away into natural darkness with some camera noise`],
 ];
 const PLACE = {
-  current: 'an old yard and shed on a nature reserve as it is today, before any project starts. There is no sauna here yet, so do not add one',
+  current: 'a yard and timber shed on a nature reserve as it is today, before any project starts. There is no sauna here yet, so do not add one',
   phase1: 'a small pop-up sauna that has been set up for a few weekends in an old yard on a nature reserve',
   growth: 'a small community sauna run by one paid member of staff and built by volunteers, with saunas converted from horsebox trailers, and home-made and second-hand things, in an old yard on a nature reserve',
   phase2: 'a small, permanent community sauna and food yard in an old yard on a nature reserve',
@@ -82,7 +82,7 @@ export function writePrompt({phase, hours, ratio, view, kinds = [], things, shed
     'The first attached picture is only a rough 3D mock-up. Use it as a guide to layout and nothing else. Rebuild every surface, plant, object and person from scratch as they look in real life, so that no trace of a computer render is left. Do not just retouch it.',
     'If a second picture is attached, it is a real photo of this site. Copy its real materials, weathering, ground, plants and natural colours. Do not copy its layout, viewpoint, weather or people. If there is no second picture, ignore this paragraph.',
     `LAYOUT, keep exactly: the camera position, angle and framing, and the position, size, shape, main colour and number of all buildings, objects, paths and people. ${things.length ? `Easy to see in the mock-up: ${things.join(', ')}. ` : ''}Do not add, repeat, remove, move or resize anything. If something is small or unclear, leave it plain and in shadow.`,
-    ...(shed ? ['The long, low building is an old timber shed with a corrugated roof (any dark panels on it are solar panels) and an open timber canopy along one side. Keep its proportions, posts, doors and openings. Graffiti or a mural belongs only on outside walls that show it in the mock-up. Do not paint or hang anything new, inside or out.'] : []),
+    ...(shed ? ['The long, low building is a timber shed with a corrugated roof (any dark panels on it are solar panels) and an open timber canopy along one side. Keep its proportions, posts, doors and openings. Graffiti or a mural belongs only on outside walls that show it in the mock-up. Do not paint or hang anything new, inside or out.'] : []),
     ...(cutaway ? ['The shed roof and front wall have been lifted off on purpose to show the inside. Keep them off.'] : []),
     `CAMERA: an unedited documentary photo from a ${drone ? 'DJI Mavic 3 drone' : 'Canon EOS R6, handheld'}, ${view.lens} mm lens${drone ? '' : ', f/4'}. ${drone ? 'Slight haze softens the distance.' : 'Focus is on the middle of the scene; the nearest foreground and the far trees are slightly soft.'} Natural contrast, some bright highlights and some shadows close to black, fine grain, muted true colours. No HDR look, no glow, no even studio light, no over-sharpening.`,
     `LIGHT: ${LIGHT.find(([h]) => hours < h)[1]}. Shadows fall in the same direction as in the mock-up.`,
