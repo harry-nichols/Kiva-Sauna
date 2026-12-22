@@ -234,7 +234,7 @@ oaks = [P.broadleaf(f'oak{k}', np.random.default_rng(40 + k), [grey, limbs, ashl
 trees = birches + poles + multi + oaks + ivied; group = {0: (0, 5), 1: (0, 5), 2: (11, 14), 3: (11, 14), 4: (14, 18), 5: (18, 21), 9: (5, 11)}
 rows = [(x, z, h, k) for x, z, h, k, *_ in plan['trees']]
 reserve = [(8, -14), (30, -9), (30, 29), (9, 29), (6, 10)] if args.phase == 'phase2' else None   # RESERVE_VIEW in index.html: the Vision thins the birch here to show the Old Sneed Park hillside
-if reserve: rows = [r for r in rows if signed(np.array(r[0]), np.array(r[1]), reserve) < 0 or int(abs(r[0] * 7.3 + r[1] * 3.1)) % 4 == 0]
+if reserve: rows = [r for r in rows if signed(np.array(r[0]), np.array(r[1]), reserve) < 0 or int(abs(r[0] * 7.3 + r[1] * 3.1)) % 12 == 0]
 for x, z, h, k in [r for r in rows if not reserve or signed(np.array(r[0]), np.array(r[1]), reserve) < 0]:   # the thin stems LiDAR can't pick out between the crowns
     for _ in range(4):
         rows.append((x + rng.normal(0, 2.2), z + rng.normal(0, 2.2), h * rng.uniform(.55, .95), rng.choice([9, 9, 9, 2, 0])))
@@ -262,7 +262,7 @@ red = MAT.foliage('dogwood stems', ((.0, (.17, .022, .014)), (1., (.33, .065, .0
 wild = {'wild_meadow': (tall, 7, 1.1, (.55, 1.05)), 'wild_sedge': (sedge, 8, .9, (.6, 1.1)), 'wild_dogwood': (dogwood, 3, .55, (.75, 1.1)), 'wild_hazel': (bushes, 4, .6, (1.3, 1.9))}
 for name, (lib, count, spread, (a, b)) in wild.items():
     at = np.array([(x, z) for kind, x, y, z, turn in layout if kind == name for _ in range(count)])
-    if len(at): at = at + rng.normal(0, spread * .5, at.shape); scatter(name, lib, at[:, 0], site.height(at[:, 0], at[:, 1]) - .02, at[:, 1], rng.uniform(0, 6.28, len(at)), rng.uniform(a, b, len(at)))
+    if len(at): at = at + rng.normal(0, spread * .5, at.shape); at = at[np.hypot(at[:, 0] - cx, at[:, 1] - cz) > view.get('clear', 4.5) * .6]; scatter(name, lib, at[:, 0], site.height(at[:, 0], at[:, 1]) - .02, at[:, 1], rng.uniform(0, 6.28, len(at)), rng.uniform(a, b, len(at)))
 top = np.array([(x + math.cos(turn) * u + math.sin(turn) * w, y + 1.98, z - math.sin(turn) * u + math.cos(turn) * w) for kind, x, y, z, turn in layout if kind == 'earthcurve' for u, w in zip(rng.uniform(-1.05, 1.05, 34), rng.normal(0, .12, 34))])
 if len(top): scatter('wall top', tufts, top[:, 0], top[:, 1], top[:, 2], rng.uniform(0, 6.28, len(top)), rng.uniform(.5, 1.2, len(top)), None, .2)
 if roofs: v = np.concatenate(roofs); scatter('roof plants', tufts, v[:, 0], v[:, 2] - .01, -v[:, 1], rng.uniform(0, 6.28, len(v)), rng.uniform(.25, .7, len(v)), None, .3)

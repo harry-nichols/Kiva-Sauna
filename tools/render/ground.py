@@ -60,7 +60,7 @@ class Site:
             moss = np.maximum(smooth(.93, .5, a[0]) * smooth(.1, .35, a[0]), b[0] * smooth(.56, .72, n1 + .12 * n3) * .95) * smooth(.3, .62, n2 + .1) * hard
             litter = smooth(.22, .7, a[1] + .1 + (n1 - .5) * .8 + (n2 - .5) * .5) * (1 - hard)
             trail = (1 - hard) * smooth(.12, .42, a[2] + (n2 - .5) * .2); litter *= 1 - trail * .9
-            wet = hard * smooth(.55, .72, a[2] * .55 + n1 * .75 + b[0] * .06)
+            wet = hard * smooth(.68, .84, a[2] * .55 + n1 * .75 + b[0] * .06)
             chip, slab = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
             chip = smooth(-.22, .22, self.inside_by(self.chips, w, h) + (n2 - .5) * .5 + (n3 - .5) * .35) if self.chips else chip
             slab = smooth(-.12, .10, self.inside_by([self.veranda], w, h) + (n2 - .5) * .22 + (n3 - .5) * .12)
