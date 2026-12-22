@@ -29,7 +29,7 @@ export const POPUP_ITEMS = [
   ['Two painted signs', 40, MAKE, false, 'signs', false, 'give'],
   ['Check-in desk from scrap timber', 20, MAKE, false, 'desk', false, 'give'],
   ['Bike rack for six from pallets', 20, MAKE, false, 'bikes', false, 'give'],
-  ['Boardwalk up from the car park, 14 m²', 610, MAKE, false, 'boardwalk', false, 'fund']   // five of the Vision's seven sections; the old steps still work without it
+  ['Stepped boardwalk up from the car park, 12 m long, with handrails', 850, MAKE, false, 'boardwalk', false, 'fund']   // about £610 of decking, the rest posts, rails and fixings; the old steps still work without it
 ];
 export const SPARE = .1;   // kept back for surprises, on whatever the Pop-up buys
 
@@ -46,7 +46,7 @@ export const VISION_ITEMS = [
   ['Three metal plunge tubs with steps', 2100, BUY, true],
   ['Making the gate path step-free', 2000, FIT, false],
   ['Two curtained changing areas and three booths', 900, MAKE, false],
-  ['Boardwalk, 20 m²', 850, MAKE, false, 610],
+  ['Boardwalks, 20 m², with handrails on the climb from the car park', 1090, MAKE, false, 850],
   ['Boarded floor over the shed’s concrete, 66 m²', 3500, MAKE, true],
   ['Built-in bench, long table, bench, tea bar with urn and two stools', 1600, MAKE, false, 50],
   ['Lockers and bookcase', 800, MAKE, false],
