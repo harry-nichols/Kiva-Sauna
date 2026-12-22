@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popupProfit, yearProfit, evenAt, marginOf, typical, popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=31';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=32';
 import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -54,7 +54,7 @@ near(g.visitors, 40 * 16 * 15 * .6); near(g.pitch, g.visitors * 2.25); assert.eq
 for (const [, item, list] of GROWTH_WEAR) gWear[item] = (gWear[item] || 0) + list.reduce((t, [, c]) => t + c, 0);
 assert.deepEqual([...Object.keys(gWear), ...LASTING.filter(k => gRows.some(r => r[5] === k))].sort(), gRows.map(k => k[5]).sort(), 'GROWTH_WEAR no longer matches GROWTH_ITEMS');
 for (const [id, cost] of Object.entries({...gWear})) near(cost, gRows.find(k => k[5] === id)[1]);
-for (const [id, n] of Object.entries(GROWTH_KEPT)) assert.ok(gRows.find(k => k[5] === id)?.[1] >= n, `Growth keeps too much of ${id}`);
+for (const [id, n] of Object.entries(GROWTH_KEPT)) assert.ok(id === 'willow' || gRows.find(k => k[5] === id)?.[1] >= n, `Growth keeps too much of ${id}`);
 for (const fill of [40, 50, 60]) show(`Growth ${fill}%`, growth({fill}));
 console.log('Growth set-up', g.open, ' from the Pop-up', reused(id => POPUP_BASIC.some(i => i[4] === id), GROWTH_ITEMS), ' kept for the Vision', kept(() => true), ' payback', g.payback?.toFixed(1), g.costs);
 const w = wear(); near(v.bill, w.wear + w.repairs);

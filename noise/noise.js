@@ -162,7 +162,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     let s = STOPS[stop]; const own = built(), long = own.reduce((t, o) => t + LIB[o.userData.kind].screen.L * o.scale.x, 0);
     if (!stop && own.length && own.every(o => SOIL.has(o.userData.kind))) {
       const w = STOPS.find(o => o.k === 'earthwall');
-      s = {...w, n: `Built in: double willow wall, ${Math.round(long)} m`, cost: `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(long * .8)} m³ of soil`};
+      s = {...w, n: `Built in: double willow wall, ${Math.round(long)} m`, cost: `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles if bought, plus posts and ${Math.round(long * .8)} m³ of soil`};
     }
     if (s.k === 'shield' && !trial) s = {...s, wild: 'The west end saunas already stand on the road side, so nothing moves.'};
     $('nname').textContent = s.n; $('nfacts').hidden = !s.k;

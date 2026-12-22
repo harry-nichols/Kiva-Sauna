@@ -173,15 +173,20 @@ const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers2,...toiletWa
 // the Pop-up's kit kept in use, second-hand and home-made things, and the first of the Vision's features where the Vision has them, so nothing is moved later.
 // Later that day: "maybe it has one second hand permanent but also some horse box ones to increase capacity, and any structures are temporary... projects that the
 // community can build on rather than an upscale commercial site". So two horse box saunas visit at weekends, and a tea table does for the stall.
-// Not here, because they need money, trades or an ecologist first: soil in the willow wall, the other two barrels, the hot tub, the Snug, the food stalls,
+// Not here, because they need money, trades or an ecologist first: the rest of the willow wall, the other two barrels, the hot tub, the Snug, the food stalls,
 // composting toilets, a boarded floor, built-in furniture and a step-free gate path.
 // Harry, 22 Dec: "for growth, please use the models of the saunas we have in the pop-up instead of the generics". The first blue one is the site's own; the second blue one
 // and the black one visit at weekends. All are on wheels, ramps to the paved path and the fire, and come up that path from the field. The site's own comes first in the
 // list: features.js gives the first blue sauna to `saunas` and the next to `visitors`. The black one stood where the showers now are, so it is at the end of the
 // row, about where the Vision's third sauna goes: clear of the scrub between it and the second blue one (models/realism/claim.png).
 const saunasG=[W('sauna_blue',6.1,9.6),W('sauna_blue',6.1,13.5),W('sauna_black',5.3,18.7)];
-// The first 12.6 m of the willow wall's line, as single woven panels on weighted feet. The yard side comes first: it hides the Portway from the tables.
-const hurdles=(()=>{const L=1.8,s=WILLOW.steps(WILLOW.curve(WILLOW.RUNS.yard),L).slice(2);return s.slice(1).map(([x1,z1],i)=>{const [x0,z0]=s[i];return['hurdle',+((x0+x1)/2).toFixed(2),+((z0+z1)/2).toFixed(2),+Math.atan2(z0-z1,x1-x0).toFixed(3)]}).slice(2)})();
+// The first 12 m of the Vision's own willow wall: six of its pieces, same place, shape and type (Harry, 22 Dec 2026: "make the growth wall that is being built match the
+// position and shape of the vision, just don't build all of it, so same amount of wall, and make it same type"). It is the end by the gate path, which hides the Portway from the
+// tables. It stands on the yard's tarmac, so nothing is dug, which is what keeps
+// a newt licence out of Growth. The stretch by the fire would quieten the fire and saunas more, but the survey map has bramble and trees along it, and the rest would close the visiting saunas' way in.
+const wallG=wall.slice(3,9);
+// Where the single woven panels stood before that. Only the planting is still set out from them, so the plants don't reshuffle
+const panelsWere=(()=>{const L=1.8,s=WILLOW.steps(WILLOW.curve(WILLOW.RUNS.yard),L).slice(2);return s.slice(1).map(([x1,z1],i)=>{const [x0,z0]=s[i];return['hurdle',+((x0+x1)/2).toFixed(2),+((z0+z1)/2).toFixed(2),+Math.atan2(z0-z1,x1-x0).toFixed(3)]}).slice(2)})();
 const sofa=[W('pallet_sofa',-3.6,5.1),W('chair',-5.55,5.15,H),W('chair',-1.65,5.15,-H)];
 // The yard: a tea table under a parasol, two picnic tables, the tool store and the wildflower stall, within a metre or so of where the Vision keeps them
 const yardG=[W('tea_table',-4.65,-8.8),W('parasol',-4.65,-9.5),W('menu_board',-6.6,-8.6),W('bin',-7.6,-10.6),...[-8.2,-4.8].map(x=>W('table',x,-4.9)),
@@ -200,7 +205,7 @@ const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(1.2,10.9,H),Q(3.6,3.6)
  qs(TX-.3,N(.62)),Q(-2.6,-.7,PI),Q(-4.8,-7.2,PI),qs(-8.2,-5.58),qs(-4.8,-4.22,PI),Q(-11.0,-1.0,H),
  ['person_lite',-41,-28,H],['person_lite',-35.6,-28.6,H],['person_lite',-21.6,-22.9,-.2],['person_lite',-14.6,-11.4,2.2],
  Q(.9,-9.2,H),Q(-1.0,-8.8,PI),Q(1.7,-9.5,PI),Q(-13.9,-5.2,-H),Q(-14.3,-7.4,-H+.4),Q(1.2,14.4,H),Q(-.9,12.2,PI-.5),Q(1.7,12.6,.3)];
-const pG=[...wound,...sofa,tubs[0],tubs[1],...saunasG,cold,bucket,...fireG,...yardG,...hubG,...lampsG,...hurdles,signA,...bikes,
+const pG=[...wound,...sofa,tubs[0],tubs[1],...saunasG,cold,bucket,...fireG,...yardG,...hubG,...lampsG,...wallG,signA,...bikes,
  ...bays([-45.5,-42.7,-39.9,-37.1],-33.0,H),...bays([-45.8,-43.2,-40.6,-38],-22.7,-H),...peopleG,...interiorG];
 // Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
 // Vision: kept close, the strip between canopy and saunas and the fire circle.
@@ -367,9 +372,9 @@ const p2was=p2.flatMap(o=>o[0]==='eco_stall_taco'?[W('was_stall',-4.65,-10.0),W(
 // Growth, its first autumn: meadow and sedge grown on in pots and set out with seed, so low and patchy. Along the new panels, round the sauna, beside the paths and
 // thinly over the open grass, with a few bushes that are scrub left to grow. Set out round where the showers and the
 // black sauna stood before the evening of 22 Dec, so that the other plants stay put. Hedges and shrubs wait for the winter planting season.
-const pGwas=pG.map(o=>new Map([[cold,W('shower',-6.4,6.4,1.06)],[bucket,W('bucket_shower',-5.2,7.15,2.63)],[saunasG[2],W('sauna_black',-2.6,14.6,-H+.04)],[lampsG[5],W('hooded_light',-7.55,6.3)]]).get(o)||o);
+const pGwas=pG.flatMap(o=>o===wallG[0]?panelsWere:wallG.includes(o)?[]:[o]).map(o=>new Map([[cold,W('shower',-6.4,6.4,1.06)],[bucket,W('bucket_shower',-5.2,7.15,2.63)],[saunasG[2],W('sauna_black',-2.6,14.6,-H+.04)],[lampsG[5],W('hooded_light',-7.55,6.3)]]).get(o)||o);
 const wildG=wild(pGwas,chipG,[],(tryAt,rnd,pick,chips)=>{const low=['wild_meadow','wild_meadow','wild_sedge'];
- for(const [,x,z,r] of hurdles)for(const k of[1,-1])for(const t of[-.45,.45])tryAt(pick(low),x+t*Math.cos(r)+k*.65*Math.sin(r),z-t*Math.sin(r)+k*.65*Math.cos(r));
+ for(const [,x,z,r] of panelsWere)for(const k of[1,-1])for(const t of[-.45,.45])tryAt(pick(low),x+t*Math.cos(r)+k*.65*Math.sin(r),z-t*Math.sin(r)+k*.65*Math.cos(r));
  for(const o of pGwas.filter(o=>/sauna|stall|volunteer/.test(o[0]))){const P=rect(o),c=[0,1].map(j=>(P[0][j]+P[2][j])/2);P.forEach((p,i)=>{const q=P[(i+1)%4];for(const t of[0,.35,.7]){const x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t,d=Math.hypot(x-c[0],z-c[1]);tryAt(pick(low),x+(x-c[0])/d*.75,z+(z-c[1])/d*.75)}})}
  chips.slice(0,4).forEach(p=>p.forEach(([x,z],i)=>{if(i%4)return;const c=[0,1].map(j=>p.reduce((t,v)=>t+v[j],0)/p.length),d=Math.hypot(x-c[0],z-c[1]);tryAt(pick(low),x+(x-c[0])/d*.8,z+(z-c[1])/d*.8)}));
  for(let i=0;i<34;i++){const p=W('',-6+rnd()*15,12+rnd()*4);if(p[2]<13.5)tryAt(pick([...low,'wild_bush']),p[1],p[2])}});
@@ -383,7 +388,7 @@ const room=[...WAS.keys(),p2.find(o=>o[0]==='eco_stall_taco')].map(o=>{const [k,
  // round the veranda's west corner, inside the willow wall: a main walkway (Harry, 22 Dec 16:10)
  [[-10.9,1.5],[-3.8,1.5],[-3.8,11],[-4.8,11],[-5.5,9.2],[-6.1,8.9],[-6.1,7.95],[-7.81,6.96],[-9.64,6.2],[-10.9,5.8]].map(([x,z])=>W('',x,z).slice(1,3))];
 const set2=offChip(wild2,[...paths2,...later.phase2]).filter(([,x,z])=>!room.some(p=>sat(p,sq(x,z,.4)))&&!front2.some(p=>inPoly([x,z],p))),roomG=[bucket,cold,saunasG[2]].map(o=>{const [k,x,z,t]=o,[w,d,ox,oz]=SZ[k];SZ._=[w+.5,d+.5,ox,oz];return rect(['_',x,z,t])}),frontG=[boxL(-4.9,13.4,-.6,17.8),boxL(-.6,16,2.6,20.6)],
- setG=offChip(wildG,later.growth).filter(([,x,z])=>!roomG.some(p=>sat(p,sq(x,z,.4)))&&!frontG.some(p=>inPoly([x,z],p)));console.log('plants moved off the added woodchip:',wild2.length-set2.length,'Vision,',wildG.length-setG.length,'Growth');
+ setG=offChip(wildG,later.growth).filter(([,x,z])=>!roomG.some(p=>sat(p,sq(x,z,.4)))&&!wallG.some(o=>sat(rect(o),sq(x,z,.25)))&&!frontG.some(p=>inPoly([x,z],p)));console.log('plants moved off the added woodchip:',wild2.length-set2.length,'Vision,',wildG.length-setG.length,'Growth');
 // Nothing is lost when something is moved on to it: each plant that made room in front of the shed goes to the nearest free ground (Harry, 22 Dec 2026: "why has vision lost loads of shrubbery")
 const lost=offChip(wild2,later.phase2).filter(o=>!set2.includes(o)&&toLocal(o[1],o[2])[1]>0),again=wild(p2,[...chip2,...soft2],front2,tryAt=>{
  for(const [k,x,z] of lost)for(let d=.5,done=false;d<14&&!done;d+=.5)for(let a=0;a<24&&!done;a++)done=tryAt(k,x+d*Math.cos(a*PI/12),z+d*Math.sin(a*PI/12))},set2);
@@ -391,7 +396,7 @@ const lost=offChip(wild2,later.phase2).filter(o=>!set2.includes(o)&&toLocal(o[1]
 const SIDE=[WILLOW.RUNS.garden.slice(10),WILLOW.RUNS.meadow],skirts=wild(p2,[...chip2,...soft2],[...front2,...WILLOW.steps(meadowWay,.5).map(([x,z])=>sq(x,z,1.05))],(tryAt,rnd,pick)=>{
  for(const pts of SIDE){const l=WILLOW.steps(WILLOW.curve(pts),1.05);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b);for(const k of[1,-1]){const kind=pick(['wild_meadow','wild_meadow','wild_sedge','wild_bush','wild_dogwood']);[.7,.95,1.2,1.5].some(o=>tryAt(kind,x-(z-b)/d*o*k,z+(x-a)/d*o*k))}})}},[...set2,...again]);
 console.log(lost.length,'plants made room,',again.length,'planted again,',skirts.length,'along the meadow side of the wall');
-const lostG=offChip(wildG,[...around,...softG.slice(0,5)]).filter(o=>!setG.includes(o)),againG=wild(pG,[...chipG,...softG],[...frontG,...roomG],tryAt=>{
+const lostG=offChip(wildG,[...around,...softG.slice(0,5)]).filter(o=>!setG.includes(o)),againG=wild(pG,[...chipG,...softG],[...frontG,...roomG,...wallG.map(rect)],tryAt=>{
  for(const [k,x,z] of lostG)for(let d=.5,done=false;d<14&&!done;d+=.5)for(let a=0;a<24&&!done;a++)done=tryAt(k,x+d*Math.cos(a*PI/12),z+d*Math.sin(a*PI/12))},setG);
 console.log('Growth:',lostG.length,'plants made room,',againG.length,'planted again');
 p2.push(...set2,...again,...skirts);pG.push(...setG,...againG);

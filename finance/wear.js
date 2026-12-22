@@ -58,7 +58,7 @@ export const GROWTH_WEAR = [
   ['Washing, changing and cold water', 'showers', [['bucket shower', 60, 2, .1]]],
   ['Washing, changing and cold water', 'shower_cold', [['cold shower', 120, 3, .1]]],
   ['Washing, changing and cold water', 'changing', [['canvas changing areas', 130, 1, .1]]],
-  ['Willow panels', 'willow', [['woven panels', 150, 4, .05], ['feet and stakes', 50, 8, 0]]],
+  ['Willow wall', 'willow', [['woven panels', 200, 6, .02], ['posts', 100, 12, 0], ['soil', 600, 0, .02]]],
   ['Community and wildlife', 'discovery', [['discovery wall', 150, 6, .05]]],
   ['Community and wildlife', 'toolstore', [['tool store', 250, 8, .05]]],
   ['Community and wildlife', 'viewing', [['nature trail', 30, 8, .05]]],

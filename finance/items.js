@@ -107,7 +107,7 @@ export const GROWTH_ITEMS = [
   ['Volunteers’ tool store and workbench from pallets and second-hand roof sheets', 250, COMMUNITY, false, 0, 'toolstore'],
   ['Two second-hand metal plunge tubs, with home-made steps', 240, SECOND, false, 0, 'plunge'],
   ['Seven warm hooded lamps with motion sensors', 200, BUY, false, 0, 'lamps'],
-  ['Woven panels on weighted feet, 12.6 m, from willow and hazel cut on the reserves', 200, COMMUNITY, false, 0, 'willow'],
+  ['First 12 m of the Vision’s double willow wall, with soil. Panels woven from willow and hazel cut on the reserves', 900, COMMUNITY, false, 0, 'willow'],
   ['Discovery wall from old boards, with printed panels', 150, COMMUNITY, false, 0, 'discovery'],
   ['Two canvas changing areas on batten frames', 130, MAKE, true, {changing: 130}, 'changing'],
   ['Woodchip, 290 m² laid 75 mm deep, about seven loads, with fallen logs along the yard path', 175, FREEBIE, false, 0, 'woodchip'],
@@ -134,8 +134,9 @@ export const GROWTH_ITEMS = [
   ['Bug hotel with painted tiles', 15, COMMUNITY, false, {bughotel: 15}, 'bughotel']
 ];
 // What each thing in Growth saves the Vision, in pounds, by its key in GROWTH_ITEMS. Things the Vision replaces with something else save nothing.
+// The willow wall saves more than Growth pays: volunteers weave its panels, and the Vision would buy them. So the Vision pays only for the 52 m still to build.
 // The horse box sauna is one of those: the Vision has three barrels. It could be sold or lent on, which isn't counted.
-export const GROWTH_KEPT = {advice: 450, firstaid: 250, willow: 100, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 30, lamps: 200, plantstall: 50,
+export const GROWTH_KEPT = {advice: 450, firstaid: 250, willow: 1950, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 30, lamps: 200, plantstall: 50,
   softs: 50, planting: 80, signs: 40, welcome: 30, map: 40, fire: 40, logs: 30, wildlife: 15, bughotel: 15, desk: 20};
 export const kept = has => Object.entries(GROWTH_KEPT).reduce((t, [key, v]) => t + (has(key) ? v : 0), 0);
 
