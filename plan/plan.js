@@ -92,7 +92,7 @@ export function initPlan() {
   let fly = 0;
   function show(see) {
     const k = window.kivaDebug; if (!k) return;
-    const o = Array.isArray(see) && see.map(kind => k.objects.find(o => o.userData.kind === kind)).find(Boolean), at = see.at || (o && [o.position.x, o.position.z]);
+    const kinds = Array.isArray(see), o = kinds && see.map(kind => k.objects.find(o => o.userData.kind === kind)).find(Boolean), at = kinds ? o && [o.position.x, o.position.z] : see.at;
     if (!at) return false;
     if (!$('orbit').classList.contains('on')) $('orbit').click();
     const V = k.camera.position.constructor, to = new V(at[0], k.heightAt(at[0], at[1]) + 1, at[1]), dir = k.camera.position.clone().sub(k.orbit.target); dir.y = 0;

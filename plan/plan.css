@@ -71,8 +71,11 @@
 #plannotes{margin:0 0 10px;padding-left:16px}#plannotes li+li{margin-top:6px}
 #plan a{color:inherit;text-underline-offset:2px}
 #plancopy{margin-top:8px}#plancopied{font-size:12.5px;margin-left:10px}
+/* Up to this width the panel would run into the bottom bar, so it stops above it */
+@media(max-width:1499px){.plan-open{--foot:calc(var(--bar) + 10px)}}
 .plan-open #note{visibility:hidden}
 @media(max-width:720px){
+ .plan-open{--foot:0px}
  #plan{left:calc(var(--sl) + var(--gap));width:auto;top:auto;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-height:56dvh}
  .plan-head{padding:4px 4px 2px 14px}#plan h2{font-size:21px}#plan .icon{width:44px;height:44px}
  #plan .plan-steps{margin:0 10px 8px}.plan-steps button{height:40px;font-size:12.5px;padding:0 4px}
