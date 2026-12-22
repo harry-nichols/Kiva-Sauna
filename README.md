@@ -82,6 +82,7 @@ The Transformation plan button (`plan/`) shows how the site gets from today to t
 
 - `packages.js` holds the projects, steps and key dates. `bar` is the start and end in months from January 2027. A `job` is tied to a row in `finance/items.js` by its key and takes its cost from there; a `task` is work with no cost row.
 - `sums.js` adds it up and follows the switches in Features. `plan.js` is the panel.
+- `permissions.js` holds what the law needs, what is only sensible and what can be skipped in each phase, each with its source, and the grants to try for. The plan panel shows the first, and Finances shows the grants. No grant is counted in the sums. Check fees and dates against the linked pages before relying on them.
 - Every set-up row needs exactly one job in each phase that has it. After changing either list, run `node tools/plan/check.mjs`.
 - Hours are estimates, not quotes.
 

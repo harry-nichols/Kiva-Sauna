@@ -11,6 +11,8 @@ export const WEAR = [
   ['Willow wall', 'willow', [['willow panels', 4750, 6, .02], ['posts', 450, 12, 0], ['soil', 2300, 0, .02]]],
   ['Toilets, water and power', 'toilets', [['composting toilets', 9500, 15, .03]]],
   ['Toilets, water and power', 'water', [['pipes and wiring', 11000, 25, .02]]],
+  ['Safety', 'firstaid', [['alarms, extinguishers and defibrillator', 1800, 8, .05]]],
+  ['Safety', 'training', [['training certificates', 900, 3, 0]]],
   ['The Snug', 'snug', [['cabin', 9500, 25, .02], ['Snug stove', 1500, 12, .04]]],
   ['The Snug', 'snugin', [['Snug furniture', 1050, 5, .02]]],
   ['Food stalls', 'stalls', [['stalls', 6000, 15, .03]]],
@@ -74,9 +76,11 @@ export const GROWTH_WEAR = [
   ['Furniture, lights and signs', 'bikes', [['bike rack', 20, 4, .05]]],
   ['Paths, planting and mural', 'woodchip', [['woodchip', 125, 1, 0]]],
   ['Paths, planting and mural', 'planting', [['planting', 80, 0, .1]]],
-  ['Paths, planting and mural', 'mural', [['mural', 350, 8, .02]]]
+  ['Paths, planting and mural', 'mural', [['mural', 350, 8, .02]]],
+  ['Safety', 'firstaid', [['safety kit', 290, 5, .05]]],
+  ['Safety', 'training', [['first aid certificates', 320, 3, 0]]]
 ];
-export const LASTING = ['advice', 'contingency'];   // set-up costs with nothing to wear out
+export const LASTING = ['advice', 'permission', 'contingency'];   // set-up costs with nothing to wear out
 
 // Straight-line depreciation: an even share of the replacement cost for each year a part lasts. Repairs average the share
 // given above, but build up in a straight line as a part ages, from almost nothing when new to double the average at the end.

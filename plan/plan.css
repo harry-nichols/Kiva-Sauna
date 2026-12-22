@@ -39,6 +39,12 @@
 .plan-rows .desk em{background:light-dark(#8d8a82,#84878a)}
 .plan-rows .off{opacity:.4}
 .plan-key{display:inline-block;width:2px;height:11px;margin-right:7px;background:var(--acc);vertical-align:-1px}
+/* What the law needs */
+#planneeds{margin-top:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#plan h4{font:600 13.5px/1.3 var(--sans);margin:16px 0 2px}
+.plan-needs{list-style:none;margin:6px 0 14px;padding:0;font-size:13px;line-height:1.45}
+.plan-needs li{padding:8px 0 8px 12px;border-left:3px solid var(--line)}.plan-needs li+li{margin-top:6px}
+.plan-needs b{font-weight:600}.plan-needs.must li{border-color:var(--acc)}
 /* Projects */
 .plan-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
 #planwho{height:36px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--fill);color:inherit;font:500 13px var(--sans);cursor:pointer}

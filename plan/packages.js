@@ -31,14 +31,16 @@ const task = (h, name, need = '') => ({h, name, need, full: h});
 export const PROJECTS = [
   // ---------- Step 1: to the Pop-up ----------
   {id: 'p-permission', step: 'phase1', name: 'Permission, safety and money', bar: [0, 2.8], who: ['team'], desk: true, crew: '2 or 3', goal: 'Everyone who has to say yes has said yes, and the first grant is asked for.', jobs: [
-    task(12, 'Agree dates, areas and limits with Avon Wildlife Trust', 'A short written agreement and a marked-up site plan'),
-    task(6, 'Ask the council whether the four weekends need planning permission', 'Temporary use is allowed for 28 days a year, but not within the grounds of a building, so get the answer in writing'),
-    task(6, 'Walk the site with an ecologist', 'Ask the Trust for one of its own. Agree the paths, the lights and what must not be moved'),
+    task(12, 'Agree dates, areas and limits with Avon Wildlife Trust', 'A short written agreement and a marked-up site plan. Ask it to check that its own lease allows a sauna, and whether its insurance could cover this'),
+    task(4, 'Get free planning advice', 'Email Planning Aid England with the site plan and the dates'),
+    job('permission', 14, 'Ask the council about planning, and apply if it says so', 'Ask in the first week of January. If permission is needed, apply by 22 January for one temporary permission that covers the Pop-up and Growth. Decisions usually take about 8 weeks. The fee is £732, and goes up 3.5% on 1 April. If none is needed, switch off “Council fees” in Features'),
+    task(6, 'Walk the site with an ecologist, free', 'Ask the Trust for one of its own. Agree the paths, the lights and what must not be moved, and get a short note of it in writing for the council'),
     task(6, 'Test the water, power, toilet and kitchen in the shed', 'Someone qualified for the electrics'),
-    task(20, 'Apply for a small grant and ask for donations', 'Ask for the free and second-hand things first. Quartet’s Express grant is up to £5,000 and takes 8 to 12 weeks'),
-    task(14, 'Write the risk assessment, fire plan and sauna rules'),
-    job('insurance', 4, 'Get public liability cover', 'Quotes that name saunas, open fire and volunteers'),
-    job('firstaid', 4, 'Buy the first aid and fire kit', 'First aid kit, fire blankets, extinguishers, sand bucket'),
+    task(20, 'Apply for a small grant and ask for donations', 'Ask for the free and second-hand things first. Quartet’s Express grant is up to £5,000 and takes 8 to 12 weeks. It can pay for insurance and training, but not for anything bought before the answer'),
+    task(14, 'Write the risk assessment, the fire risk assessment and the sauna rules', 'Free to do ourselves. Cover burns, heat, cold water, stoves, slips, the steps, first aid and who is in charge. The insurer will ask for them'),
+    job('training', 14, 'Train the person in charge', 'A one-day first aid course and an online fire marshal course'),
+    job('insurance', 6, 'Get employers’ and public liability cover', 'Employers’ liability of at least £5 million is the law once anyone is paid. Quotes that name saunas, open fire and volunteers. Ask the hire company for its certificate'),
+    job('firstaid', 4, 'Buy the first aid and fire kit', 'First aid kit, carbon monoxide alarms, fire blankets, extinguishers, sand bucket'),
     task(8, 'Book the saunas and the person who runs them', 'Written quotes, and a delivery plan for the field route'),
     job('contingency', 0, 'Keep a tenth back for surprises')],
     care: 'If the grant comes late, open with fewer extras. The switches in Features show what that saves.'},
@@ -90,12 +92,18 @@ export const PROJECTS = [
 
   // ---------- Step 2: to Growth, the October launch ----------
   {id: 'g-permission', step: 'growth', name: 'Surveys, permission and money', bar: [3, 8.5], who: ['team', 'trade'], desk: true, crew: '2 or 3, with an ecologist', goal: 'The answers that decide what can be built this summer and what has to wait.', jobs: [
-    job('advice', 40, 'Get the ecology surveys and planning advice', 'Newt ponds are surveyed from mid-March to mid-June. A missed season means waiting a year'),
+    job('advice', 6, 'Get the newt DNA test done', 'Between mid-April and the end of June, by a licensed surveyor. Ask the Trust first, because it may have one. The Vision’s application needs the result, and a missed spring means waiting a year'),
+    task(16, 'Check the permission covers Growth', 'The sauna that stays needs permission even on wheels. If the Pop-up’s permission doesn’t cover it, apply by July'),
+    task(10, 'Agree a licence or short lease with the Trust', 'Five years or more, because grants for building work ask for it'),
+    task(16, 'Write the building safety plan and work-day risk assessments', 'Name who runs the work. Under 18s, tools, lifting, ladders, toilets and first aid'),
+    job('training', 14, 'Train two volunteer leaders in first aid', 'A one-day course each'),
+    job('firstaid', 4, 'Add safety kit for our own sauna', 'Extinguishers, a carbon monoxide alarm, a bigger first aid kit'),
+    task(4, 'Ask the council which sauna stoves are allowed', 'Before buying. All of Bristol is a smoke control area'),
     task(24, 'Apply for the summer’s money', 'Awards for All is £300 to £20,000 and takes up to 16 weeks, so apply in January for May. Nothing can be bought before it decides'),
     task(10, 'Send the council’s local fund its forms', 'First form by 8 March 2027, full proposal by 6 September. It pays from the winter, so it is for the Vision'),
     task(16, 'Hold two design days with neighbours, Scouts and schools', 'In May, using this model'),
     job('contingency', 0, 'Keep a tenth back for surprises')],
-    care: 'Until the surveys are in, only build things that stand on the ground.'},
+    care: 'Only build things that stand on the ground, and clear no scrub. That is what keeps the paid surveys and the newt licence out of Growth.'},
   {id: 'g-tools', step: 'growth', name: 'Volunteers’ tool store', bar: [4, 5], who: ['skilled', 'all'], crew: '4 to 6', goal: 'Built first, so every other group has tools, a workbench and somewhere dry.', see: ['volunteer_base'], jobs: [
     job('toolstore', 60, 'Build the tool store and workbench', 'Pallets, posts, second-hand roof sheets, lock, donated hand tools')]},
   {id: 'g-trail', step: 'growth', name: 'Nature trail and viewing screen', bar: [4.5, 6.5], who: ['young', 'all'], crew: '6 to 12', goal: 'Things to find and watch on every visit, sauna or not.', see: ['viewing_screen', 'trail_post'], jobs: [
@@ -140,10 +148,14 @@ export const PROJECTS = [
 
   // ---------- Step 3: to the Vision ----------
   {id: 'v-permission', step: 'phase2', name: 'Planning, design and funding', bar: [10, 18], who: ['team', 'trade'], desk: true, crew: '2 or 3, with advisers', goal: 'Permission for the lasting parts, and the larger grants to pay for them.', jobs: [
-    job('advice', 60, 'Work with the planner, ecologist and designer', 'A planning application, a newt licence if one is needed, drawings, building regulations'),
+    job('advice', 60, 'Work with the ecologist and designer', 'A survey and report by a qualified ecologist, a newt licence if one is needed, and drawings. Ask architects, engineers and planners to give their time'),
+    job('permission', 24, 'Apply for planning permission and building control', 'The council’s fees can’t be donated, but a grant can pay them'),
+    task(20, 'Set up the not-for-profit that will run it, with a longer lease', 'Ten years or more for the larger grants'),
+    job('training', 48, 'Train the team', 'First aid, fire and site safety for six people'),
+    job('firstaid', 10, 'Fit alarms, extinguishers, emergency lights and a defibrillator', 'Ask for a grant for the defibrillator'),
     task(60, 'Apply for the larger grants', 'Each fund wants the permission, the costs and proof that people use the site'),
     job('contingency', 0, 'Keep a tenth back for surprises')],
-    care: 'Building work of this size falls under the CDM safety rules, so someone has to be named to plan and run site safety.'},
+    care: 'Building work of this size falls under the CDM safety rules, so a principal designer and a principal contractor have to be named. Over 500 person-days, HSE has to be told.'},
   {id: 'v-hedge', step: 'phase2', name: 'Hedge, shrubs and meadow', bar: [10, 14], who: ['young', 'all'], crew: '10 to 20', goal: 'The wild edges start growing first, because they take longest.', see: ['wild_hazel'], jobs: [
     job('planting', 60, 'Plant native shrubs and sedges', 'Bare-root plants, November to March. Spades, guards, mulch'), job('woodchip', 16, 'Relay the woodchip', 'Two or three free loads'),
     job('wildlife', 14, 'Add and mend the wildlife homes, and refill the bug hotel', 'Untreated boards, logs, bamboo, straw', 50)],
@@ -185,13 +197,14 @@ export const DATES = [
   ['Early January 2027', 'Apply to Quartet’s Express fund (up to £5,000) and Awards for All (up to £20,000).', 'phase1'],
   ['End of February', 'Finish trimming before birds nest, roughly March to August. Cut willow and hazel by now.', 'phase1'],
   ['8 March', 'First form for Bristol’s local infrastructure fund.', 'phase1'],
-  ['Mid-March to mid-June', 'The only time newt ponds are surveyed. Book the ecologist in January.', 'phase1'],
+  ['22 January', 'Last sensible day for a planning application, if the council says the Pop-up needs one.', 'phase1'],
+  ['Mid-April to end of June', 'The only time for the newt DNA test. Book it in January.', 'growth'],
   ['3, 10, 17 and 24 April', 'The Pop-up is open.', 'phase1'],
   ['May', 'Awards for All could have decided by now. Work days start.', 'growth'],
-  ['By the end of June', 'Survey results. Decide what the summer can include.', 'growth'],
+  ['By the end of June', 'The newt result is in. It shapes the Vision’s application, not this summer’s work.', 'growth'],
   ['6 September', 'Full proposal for the local infrastructure fund. It decides in the winter.', 'growth'],
   ['October', 'Launch.', 'growth'],
   ['November to March', 'The only time to plant bare-root hedges and shrubs.', 'phase2'],
-  ['Winter 2027 to 2028', 'Planning application, with the survey results.', 'phase2'],
+  ['Winter 2027 to 2028', 'Planning application, with the ecologist’s report and the newt result.', 'phase2'],
   ['Spring 2028', 'First digging, if permission and any newt licence are in place.', 'phase2']
 ];

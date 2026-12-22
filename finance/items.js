@@ -3,7 +3,7 @@
 // Each row: name, cost in pounds, how we get it, whether the cost starts from a listed price (false means a guess),
 // and, in the Vision, what the Pop-up's kit would save, at what the Pop-up paid ({Pop-up key: pounds}, or 0). Volunteers do the building, so "Made" is materials only.
 // Every row has a short key. The same kind of thing has the same key in both phases, and the Features list and plan/packages.js use these keys too.
-const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', FIT = 'Qualified trades', PRO = 'Specialist advice', GIVEN = 'Given by the Trust’s reserves', COMMUNITY = 'Built by schools and volunteers', PLANTS = 'Donated plants and free tree packs', LENT = 'Lent by a local farm or builder', SECOND = 'Bought second hand';
+const BUY = 'Bought', USED = 'Free or second hand', FREEBIE = 'Free from tree surgeons, paying towards delivery', MAKE = 'Made by volunteers', FIT = 'Qualified trades', PRO = 'Specialist advice', FEE = 'Paid to the council', GIVEN = 'Given by the Trust’s reserves', COMMUNITY = 'Built by schools and volunteers', PLANTS = 'Donated plants and free tree packs', LENT = 'Lent by a local farm or builder', SECOND = 'Bought second hand';
 // How we assume each thing is come by, from that third column. The Finances, the Features list and the transformation plan all use these three groups.
 // Every price is what we would pay: for what is free or donated that is only collecting and finishing it, and for what we build it is materials.
 export const GROUP_NAMES = {free: 'Free or donated', make: 'Built by us', buy: 'Bought'};
@@ -15,8 +15,10 @@ export const group = row => [USED, FREEBIE, GIVEN, PLANTS, LENT].includes(row[2]
 // Harry asked for an even more basic Pop-up (22 Dec 2026), so the extras are out of the layout and the total unless they are switched on.
 // Where each extra would stand is in EXTRAS in index.html.
 export const POPUP_ITEMS = [
-  ['Insurance', 400, BUY, false, 'insurance', true, 'fund'],
-  ['First aid and fire safety kit', 150, BUY, false, 'firstaid', true, 'fund'],
+  ['Public and employers’ liability insurance, a year’s cover', 800, BUY, false, 'insurance', true, 'fund'],
+  ['Council fee, if the four weekends need planning permission', 732, FEE, true, 'permission', false, 'fund'],
+  ['First aid course for the paid person, and online fire training', 190, BUY, true, 'training', true, 'fund'],
+  ['First aid and fire safety kit, with carbon monoxide alarms', 190, BUY, false, 'firstaid', true, 'fund'],
   ['Ground mats for the trailers’ way in', 40, LENT, false, 'mats', true, 'give'],
   ['Two canvas changing areas on batten frames, with hooks and benches', 130, MAKE, true, 'changing', true, 'fund'],
   ['One cold bucket shower with a pull cord, on scrap timber posts, filled by hose', 60, MAKE, false, 'showers', true, 'give'],
@@ -50,7 +52,10 @@ export const VISION_ITEMS = [
   ['Water, power and drainage', 11000, FIT, false, 0, 'water'],
   ['Twin composting toilets', 9500, BUY, true, 0, 'toilets'],
   ['Double willow wall, 46 m, with soil', 7500, MAKE, true, 0, 'willow'],
-  ['Planning, ecology and design', 7500, PRO, false, 0, 'advice'],
+  ['Ecology surveys and report, drawings, and a newt licence if one is needed', 5350, PRO, true, 0, 'advice'],
+  ['Council fees: planning, sign-off of conditions and building control', 1800, FEE, true, 0, 'permission'],
+  ['Fire alarms, extinguishers, emergency lights and a defibrillator', 1800, BUY, false, 0, 'firstaid'],
+  ['First aid, fire and site safety training for six people', 900, BUY, false, 0, 'training'],
   ['Two food stalls with turf roofs and solar panels', 6000, MAKE, true, 0, 'stalls'],
   ['Wood-fired hot tub for 5', 4500, BUY, true, 0, 'hottub'],
   ['Three metal plunge tubs with steps', 2100, BUY, true, 0, 'plunge'],
@@ -92,7 +97,9 @@ export const VISION_ITEMS = [
 // Rows as in VISION_ITEMS, with the same keys. The fifth entry is what is already there from the Pop-up, at what the Pop-up paid.
 export const GROWTH_SAUNAS = [['One second-hand 10-seat barrel sauna, with a new stove', 8000, SECOND, false, 0, 'saunas']];
 export const GROWTH_ITEMS = [
-  ['Council application for temporary use, an ecologist’s visit and a newt test of the pond water', 1200, PRO, false, 0, 'advice'],
+  ['Newt DNA test of the nearest pond, by a licensed surveyor', 450, PRO, true, 0, 'advice'],
+  ['First aid training for two volunteer leaders', 320, BUY, true, 0, 'training'],
+  ['Carbon monoxide alarm, extinguishers and first aid kit', 290, BUY, false, {firstaid: 190}, 'firstaid'],
   ['Mural paint: donated and leftover colours, with a bought primer and sealer', 350, MAKE, false, 0, 'mural'],
   ['Volunteers’ tool store and workbench from pallets and second-hand roof sheets', 250, COMMUNITY, false, 0, 'toolstore'],
   ['Two second-hand metal plunge tubs, with home-made steps', 240, SECOND, false, 0, 'plunge'],
@@ -123,7 +130,7 @@ export const GROWTH_ITEMS = [
   ['Bug hotel with painted tiles', 15, COMMUNITY, false, {bughotel: 15}, 'bughotel']
 ];
 // What each thing in Growth saves the Vision, in pounds, by its key in GROWTH_ITEMS. Things the Vision replaces with something else save nothing.
-export const GROWTH_KEPT = {saunas: 8000, advice: 450, willow: 100, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 100, lamps: 200, plantstall: 50,
+export const GROWTH_KEPT = {saunas: 8000, advice: 450, firstaid: 250, willow: 100, discovery: 100, mural: 350, toolstore: 150, plunge: 240, viewing: 100, lamps: 200, plantstall: 50,
   softs: 50, planting: 80, signs: 40, welcome: 30, map: 40, fire: 40, logs: 30, wildlife: 15, bughotel: 15, desk: 20};
 export const kept = has => Object.entries(GROWTH_KEPT).reduce((t, [key, v]) => t + (has(key) ? v : 0), 0);
 

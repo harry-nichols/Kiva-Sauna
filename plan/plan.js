@@ -1,6 +1,7 @@
 // The Transformation plan button and its panel beside the map. The projects are in packages.js, the sums in sums.js.
-import {STEPS, WHO, DAY, DATES} from './packages.js?v=2';
-import {ITEMS, ORDER, plan, standard} from './sums.js?v=4';
+import {NEEDS, LEVELS} from './permissions.js?v=1';
+import {STEPS, WHO, DAY, DATES} from './packages.js?v=3';
+import {ITEMS, ORDER, plan, standard} from './sums.js?v=5';
 
 const $ = id => document.getElementById(id);
 const round = n => n >= 1000 ? Math.round(n / 50) * 50 : Math.round(n / 5) * 5;
@@ -13,8 +14,8 @@ const ASSUMED = [
   `Hours are all the volunteers’ time added together, estimated job by job. A work day is ${DAY} useful hours for each person. Woodchip uses a listed ${link('0.07 m³ a barrow', 'https://conservationhandbooks.com/footpaths-introduction/surfacing/planning-and-organising/')} at about 8 minutes a load. Track the first few days and correct the rest.`,
   'Costs are the same ones as in Finances, and follow what is switched on in the Features list. Volunteers aren’t paid, so “Made” items are materials only. Tools are borrowed.',
   `Newt surveys: ${link('ponds from mid-March to mid-June, the water DNA test from mid-April to the end of June', 'https://www.ecologybydesign.co.uk/ecology-resources/great-crested-newts-surveys-and-district-level-licensing')}. The site is within 250 m of a pond with a newt record, where ${link('harm is normally rated medium to high', 'https://www.gov.uk/guidance/great-crested-newts-surveys-and-mitigation-for-development-projects')}.`,
-  `Grants: ${link('Quartet Express', 'https://quartetcf.org.uk/grant-programmes/express/')} gives up to £5,000 in 8 to 12 weeks. ${link('Awards for All', 'https://tnlcommunityfund.org.uk/funding/programmes/national-lottery-awards-for-all-england')} gives up to £20,000 in up to 16 weeks. ${link('Bristol’s local infrastructure fund', 'https://www.bristol.gov.uk/files/documents/11327-local-community-infrastructure-levy-and-s106-timeline-2026-2027/file')} decides in the winter. The group applying has to be constituted, and none has been asked yet.`,
-  `Planning: land can be used for something else for ${link('28 days a year, but not within the grounds of a building', 'https://legislation.gov.uk/uksi/2015/596/schedule/2/part/4/crossheading/class-b-temporary-use-of-land?view=plain')}. Only the council can say whether this site counts.`,
+  `Grants: ${link('Quartet Express', 'https://quartetcf.org.uk/grants/express-grant-programme/')} gives up to £5,000 in 8 to 12 weeks. ${link('Awards for All', 'https://tnlcommunityfund.org.uk/funding/programmes/national-lottery-awards-for-all-england')} gives up to £20,000 in up to 16 weeks. ${link('Bristol’s local infrastructure fund', 'https://www.bristol.gov.uk/files/documents/11327-local-community-infrastructure-levy-and-s106-timeline-2026-2027/file')} decides in the winter. The group applying has to be constituted, and none has been asked yet. The full list is in Finances.`,
+  `Planning: land can be used for something else for ${link('28 days a year, but not within the grounds of a building', 'https://legislation.gov.uk/uksi/2015/596/schedule/2/part/4/crossheading/class-b-temporary-use-of-land?view=plain')}. Only the council can say whether this site counts. The planning fees are ${link('the ones from 8 December 2026', 'https://assets.publishing.service.gov.uk/media/6af1a985bdaa07fdf9470e18/Planning_fees_national_increases_from_8_December_2026.pdf')}, and rise by 3.5% on 1 April 2027.`,
   `Safety: the ${link('CDM rules cover all construction work', 'https://www.hse.gov.uk/construction/CDM/2015/buildingcontrol.htm')}, and a job over 500 person-days has to be reported to HSE.`,
   'Under 18s use hand tools with their own leaders. Power tools, roofs, heavy lifting and fire are for trained adults. That is this plan’s rule: each group’s own rules come first.',
   'Nothing here is agreed with the Trust, the council, the Scouts or any school.'
@@ -33,6 +34,7 @@ export function initPlan() {
     <div class="plan-body">
      <h3 id="plantitle"></h3><p class="plan-when" id="planwhen"></p><p class="plan-text" id="plantext"></p>
      <div class="plan-in"><label for="planpeople">People at each work day</label><output for="planpeople" id="planpeopleout"></output><input type="range" id="planpeople" min="4" max="25" step="1"><p id="planfit" class="plan-note"></p></div>
+     <details id="planneeds"><summary><span>What the law needs, and what it doesn’t</span></summary><div></div></details>
      <h3>When</h3><div id="planbars"></div>
      <div class="plan-pick"><h3>Projects</h3><select id="planwho" aria-label="Show projects for"><option value="">For everyone</option>${Object.entries(WHO).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
      <div id="planlist"></div>
@@ -65,6 +67,10 @@ export function initPlan() {
       <div class="plan-acts">${p.see ? `<button data-see="${p.id}">Show on the map</button>` : ''}<button data-copy="${p.id}">Copy for a group</button></div></details>`;
   }
 
+  // Must do, sensible and can skip, with who can do it free and who has the last word
+  const needs = p => `<p class="plan-note">Checked on 22 December 2026. This is research, not legal advice. Only the names after “Confirm with” can say for certain.</p>` + Object.entries(LEVELS).map(([k, [name, text]]) => `<h4>${name}</h4><p class="plan-note">${text}</p><ul class="plan-needs ${k}">${NEEDS[p][k].map(n => `<li><b>${n.what}</b><p>${n.why}</p>${
+    n.free || n.ask || n.source ? `<p class="plan-note">${[n.free && `${n.free}.`, n.ask && `Confirm with: ${n.ask.replace(/^The /, 'the ').replace(/^An /, 'an ')}.`, n.source && link(...n.source)].filter(Boolean).join(' ')}</p>` : ''}</li>`).join('')}</ul>`).join('');
+
   let now = null;
   function draw() {
     const s = STEPS[phase], r = now = plan(phase, people, share), key = document.activeElement?.closest?.('#plan [data-step], #plan [data-go]');
@@ -75,6 +81,7 @@ export function initPlan() {
     $('planpeople').value = people; $('planpeople').style.setProperty('--p', (people - 4) / 21); $('planpeopleout').textContent = people;
     $('planfit').innerHTML = r.fits ? `${r.site.toLocaleString('en-GB')} hours on site is ${saysDays(r.need)}. There is room for ${r.days}, at ${s.pace}. The fewest people that would do it is ${r.least} a day, with no bad weather.`
       : `<b class="short">This doesn’t fit.</b> It needs ${saysDays(r.need)}, and there is room for ${r.days}, at ${s.pace}. Bring at least ${r.least} people a day, or switch things off in Features.`;
+    q('#planneeds>div').innerHTML = needs(phase);
     bars(r, s);
     const list = r.projects.filter(p => !who || p.who.includes(who));
     q('#planlist').innerHTML = list.map(card).join('') || '<p class="plan-note">Nothing in this step.</p>';
