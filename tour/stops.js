@@ -29,7 +29,7 @@ export const TOURS = {
       text: 'Avon Wildlife Trust’s old timber shed sits in a quiet yard at Bennett’s Patch. The pop-up leaves the building as it is, with plain canvas hung over the graffiti, and everything can be taken away again.'},
     {key: 'bikes', label: 'Bike rack', title: 'Or come by bike', at: {kinds: ['bikerack'], up: .9}, cam: {deg: 262, dist: 6.5, up: 2, sweep: 34}, gaze: 'target',
       text: 'There is a rack beside the shed. The woodchip path from the Portway gate comes out here too, for anyone on foot.'},
-    {key: 'checkin', label: 'Check-in', title: 'Check in', at: {kinds: ['checkin_desk', 'person_host'], up: 1.15}, look: S(-2.9, 1.05, -1.5), cam: {from: S(-.5, 1.7, 1.6), to: S(-1, 1.6, 1), fov: 60}, via: FRONT,
+    {key: 'checkin', label: 'Check-in', title: 'Check in', at: {kinds: ['basic_desk', 'checkin_desk', 'person_host'], up: 1.15}, look: S(-2.9, 1.05, -1.5), cam: {from: S(-.5, 1.7, 1.6), to: S(-1, 1.6, 1), fov: 60}, via: FRONT,
       text: 'Walk straight in through the big metal doors. A host just inside finds your booking and shows you round.'},
     {key: 'changing', label: 'Changing areas', title: 'Get changed', at: {kinds: ['changing_area', 'changing_canvas'], up: 1.9}, look: S(-6, 1.1, .1), cam: {from: S(-1.5, 1.6, 1.2), to: S(-2.2, 1.55, 1.6), fov: 64},
       text: 'Two screened changing areas on the left as you come in, inside and out of the wind. Swimwear on, then out to the heat.'},

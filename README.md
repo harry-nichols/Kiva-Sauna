@@ -124,8 +124,8 @@ The Pop-up's string lights are wound along the path in `models/popup/string-ligh
 **Look inside** (a switch in Layers) lifts the roof and front wall. The Pop-up and the Vision are furnished differently, from 25 indoor models built by
 `tools/popup-models/interior.mjs` (textures: `mktex-interior.py`). They are in the Add list under "Indoors & cosy".
 
-- **Pop-up**: the basics only, free or second hand and built by volunteers. Two canvas changing areas on batten frames, a check-in desk, two plain
-  benches with a low table, and a trestle tea table in front of the kitchen. The cosier pieces are still in the Add list.
+- **Pop-up**: the basics only, free or second hand and built by volunteers. Two canvas changing areas on batten frames, a plain desk to check in at and two
+  plain benches. A low table and a trestle tea table in front of the kitchen can be switched on in Features. The cosier pieces are still in the Add list.
 - **Vision**: settled and rustic. A boarded floor, a built-in banquette with a long oak table, a bookcase with two easy chairs, a tea bar with
   stools, cubbies and a robe bay, woven pendant lamps in place of the batten lights, hanging plants and botanical prints.
 

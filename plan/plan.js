@@ -1,7 +1,7 @@
 // The Transformation plan button and its panel beside the map. The projects are in packages.js, the sums in sums.js.
 import {NEEDS, LEVELS} from './permissions.js?v=2';
-import {STEPS, STAGES, WHO, DATES} from './packages.js?v=12';
-import {ITEMS, ORDER, plan, standard} from './sums.js?v=14';
+import {STEPS, STAGES, WHO, DATES} from './packages.js?v=14';
+import {ITEMS, ORDER, plan, standard} from './sums.js?v=16';
 
 const $ = id => document.getElementById(id);
 const round = n => n >= 1000 ? Math.round(n / 50) * 50 : Math.round(n / 5) * 5;

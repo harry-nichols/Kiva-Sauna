@@ -1,4 +1,4 @@
-// Food area for the Vision: coffee truck, taco trailer, parasol, menu board, bin and café set, plus the check-in desk.
+// Food area for the Vision: coffee truck, taco trailer, parasol, menu board, bin and café set, plus the check-in desk and the Pop-up's plain one.
 // Every name and sign is invented. Sizes are typical for each kind of vehicle, not a particular make.
 import {THREE} from './kit.mjs';
 import {lathe} from './real.mjs';
@@ -203,5 +203,16 @@ export async function foodModels(real, save) {
     for (const x of [-.45, .1]) { m.board('jute', [.42, .24, .34], [x, .255, -.06], [0, 0, 0], {ch: .008}); }
     m.mat('clay', {color: 0xa7694b, roughness: .9, metalness: .3}); m.mat('leaf', {color: 0x4d6b3c, roughness: .8, doubleSide: true}); pot(m, 'clay', .28, y, .14, .04, .08, 1.3); for (let i = 0; i < 22; i++) { const a = i * 2.4, l = .09 + .05 * m.rand(), t = .5 + .9 * m.rand(), g = new THREE.SphereGeometry(.5, 6, 4); m.add('leaf', g, [.28 + Math.cos(a) * l * .5 * Math.sin(t), y + .08 + l * .55 * Math.cos(t) + .02, .14 + Math.sin(a) * l * .5 * Math.sin(t)], [0, -a * 57.3, 90 - t * 57.3], [l, .006, .03]); }
     await save(m, {n: 'Check-in desk', s: '1.6 × 0.7 m', spec: 'Timber check-in desk, 1.6 x 0.7 m, counter 1.04 m high, with room for a host behind it at -Z (allow 0.9 m)'});
+  }
+  /* ---------- The Pop-up's desk: four legs and a plank top from scrap timber, nothing on it (Harry, 22 Dec 2026: "very much just a basic desk") ---------- */
+  {
+    const m = real('basic_desk'), L = 1.5, D = .66, H = .78, T = .032, lx = L / 2 - .09, lz = D / 2 - .07, wood = ['timber', 'timber3', 'timber2', 'timber']; mats(m, 0xffffff, 0xffffff);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) m.box('timber2', [.063, H - T, .063], [x * lx, (H - T) / 2, z * lz]);
+    for (const z of [-1, 1]) m.board('timber', [L - .1, .095, .022], [0, H - T - .05, z * (lz + .043)], [0, 0, 0], {ch: .003});
+    for (const x of [-1, 1]) for (const y of [H - T - .05, .2]) m.board('timber3', [.022, .095, D - .1], [x * (lx + .043), y, 0], [0, 0, 0], {ch: .003});
+    m.board('timber2', [L - .12, .07, .022], [0, .2, 0], [0, 0, 0], {ch: .003});
+    // the planks are odd lengths, as found
+    for (let i = 0; i < 4; i++) m.board(wood[i], [L - [0, .018, .006, .024][i], T, D / 4 - .005], [[0, .005, -.002, -.006][i], H - T / 2, -D / 2 + D / 4 * (i + .5)], [0, 0, 0], {ch: .004});
+    await save(m, {n: 'Basic desk', s: '1.5 × 0.7 m', spec: 'Plain desk from scrap timber, 1.5 x 0.66 m, 0.78 m high, with room for a host behind it at -Z (allow 0.9 m)'});
   }
 }

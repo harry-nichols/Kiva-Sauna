@@ -594,6 +594,22 @@ export const POPUP_MODELS = [
   "kb": 107.5
  },
  {
+  "key": "basic_desk",
+  "file": "basic_desk.glb",
+  "n": "Basic desk",
+  "s": "1.5 × 0.7 m",
+  "size": [
+   1.5,
+   0.78,
+   0.65
+  ],
+  "spec": "Plain desk from scrap timber, 1.5 x 0.66 m, 0.78 m high, with room for a host behind it at -Z (allow 0.9 m)",
+  "facing": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 708,
+  "kb": 13.5
+ },
+ {
   "key": "barrel_sauna",
   "file": "barrel_sauna.glb",
   "n": "Barrel sauna (10)",

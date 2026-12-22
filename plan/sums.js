@@ -1,6 +1,6 @@
 // The sums behind the Transformation plan. Nothing here touches the page, so tools/plan/check.mjs can test it.
-import * as items from '../finance/items.js?v=26';
-import {PROJECTS, STEPS} from './packages.js?v=12';
+import * as items from '../finance/items.js?v=28';
+import {PROJECTS, STEPS} from './packages.js?v=14';
 
 // Every set-up item in a phase by key: [name, cost, optional extra]. The Pop-up's rows hold the key in a different column from the others.
 const spareRow = ['contingency', 'Kept back for surprises, 10%', items.sum(items.POPUP_BASIC) * items.SPARE, false];
