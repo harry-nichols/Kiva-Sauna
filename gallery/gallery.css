@@ -1,4 +1,4 @@
-/* The render gallery. Uses the colours and glass style from ui.css; the button is in the row under the top bar (#quick there). */
+/* The render gallery. Uses the colours and glass style from ui.css; the button is in the row at the top right (#quick there), which ui.js moves into the menu on phones. */
 #gallerybtn{position:relative}
 #gallerynew{position:absolute;top:-4px;right:0;min-width:20px;padding:4px 6px;border-radius:99px;background:var(--acc);color:#fff;font:600 12px/1 var(--sans);text-align:center}
 #gallerynew[hidden]{display:none}
