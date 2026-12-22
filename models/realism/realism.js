@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {DAY, unlit} from './daylight.js?v=27';
 import {LIGHT, WEAK} from './detail.js?v=1';
+import {RUNS as WALL} from '../../noise/road-wall.js?v=1';
 
 const url = f => new URL(f + '?v=29', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones and slower computers (LIGHT, in detail.js) get half-size ground textures, fewer texture reads and less undergrowth
@@ -347,7 +348,10 @@ export async function surroundings({group, heightAt, boundary, planes}) {
   const tops = await json('sprites.json'), mat = spriteMaterial(tex('trees.webp'), 6, 1, .22);
   const inside = within(boundary);
   const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const H = (x, z) => { const k = smooth(110, 260, Math.hypot(x, z)), hill = x > 0 ? 40 * smooth(110, 480, x) : 38 * smooth(230, 520, -x); return (heightAt(x, z) - .5) * (1 - k) + (hill - 3 + 3 * Math.sin(x * .013) * Math.cos(z * .011)) * k; };
+  // Along the reserve's road edge it keeps the surveyed height, so the Vision's wall there neither floats nor sinks
+  const edge = WALL.flat().filter((_, i) => i % 5 === 0), beside = (x, z) => { let d = 1e9, y = 0; for (const p of edge) { const q = Math.hypot(p[0] - x, p[1] - z); if (q < d) { d = q; y = p[2]; } } return [d, y]; };
+  const H = (x, z) => { const h = far(x, z), [d, y] = beside(x, z), k = Math.hypot(x, z) < 110 ? 0 : 1 - smooth(25, 80, d); return h * (1 - k) + (y - .15) * k; };
+  const far = (x, z) => { const k = smooth(110, 260, Math.hypot(x, z)), hill = x > 0 ? 40 * smooth(110, 480, x) : 38 * smooth(230, 520, -x); return (heightAt(x, z) - .5) * (1 - k) + (hill - 3 + 3 * Math.sin(x * .013) * Math.cos(z * .011)) * k; };
   const g = new THREE.RingGeometry(1, 900, 96, 70); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), k = (r / 900) ** .8; p.setXYZ(i, x * k, H(x * k, z * k), z * k); }
   g.computeVertexNormals();
@@ -356,7 +360,7 @@ export async function surroundings({group, heightAt, boundary, planes}) {
   const rows = [], n = LIGHT ? 1100 : 3600;
   for (let i = 0; i < n; i++) {
     const a = R() * 6.283, r = 45 + R() ** 1.3 * 420, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (inside(x, z) || (x < -118 && x > -215) || field(x, z)) continue;   // leaves the river open to the west, and the big field to the south
+    if (inside(x, z) || (x < -118 && x > -215) || field(x, z) || beside(x, z)[0] < 5) continue;   // leaves the river open to the west, and the big field to the south
     rows.push([x, z, 4.5 + R() * 8, Math.floor(R() * 6), H(x, z)]);
   }
   planter(group, heightAt, 120)(rows, mat, .56, tops.trees);
@@ -386,24 +390,42 @@ const WILD = {
   hazel: {n: 3, spread: .6, cells: [5, 6], h: [2.6, 3.8], tint: [[.82, 1, .6], [.9, 1, .66]], under: 4},
 };
 let wildMat, wildN = 0;
-export function wildClump(kind) {
-  const W = WILD[kind], cols = 4, rows = 3, P = [], U = [], C = [], I = [];
-  let sd = 977 + 131 * wildN++ + kind.length * 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const plant = (x, z, h, w, cell, t) => {
+// Plants as crossed cards from the sheet, gathered into one mesh. plant(x, z, height, width, cell on the sheet, tint, ground height)
+function wildSheet(rnd) {
+  const cols = 4, rows = 3, P = [], U = [], C = [], I = [];
+  const plant = (x, z, h, w, cell, t, y = 0) => {
     const turn = rnd() * 3.14, cu = cell % cols, cv = Math.floor(cell / cols);
     for (let k = 0; k < (LIGHT ? 2 : 3); k++) {
       const a = turn + k * Math.PI / (LIGHT ? 2 : 3), dx = Math.cos(a) * w / 2, dz = Math.sin(a) * w / 2, i = P.length / 3;
-      P.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + dx, h / .8, z + dz, x - dx, h / .8, z - dz);
+      P.push(x - dx, y, z - dz, x + dx, y, z + dz, x + dx, y + h / .8, z + dz, x - dx, y + h / .8, z - dz);
       for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { U.push((cu + .004 + u * .992) / cols, 1 - (cv + 1.003 - v * .996) / rows); C.push(...t); }
       I.push(i, i + 1, i + 2, i, i + 2, i + 3);
     }
   };
+  const mesh = () => {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
+    wildMat ??= leafy(unlit(new THREE.MeshBasicMaterial({map: tex('plants.webp'), alphaTest: .3, side: THREE.DoubleSide, vertexColors: true})), 1.25);
+    return new THREE.Mesh(g, wildMat);
+  };
+  return {plant, mesh};
+}
+// Many wild plants of mixed kinds in one mesh, where they are told to stand: [x, y, z, kind, size (1 as in WILD)]
+export function wildRow(list) {
+  let sd = 4211; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, {plant, mesh} = wildSheet(rnd);
+  for (const [x, y, z, kind, size = 1] of list) {
+    const W = WILD[kind], h = (W.h[0] + rnd() * (W.h[1] - W.h[0])) * size;
+    plant(x, z, h, h * (W.cells[0] > 4 ? .8 : W.under ? 1.1 : 1.5), W.cells[Math.floor(rnd() * W.cells.length)], W.tint[Math.floor(rnd() * W.tint.length)], y);
+  }
+  return mesh();
+}
+export function wildClump(kind) {
+  const W = WILD[kind];
+  let sd = 977 + 131 * wildN++ + kind.length * 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const {plant, mesh} = wildSheet(rnd);
   for (let i = 0; i < W.n; i++) {
     const a = rnd() * 6.283, r = Math.sqrt(rnd()) * W.spread, h = W.h[0] + rnd() * (W.h[1] - W.h[0]);
     plant(Math.cos(a) * r, Math.sin(a) * r, h, h * (W.cells[0] > 4 ? .8 : 1.5), W.cells[Math.floor(rnd() * W.cells.length)], W.tint[Math.floor(rnd() * W.tint.length)]);
   }
   for (let i = 0; i < (W.under || 0); i++) { const a = rnd() * 6.283, r = .3 + rnd() * W.spread, h = .3 + rnd() * .35; plant(Math.cos(a) * r, Math.sin(a) * r, h, h * 1.5, [2, 3, 4][i % 3], i % 2 ? [.5, .75, .42] : [1, 1, .9]); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
-  wildMat ??= leafy(unlit(new THREE.MeshBasicMaterial({map: tex('plants.webp'), alphaTest: .3, side: THREE.DoubleSide, vertexColors: true})), 1.25);
-  const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, wildMat)); return grp;
+  const grp = new THREE.Group(); grp.add(mesh()); return grp;
 }

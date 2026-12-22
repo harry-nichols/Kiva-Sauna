@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
-import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=25';
+import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=26';
 import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`);
@@ -23,8 +23,8 @@ const v = vision(); near(v.team.paid, 2 * 69 + 20); near(growth().team.paid, 69 
 near(v.full + v.cheap, v.guests); near(v.trust, v.full * 3 + 300 * 60);
 near(v.trust + v.friends + v.income - v.fromMembers, v.sales);   // every pound of sales goes somewhere
 // The profit pays back the set-up, then goes to the Trust, and every pound of it is one or the other
-near(v.open, sum(VISION_ITEMS) + sum(SAUNAS)); near(v.year(1).trust, v.trust); near(v.year(1).owed, v.open - v.left); near(v.year(9).trust, v.trust + v.left); assert.equal(v.year(9).owed, 0);
-{ let given = 0; for (let y = 1; y <= 9; y++) given += v.year(y).profit; near(given + v.open, v.left * 9); }
+near(v.open, sum(VISION_ITEMS) + sum(SAUNAS)); near(v.year(1).trust, v.trust); near(v.year(1).owed, v.open - v.left); near(v.year(12).trust, v.trust + v.left); assert.equal(v.year(12).owed, 0);
+{ let given = 0; for (let y = 1; y <= 12; y++) given += v.year(y).profit; near(given + v.open, v.left * 12); }
 assert.equal(vision({fill: 10}).payback, null); assert.equal(vision({fill: 10}).year(5).profit, 0);
 console.log('payback', v.payback.toFixed(2), 'years; Trust', [1, 2, 3].map(y => Math.round(v.year(y).trust)).join(', '), '; at 40 and 50%', [40, 50].map(fill => vision({fill})).map(x => `${x.payback?.toFixed(1) ?? "never"} then ${Math.round(x.trustAfter)}`).join(', '));
 const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}  paid ${r.team.paid} (£${Math.round(r.team.cost * r.weeks)})  wood ${Math.round(r.logs.kg)} kg £${Math.round(r.logs.cost)}`);

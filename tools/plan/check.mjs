@@ -7,7 +7,7 @@ assert.equal(new Set(PROJECTS.map(p => p.id)).size, PROJECTS.length);
 for (const p of PROJECTS) {
   assert.ok(STEPS[p.step] && STAGES[p.stage] && p.who.every(w => WHO[w]), p.id);
   assert.ok(p.bar[0] < p.bar[1] && p.bar[0] >= STEPS[p.step].from && p.bar[1] <= STEPS[p.step].to, `${p.id} runs outside its step`);
-  for (const j of p.jobs) { assert.ok(j.h >= 0 && j.full >= j.h && j.name, `${p.id}: ${j.name}`); if (j.parts) { const h = j.parts.reduce((t, s) => t + +(s.match(/, (\d+) h$/)?.[1] || 0), 0); assert.equal(h, j.full, `${p.id}: the parts of "${j.name}" add up to ${h}`); } }
+  for (const j of p.jobs) { assert.ok(j.h >= 0 && j.full >= j.h && j.name, `${p.id}: ${j.name}`); if (j.parts) { const h = j.parts.reduce((t, s) => t + +(s.match(/, ([\d,]+) h$/)?.[1].replace(',', '') || 0), 0); assert.equal(h, j.full, `${p.id}: the parts of "${j.name}" add up to ${h}`); } }
 }
 // The list is in working order: by stage, then by start
 PROJECTS.reduce((a, b) => { assert.ok(a.step !== b.step || a.stage < b.stage || a.stage === b.stage && a.bar[0] <= b.bar[0], `${b.id} is out of order`); return b; });

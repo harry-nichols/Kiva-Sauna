@@ -4,6 +4,7 @@
 // Runs are tried with the Phase 2 saunas and tubs. Figures are for a solid 2 m wall, good to about 3 dB. The panel on the site has the final say.
 import fs from 'node:fs';
 import {EAR, roadSources, change, levelToday, screenLine} from '../../noise/model.js';
+import {SIMPLE, LONG, HIGH} from '../../noise/road-wall.js';
 
 const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 const t = JSON.parse(read('terrain.json')), grid = JSON.parse(read('noise/defra-laeq16h.json')), html = read('index.html');
@@ -26,6 +27,9 @@ if (arg?.startsWith('[')) {
     return Array.from({length: n}, (_, k) => wall(p[0] + (q[0] - p[0]) * (k + .5) / n, p[1] + (q[1] - p[1]) * (k + .5) / n, r, len / n));
   }));
 } else walls = items.filter(o => /^earth(wall|curve)$/.test(o[0])).map(([k, x, z, r]) => wall(x, z, r, k === 'earthwall' ? 4 : 2));
+
+// The Vision's wall along the whole road is one object, with its line in noise/road-wall.js
+if (!arg?.startsWith('[') && items.some(o => o[0] === 'road_wall')) walls.push(...SIMPLE.flatMap(r => r.slice(1).map((b, i) => ({L: Math.hypot(b[0] - r[i][0], b[1] - r[i][1]), line: {x1: r[i][0], z1: r[i][1], x2: b[0], z2: b[1], top: (r[i][2] + b[2]) / 2 + HIGH, tl: 30}}))));
 
 const mean = list => ['0', '1'].map(i => list.reduce((a, p) => a + p[i], 0) / list.length);
 const doors = items.filter(o => /^sauna_|^trailer$|^barrel_sauna$/.test(o[0])).map(([, x, z, r]) => ({west: local(x, z)[0] < 0, at: [x - 2.5 * Math.cos(r), z + 2.5 * Math.sin(r)]}));

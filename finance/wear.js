@@ -8,7 +8,7 @@ export const WEAR = [
   ['Sauna barrels', 'saunas', [['sauna barrels', 19500, 6, .07]]],
   ['Hot tub and plunge tubs', 'hottub', [['hot tub', 4500, 8, .06]]],
   ['Hot tub and plunge tubs', 'plunge', [['plunge tubs', 2100, 6, .04]]],
-  ['Willow wall', 'willow', [['willow panels', 4750, 6, .02], ['posts', 450, 12, 0], ['soil', 2300, 0, .02]]],
+  ['Willow wall', 'willow', [['willow panels', 83600, 6, .02], ['posts', 7900, 12, 0], ['soil', 40500, 0, .02]]],
   ['Toilets, water and power', 'toilets', [['composting toilets', 9500, 12, .04]]],
   ['Toilets, water and power', 'water', [['pipes and wiring', 11900, 25, .02]]],
   ['Safety', 'firstaid', [['alarms, extinguishers and defibrillator', 1800, 8, .05]]],

@@ -227,9 +227,9 @@
 <script src="guide/guide.js?v=4"></script>
 <script src="where/where.js?v=1"></script>
 <script src="config.js?v=4"></script>
-<script type="module">import('./plan/plan.js?v=13').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=41').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
-<script type="module">import('./features/panel.js?v=13').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
+<script type="module">import('./plan/plan.js?v=14').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=42').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./features/panel.js?v=14').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">
@@ -240,13 +240,13 @@ import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {registerPopupModels} from './models/popup/library.js?v=48';
-import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=36';
+import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=37';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=27';
 import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,joinParts,WEAK} from './models/realism/detail.js?v=1';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {openShed} from './models/site/shed-inside.js?v=10';
-import {registerScreens} from './noise/screens.js?v=27';
-import * as features from './features/features.js?v=13';
+import {registerScreens} from './noise/screens.js?v=28';
+import * as features from './features/features.js?v=14';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -301,9 +301,9 @@ fetch('terrain.json').then(r=>r.ok?r.json():null).then(t=>{
  let noise=null;
  import('./sound/sound.js?v=1').then(m=>m.initSound({camera,objects,day,heightAt,shed:SHED,shedAngle:site.rotation.y,noise:()=>noise,roofOn:()=>!$('inside').classList.contains('on')})).catch(e=>console.warn('Sound did not load',e));
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=11').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=12').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
  // Wildlife heatmap, stop lines, key areas and panel
- import('./wildlife/wildlife.js?v=3').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
+ import('./wildlife/wildlife.js?v=4').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
@@ -447,7 +447,7 @@ const LIB={
 registerPopupModels(LIB,THREE,()=>{settleAll();liftRoofs();if(sel)info()});
 // Fences, banks and other noise screens (noise/)
 registerScreens(LIB,THREE);
-$('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
+$('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).filter(([,v])=>!v.fixed).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
  '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
 const objects=[];let uid=1;
@@ -459,7 +459,7 @@ function groundY(o){const x=o.position.x,z=o.position.z,g=heightAt(x,z)+(slabGro
  const under=[plinth,...objects.filter(p=>p!==o&&PLATFORMS.has(p.userData.kind))];under.forEach(u=>u.updateMatrixWorld(true));
  platRay.set(new THREE.Vector3(x,g+6,z),new THREE.Vector3(0,-1,0));platRay.far=7;
  const h=platRay.intersectObjects(under,true).find(i=>i.point.y<g+1.5);return h?Math.max(g,h.point.y):g}
-const settle=o=>{o.position.y=groundY(o)};
+const settle=o=>{o.position.y=LIB[o.userData.kind]?.fixed?0:groundY(o)};// a fixed thing carries its own heights (the wall along the Portway)
 function settleAll(){objects.filter(o=>PLATFORMS.has(o.userData.kind)).forEach(settle);objects.filter(o=>!PLATFORMS.has(o.userData.kind)).forEach(settle)}
 function add(kind,o={}){
  const def=LIB[kind];if(!def)return;
@@ -1004,13 +1004,13 @@ window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get til
  let h=NaN;try{h=parseFloat(localStorage.getItem(TK))}catch(e){}setTime(h>=5&&h<=22?h:14,false)}
 
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
-import('./photo/photo.js?v=16').then(m=>m.initPhoto({getLayout:()=>objects.filter(o=>LIB[o.userData.kind]).map(row),THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
+import('./photo/photo.js?v=17').then(m=>m.initPhoto({getLayout:()=>objects.filter(o=>LIB[o.userData.kind]).map(row),THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
  isCutaway:()=>!roofG.visible,insideShed:()=>{const v=shed.worldToLocal(camera.position.clone());return roofG.visible&&Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave},
  hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife')],show:()=>[plainOutside]})).then(()=>import('./gallery/gallery.js?v=4')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
-import('./tour/tour.js?v=18').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
+import('./tour/tour.js?v=19').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */

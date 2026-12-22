@@ -31,7 +31,7 @@ const STOPS = [
 // The layout's saunas, parked nose to tail along a line west of the canopy. Lengths include drawbars, lowered ramps and barrel steps.
 const SAUNAS = {sauna_blue: 6.4, sauna_black: 5.6, trailer: 3.6, barrel_sauna: 5.6}, SHIELD = {x: -8.9, z: -3.2, dx: -.243, dz: .97, max: 3};
 // Solid walls and banks. The slider swaps them for one another, so a wall built into the layout is never counted beside the one being tried
-const SOIL = new Set(['earthwall', 'earthcurve']); // the double willow wall, straight or in curved lengths
+const SOIL = new Set(['earthwall', 'earthcurve', 'road_wall']); // the double willow wall: straight, in curved lengths, or the one along the whole road
 const SCREENS = new Set([...STOPS.filter(s => s.run && !['hurdle', 'hedgerow'].includes(s.k)).map(s => s.k), ...SOIL]);
 const WATER = {x: -5.9, z: 4.9, r: 1.92};
 
@@ -62,9 +62,9 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
   const body = panel.querySelector('tbody');
 
   const existing = () => [screenLine({x: shed.x, z: shed.z, r: shedAngle, L: shed.L, h: 3.3, tl: 22}), screenLine({x: shed.x, z: shed.z, r: shedAngle + Math.PI / 2, L: shed.W, h: 3.3, tl: 22})];
-  const line = o => { const s = LIB[o.userData.kind]?.screen; return s && screenLine({x: o.position.x, z: o.position.z, r: o.rotation.y, y: o.position.y, L: s.L * o.scale.x, h: s.h * o.scale.y, tl: s.tl}); };
+  const line = o => { const {screen: s, screens} = LIB[o.userData.kind] || {}; return screens || s && screenLine({x: o.position.x, z: o.position.z, r: o.rotation.y, y: o.position.y, L: s.L * o.scale.x, h: s.h * o.scale.y, tl: s.tl}); };
   const inPlay = () => [...objects.filter(o => !hidden.includes(o)), ...(trial ? trial.children : [])];
-  const screens = () => inPlay().map(line).filter(Boolean);
+  const screens = () => inPlay().flatMap(o => line(o) || []);
 
   // Seats, tubs and each end's saunas, wherever this layout has them. Sauna levels are for the spot between the group's
   // doors, so the saunas themselves are not counted as shelter there.
@@ -134,7 +134,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
   const words = d => d < 1 ? 'no real difference' : d < 3 ? 'hard to notice' : d < 5 ? 'just noticeable' : d < 8 ? 'a clear drop' : 'getting on for half as loud';
   function update() {
     const list = screens(), ex = existing();
-    const walls = inPlay().filter(o => !(o.userData.kind in SAUNAS)).map(line).filter(Boolean);
+    const walls = inPlay().filter(o => !(o.userData.kind in SAUNAS)).flatMap(o => line(o) || []);
     const vals = spots().map(([n, x, z]) => { const a = levelToday(grid, x, z); return [n, a, a + change({x, z, y: heightAt(x, z) + EAR}, sources, n.startsWith('Saunas') ? walls : list, ex)]; });
     body.innerHTML = vals.map(([n, a, b]) => `<tr><th scope="row">${n}</th><td>${Math.round(a)} dB</td><td>${Math.round(b)} dB</td></tr>`).join('');
     const d = Math.round(vals[0][1] - vals[0][2]);
@@ -144,7 +144,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     describe(); panel.dataset.spots = vals.map(([n, a, b]) => `${n} ${(b - a).toFixed(1)}`).join(', ');
     panel.dataset.db = (vals[0][1] - vals[0][2]).toFixed(2); panel.dataset.ready = ''; paintMap(list, ex); paint(list);
   }
-  const sig = () => view + (trial?.name || '') + inPlay().filter(o => LIB[o.userData.kind]?.screen || TUBS.has(o.userData.kind))
+  const sig = () => view + (trial?.name || '') + inPlay().filter(o => LIB[o.userData.kind]?.screen || LIB[o.userData.kind]?.screens || TUBS.has(o.userData.kind))
     .map(o => [o.userData.kind, ...o.position.toArray(), o.rotation.y, ...o.scale.toArray()].map(v => typeof v === 'number' ? v.toFixed(2) : v).join()).join(';');
   const saunas = () => objects.filter(o => o.userData.kind in SAUNAS).slice(0, SHIELD.max);
   const check = () => {
@@ -159,10 +159,10 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
   const built = () => objects.filter(o => SCREENS.has(o.userData.kind));
   // Name and notes under the slider. With nothing added, they describe the wall this layout already has.
   function describe() {
-    let s = STOPS[stop]; const own = built(), long = own.reduce((t, o) => t + LIB[o.userData.kind].screen.L * o.scale.x, 0);
+    let s = STOPS[stop]; const own = built(), long = own.reduce((t, o) => t + (LIB[o.userData.kind].long ?? LIB[o.userData.kind].screen.L * o.scale.x), 0), road = own.some(o => LIB[o.userData.kind].long);
     if (!stop && own.length && own.every(o => SOIL.has(o.userData.kind))) {
       const w = STOPS.find(o => o.k === 'earthwall');
-      s = {...w, n: `Built in: double willow wall, ${Math.round(long)} m`, cost: `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(long * .8)} m³ of soil`};
+      s = {...w, ...(road && {plan: 'Needs permission: over 1 m high beside a road', wild: 'A long corridor for insects, ferns and birds, but keep gaps for animals and stay off tree roots'}), n: `Built in: double willow wall, ${Math.round(long)} m${road ? ' along the road' : ''}`, cost: `About £${(Math.round(long * 2 / 1.8 * 92.39 / 100) * 100).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(long * .8)} m³ of soil`};
     }
     if (s.k === 'shield' && !trial) s = {...s, wild: 'The west end saunas already stand on the road side, so nothing moves.'};
     $('nname').textContent = s.n; $('nfacts').hidden = !s.k;
@@ -180,8 +180,10 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     }
     const L = LIB[k].screen.L;
     // Where the layout has its own wall, other walls are tried on the same line. A bank is too wide for that.
-    if (hidden.length && k !== 'bund') {
-      for (const o of hidden) {
+    // The wall along the whole road is not swapped: the others are tried near the seats instead
+    const line = hidden.filter(o => !LIB[o.userData.kind].long);
+    if (line.length && k !== 'bund') {
+      for (const o of line) {
         const own = LIB[o.userData.kind].screen.L * o.scale.x, n = Math.max(1, Math.round(own / L)), r = o.rotation.y;
         for (let j = 0; j < n; j++) { const d = ((j + .5) / n - .5) * own; g.add(place(k, o.position.x + d * Math.cos(r), o.position.z - d * Math.sin(r), r, own / n / L)); }
       }
