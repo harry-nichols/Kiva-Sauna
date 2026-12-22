@@ -1,7 +1,7 @@
 // Checks the sums behind the Finances panel: node tools/finance/check.mjs
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {marginOf, popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
+import {marginOf, typical, popup, popupItems, popupCash, yearCash, FULL_SETUP, FIRST, vision, growth, START, FIVE, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
 import {WEAR, GROWTH_WEAR, LASTING, wear, wearYear} from '../../finance/wear.js';
 import {POPUP_ITEMS, POPUP_BASIC, SPARE, group, GROUP_NAMES, VISION_ITEMS, SAUNAS, REUSED, GROWTH_ITEMS, GROWTH_SAUNAS, GROWTH_KEPT, reused, kept, sum} from '../../finance/items.js?v=30';
 import * as features from '../../features/features.js';
@@ -17,9 +17,12 @@ for (let w = 1; w <= 6; w++) for (const sessions of [2, 6, 8]) for (const there 
   near(popup({...i, cost: r.need}, FULL_SETUP, there).left, 0, 1e-6);   // the break-even share really does break even
 }
 assert.equal(popup({...START, fill: 0}).need, null);
-// The margin: what is left over sales without VAT. The run counts its set-up, and is negative when it falls short
-near(p.margin, p.left / 6480, 1e-9); near(p.marginRun, (p.left + FULL_SETUP) / 6480, 1e-9); assert.ok(p.margin < 0); assert.equal(popup({...START, fill: 0}).margin, null); near(marginOf(20, 120, 20), .2, 1e-9);
-for (const f of [vision, growth]) for (const fill of [10, 40, 60, 100]) { const r = f({fill}), vat = r.costs.find(c => c[0] === 'VAT')?.[1] || 0, others = r.spend - vat; near(r.margin, 1 - (others + r.fromTickets + r.friends) / (r.sales - vat), 1e-9); assert.equal(r.margin < 0, r.left < 0); }
+// The margin: what is left over sales without VAT, before set-up. The Pop-up's is the same however many weekends it runs and whatever the set-up costs
+near(p.margin, (p.left + FULL_SETUP) / 6480, 1e-9); near(p.kept, p.margin + 4 / 15, 1e-9); assert.ok(p.margin < 0); assert.equal(typical({...START, fill: 0}).margin, null); near(marginOf(20, 120, 20), .2, 1e-9);
+for (const weekends of [1, 3, 6]) { near(typical({...START, weekends}).margin, p.margin, 1e-9); near(popup({...START, weekends}, 9999).margin, popup({...START, weekends}, 0).margin, 1e-9); }
+near(typical({...START, cost: typical(START).need}).left, 0, 1e-6);
+near(vision({cost: 11}, id => +(id !== 'willow')).margin - vision().margin, (vision().bill - vision({}, id => +(id !== 'willow')).bill) / (vision().sales - vision().costs.find(c => c[0] === 'VAT')[1]), 1e-9);   // set-up only counts through its wear
+for (const f of [vision, growth]) for (const fill of [10, 40, 60, 100]) { const r = f({fill}), vat = r.costs.find(c => c[0] === 'VAT')?.[1] || 0, others = r.spend - vat; near(r.kept, 1 - others / (r.sales - vat), 1e-9); near(r.margin, 1 - (others + r.fromTickets + r.friends) / (r.sales - vat), 1e-9); assert.equal(r.margin < 0, r.left < 0); }
 // The week by hand: 4 weekdays of 2 + 3 and a weekend of 4 + 4. A weekday is 4.25 + 6 paid hours for one person, a weekend day 6.75 + 7.25
 { const h = hours(WEEK); assert.equal(h.days, 6); assert.equal(h.sessions, 36); near(h.open, 4 * (2.25 + 3.5) + 2 * 9.5); near(h.heats, 12); near(h.gap, 4 * 5.25 + 2 * 2.5); near(h.shifts, 4 * 10.25 + 2 * 14); assert.ok(WEEK.every(d => times(d.evening).to === '21:00')); }
 const v = vision(); near(v.team.paid, 2 * 69 + 20); near(growth().team.paid, 69 + 4); near(v.logs.kg, 48 * (3 * 54 * 5 + 42 * 3 + 6 * 20 + 68 * 2 + 42));
@@ -115,5 +118,5 @@ features.set('phase1', 'logs', false); near(popupItems(S1).spend, FULL_SETUP - P
 layouts.phase2 = layouts.phase2.filter((k, i, l) => k !== 'hooded_light' || l.indexOf(k) === i); features.recount(); near(S2('lamps'), 1 / 15);
 layouts.phase1 = [...layouts.phase1.filter(k => k !== 'firepit' && k !== 'log_stack'), 'hottub_wood', 'reserve_log', 'tree']; features.recount(); assert.equal(S1('fire'), 0); near(S1('logs'), 1.2);
 assert.deepEqual(features.added('phase1').map(a => [a.kind, a.cost]), [['hottub_wood', 4500], ['tree', null]]);
-console.log('margin at 40, 50 and 60% full:', [['Pop-up', f => popup({...START, fill: f})], ['Growth', f => growth({fill: f})], ['Vision', f => vision({fill: f})]].map(([n, f]) => `${n} ${[40, 50, 60].map(x => (f(x).margin * 100).toFixed(1) + '%').join(', ')}`).join('; '));
+console.log('margin before set-up at 40, 50 and 60% full:', [['Pop-up', f => popup({...START, fill: f})], ['Growth', f => growth({fill: f})], ['Vision', f => vision({fill: f})]].map(([n, f]) => `${n} ${[40, 50, 60].map(x => (f(x).margin * 100).toFixed(1) + '%').join(', ')}`).join('; '));
 console.log('all checks passed');

@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, vision, growth, yearCash, times} from './model.js?v=46';
+import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, CREW, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, typical, vision, growth, yearCash, times} from './model.js?v=47';
 import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=30';
 import {GRANTS} from '../plan/permissions.js?v=5';
 import * as features from '../features/features.js?v=19';
@@ -52,9 +52,9 @@ const slider = ([k, label, min, max, step]) => `<div class="fin-in"><label for="
 // The parts of the panel, in order: id, title, whether it starts open, and what is in it when that isn't redrawn. Each one collapses, and shows its main figure beside the title
 const PARTS = [
   ['run', 'Weekends, guests and ticket', true, `${RUN.map(slider).join('')}<p class="fin-note" id="finguests"></p>${PRICE.map(slider).join('')}`],
-  ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['grants', 'Grants to try for', false], ['costs', 'Running costs', false],
+  ['margin', 'Margin by guest and session', false], ['cash', 'Cashflow', true], ['setup', 'Set-up costs', false], ['grants', 'Grants to try for', false], ['costs', 'Running costs', false],
   ['crew', 'Paid staff', false, '<div id="fincrew"></div>'],
-  ['year', 'A normal year', false], ['pay', 'Paying back the set-up', false], ['margin', 'Margin per session', false], ['wear', 'Wear and tear', false], ['notes', 'What is assumed', false, '<ul id="finnotes"></ul>']
+  ['year', 'A normal year', false], ['pay', 'Paying back the set-up', false], ['wear', 'Wear and tear', false], ['notes', 'What is assumed', false, '<ul id="finnotes"></ul>']
 ];
 
 // The sums below follow the Features list: what is switched off there costs nothing here, and the other way round
@@ -96,7 +96,8 @@ export function initFinance() {
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
      <div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="growth">Growth</button><button data-fp="phase2">Vision</button></div>
      <button class="ghost icon" id="finx" aria-label="Close finances"><svg><use href="#i-x"/></svg></button></div>
-    <div class="fin-raised" aria-live="polite"><div class="lead"><span>Profit margin</span><strong id="finmargin"></strong><p id="finmarginnote"></p></div>
+    <div class="fin-raised" aria-live="polite"><div class="lead"><span>Profit margin before set-up</span><strong id="finmargin"></strong><p id="finmarginnote"></p></div>
+     <div class="each"><div><span>Each guest</span><b id="fineach1"></b></div><div><span>Each session</span><b id="fineach2"></b></div><div><span id="fineachname"></span><b id="fineach3"></b></div></div>
      <div class="trust"><span id="fintrustname"></span><b id="fintrust"></b></div><div><span>For Old Sneed Park</span><b id="finfriends"></b></div><div><span id="finleftname"></span><b id="finleft"></b></div></div>
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
@@ -199,17 +200,23 @@ export function initFinance() {
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const yearText = y => `<b>Year ${y.year}: ${gbp(y.repairs + y.replace)}</b>. ${gbp(y.repairs)} of repairs and ${gbp(y.replace)} of replacements: ${names(y.due.slice(0, 3))}${y.due.length > 3 ? `, plus ${y.due.length - 3} smaller` : ''}.`;
   let wearAt = 5;
+  // What a guest, a session and a week or weekend bring in and cost, before set-up. The Pop-up's doesn't depend on how many weekends it runs
+  const pounds = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), pound = n => (Math.round(n) < 0 ? '−£' : '£') + Math.abs(Math.round(n)).toLocaleString('en-GB');
+  function drawMargin(r, u) {
+    const pop = phase === 'phase1', wk = pop ? 'weekend' : 'week', runs = pop ? u.weeks * DAYS * run.sessions : r.session.runs, least = pop ? popEven() : breaksEven(), seats = pop ? u.seats : r.v.seats;
+    const row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${u.guests ? pounds(v / u.guests) : '–'}</td><td>${pounds(v / runs)}</td><td>${pound(v / u.weeks)}</td></tr>`, left = u.left;
+    const now = pop ? popup(run, 0, there()) : u, price = pop && u.need !== null && left < 0 ? Math.ceil((u.need + run.trust + run.friends) * 2) / 2 : null;
+    fill('margin', `<p class="fin-note">An average session has ${Math.round(u.guests / runs)} guests. The one-off set-up is left out, and so are the charities’ shares of each ticket.</p>
+      <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">A guest</th><th scope="col">A session</th><th scope="col">A ${wk}</th></tr></thead><tbody>
+      ${row('Income', u.income, 'sum')}${u.costs.map(([n, c]) => row(n, c, n === 'Depreciation' ? 'dep' : '')).join('')}${row('Total costs', u.spend, 'sum')}${row('Margin', left, left < 0 ? 'sum short' : 'sum')}</tbody></table>
+      ${u.margin === null ? '' : `<p class="fin-note">As a share of sales${pop ? '' : ' without VAT'}, that is ${percent(u.margin)}, the margin at the top. Sales are the whole ticket, including the charities’ shares${pop ? '' : r.pitch ? ', plus our part of the tea and visiting saunas' : ', plus our part of the food'}. Before the charities’ shares come off, it is ${percent(u.kept)}.</p>`}
+      <p class="fin-note">${least ? `It breaks even at about ${least}% full, or ${(least / 100 * seats).toFixed(1).replace('.0', '')} guests a session.` : 'It would not break even with every place filled.'}${price ? ` At ${run.fill}% full, it would take a ticket of about ${pence(price)}, with the charities’ shares unchanged.` : ''}${pop ? '' : ' Depreciation is the same however many come, so fuller sessions spread it further.'}</p>
+      ${pop ? `<p class="fin-note">Hire, delivery and pay are charged for every weekend, so they are counted here. The hire is at the price for the planned ${START.weekends} weekends, with a guessed ${Math.round(discount(START.weekends) * 100)}% off.${run.weekends !== START.weekends && now.margin !== null ? ` Booking ${run.weekends} would change the discount, and the margin would be ${percent(now.margin)}.` : ''} A year’s insurance, training and any council fee are paid once, so they are in the set-up.</p>` : `<p class="fin-note">The set-up of ${gbp(r.open)} is under “Set-up costs”, and how long it takes to earn back is under “Paying back the set-up”.</p>`}`);
+    figure('margin', percent(u.margin), left < 0);
+  }
   function drawWear(r) {
     const w = r.worn, top = Math.max(...w.years.map(y => y.repairs + y.replace)), h = n => (n / top * 100).toFixed(2) + '%';
     const peak = w.years.find(y => y.repairs + y.replace === top), ten = w.years.slice(0, 10).reduce((t, y) => t + y.repairs + y.replace, 0);
-    const one = r.session, p = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${p(v)}</td><td>${one.guests ? p(v / one.guests) : '–'}</td></tr>`;
-    const least = breaksEven();
-    fill('margin', `<p class="fin-note">An average session has ${Math.round(one.guests)} guests, and there are ${one.runs} a year. The charities’ shares aren’t included.</p>
-      <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">A session</th><th scope="col">A guest</th></tr></thead><tbody>
-      ${row('Income', one.income, 'sum')}${one.costs.map(([n, c]) => row(n, c, n === 'Depreciation' ? 'dep' : '')).join('')}${row('Total costs', one.spend, 'sum')}${row('Margin', one.left, one.left < 0 ? 'sum short' : 'sum')}</tbody></table>
-      ${r.margin === null ? '' : `<p class="fin-note">As a share of sales without VAT, that is ${percent(r.margin)}, the margin at the top. Sales are the whole ticket, including the charities’ shares, plus ${r.pitch ? 'our part of the tea and visiting saunas' : 'our part of the food'}.</p>`}
-      <p class="fin-note">${least ? `It breaks even at about ${least}% full, or ${(least / 100 * r.v.seats).toFixed(1).replace('.0', '')} guests a session.` : 'It would not break even with every seat filled.'} Depreciation is the same however many come, so fuller sessions spread it further.</p>`);
-    figure('margin', p(one.left), one.left < 0);
     fill('wear', `      <p class="fin-note">The bill averages ${gbp(r.bill)} a year: ${gbp(w.wear)} of depreciation and ${gbp(w.repairs)} of repairs. The real bill is uneven: the first ten years come to ${gbp(ten)}, then year ${peak.year} alone costs ${gbp(top)}, when the ${names(peak.due.slice(0, 2))} are due. Setting the average aside every year covers it.</p>
       <div class="fin-key"><span><i class="new"></i>Replacements</span><span><i></i>Repairs</span><span><i class="line"></i>Average, ${gbp(r.bill)}</span></div>
       <div class="fin-years" role="group" aria-label="Maintenance bill in each of the first ${w.years.length} years"><u style="bottom:${h(r.bill)}"></u>${w.years.map(y => `<button data-wy="${y.year}" aria-label="Year ${y.year}, ${gbp(y.repairs + y.replace)}"><i class="new" style="height:${h(y.replace)}"></i><i style="height:${h(y.repairs)}"></i></button>`).join('')}</div>
@@ -228,6 +235,8 @@ export function initFinance() {
 
   // The lowest share of places filled, in whole percent, from which it never falls short again. Passing the VAT line can tip it back into a loss
   function breaksEven() { let f = 101; while (f > 1 && year({fill: f - 1}).left >= 0) f--; return f > 100 ? null : f; }
+  // The same for the Pop-up, before set-up
+  function popEven() { for (let f = 1; f <= 100; f++) { const u = typical({...run, fill: f}, there()); if (u.guests && u.left >= 0) return f; } return null; }
   // The week's sessions, and what the year comes to with fewer places filled
   function week(r) {
     const part = d => { const t = times(d); return `${t.n}<br>${t.from} to ${t.to}`; }, least = breaksEven();
@@ -322,7 +331,7 @@ export function initFinance() {
   function draw() {
     const pop = phase === 'phase1'; drawGrants();
     panel.querySelectorAll('[data-fp]').forEach(b => { const on = b.dataset.fp === phase; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    $('fin-run').hidden = !pop; for (const id of ['year', 'pay', 'margin', 'wear']) $('fin-' + id).hidden = pop;
+    $('fin-run').hidden = !pop; for (const id of ['year', 'pay', 'wear']) $('fin-' + id).hidden = pop;
     const r = pop ? drawRun() : drawYear();
     const t = r.team;
     // By the hour: the hours, what each one costs with everything an employer pays, and the total
@@ -332,14 +341,16 @@ export function initFinance() {
         [`Cost of an hour<small>£${RATE.toFixed(2)} pay, plus holiday pay, pension and National Insurance</small>`, `£${(t.cost / t.paid).toFixed(2)}`], [pop ? 'Total for the run' : 'Total a year', gbp(t.cost * r.weeks), 'sum']])
       + `<p class="fin-note">${pop || phase === 'growth' ? 'One person is' : 'Two people are'} paid for every session${phase === 'growth' ? ' in our own sauna. Visiting saunas bring their own staff' : ''}. ${EXTRA}</p>`;
     figure('crew', `${gbp(t.cost * r.weeks)}${pop ? '' : ' a year'}`);
-    const per = pop ? '' : '<small> a year</small>', least = pop ? null : breaksEven();
-    $('finmargin').textContent = percent(r.margin); $('finmargin').className = r.left < 0 ? 'short' : '';
-    $('finmarginnote').textContent = r.margin === null ? 'Nothing is sold with these settings, so there is no margin.'
-      : `Share of sales left after ${pop ? 'all costs, set-up' : 'VAT, all costs'} and both charities’ ticket shares, with ${pop ? run.fill : r.v.fill}% of places filled. `
-        + (pop ? `Without the one-off set-up it is ${percent(r.marginRun)}.` : least ? `It breaks even at about ${least}% full.` : 'It would not break even with every place filled.');
+    const per = pop ? '' : '<small> a year</small>', least = pop ? popEven() : breaksEven(), u = pop ? typical(run, there()) : r, short = u.left < 0 ? 'short' : '';
+    $('finmargin').textContent = percent(u.margin); $('finmargin').className = short;
+    $('finmarginnote').textContent = u.margin === null ? 'Nothing is sold with these settings, so there is no margin.'
+      : `Share of sales left after ${pop ? 'running costs' : 'VAT, running costs, wear and tear'} and both charities’ ticket shares, with ${pop ? run.fill : r.v.fill}% of places filled. ${least ? `It breaks even at about ${least}% full.` : 'It would not break even with every place filled.'}`;
+    const runs = pop ? u.weeks * DAYS * run.sessions : r.session.runs;
+    [u.guests ? pounds(u.left / u.guests) : '–', pound(u.left / runs), pound(u.left / u.weeks)].forEach((t, i) => { const b = $('fineach' + (i + 1)); b.textContent = t; b.className = short; });
+    $('fineachname').textContent = `Each ${wk}`; drawMargin(r, u);
     $('fintrust').innerHTML = gbp(r.trust) + per; $('finfriends').textContent = gbp(r.friends);
     $('fintrustname').textContent = pop ? 'Raised for Avon Wildlife Trust' : r.left > 0 ? 'For Avon Wildlife Trust at first' : 'For Avon Wildlife Trust';
-    $('finleftname').textContent = r.left < 0 ? 'Costs fall short by' : pop ? 'Reinvested in the site' : `To the Trust after ${span(r.payback)}`;
+    $('finleftname').textContent = pop ? r.left < 0 ? 'Short once set-up is paid' : 'Left once set-up is paid' : r.left < 0 ? 'Costs fall short by' : `To the Trust after ${span(r.payback)}`;
     $('finleft').textContent = gbp(pop || r.left < 0 ? Math.abs(r.left) : r.trustAfter); $('finleft').className = r.left < 0 ? 'short' : '';
   }
 
