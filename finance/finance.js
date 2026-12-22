@@ -1,5 +1,5 @@
 // The Finances button and its panel, which sits beside the map. The sums are in model.js; finance.css uses the colours from ui.css.
-import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=11';
+import {START, SEATS, TEN, FIVE, VISION, RATE, FULL_TIME, CREW, WOOD, PER_KG, discount, popup, vision} from './model.js?v=12';
 import {POPUP_ITEMS, VISION_ITEMS, SAUNAS, REUSED, FREE, sum} from './items.js?v=3';
 
 const $ = id => document.getElementById(id);
@@ -27,7 +27,7 @@ const TAGS = 'Items marked “from a listed price” start from a price on a UK 
 const TEAM = `The paid person earns the ${WAGE} of £${RATE.toFixed(2)} an hour, plus 12.07% holiday pay, 3% pension and ${link('employer National Insurance', 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027')}, worked out on a normal week. ${link('Employment Allowance', 'https://www.gov.uk/claim-employment-allowance')} could cancel the National Insurance.`;
 
 const WEAR_NOTES = [
-  `Wear and tear spreads the cost of each thing evenly over the years it lasts (straight-line depreciation), in today’s prices. Repairs start small and build up as things age. The lives start from published figures where there are some, but the repair costs are guesses.`,
+  `Depreciation spreads the cost of each thing evenly over the years it lasts, in today’s prices. Repairs start small and build up as things age. The lives start from published figures where there are some, but the repair costs are guesses.`,
   `Barrel saunas last ${link('10 to 20 years', 'https://sweatdecks.com/blogs/sauna-blog/how-long-does-sauna-last')}, so 12 is used for a busy public site. The barrels need oiling ${link('once or twice a year', 'https://www.oceanic-saunas.co.uk/knowledge-hub/sauna-living-advice/how-long-do-timber-saunas-last-in-british-weather')}.`,
   `Sauna stoves are listed at ${link('15 to 25 years', 'https://teloswellness.co.uk/blogs/journal/sauna-heater-guide')}, which we take to mean home use. These burn about 1,300 hours a year, perhaps four times as much, so 5 years is assumed. Three stoves and flues are put at £4,500 of the £33,000. Stones need changing ${link('at least once a year', 'https://huum.eu/education/how-frequently-should-sauna-rocks-be-replaced')}.`,
   `A wood-fired hot tub lasts ${link('10 to 20 years', 'https://baltresto.com/blog/how-long-does-a-wood-fired-hot-tub-last-maintenance-care-guide')} and willow hurdles ${link('5 to 7', 'https://wovenwood.co.uk/collections/willow-fencing')}. We use 10 and 6.`,
@@ -116,7 +116,7 @@ export function initFinance() {
     return r;
   }
 
-  // Wear and tear in the Vision: the yearly bill, when replacements fall due, and what wears fastest
+  // What one session makes, then wear and tear: the yearly bill, when replacements fall due, and what wears fastest
   const names = list => list.map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const yearText = y => `<b>Year ${y.year}: ${gbp(y.repairs + y.replace)}</b>. ${gbp(y.repairs)} of repairs and ${gbp(y.replace)} of replacements: ${names(y.due.slice(0, 3))}${y.due.length > 3 ? `, plus ${y.due.length - 3} smaller` : ''}.`;
@@ -124,13 +124,19 @@ export function initFinance() {
   function drawWear(r) {
     const w = r.worn, top = Math.max(...w.years.map(y => y.repairs + y.replace)), h = n => (n / top * 100).toFixed(2) + '%';
     const peak = w.years.find(y => y.repairs + y.replace === top), ten = w.years.slice(0, 10).reduce((t, y) => t + y.repairs + y.replace, 0);
-    q('#finwear').innerHTML = `<h3>Wear and tear</h3>
-      <p>The maintenance bill averages <b>${gbp(r.bill)} a year</b>, or about ${Math.round(r.bill / r.guests * 100)}p a booking: ${gbp(w.repairs)} of repairs, and ${gbp(w.wear)} set aside for replacing things as they wear out.</p>
-      <p class="fin-note">The real bill is uneven. The first ten years come to ${gbp(ten)}, then year ${peak.year} alone costs ${gbp(top)}, when the ${names(peak.due.slice(0, 2))} are due. Setting the same amount aside every year covers it.</p>
+    const one = r.session, p = n => (n < 0 ? '−£' : '£') + Math.abs(n).toFixed(2), row = (n, v, c = '') => `<tr class="${c}"><th scope="row">${n}</th><td>${p(v)}</td><td>${p(v / one.guests)}</td></tr>`;
+    let least = null; for (let g = 1; g <= r.v.seats && least === null; g++) if (vision({fill: g / r.v.seats * 100, paid: yearPaid}).left >= 0) least = g;
+    q('#finwear').innerHTML = `<h3>Margin per session</h3>
+      <p class="fin-note">An average session has ${Math.round(one.guests)} guests, and there are ${one.runs} a year. The charities’ shares aren’t included.</p>
+      <table class="fin-per"><thead><tr><th scope="col"></th><th scope="col">A session</th><th scope="col">A guest</th></tr></thead><tbody>
+      ${row('Income', one.income, 'sum')}${one.costs.map(([n, c]) => row(n, c, n === 'Depreciation' ? 'dep' : '')).join('')}${row('Total costs', one.spend, 'sum')}${row(`Margin, ${Math.round(one.left / one.income * 100)}%`, one.left, one.left < 0 ? 'sum short' : 'sum')}</tbody></table>
+      <p class="fin-note">${least ? `It breaks even at about ${least} guests a session.` : 'It would not break even with every seat filled.'} Depreciation is the same however many come, so fuller sessions spread it further.</p>
+      <details><summary>Repairs and replacements, year by year</summary>
+      <p class="fin-note">The bill averages ${gbp(r.bill)} a year: ${gbp(w.wear)} of depreciation and ${gbp(w.repairs)} of repairs. The real bill is uneven: the first ten years come to ${gbp(ten)}, then year ${peak.year} alone costs ${gbp(top)}, when the ${names(peak.due.slice(0, 2))} are due. Setting the average aside every year covers it.</p>
       <div class="fin-key"><span><i class="new"></i>Replacements</span><span><i></i>Repairs</span><span><i class="line"></i>Average, ${gbp(r.bill)}</span></div>
       <div class="fin-years" role="group" aria-label="Maintenance bill in each of the first ${w.years.length} years"><u style="bottom:${h(r.bill)}"></u>${w.years.map(y => `<button data-wy="${y.year}" aria-label="Year ${y.year}, ${gbp(y.repairs + y.replace)}"><i class="new" style="height:${h(y.replace)}"></i><i style="height:${h(y.repairs)}"></i></button>`).join('')}</div>
       <div class="fin-axis" aria-hidden="true">${w.years.map(y => `<span>${y.year === 1 || y.year % 5 === 0 || y === peak ? y.year : ''}</span>`).join('')}</div>
-      <p class="fin-note" id="finwearyear" aria-live="polite"></p>
+      <p class="fin-note" id="finwearyear" aria-live="polite"></p></details>
       <details><summary>What wears out, and how fast</summary>
       <p class="fin-note">The average for each year, repairs and replacements together.</p>${table([...w.groups.map(g => [`${g.name}<small>${cap(g.lives.map(p => `${p.name} ${p.life} year${p.life > 1 ? 's' : ''}`).join(', '))}</small>`, gbp(g.wear + g.repairs)]), ['Total a year', gbp(r.bill), 'sum']])}
       <p class="fin-note">If everything wore out a third faster, the bill would be about ${gbp(r.bill * 4 / 3)} a year, leaving ${gbp(r.left - r.bill / 3)} to reinvest.</p></details>`;
@@ -148,7 +154,7 @@ export function initFinance() {
       [`£${v.trust} from each normal ticket, to the Trust`, gbp(r.fromTickets)], [`${v.members} memberships at £${v.membership} a month, to the Trust`, gbp(r.fromMembers)],
       [`£${v.friends} from each normal ticket, to Old Sneed Park`, gbp(r.friends)]]) +
       `<p class="fin-note">If only 40% of places were filled, the Trust would get ${gbp(low.trust)}, Old Sneed Park ${gbp(low.friends)}, and costs would be ${low.left < 0 ? `${gbp(-low.left)} short` : 'covered'}.</p>`;
-    cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year is reinvested in the site. Wear and tear is already paid for.`} It also needs about ${gbp(r.setup + r.saunas)} to set up, which no part of the ticket pays for.`);
+    cover(r, 'Cost share, member tickets and food', `${r.left < 0 ? `${gbp(-r.left)} short each year, which someone would have to cover.` : `Costs are covered, and the ${gbp(r.left)} left over each year is reinvested in the site. That is after depreciation and repairs.`} It also needs about ${gbp(r.setup + r.saunas)} to set up, which no part of the ticket pays for.`);
     q('#fincosts').innerHTML = table([...r.costs.map(([a, b]) => [a, gbp(b)]), ['Total a year', gbp(r.spend), 'sum']]);
     items([...SAUNAS, ...VISION_ITEMS], `About ${gbp(REUSED)} of this could be reused from the Pop-up.`);
     drawWear(r);

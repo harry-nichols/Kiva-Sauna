@@ -33,6 +33,8 @@ for (const [item, cost] of Object.entries(split)) near(cost, buys.find(k => k[0]
 const w = wear(); near(v.bill, w.wear + w.repairs);
 near(w.groups.reduce((t, g) => t + g.wear + g.repairs, 0), v.bill);
 near(w.parts.find(k => k.name === 'sauna barrels').wear, 28500 / 12);
+assert.equal(v.session.runs, 48 * 4 * 5); near(v.session.guests, 18); near(v.session.left * 960, v.left); near(v.session.costs.find(c => c[0] === 'Depreciation')[1] * 960, w.wear);
+console.log('a session', v.session);
 let pot = 0, all = 0; const span = 4200;   // years after which every life has come round a whole number of times
 for (let y = 1; y <= span; y++) { const {repairs, replace} = wearYear(y); pot += w.wear - replace; all += repairs + replace; assert.ok(pot > -1e-3, `the replacement pot runs out in year ${y}`); }
 near(all / span, v.bill);   // the year-by-year bills average out to the yearly figure

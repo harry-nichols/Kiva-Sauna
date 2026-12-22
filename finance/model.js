@@ -84,13 +84,15 @@ export function vision(change = {}) {
     ['Firewood', logs.cost],
     ['Insurance, marketing, utilities', v.fixed],
     ['Hot tub water and toilets', v.upkeep],
-    ['Wear and tear: set aside to replace things', worn.wear],
-    ['Wear and tear: repairs', worn.repairs],
+    ['Depreciation', worn.wear],
+    ['Repairs', worn.repairs],
     ['Cleaning and supplies', days * v.sessions * v.seats / 7.5 * 3],
     ['Card and booking fees', tickets * .02 + 240]
   ].filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]);
   const spend = costs.reduce((t, [, c]) => t + c, 0), income = full * v.cost + cheap * v.memberPrice + food;
   const fromTickets = full * v.trust, fromMembers = v.members * v.membership * 12;
-  return {v, places, guests, full, cheap, price, sales, food, trust: fromTickets + fromMembers, fromTickets, fromMembers,
+  // One average session: the year's figures shared equally over the sessions run
+  const runs = days * v.sessions, session = {runs, guests: guests / runs, income: income / runs, costs: costs.map(([n, c]) => [n, c / runs]), spend: spend / runs, left: (income - spend) / runs};
+  return {v, session, places, guests, full, cheap, price, sales, food, trust: fromTickets + fromMembers, fromTickets, fromMembers,
     friends: full * v.friends, costs, spend, income, left: income - spend, setup: sum(VISION_ITEMS), saunas, worn, bill: worn.wear + worn.repairs, logs, team, weeks: v.weeks};
 }
