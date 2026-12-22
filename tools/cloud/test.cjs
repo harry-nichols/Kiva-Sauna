@@ -137,7 +137,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       await dev.pg.evaluate(() => { const o = kivaDebug.objects.find(o => o.userData.kind === 'person_host'); kivaDebug.select(o); document.getElementById('del').click(); });
       await phase('growth'); await dev.pg.evaluate(() => { kivaDebug.select(kivaDebug.objects.find(o => o.userData.kind === 'table')); document.getElementById('dup').click(); });
       await phase('phase2'); await move('hottub_wood', 20, 12);
-      await dev.pg.evaluate(() => { const v = {weekends: 5, sessions: 7, fill: 45, cost: 12.5, trust: 2, friends: .5, paid: 1.5}; for (const k in v) { const e = document.getElementById('fin-' + k); e.value = v[k]; e.dispatchEvent(new Event('input', {bubbles: true})); } kivaFeatures.set('phase1', 'bughotel', false); kivaFeatures.set('growth', 'mural', false); });
+      await dev.pg.evaluate(() => { const v = {weekends: 5, sessions: 7, fill: 45, cost: 12.5, trust: 2, friends: .5}; for (const k in v) { const e = document.getElementById('fin-' + k); e.value = v[k]; e.dispatchEvent(new Event('input', {bubbles: true})); } kivaFeatures.set('phase1', 'bughotel', false); kivaFeatures.set('growth', 'mural', false); });
       const before = await state();
       check(who + ': the changes were made', before.logs[0]?.[0] === -4 && before.hosts === 0 && before.tables === 3 && before.vision[0]?.[0] === 20 && before.money.features?.phase1?.bughotel === false && before.money.people === 1.5, before);
       await dev.open(); // straight away, before the save has had time to finish

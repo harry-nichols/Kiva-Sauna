@@ -11,7 +11,7 @@ const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b
 const p = popup(START);
 assert.equal(p.guests, 432); near(p.trust, 1296); near(p.friends, 432); near(p.income, 4752); assert.equal(FIVE, 440);
 near(p.costs[0][1], 4 * 990 * .85); near(discount(1), 0); near(discount(6), .2);
-near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.paid, 18.75); near(p.team.gap, 1.25); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(payroll(2), 2 * wage(37.5)); near(payroll(1.5), wage(37.5) + wage(18.75)); near(staff(5, 4, 16, 2).paid, 75); near(staff(5, 4, 16, 2).gap, 0); near(staff(5, 4, 16, 2).rest, 11); near(staff(5, 4, 16, 1).gap, 32.5); near(staff(5, 4, 16, 9).paid, 86); near(p.takings, p.trust + p.friends + p.income);
+near(p.logs.burn, 8.25); near(p.logs.kg, 8 * (2 * 8.25 * 5 + 7.25 * 3)); near(p.team.running, 20); near(p.team.paid, 22); near(wage(0), 0); near(wage(20), 316.04 + 33.01 + 5.88, .02); near(payroll(2), 2 * wage(37.5)); near(payroll(1.5), wage(37.5) + wage(18.75)); near(staff(5, 4, 16).running, 70); near(staff(5, 4, 16).paid, 86); near(staff(5, 4, 16).cost, 2 * wage(37.5) + wage(11)); near(staff(5, 4, 2, 1).paid, 37); near(popup(START, 0, {ten: 0, five: 0}).team.cost, 0); near(p.takings, p.trust + p.friends + p.income);
 for (let w = 1; w <= 6; w++) for (const sessions of [2, 6, 8]) for (const there of [{}, {ten: 0}, {five: 0}]) for (const fill of [20, 60, 100]) {
   const i = {...START, weekends: w, sessions, fill}, r = popup(i, FULL_SETUP, there);
   near(popup({...i, cost: r.need}, FULL_SETUP, there).left, 0, 1e-6);   // the break-even share really does break even
@@ -25,7 +25,7 @@ near(v.open, sum(VISION_ITEMS) + sum(SAUNAS)); near(v.year(1).trust, v.trust); n
 { let given = 0; for (let y = 1; y <= 9; y++) given += v.year(y).profit; near(given + v.open, v.left * 9); }
 assert.equal(vision({fill: 10}).payback, null); assert.equal(vision({fill: 10}).year(5).profit, 0);
 console.log('payback', v.payback.toFixed(2), 'years; Trust', [1, 2, 3].map(y => Math.round(v.year(y).trust)).join(', '), '; at 40 and 50%', [40, 50].map(fill => vision({fill})).map(x => `${x.payback?.toFixed(1) ?? "never"} then ${Math.round(x.trustAfter)}`).join(', '));
-const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}  paid ${r.team.paid} (£${Math.round(r.team.cost * r.weeks)}) unpaid running hours ${r.team.gap}  wood ${Math.round(r.logs.kg)} kg £${Math.round(r.logs.cost)}`);
+const show = (n, r) => console.log(n.padEnd(14), `guests ${Math.round(r.guests)}  Trust ${Math.round(r.trust)}  Friends ${Math.round(r.friends)}  income ${Math.round(r.income)}  costs ${Math.round(r.spend)}  left ${Math.round(r.left)}  paid ${r.team.paid} (£${Math.round(r.team.cost * r.weeks)})  wood ${Math.round(r.logs.kg)} kg £${Math.round(r.logs.cost)}`);
 for (const w of [1, 2, 4, 6]) show(`${w} weekends`, popup({...START, weekends: w}));
 show('6 wk, 8, 100%', popup({...START, weekends: 6, sessions: 8, fill: 100})); console.log('need', p.need.toFixed(2));
 for (const fill of [40, 50, 60]) show(`Vision ${fill}%`, vision({fill}));

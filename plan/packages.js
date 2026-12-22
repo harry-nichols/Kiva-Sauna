@@ -82,10 +82,10 @@ export const PROJECTS = [
     job('festoon', 6, 'Wind the string lights round the posts and rail', 'One 50 m low-voltage string, 2700 K or warmer, soft ties, a timer, an outdoor socket. No nails'),
     task(1, 'Put torches by the door', 'Four, for clearing up and for the steps and paths, which have no lights')],
     first: 'Checking the shed has a safe socket', care: 'Adults on the steps. Lights off when the last guest leaves. Bats use the dark edges, so nothing goes on the trees, bird box or bug hotel.'},
-  {id: 'p-open', step: 'phase1', name: 'Open for four weekends', bar: [2.6, 3.9], who: ['team', 'all'], crew: '4 to 6', goal: 'A tested, tidy site for each April weekend. A paid person runs the sessions.', see: ['sauna_blue'], jobs: [
+  {id: 'p-open', step: 'phase1', name: 'Open for four weekends', bar: [2.6, 3.9], who: ['team', 'all'], crew: '4 to 6', goal: 'A tested, tidy site for each April weekend. A paid person runs every session.', see: ['sauna_blue'], jobs: [
     job('posters', 10, 'Put up posters and invite the neighbours', 'Printed posters and flyers'),
     task(16, 'Guide the saunas in and out', 'Three people to walk each trailer along the field route'),
-    task(20, 'Hold a practice evening for the volunteers'),
+    task(20, 'Hold a practice evening before opening'),
     task(24, 'Tidy, rake and restack between weekends'),
     task(10, 'Ask guests what they would like to build next', 'A board and sticky notes. The answers shape the summer')],
     first: 'Insurance, fire plan and all the building work'},
