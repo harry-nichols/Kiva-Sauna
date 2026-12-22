@@ -103,8 +103,8 @@ const fire2=[W('firepit',...C),...[2.5,3.6,4.8,5.95].map(a=>W('reserve_log',C[0]
 // Behind the shed (the graffiti side) the yard becomes a small court: the coffee stall on the north side and the taco stall on the east, both reclaimed
 // timber with green roofs in place of the truck and trailer; the Snug, a small warm cabin, on the west side facing them; tables in the middle.
 // Three more changing booths stand in the lane behind the Snug. The composting toilets stand on the car park's tarmac at the foot of the
-// boardwalk, doors to the cars (Harry, 22 Dec), off the ground near the newt pond. SITE metres. The chambers can't go into the tarmac, so they stand above it.
-// The way in from the car park boardwalk is the gap between the end of the willow wall and the coffee stall.
+// steps, doors to the cars (Harry, 22 Dec), off the ground near the newt pond. SITE metres. The chambers can't go into the tarmac, so they stand above it.
+// The way in from the car park steps is the gap between the end of the willow wall and the coffee stall.
 const yard2=[W('snug',-12.7,-8.7,H),W('changing3',-16.35,-7.9,H),['compost_loo',-26.8,-22.3,PI],W('eco_stall_coffee',-4.65,-10.0),W('eco_stall_taco',0.1,-7.2,-H),
  W('menu_board',-7.3,-7.4),W('bin',-7.6,-10.6),...[-8.2,-5.9,-3.6].flatMap(x=>[W('table',x,-4.7)]),W('bikerack',-8.7,-1.6),W('bike',-8.7,-2.1),W('bike',-8.7,-1.1,PI)];
 // 50 people (Harry, 21 Dec 22:14): 30 from the session under way, and 20 arriving from the car park for the changeover. Lighter figures keep phones quick.
@@ -121,7 +121,7 @@ const session=[
 const arriving=[
  ['person_lite',-58.5,-62,0],['person_lite',-57.6,-52.5,.2],['person_lite',-58.6,-51.8,0],['person_lite',-55,-41,.5],['person_lite',-48.5,-28.5,H],['person_lite',-47.4,-27.6,H],
  ['person_lite',-41,-28,H],['person_lite',-36.5,-27.6,H],['person_lite',-35.6,-28.6,H],['person_lite',-29.5,-26.5,H-.3],['person_lite',-24.3,-25.3,H-.4],
- ['person_lite',-21.7,-19.2,2.07],['person_lite',-20.6,-17.2,2.07],['person_lite',-18.9,-14.0,2.07],
+ ['person_lite',-22.3,-22.0,.2],['person_lite',-21.6,-22.9,-.2],['person_lite',-16.4,-13.2,.5],
  Q(-12.9,-15.1,H),Q(-10.2,-14.9,H),Q(-7.7,-13.0,.6),Q(-7.8,-9.4,0),Q(-11.9,-.5,PI-.3),Q(-2.6,-0.7,PI),Q(-3.5,0.4,PI-.3)];
 // The community hub (Harry, 22 Dec 2026: "more ambitious", Trust things to see and do, enough light). What the Pop-up's volunteers and schools built carries
 // over: reserve map, bug hotel, log seats, hedgehog and bird homes. New: the discovery wall with the nest box camera under the veranda; a five-post
@@ -130,25 +130,23 @@ const arriving=[
 const hub=[W('reserve_board',-9.05,1.25,-H),W('bug_hotel',-10.9,-1.6),W('slowworm_bank',-12.2,1.5),W('discovery_wall',4.5,2.9),
  beside('trail_post',7,.5,1.15),beside('trail_post',5,.7,1.15),W('trail_post',-9.2,3.6,-H),W('trail_post',.6,8.1,H),W('trail_post',2.6,-4.2,PI),
  W('viewing_screen',3.3,-6.6,H),W('bird_box',3.3,-9.2,-H),W('volunteer_base',2.3,-11.1),W('plant_stall',-1.2,-10.2),W('bat_box',-16.6,-12.8),W('hedgehog_home',-4.8,-13.2)];
-// Hooded lamps: the gate path, the boardwalk and toilets, arrivals, the yard, the sauna doors, the hot tub, showers and toilet door.
+// Hooded lamps: the gate path, the car park steps and toilets, arrivals, the yard, the sauna doors, the hot tub, showers and toilet door.
 // None by the bird and bat boxes, the viewing screen or the scrub, which stay dark.
 const lamps2=[beside('hooded_light',5,.6,1.45),beside('hooded_light',7,.4,1.25),beside('hooded_light',3,.6,-1.0),['hooded_light',-24.0,-22.6,-H],['hooded_light',-16.7,-11.2,-H],W('hooded_light',-9.2,3.3,-H),W('hooded_light',-9.3,-3.6,PI),
  W('hooded_light',-8.1,-7.4),W('hooded_light',-2.0,-4.2,-H),W('hooded_light',3.0,7.4),...[12.1,16.0].map(z=>W('hooded_light',3.4,z,-H)),W('hooded_light',-.3,15.9,-H),W('hooded_light',7.4,6.3,H),W('hooded_light',8.65,3.4,PI)];
 const people2=[...session,...arriving,W('person_host',-2.6,-2.25)];
 // 30 cars on the paved area (Harry): 12 on the T-arm in two rows with a 6 m aisle, and 18 nose-in along the west edge of the strip.
-// The east side of the strip stays clear to drive and walk; the boardwalk's foot stays clear at the east end of the arm.
+// The east side of the strip stays clear to drive and walk; the steps' foot stays clear at the east end of the arm.
 const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45.8,-43.2,-40.6,-38,-35.4,-32.8],-22.7,-H),
  ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
-// The boardwalk from the car park, over the old steps: one stepped piece, 12 m long and made to fit this bank (boardwalk_climb in tools/popup-models/models.mjs), the same in the Pop-up as in the Vision (Harry, 22 Dec), so they can stay down. SITE metres.
-const carParkWalk=[['boardwalk_climb',-20.64,-17.22,-1.075]];
 // The Pop-up's optional extras by their key in finance/items.js, each where it would stand. The rest of community() stays in.
 const made=community(),only=(...k)=>made.filter(o=>k.includes(o[0]));
 const EXTRAS={shower2:[buckets[1]],festoon:oneString,chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],desk:[desk],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
  woven:only('willow_arch','woven_screen','peg_rail'),wildlife:only('dead_hedge','hedgehog_home','bird_box')};
-const p1=[tubs[0],tubs[1],...saunas,buckets[0],...fire,signA,...bikes,...only('reserve_board','bug_hotel'),...safety(),...carParkWalk,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
+const p1=[tubs[0],tubs[1],...saunas,buckets[0],...fire,signA,...bikes,...only('reserve_board','bug_hotel'),...safety(),...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
- signA,['sign',-62,-100,PI],...carParkWalk,...cars2,...people2,...interior2];
+ signA,['sign',-62,-100,PI],...cars2,...people2,...interior2];
 // ---------- Growth, between the Pop-up and the Vision (Harry, 22 Dec 2026): "based off the vision, but with temporary elements that have naturally been
 // acquired, and where some of the work to make the site nice to be at have been done". It is what a summer of volunteer days can have ready for October 2027:
 // the Pop-up's kit kept in use, second-hand and home-made things, and the first of the Vision's features where the Vision has them, so nothing is moved later.
@@ -171,7 +169,7 @@ const interiorG=[desk,...changing('changing_canvas'),W('shoe_bench',Wd(2.42),0,H
 // 27 people: ten in session and a host, eight arriving or leaving, and a volunteer morning: planting, at the tool store, at the wildflower stall
 const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(2.0,10.4,H),Q(3.6,3.6),Q(5.6,6.4,PI-.4),Q(7.0,5.3,H),qFire(1.55),qFire(3.6),qFire(5.95),qs(-4.0,5.1),qs(-5.55,5.15,H),
  qs(TX-.3,N(.62)),Q(-2.6,-.7,PI),Q(-4.8,-7.2,PI),qs(-8.2,-5.58),qs(-4.8,-4.22,PI),Q(-11.0,-1.0,H),
- ['person_lite',-41,-28,H],['person_lite',-35.6,-28.6,H],['person_lite',-20.6,-17.2,2.07],['person_lite',-14.6,-11.4,2.2],
+ ['person_lite',-41,-28,H],['person_lite',-35.6,-28.6,H],['person_lite',-21.6,-22.9,-.2],['person_lite',-14.6,-11.4,2.2],
  Q(.9,-9.2,H),Q(-1.0,-8.8,PI),Q(1.6,-6.6,H),Q(-13.9,-5.2,-H),Q(-14.3,-7.4,-H+.4),Q(-2.6,13.0,.5)];
 const pG=[...oneString,...sofa,tubs[0],tubs[1],...saunasG,...buckets,...fire,...yardG,...hubG,...lampsG,...hurdles,signA,...bikes,
  ...bays([-45.5,-42.7,-39.9,-37.1],-33.0,H),...bays([-45.8,-43.2,-40.6,-38],-22.7,-H),...peopleG,...interiorG];
@@ -235,7 +233,7 @@ const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BO
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
 const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
 // the Vision's visitors walk round the end of the willow wall instead of straight along the mapped path
-function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk','boardwalk_climb']),FLAT=new Set(['rug','festoon_bay','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
+function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
@@ -271,7 +269,10 @@ const wild=(L,chipL,place)=>{let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647
   if(x>3&&/hazel/.test(kind))kind='wild_bush';   // nothing tall on the east side: it would hide the Old Sneed Park hillside
   if(lx>LIMIT(lx,lz)-.4||near(x,z,way,1.5)||near(x,z,out.map(o=>o.slice(1)),.95)||chips.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45))||keep.some(p=>inPoly([x,z],p))||solid.some(p=>sat(p,q))||(BOUND&&!inPoly([x,z],BOUND)))return;
   out.push([kind,+x.toFixed(2),+z.toFixed(2),+(rnd()*6.28).toFixed(2)])};
- place(tryAt,rnd,pick,chips);return out};
+ place(tryAt,rnd,pick,chips);
+ // The car park steps and the way on from them round the end of the wall. Taken out last, so the rest of the planting stays as it was
+ const UP=WILLOW.steps([[-21.8,-21],[-21.3,-18],[-20.6,-15.8],[-17.4,-15.4],[-15.9,-12.8],[-13.9,-13.6],[-11.5,-13.9],[-9.3,-13.2]],.5);
+ return out.filter(([,x,z])=>!near(x,z,UP,1))};
 const wild2=wild(p2,chip2,(tryAt,rnd,pick,chips)=>{
  // both sides of the wall, taller on the outside
  for(const pts of Object.values(WILLOW.RUNS)){const l=WILLOW.steps(WILLOW.curve(pts),1.5);l.slice(1).forEach(([x,z],i)=>{const [a,b]=l[i],d=Math.hypot(x-a,z-b),nx=-(z-b)/d,nz=(x-a)/d;

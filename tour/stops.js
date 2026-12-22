@@ -13,7 +13,7 @@
 //   gaze    'target' keeps the stop in view all the way instead of looking where the camera is going
 const S = (x, y, z) => ({shed: [x, y, z]});
 
-// The way in, up over the bank beside the boardwalk, then round to the veranda and in by the open doors
+// The way in, up over the bank beside the steps, then round to the veranda and in by the open doors
 const OVER = [[-25.5, 7.5, -16.5]];
 const FRONT = [[-12.5, 2.6, 1.5], S(-6.6, 1.9, 8), S(-4.7, 1.55, 6.2)];
 // In the Vision the willow wall wraps round that corner, so the way in is along under the veranda
@@ -23,8 +23,8 @@ export const TOURS = {
   phase1: {name: 'Pop-up', blurb: 'From the car park to the fire, as a guest would find it.', stops: [
     {key: 'parking', label: 'Parking', title: 'Arrive', at: {x: -42.7, z: -33, up: 1.7}, cam: {deg: 136, dist: 15, up: 3.4, sweep: 24},
       text: 'Guests drive in by the Portway gate and park on the old tarmac. From here the site is a short walk, tucked behind the trees.'},
-    {key: 'boardwalk', label: 'Boardwalk', title: 'Up to the yard', at: {kinds: ['boardwalk_climb'], up: .4}, look: {x: -18.4, z: -18, up: 1}, cam: {deg: 292, dist: 10.5, up: 3.4, sweep: 18}, via: [[-31, 5, -24]],
-      text: 'A boardwalk climbs from the car park, past the green shipping container, to the yard at the top. Volunteers can build it, and it can stay for the Vision.'},
+    {key: 'stairs', label: 'Steps to the yard', title: 'Up the steps', at: {x: -18.6, z: -15.5, up: 1.2}, look: {x: -18.4, z: -18, up: 1}, cam: {deg: 292, dist: 10.5, up: 3.4, sweep: 18}, via: [[-31, 5, -24]],
+      text: 'Steps with a green handrail climb from the car park, past the green shipping container, to the yard at the top.'},
     {key: 'shed', label: 'The old shed', title: 'Behind the trees', at: S(0, 3.6, 0), cam: {deg: 286, dist: 24, distTo: 20, up: 8, upTo: 6.5, sweep: 20}, via: OVER,
       text: 'Avon Wildlife Trust’s old timber shed sits in a quiet yard at Bennett’s Patch. The pop-up uses it just as it is, and everything brought in can be taken away again.'},
     {key: 'bikes', label: 'Bike rack', title: 'Or come by bike', at: {kinds: ['bikerack'], up: .9}, cam: {deg: 262, dist: 6.5, up: 2, sweep: 34}, gaze: 'target',
@@ -55,8 +55,8 @@ export const TOURS = {
       text: 'One group is leaving as the next arrives. There is room for 30 cars on the old tarmac, so nothing new needs paving.'},
     {key: 'loo', label: 'Composting toilets', title: 'No drains needed', at: {kinds: ['compost_loo'], up: 2.9}, lookUp: -1.6, cam: {deg: 318, dist: 8, up: 2.6, sweep: 18}, gaze: 'target',
       text: 'A pair of composting toilets at the edge of the car park, well away from the newt pond. There is no sewer to dig and almost no water used.'},
-    {key: 'boardwalk', label: 'Boardwalk', title: 'Up through the green', at: {kinds: ['boardwalk_climb'], up: .4}, cam: {deg: 288, dist: 6.4, up: 3.4, sweep: 20}, via: [[-32.5, 5, -21.5]],
-      text: 'A boardwalk climbs from the car park to the yard, through planting left to grow wild.'},
+    {key: 'stairs', label: 'Steps to the yard', title: 'Up the steps', at: {x: -18.6, z: -15.5, up: 1.2}, look: {x: -18.4, z: -18, up: 1}, cam: {deg: 292, dist: 10.5, up: 3.4, sweep: 18}, via: [[-32.5, 5, -21.5]],
+      text: 'Steps with a green handrail climb from the car park, past the green shipping container, to the yard at the top.'},
     {key: 'mural', label: 'Wildlife mural', title: 'The wildlife wall', at: {...S(-1, 2.5, -2.85), on: 'mural'}, look: S(.4, 1.4, -2.8), cam: {from: S(-7.4, 2.3, -5.6), to: S(-4.8, 2.2, -6.2)}, via: [[-23.5, 7, -15.5], [-17, 6, -9.5]],
       text: 'Painted over today’s graffiti: badgers, bats, deer and slow worms, running from night at one end to day at the other. It is an idea for the Trust to shape.'},
     {key: 'food', label: 'Coffee and tacos', title: 'Eat outside', at: {kinds: ['eco_stall_coffee', 'eco_stall_taco'], up: 2.9}, lookUp: -1.6, cam: {from: S(-9, 2.5, -5.2), to: S(-6.4, 2.3, -4.2)}, gaze: 'target',
@@ -118,5 +118,5 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
   {key: 'barrel', label: 'Barrel sauna · seats 10', title: 'A sauna of our own', at: {kinds: ['barrel_sauna'], up: 2.8}, lookUp: -1.5, cam: {from: S(-.9, 2.8, 7.6), to: S(-.6, 2.8, 9.6), fov: 62}, via: [S(2.4, 2.4, 7)], gaze: 'target',
     text: 'One second-hand, wood-fired barrel for ten takes the place of the hired trailers. The Vision adds more beside it.'},
   from('phase1', 'fire', {text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
-  from('phase1', 'end', {label: 'Kiva in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, open all year and paying its way. From here the Vision takes two or three more years.'})
+  from('phase1', 'end', {label: 'Kiva in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, open most of the year and paying its way. From here the Vision takes two or three more years.'})
 ]};
