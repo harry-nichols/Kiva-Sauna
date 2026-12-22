@@ -28,6 +28,7 @@ export const POPUP_ITEMS = [
 export const SAUNAS = [['Three 10-seat barrel saunas, with stoves', 33000, BUY, true]];
 export const VISION_ITEMS = [
   ['The Snug, a 6 × 3.6 m warm cabin with stove', 11000, MAKE, false],
+  ['Inside the Snug: built-in bench, two second-hand chairs, rug, table, lamps, blankets and prints', 1050, BUY, false],
   ['Water, power and drainage', 11000, FIT, false],
   ['Twin composting toilets', 9500, BUY, true],
   ['Double willow wall, 54 m, with soil', 8750, MAKE, true],
