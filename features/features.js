@@ -6,7 +6,7 @@
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=17';
+import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=20';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
@@ -19,11 +19,11 @@ export const PLACED = {
     bughotel: {bug_hotel: 1}, woven: {willow_arch: 1, woven_screen: 1, peg_rail: 1}, wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}
   },
   growth: {
-    saunas: {barrel_sauna: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 2}, fire: {firepit: 1, log_stack: 1}, stalls: {eco_stall_coffee: 1}, picnic: {table: 2}, changing: {changing_canvas: 2}, toolstore: {volunteer_base: 1},
+    saunas: {barrel_sauna: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 2}, fire: {firepit: 1, log_stack: 1}, visitors: {trailer: 2}, stalls: {tea_table: [1, 70], parasol: [1, 30]}, picnic: {table: 2}, changing: {changing_canvas: 2}, toolstore: {volunteer_base: 1},
     logs: {reserve_log: 5}, benches: {bench: 2}, softs: {pallet_sofa: [1, 50], armchair: [2, 20], chair: [2, 10], rug_berber: [1, 20], lowtable: [2, 10]}, lockers: {crate_shelf: 1}, welcome: {shoe_bench: 1, welcome_board: 1}, desk: {checkin_desk: 1},
-    lamps: {hooded_light: 10}, festoon: {festoon_bay: 5}, signs: {sign: [1, 20], menu_board: [1, 50], bin: [1, 50]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
+    lamps: {hooded_light: 7}, festoon: {festoon_post: 6, festoon_rail: 5}, signs: {sign: [1, 20], menu_board: [1, 50], bin: [1, 50]}, bikes: {bikerack: 1}, map: {reserve_board: 1},
     willow: {hurdle: 7}, discovery: {discovery_wall: 1}, viewing: {viewing_screen: [1, 150], trail_post: [5, 40]}, plantstall: {plant_stall: 1}, bughotel: {bug_hotel: 1},
-    wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}, planting: {planter: [2, 10], wild_meadow: 19, wild_sedge: 10, wild_bush: [1, 0]}
+    wildlife: {dead_hedge: 2, hedgehog_home: 1, bird_box: 1}, planting: {planter: [2, 10], wild_meadow: 14, wild_sedge: 7, wild_bush: [1, 0]}
   },
   phase2: {
     saunas: {barrel_sauna: 3}, hottub: {hottub_wood: 1}, plunge: {plunge: 3}, showers: {shower: 2}, fire: {firepit: [1, 430], woodstore: [1, 75]},
@@ -46,21 +46,21 @@ export const DRAWN = {phase1: ['woodchip'], growth: ['woodchip', 'mural'], phase
 
 // The categories in the panel, in order, and a short name for each item
 export const GROUPS = [
-  ['Saunas and bathing', {sauna_blue: 'Blue sauna, seats 10', sauna_black: 'Black sauna, seats 5', saunas: 'Barrel sauna', plunge: 'Plunge tubs', hottub: 'Wood-fired hot tub', showers: 'Outdoor showers', shower2: 'Second shower', fire: 'Fire bowl and logs'}],
+  ['Saunas and bathing', {sauna_blue: 'Blue sauna, seats 10', sauna_black: 'Black sauna, seats 5', saunas: 'Barrel sauna', visitors: 'Visiting horse box saunas', plunge: 'Plunge tubs', hottub: 'Wood-fired hot tub', showers: 'Outdoor showers', shower2: 'Second shower', fire: 'Fire bowl and logs'}],
   ['Buildings and food', {snug: 'The Snug, a warm cabin', snugin: 'Inside the Snug', stalls: 'Coffee and taco stalls', picnic: 'Picnic tables', toilets: 'Composting toilets', changing: 'Changing areas', toolstore: 'Volunteers’ tool store'}],
   ['Seating and inside the shed', {logs: 'Log seats', benches: 'Benches', chairs: 'Garden chairs', lowtable: 'Low table', tea: 'Tea urn and mugs', desk: 'Check-in desk', floor: 'Boarded shed floor', lockers: 'Lockers and bookcase', decor: 'Shades, lamps and prints', softs: 'Rugs and armchairs', robes: 'Robes and towels', welcome: 'Shoe bench and mirror'}],
   ['Paths, lights and signs', {boardwalk: 'Boardwalk by the showers', woodchip: 'Woodchip', gatepath: 'Step-free gate path', mats: 'Ground mats for trailers', lamps: 'Hooded lamps', festoon: 'Festoon lights', signs: 'Signs', signpost: 'Sign by the tubs', map: 'Reserve map and sightings', bikes: 'Bike rack'}],
   ['Nature and community', {willow: 'Willow noise wall', planting: 'Wild planting', wildlife: 'Wildlife homes', bughotel: 'Bug hotel', woven: 'Woven arch and screen', viewing: 'Viewing screen and trail', discovery: 'Discovery wall', plantstall: 'Wildflower stall', mural: 'Wildlife mural', canvas: 'Canvas over the graffiti', blinds: 'Roof blinds for bats'}],
-  ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', water: 'Water, power and drainage', advice: 'Planning and ecology advice', posters: 'Posters and flyers'}],
+  ['Safety, services and advice', {insurance: 'Insurance', firstaid: 'First aid and fire kit', training: 'First aid and fire training', permission: 'Council fees', water: 'Water, power and drainage', advice: 'Ecology surveys and drawings', posters: 'Posters and flyers'}],
   ['People and vehicles', {people: 'People', cars: 'Cars', guestbikes: 'Visitors’ bikes'}]
 ];
-const NAMES = {phase1: {festoon: 'String lights on the veranda', showers: 'Cold shower', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {stalls: 'Tea and coffee stall', showers: 'Bucket showers', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven willow panels', planting: 'First wildflowers', advice: 'Surveys and planning advice', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin'}};
+const NAMES = {phase1: {festoon: 'String lights on the veranda', showers: 'Cold shower', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {stalls: 'Tea table', festoon: 'String lights on the veranda', showers: 'Bucket showers', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', willow: 'Woven panels', planting: 'First wildflowers', advice: 'Newt DNA test', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin'}};
 
 // To add a phase: its costs in COSTS (rows like VISION_ITEMS, saunas included), its objects in PLACED, and DRAWN if it has woodchip, a mural or a new
 // floor. The rest of this file, the panel and the scene go through whatever phases are here.
-const buys = rows => Object.fromEntries(rows.filter(i => i[5] !== 'contingency').map(i => [i[5], {name: i[0], cost: i[1], extra: false}]));
+const buys = rows => Object.fromEntries(rows.filter(i => i[5] !== 'contingency').map(i => [i[5], {name: i[0], cost: i[1], from: group(i), extra: false}]));
 const COSTS = {
-  phase1: Object.fromEntries(POPUP_ITEMS.map(i => [i[4], {name: i[0], cost: i[1], extra: !!i[7], must: i[5]}])),
+  phase1: Object.fromEntries(POPUP_ITEMS.map(i => [i[4], {name: i[0], cost: i[1], from: group(i), extra: !!i[7], must: i[5]}])),
   growth: buys([...GROWTH_SAUNAS, ...GROWTH_ITEMS]),
   phase2: buys([...SAUNAS, ...VISION_ITEMS])
 };
@@ -129,9 +129,9 @@ export function list(phase) {
   if (!PLACED[phase]) return [];
   const n = count(phase) || {}, total = id => Object.values(n[id] || {}).reduce((t, v) => t + v, 0), listed = new Set();
   const one = (id, name) => { const c = COSTS[phase][id]; listed.add(id);
-    return {id, name: NAMES[phase]?.[id] || name || c?.name, detail: c?.name, cost: c ? c.cost * (share(phase, id) || 1) : null, count: total(id), on: isOn(phase, id), extra: extra(phase, id), must: !!c?.must}; };
+    return {id, name: NAMES[phase]?.[id] || name || c?.name, detail: c?.name, from: c?.from, cost: c ? c.cost * (share(phase, id) || 1) : null, count: total(id), on: isOn(phase, id), extra: extra(phase, id), must: !!c?.must}; };
   const groups = GROUPS.map(([group, names]) => ({group, items: Object.entries(names).flatMap(([id, name]) => {
-    if (id === 'saunas' && inBarrels(phase)) { listed.add(id); const c = COSTS[phase].saunas; return barrels(phase).map((b, i) => ({id: b, name: `${name} ${i + 1}, seats 10`, cost: c.cost / inBarrels(phase), count: 1, on: isOn(phase, b)})); }
+    if (id === 'saunas' && inBarrels(phase)) { listed.add(id); const c = COSTS[phase].saunas; return barrels(phase).map((b, i) => ({id: b, name: `${name} ${i + 1}, seats 10`, cost: c.cost / inBarrels(phase), from: c.from, count: 1, on: isOn(phase, b)})); }
     return COSTS[phase][id] || PLACED[phase][id] || n[id] ? [one(id, name)] : [];
   })}));
   const rest = Object.keys(COSTS[phase]).filter(id => !listed.has(id)).map(id => one(id)); if (rest.length) groups.push({group: 'Other', items: rest});

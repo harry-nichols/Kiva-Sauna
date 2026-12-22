@@ -47,7 +47,7 @@ export const TOURS = {
       text: 'Two metal tubs of cold water under the veranda. Step out of the heat, take a breath, and get in.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {deg: 160, dist: 5.2, up: 2.4, sweep: 50}, gaze: 'target',
       text: 'Log seats round an open fire, between the saunas and the shed. This is where people stay and talk.'},
-    {key: 'end', label: 'Kiva pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'Sama pop-up', title: 'That’s the pop-up', at: S(1, 3.8, 1), cam: {deg: 205, dist: 27, distTo: 38, up: 14, upTo: 24, sweep: 55}, gaze: 'target',
       text: 'A small, light set-up that raises money for the Trust and brings new people to one of its reserves.'}
   ]},
   phase2: {name: 'Vision', blurb: 'The bigger idea: a wild, warm place for 30 guests.', stops: [
@@ -91,7 +91,7 @@ export const TOURS = {
       text: 'Three metal tubs under the veranda, with outdoor showers at the end. Out of the heat, take a breath, and in you go.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {from: S(1.5, 2.5, 11.4), to: S(-.2, 2.3, 12.5)}, gaze: 'target',
       text: 'Everyone ends up here: log seats from other reserves round an open fire, in the middle of it all.'},
-    {key: 'end', label: 'Kiva at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
+    {key: 'end', label: 'Sama at Bennett’s Patch', title: 'That’s the Vision', at: S(1, 3.8, 1), cam: {deg: 205, dist: 30, distTo: 44, up: 15, upTo: 28, sweep: 55}, gaze: 'target',
       text: 'A community place to get warm, eat and look around, that earns money for the Trust and leaves the site wilder than it found it.'}
   ]}
 };
@@ -103,20 +103,22 @@ TOURS.growth = {name: 'Growth', blurb: 'What a summer of volunteer days could bu
   {key: 'steps', label: 'Steps to the yard', title: 'Up to the yard', at: {x: -20.4, z: -16.6, up: 1}, look: {x: -18.4, z: -15.5, up: 1}, cam: {deg: 292, dist: 10.5, up: 3.4, sweep: 18}, via: [[-31, 5, -24]],
     text: 'The steps from the car park are the ones that are there today.'},
   from('phase2', 'mural', {title: 'The first big change', text: 'Volunteers have painted a wildlife mural over the graffiti: badgers, bats, deer and slow worms. The design is an idea for the Trust to shape.'}),
-  from('phase2', 'food', {label: 'Tea and coffee', title: 'Stop for a coffee', at: {kinds: ['eco_stall_coffee'], up: 2.9}, text: 'One stall, built from reclaimed timber, with two picnic tables. You don’t need a sauna booking to use it.'}),
+  from('phase2', 'food', {label: 'Tea table', title: 'Stop for a tea', at: {kinds: ['tea_table'], up: 1.6}, text: 'A trestle table, an urn and a second-hand parasol, with two home-made picnic tables. You don’t need a sauna booking to stop here.'}),
   {key: 'willow', label: 'Woven willow panels', title: 'The start of the willow wall', at: {kinds: ['hurdle'], one: 3, up: 1.9}, lookUp: -.7, cam: {from: {x: -11.2, z: -5.4, up: 2}, to: {x: -11.8, z: -4, up: 1.9}}, gaze: 'target',
-    text: 'Woven panels on weighted feet, along the line of the Vision’s wall. They hide the road for now. The soil that quietens it comes later, once an ecologist has agreed.'},
-  from('phase2', 'viewing', {text: 'A screen made from old boards looks out over the scrub. Beside it are the volunteers’ tool store and a wildflower stall, all built over the summer.'}),
+    text: 'Volunteers wove these from willow and hazel cut on the reserves. They stand on weighted feet along the line of the Vision’s wall. They hide the road for now. The soil that quietens it comes later, once an ecologist has agreed.'},
+  from('phase2', 'viewing', {text: 'A screen made from old boards looks out over the scrub. Beside it are the volunteers’ tool store and a wildflower stall, built from pallets over the summer.'}),
   from('phase1', 'bikes'),
   from('phase1', 'checkin', {text: 'Walk in through the big metal doors, as at the pop-up. The host is now a full-time member of staff.'}),
   from('phase1', 'changing'),
   {key: 'corner', label: 'Books and armchairs', title: 'Things people gave', at: {kinds: ['crate_shelf'], up: 1.5}, look: S(-.3, .8, -1.6), cam: {from: S(-2.2, 1.65, 1.5), to: S(-1.4, 1.6, 1.2), fov: 62}, gaze: 'target',
     text: 'Armchairs, a rug and shelves made from old crates. The concrete floor and the old lights stay as they are for now.'},
-  from('phase1', 'veranda', {text: 'A sofa made from pallets, two garden chairs and a string of lights. It is dry out here whatever the weather.'}),
+  from('phase1', 'veranda', {text: 'A sofa made from pallets, two garden chairs and the pop-up’s string of lights. It is dry out here whatever the weather.'}),
   from('phase2', 'discovery', {text: 'Other nature reserves to visit, what is in season and how to join in, on a wall that volunteers built.'}),
   from('phase1', 'plunge', {text: 'Two second-hand metal tubs of cold water, now here to stay. Bucket showers stand at the end of the veranda.'}),
   {key: 'barrel', label: 'Barrel sauna · seats 10', title: 'A sauna of our own', at: {kinds: ['barrel_sauna'], up: 2.8}, lookUp: -1.5, cam: {from: S(-.9, 2.8, 7.6), to: S(-.6, 2.8, 9.6), fov: 62}, via: [S(2.4, 2.4, 7)], gaze: 'target',
-    text: 'One second-hand, wood-fired barrel for ten takes the place of the hired trailers. The Vision adds more beside it.'},
-  from('phase1', 'fire', {text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
-  from('phase1', 'end', {label: 'Kiva in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, open most of the year and paying its way. From here the Vision takes two or three more years.'})
+    text: 'One second-hand, wood-fired barrel for ten is the only big thing the site has bought. It stands on pads, so it can move.'},
+  {key: 'horsebox', label: 'Visiting horse boxes · seat 6 each', title: 'Weekend visitors', at: {kinds: ['trailer'], up: 2.7}, lookUp: -1.4, cam: {from: S(-1.0, 2.8, 8.4), to: S(-.4, 2.8, 10), fov: 64}, gaze: 'target',
+    text: 'At weekends, people who own horse box saunas bring them here and share their takings. That more than doubles the places without buying anything.'},
+  from('phase1', 'fire', {cam: {from: S(1.0, 2.3, 6.9), to: S(-.6, 2.4, 6.4), fov: 62}, text: 'The same log seats round the same fire. It is still where people stay and talk.'}),
+  from('phase1', 'end', {label: 'Sama in October 2027', title: 'That’s Growth', text: 'Mostly borrowed, given or made by hand, all of it movable, and open most of the year. From here the Vision takes two or three more years.'})
 ]};

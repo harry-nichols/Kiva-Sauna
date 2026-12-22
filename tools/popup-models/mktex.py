@@ -11,7 +11,7 @@ def centred(d,y,t,f,fill,w):
 # Entrance sign 1.2 x 0.8 -> 600x400
 im=wood(600,400,(92,70,52),1);d=ImageDraw.Draw(im)
 d.rectangle([14,14,585,385],outline=(236,228,210),width=5)
-centred(d,70,'KIVA',ImageFont.truetype(B,120),(240,232,214),600)
+centred(d,70,'SAMA',ImageFont.truetype(B,120),(240,232,214),600)
 centred(d,215,'SAUNA  &  COLD PLUNGE',ImageFont.truetype(B,34),(240,232,214),600)
 centred(d,275,"Pop-up at Bennett's Patch",ImageFont.truetype(R,30),(222,212,192),600)
 centred(d,318,'with Avon Wildlife Trust',ImageFont.truetype(R,26),(222,212,192),600)
@@ -61,6 +61,6 @@ chalk(400,600,'Today',[('Coffee',''),('Hot chocolate',''),('Chai',''),('Tacos','
 chalk(420,300,'Coffee',[('Flat white',''),('Latte',''),('Mocha',''),('Tea','')],'tex/menu_coffee.jpg')
 chalk(420,300,'Tacos',[('Mushroom',''),('Chicken',''),('Bean',''),('Fish','')],'tex/menu_taco.jpg')
 # Check-in desk sign 0.9 x 0.24 -> 540x144
-im=wood(540,144,(58,74,60),3);d=ImageDraw.Draw(im);centred(d,20,'Check in',F(SB,60),(242,234,214),540);centred(d,98,'Welcome to Kiva',F(R,24),(216,208,186),540);im.save('tex/checkin.jpg',quality=84)
+im=wood(540,144,(58,74,60),3);d=ImageDraw.Draw(im);centred(d,20,'Check in',F(SB,60),(242,234,214),540);centred(d,98,'Welcome to Sama',F(R,24),(216,208,186),540);im.save('tex/checkin.jpg',quality=84)
 # Bin label 0.3 x 0.15
 im=Image.new('RGB',(240,120),(52,92,70));d=ImageDraw.Draw(im);centred(d,20,'RECYCLING',F(B,32),(244,244,236),240);centred(d,68,'and litter',F(R,26),(222,230,220),240);im.save('tex/bin.jpg',quality=80)

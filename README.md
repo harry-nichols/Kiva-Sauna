@@ -1,9 +1,9 @@
-# Kiva x Avon Wildlife Trust: sauna site model
+# Sama x Avon Wildlife Trust: sauna site model
 
 A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trust shed, Bennett's Patch, Bristol.
 
 - Open `index.html` (served by GitHub Pages) on a phone or laptop.
-- **Phase 0 Current state / Phase 1 Pop-up / Phase 2 Growth / Phase 3 Vision** switch between four layouts. In the code they are `current`, `phase1`, `growth` and `phase2`: the Vision keeps its older key because saved layouts use it.
+- **Phase 0 Current state / Phase 1 Pop-up / Phase 2 Growth / Phase 3 Vision** switch between four layouts. Every visit opens on the Pop-up. Growth is low investment on purpose: one second-hand sauna, horse box saunas that visit at weekends, and things that are given, lent or built by volunteers. In the code they are `current`, `phase1`, `growth` and `phase2`: the Vision keeps its older key because saved layouts use it.
 - **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser, or for everyone when Harry is signed in (`tools/cloud/README.md`); **Copy layout** exports all phases as text.
 - **3D map** shows Google Photorealistic 3D Tiles (via Cesium ion asset 2275207), cut to the site boundary. Paste your own Cesium ion token; it is kept only in your browser. The tiles are shown live and are never stored in this repo.
 
@@ -88,6 +88,7 @@ The Transformation plan button (`plan/`) shows how the site gets from today to t
 
 - `packages.js` holds the projects, steps and key dates. `bar` is the start and end in months from January 2027. A `job` is tied to a row in `finance/items.js` by its key and takes its cost from there; a `task` is work with no cost row.
 - `sums.js` adds it up and follows the switches in Features. `plan.js` is the panel.
+- `permissions.js` holds what the law needs, what is only sensible and what can be skipped in each phase, each with its source, and the grants to try for. The plan panel shows the first, and Finances shows the grants. No grant is counted in the sums. Check fees and dates against the linked pages before relying on them.
 - Every set-up row needs exactly one job in each phase that has it. After changing either list, run `node tools/plan/check.mjs`.
 - Hours are estimates, not quotes.
 
@@ -172,15 +173,15 @@ The site is public. Never add badger setts, bat roosts, nests or the places of r
 
 ## Finances
 
-**Finances** (beside Road noise) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
+**Finances** (beneath the phases) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
 of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
-weekends with sliders; Growth and the Vision are each a year on fixed assumptions (`GROWTH` and `VISION` in `model.js`, one set of sums).
+weekends with sliders, open Saturday and Sunday with both saunas hired; Growth and the Vision are each a year on fixed assumptions (`GROWTH` and `VISION` in `model.js`, one set of sums).
 Paid staff, on the real Living Wage, run the sessions: `PEOPLE` in `model.js` holds how many full-time people each phase has. A slider
-changes the Vision's. Volunteers build and look after the site. Everything is in `finance/`:
+changes the Vision's. Volunteers build and look after the site. Every part of the panel collapses (`PARTS` in `finance.js`). Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` splits the hours; update them each April.
-- `WAYS` in `model.js` is how the saunas are had (hired, one or both, by the day, with the supplier's host, or an operator for a share), and `PLANS` in `finance.js` is the ways of opening the panel compares.
-- The Pop-up's set-up is a budget, not a cost: `popup().budget` is the most the run can spend and still break even. `setupPlan()` buys `POPUP_ITEMS` in list order while it lasts and puts the rest on the ask list. Choices made by hand are saved in the browser.
+- `popupCash()` and `yearCash()` in `model.js` are the cashflow chart: the Pop-up by week from January 2027, the others by year. When things are paid for is an assumption, written above each one.
+- Set-up costs are in three groups: free or donated, built by us, bought. `group()` in `items.js` reads the group from how each item is come by, its third column. Prices are what we would pay, so for donated things that is only collecting and finishing them. Items are left out with their switch in Features.
 - In the Vision the profit pays back the set-up first, then all goes to the Trust: `payback`, `trustAfter` and `year()` in `vision()`.
 - `items.js`: what each phase costs to set up, item by item, following the layouts. The check fails when a layout changes, so the costs get looked at too.
 - `wear.js`: how long each thing in the Vision lasts and what its repairs cost, which gives the yearly wear and tear and the bill year by year. A new Vision item needs an entry here too.
@@ -207,7 +208,7 @@ AI results are artist's impressions and should be labelled as such.
 ## Render gallery
 
 In the Photo view box, **Make a realistic picture** sends the camera, layout and time of day to Blender, and the picture appears under
-**Gallery** when it is made. It needs a login (`login.js`); each person sees only their own pictures, can ask for 5 a day (Harry 20) and keep 24.
+**Gallery** when it is made. Only Harry's own login (`login.js`) has any of this: up to 20 a day, 24 kept. Everyone else, signed in or not, gets Photo view with the Gemini steps only. The site hides it, the rules refuse it and the helper turns it down.
 
 - `gallery/`: the button, the gallery and sending a request. A request is one document in Firestore, `renders/{id}`; the finished JPEG goes in `parts` under it, because Firebase's file storage needs a paid plan.
 - `tools/cloud/firestore.rules`: who may do what, and the daily limit. Harry has to publish these by hand when they change.

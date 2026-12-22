@@ -1,4 +1,4 @@
-// Pop-up element models for the Kiva sauna site planner. Units: metres, Y up, origin on the ground at the
+// Pop-up element models for the Sama sauna site planner. Units: metres, Y up, origin on the ground at the
 // centre of the footprint. Long axis along X; the "front" faces +X (vehicles, trailer) or +Z (seats, signs).
 import {saunaBlue, SIZE as BLUE} from './sauna-blue.mjs';
 import {saunaBlack, SIZE as BLACK} from './sauna-black.mjs';

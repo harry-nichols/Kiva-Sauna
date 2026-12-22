@@ -207,7 +207,7 @@ export const POPUP_MODELS = [
   "facing": "Lettered face looks +Z. Origin: ground, between the posts.",
   "replaces": "sign",
   "tris": 266,
-  "kb": 50.7
+  "kb": 51.5
  },
  {
   "key": "signpost",
@@ -883,7 +883,7 @@ export const POPUP_MODELS = [
   "facing": "Lettered on both faces, +Z and -Z. Origin: floor, centre.",
   "replaces": null,
   "tris": 348,
-  "kb": 40.2
+  "kb": 40.3
  },
  {
   "key": "rug_kilim",
