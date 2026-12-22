@@ -24,14 +24,14 @@ Pick a work folder outside the repo, say `~/stills`, then:
 
 ## The gallery's helper
 
-`worker.py` makes the pictures people ask for on the site. To run it on a Mac with an Apple chip:
+`worker.py` makes the pictures Harry asks for on the site, and nobody else's. To run it on a Mac with an Apple chip:
 
 1. In the Firebase console: **Project settings > Service accounts > Generate new private key**. The file opens the whole project, so keep it on the Mac and out of this repo.
-2. `curl -fsSLO https://raw.githubusercontent.com/harry-nichols/kiva-sauna/main/tools/render/setup-mac.sh && bash setup-mac.sh ~/Downloads/<key file>.json`
+2. `curl -fsSLO https://raw.githubusercontent.com/harry-nichols/kiva-sauna/main/tools/render/setup-mac.sh && KIVA_OWNER=<Google address> bash setup-mac.sh ~/Downloads/<key file>.json`, with the address Harry signs in to the site with. It is used once, to look up Harry's user ID, and isn't kept.
 
-It then starts by itself at login and uses the live site's newest models and layouts. Its own scripts change only when step 2 is run again (the key file can be left out then). It wakes nothing: a sleeping Mac makes its pictures when it is opened again.
+It then starts by itself at login and uses the live site's newest models and layouts. Its own scripts change only when the script is fetched and run again, as plain `bash setup-mac.sh`. It wakes nothing: a sleeping Mac makes its pictures when it is opened again.
 `~/KivaRenders/helper.log` says what it is doing, `~/KivaRenders/work/last.log` holds Blender's own words, and `bash setup-mac.sh stop` ends it.
-On another computer, install `requirements.txt` and the npm packages named in the script, run `fetch.py`, then `worker.py --work <folder> --key <key file>`.
+On another computer, install `requirements.txt` and the npm packages named in the script, run `fetch.py`, then `worker.py --work <folder> --key <key file> --owner <user ID>`.
 
 A request (`ask` in `gallery/gallery.js`, checked by `check()` in `worker.py`) is the camera in site metres, its field of view, the picture's shape, the hour and the
 layout. `render.py --request` uses it in place of `views.json`, with the sun where `daylight.js` puts it. The sky photo is always the same afternoon one, dimmed and tinted.
