@@ -145,6 +145,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       check(who + ': and asks nothing', !await dev.shown('cloudbar') && !await dev.shown('newer'), [await dev.shown('cloudbar'), await dev.shown('newer')]);
       await wait(1500); await dev.open();
       check(who + ': and again later', JSON.stringify(await state()) === JSON.stringify(before) && !await dev.shown('cloudbar') && !await dev.shown('newer'), await state());
+      if (signedIn) check('and says it is saved', /All changes saved/.test(await dev.text('cloudstate')), await dev.text('cloudstate'));
       // The site's own Pop-up changes: the firewood and the plunge tub move, the bike rack goes, a bin arrives
       redesign = t => { const n = t.replace(/^ phase1:\[.*$/m, l => l.replace(/\["log_stack",[^\]]*\]/, '["log_stack",1,1,0]').replace(/\["plunge",[^\]]*\]/, '["plunge",6,3,0.5]').replace(/\["bikerack",[^\]]*\],/, '').replace(/^ phase1:\[/, ' phase1:[["bin",5,-20,0],')); if (n === t) throw new Error('design not changed'); return n; };
       await dev.open();
