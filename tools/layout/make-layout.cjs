@@ -50,7 +50,11 @@ const interior2=[...arrive,
 // The canopy floor is bare concrete today (Harry, 21 Dec 2026) and stays that way in the pop-up; only the Vision lays decking over it.
 const canopyDeck=[-7.7,-4.7,-1.7,1.3,4.3].map(x=>W('deck',x,4.4));
 const canopyLights=[-7.54,-4.32,-1.1,2.12,5.34].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.3)]);
-const oneString=[-7.54,-4.32,-1.1,2.12,5.34].map(x=>W('festoon_bay',x,5.3));// Pop-up: a single string along the front, to light the way to the saunas
+const oneString=[-7.54,-4.32,-1.1,2.12,5.34].map(x=>W('festoon_bay',x,5.3));// Growth: a single string along the front, to light the way to the sauna
+// Pop-up: one string of small warm bulbs wound round the veranda's six posts and front rail, instead of lamps (Harry, 22 Dec 2026: "like christmas lights")
+// Pop-up: plain canvas over the graffiti, four sheets along the north wall (Harry, 22 Dec 2026: "cover it with some canvas or something")
+const sheets=[-5.22,-1.74,1.74,5.22].map(x=>W('wall_canvas',x,-2.83,PI));
+const wound=[-9.15,-5.93,-2.71,.51,3.73,6.95].flatMap((x,i,a)=>[W('festoon_post',x,5.8),...(i<a.length-1?[W('festoon_rail',(x+a[i+1])/2,5.9)]:[])]);
 // How it is meant to work. Guests arrive over the yard slab at the west end, check in at the open doorway, change on the left inside, then walk along the
 // canopy (step-free) to rinse, sauna and plunge at the east end, and rest at the west end of the canopy or by the fire. East of LIMIT it is all bramble.
 // Canopy: seating at the west end leaves the corner open to come in from the yard; the plunge tubs face the sauna doors, with a 1.3 m route behind them.
@@ -141,9 +145,9 @@ const cars2=[...bays([-45.5,-42.7,-39.9,-37.1,-34.3],-33.0,H),...bays([-48.4,-45
  ...Array.from({length:18},(_,i)=>{const z=-42-2.6*i;return['car',+(-60.5+(z+40)*.0583).toFixed(2),z,PI]})];
 // The Pop-up's optional extras by their key in finance/items.js, each where it would stand. The rest of community() stays in.
 const made=community(),only=(...k)=>made.filter(o=>k.includes(o[0]));
-const EXTRAS={shower2:[buckets[1]],festoon:oneString,chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],desk:[desk],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
+const EXTRAS={shower2:[buckets[1]],chairs,tea:[W('tea_table',Ea(2.2),S(1.02),-H)],desk:[desk],lowtable:[W('lowtable',LX,N(1.45))],signpost:[tubs[2]],
  woven:only('willow_arch','woven_screen','peg_rail'),wildlife:only('dead_hedge','hedgehog_home','bird_box')};
-const p1=[tubs[0],tubs[1],...saunas,buckets[0],...fire,signA,...bikes,...only('reserve_board','bug_hotel'),...safety(),...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
+const p1=[tubs[0],tubs[1],...saunas,buckets[0],...fire,signA,...bikes,...only('reserve_board','bug_hotel'),...wound,...sheets,...bays([-45.5,-42.7,-39.9],-33.0,H),...people1,...interior1];
 // The veranda keeps its concrete floor in the Vision too: nothing new is built that the site doesn't need.
 const p2=[...canopyLights,...seating,...tubs2,...saunas2,...showers,...toiletWalk,...fire2,...yard2,...hub,...lamps2,...wall,
  signA,['sign',-62,-100,PI],...cars2,...people2,...interior2];
@@ -234,7 +238,7 @@ const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BO
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
 const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk']);// meant to be in the check-in spot and doorways
 // the Vision's visitors walk round the end of the willow wall instead of straight along the mapped path
-function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
+function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','festoon_post','festoon_rail','wall_canvas','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
  const plats=solids.filter(s=>PLAT.has(s.k)),things=solids.filter(s=>!PLAT.has(s.k));
@@ -246,7 +250,7 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
  const toilet=boxL(HL+.05,0.9,HL+1.8,2.9);for(const s2 of solids)if(!PLAT.has(s2.k)&&sat(s2.P,toilet))out.push(`blocks the toilet door: ${tag(s2)}`);
  items.forEach(it=>{if((it.P||[]).some(p=>{const [x,z]=toLocal(...p);return x>LIMIT(x,z)+.02}))out.push(`past the eastern limit: ${tag(it)}`)});
  items.forEach(it=>{if(!it.P)return;const M=it.P.flatMap((p,i)=>{const q=it.P[(i+1)%4];return[p,[(p[0]+q[0])/2,(p[1]+q[1])/2]]}).concat([it.o.slice(1,3)]);
-  if(!['tree','festoon_bay','deck','earthcurve'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
+  if(!['tree','festoon_bay','festoon_post','festoon_rail','deck','earthcurve'].includes(it.k)&&it.o[1]>-21&&M.some(p=>inPoly(p,WOOD)))out.push(`in the trees: ${tag(it)}`);
   if(!['person','person_seated','person_lite','person_seated_lite','boardwalk','deck','festoon_bay','willow_arch'].includes(it.k)&&M.some(p=>toPath(...p,way)<.75))out.push(`on the gate path: ${tag(it)}`)});
  for(const s2 of solids){const inside=s2.P.every(p=>inPoly(p,inner));if(inside&&!PPL.has(s2.k)){for(const [n,bs] of Object.entries(keepClear))for(const q of bs)if(sat(s2.P,boxL(...q)))out.push(`inside, in ${n}: ${tag(s2)}`);continue}
   if(!inside&&sat(s2.P,shed))out.push(`hits the shed: ${tag(s2)}`);
