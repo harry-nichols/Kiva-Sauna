@@ -404,18 +404,34 @@ export const POPUP_MODELS = [
  {
   "key": "shower",
   "file": "shower.glb",
-  "n": "Outdoor shower",
+  "n": "Cold outdoor shower",
   "s": "1 × 1 m",
   "size": [
    1.01,
    2.15,
    1.01
   ],
-  "spec": "Timber screened outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks",
+  "spec": "Timber screened cold outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks",
   "facing": "Screens at -X and -Z; walk in from +X or +Z. Origin: ground, centre.",
   "replaces": "shower",
   "tris": 1812,
   "kb": 34.6
+ },
+ {
+  "key": "shower_hot",
+  "file": "shower_hot.glb",
+  "n": "Hot outdoor shower",
+  "s": "1 × 1 m",
+  "size": [
+   1.01,
+   2.15,
+   1.01
+  ],
+  "spec": "Timber screened outdoor shower with its own water heater, 1 x 1 m tray, 2.15 m high, rain head and hooks",
+  "facing": "Screens at -X and -Z; walk in from +X or +Z. Origin: ground, centre.",
+  "replaces": null,
+  "tris": 2072,
+  "kb": 44.6
  },
  {
   "key": "firepit",

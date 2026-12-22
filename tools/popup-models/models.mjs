@@ -79,6 +79,7 @@ const FACING = {
  "barrel": "Long side along X. Door and porch at +X. Origin: ground, centre.",
  "hottub": "Square. Step on the +Z side. Origin: ground, centre of the tub.",
  "shower": "Screens at -X and -Z; walk in from +X or +Z. Origin: ground, centre.",
+ "shower_hot": "Screens at -X and -Z; walk in from +X or +Z. Origin: ground, centre.",
  "firepit": "Round. Origin: ground, centre.",
  "table": "Long side along X, benches at +Z and -Z. Origin: ground, centre.",
  "planter": "Long side along X. Origin: ground, centre.",
@@ -617,15 +618,21 @@ function booths(m, n) {
   stepBox(m, .7, 0, S / 2 + .3);
   await save(m, {n: 'Hot tub, square + steps', s: '2.2 × 2.2 m', spec: 'Typical timber-clad square hot tub, 2.2 x 2.2 x 0.9 m, about 6 seats, with a 2-tread step', replaces: 'hottub'});
 }
-{
-  const m = real('shower');
+for (const hot of [false, true]) {
+  const m = real(hot ? 'shower_hot' : 'shower');
   for (let i = 0; i < 7; i++) m.box(shade('timber', i), [1, .028, .13], [0, .086, -.43 + i * .143]); [-.42, 0, .42].forEach(x => m.box('timber2', [.047, .07, .98], [x, .036, 0]));
   for (const [x, z] of [[-.47, -.47], [.47, -.47], [-.47, .47]]) m.boxB('oak2', [.075, 2.15, .075], [x, 0, z]);
   for (let i = 0; i < 14; i++) { m.box(shade('oak', i), [.87, .125, .022], [0, .22 + i * .138, -.47]); m.box(shade('oak', i + 1), [.022, .125, .87], [-.47, .22 + i * .138, 0]); }
   m.rod('steel', .012, [.0, .95, -.43], [0, 2.12, -.43], 10); m.rod('steel', .012, [0, 2.12, -.43], [0, 2.12, -.08], 10); m.rod('steel', .01, [0, 2.12, -.08], [0, 2.07, -.08], 8);
   m.cyl('steel', .11, .11, .012, [0, 2.065, -.08], [0, 0, 0], 28); m.cyl('steel', .035, .035, .05, [0, 1.05, -.435], [90, 0, 0], 16); m.rod('steel', .007, [0, 1.05, -.405], [.07, 1.05, -.4], 6);
   [.2, .33].forEach(z => m.rod('black', .007, [-.455, 1.65, z], [-.39, 1.67, z], 6));
-  await save(m, {n: 'Outdoor shower', s: '1 × 1 m', spec: 'Timber screened outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks', replaces: 'shower'});
+  if (hot) {   // a small water heater on the back screen, its two pipes down to the valve, and a red tap
+    m.mat('enamel', {color: 0xf1efe8, roughness: .3}); m.mat('copper', {color: 0xb06a3c, roughness: .35, metalness: .8}); m.mat('redtap', {color: 0xc02a1c, roughness: .4});
+    m.box('enamel', [.24, .38, .1], [.27, 1.66, -.4]); m.cyl('black', .022, .022, .02, [.27, 1.58, -.345], [90, 0, 0], 16);
+    for (const [x, x2] of [[.22, .03], [.32, .06]]) { m.rod('copper', .008, [x, 1.47, -.42], [x, 1.08, -.42], 7); m.rod('copper', .008, [x, 1.08, -.42], [x2, 1.05, -.42], 7); }
+    m.cyl('redtap', .032, .032, .035, [.13, 1.05, -.425], [90, 0, 0], 14);
+  }
+  await save(m, hot ? {n: 'Hot outdoor shower', s: '1 × 1 m', spec: 'Timber screened outdoor shower with its own water heater, 1 x 1 m tray, 2.15 m high, rain head and hooks'} : {n: 'Cold outdoor shower', s: '1 × 1 m', spec: 'Timber screened cold outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks', replaces: 'shower'});
 }
 {
   const m = real('firepit');
