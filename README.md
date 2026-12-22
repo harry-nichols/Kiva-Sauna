@@ -39,6 +39,15 @@ In Growth and the Vision, a painted mural covers the graffiti on the shed's nort
 The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node tools/mural/make-mural.mjs /tmp` and
 `python3 tools/mural/paint.py /tmp`, and raise the `?v=` numbers on `realism.js`. It is a proposal that Avon Wildlife Trust has not agreed to.
 
+## User guide
+
+The first time someone opens the site, a guide to the main features opens before the map can be seen, with a picture of each and a "Recently added" part.
+Closing it is remembered in the browser. After that it is behind the question mark at the top right, or **User guide** in the menu on phones, and
+adding `?guide` to the address opens it for anyone. It stays shut for automated browsers, so it doesn't get in the way of tests.
+
+The words are in `GUIDE` and `NEW` at the top of `guide/guide.js`. When something new goes live, add it to the top of `NEW`. The pictures are taken from the
+site by `tools/guide/pictures.cjs`; run it again when a feature looks different. It never loads Google's 3D map, which must not be stored.
+
 ## Guided tours
 
 **Tour** plays a guided tour of the Pop-up (about 4 minutes), Growth or the Vision (about 5), from the car park in. The camera glides to each stop and
@@ -121,7 +130,7 @@ Buttons are grouped by what they are for, and a new one goes in the group it bel
 
 - `#menu`, behind the menu button: signing in, saving, loading, adding labels, credits.
 - `#plans`, beneath the phases: money and plans for the phase being shown (Finances). Give the button class `glass`.
-- `#quick`, top right: showing the site off (Tour, Photo view, Gallery). On phones `ui.js` moves this group into the menu.
+- `#quick`, top right: showing the site off (Tour, Photo view, Gallery), and the user guide. On phones `ui.js` moves this group into the menu.
 - `#build`, the left column: changing the layout (Add). On phones it stacks up from the bottom right corner. Its panels start at `--buildtop`.
 - `#dock`, the bar at the bottom: moving about, Layers, time, sound, Reset. Anything drawn over the site is a switch in `#layers`.
 
