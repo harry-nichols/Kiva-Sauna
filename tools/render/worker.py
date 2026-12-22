@@ -1,8 +1,8 @@
 """The render helper: takes requests from the site's gallery one at a time, renders them in Blender and puts the pictures back.
-   python worker.py --work ~/KivaRenders/work --key ~/KivaRenders/key.json          keeps looking for work
+   python worker.py --work ~/KivaRenders/work --key ~/KivaRenders/key.json --owner <user ID>   keeps looking for work
    python worker.py ... --once                                                      does what is waiting, then stops
 Runs on any computer with what README.md lists. It only makes outgoing connections. The key opens the whole Firebase project: keep it off GitHub.
-Requests are written by people we don't know, so check() lets through numbers and known words only."""
+Only the owner's requests are made (--owner), and check() lets through numbers and known words only."""
 import argparse
 import datetime
 import io
@@ -48,7 +48,7 @@ def check(text):
         out = {'phase': phase, 'hours': num(a['hours'], 5, 22), 'ratio': ratio, 'camera': {'from': point(cam['from']), 'to': point(cam['to']), 'fov': num(cam['fov'], 5, 120)}, 'inside': a.get('inside') is True, 'cutaway': a.get('cutaway') is True, 'layout': layout}
         if math.dist(out['camera']['from'], out['camera']['to']) < .1: raise ValueError('camera')
         return out
-    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
+    except Exception as e:   # whatever is wrong with it, it is the request's fault
         raise Refused('This view could not be read. Try again from Photo view.') from e
 
 
@@ -96,6 +96,7 @@ def one(db, doc, args):
     """Makes one request's picture. The person may delete it at any time, and then nothing is put back."""
     ref, r = doc.reference, doc.to_dict(); t = time.time()
     try:
+        if r.get('uid') != args.owner: raise Refused('Only the owner of this site can ask for pictures.')
         if len(list(db.collection('renders').where(filter=FieldFilter('uid', '==', r['uid'])).select(['status']).stream())) > KEEP: raise Refused(f'Your gallery is full ({KEEP} pictures). Delete some, then try again.')
         if made_today(args) >= A_DAY: raise Refused('A lot of pictures were asked for today. Try again tomorrow.')
         ask = check(r['ask']); tries = r.get('tries', 0) + 1
@@ -113,6 +114,10 @@ def one(db, doc, args):
         say(doc.id, 'did not work:', e, '- see', os.path.join(args.work, 'last.log'))
         if r.get('tries', 0) + 1 >= 2: fail(ref, 'The picture could not be made. Try a slightly different view.')
         else: retry(ref)
+    except GoogleAPICallError:   # the connection, not the request: main() waits and looks again
+        raise
+    except Exception as e:   # one request must never stop the ones behind it
+        say(doc.id, 'did not work:', repr(e)[:300]); fail(ref, 'The picture could not be made. Try again from Photo view.')
 
 
 def fail(ref, why):
@@ -127,7 +132,7 @@ def retry(ref):
 
 def main():
     ap = argparse.ArgumentParser(); add = ap.add_argument
-    add('--work', required=True); add('--key', help='service account key; leave out where the computer has its own Google identity'); add('--project')
+    add('--work', required=True); add('--key', help='service account key; leave out where the computer has its own Google identity'); add('--project'); add('--owner', required=True, help='the Firebase user ID of the one person whose requests are made')
     add('--node', default='node'); add('--modules', default=os.environ.get('MODULES', 'node_modules')); add('--width', type=int, default=2048); add('--samples', type=int, default=40)
     add('--device', default='auto', choices=('auto', 'cpu')); add('--every', type=float, default=20, help='seconds between looks'); add('--once', action='store_true'); add('--follow', action='store_true', help='bring the models and layouts in this copy up to date before each picture')
     args = ap.parse_args(); args.work, args.modules = os.path.abspath(os.path.expanduser(args.work)), os.path.abspath(os.path.expanduser(args.modules)); os.makedirs(args.work, exist_ok=True)

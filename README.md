@@ -190,7 +190,7 @@ AI results are artist's impressions and should be labelled as such.
 ## Render gallery
 
 In the Photo view box, **Make a realistic picture** sends the camera, layout and time of day to Blender, and the picture appears under
-**Gallery** when it is made. It needs a login (`login.js`); each person sees only their own pictures, can ask for 5 a day (Harry 20) and keep 24.
+**Gallery** when it is made. Only Harry's own login (`login.js`) has any of this: up to 20 a day, 24 kept. Everyone else, signed in or not, gets Photo view with the Gemini steps only. The site hides it, the rules refuse it and the helper turns it down.
 
 - `gallery/`: the button, the gallery and sending a request. A request is one document in Firestore, `renders/{id}`; the finished JPEG goes in `parts` under it, because Firebase's file storage needs a paid plan.
 - `tools/cloud/firestore.rules`: who may do what, and the daily limit. Harry has to publish these by hand when they change.

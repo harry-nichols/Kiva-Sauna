@@ -18,6 +18,7 @@ service cloud.firestore {
     }
 
     // ---- Render gallery (gallery/gallery.js). The helper that makes the pictures (tools/render/worker.py) has its own key, which these rules do not limit.
+    // Only Harry can ask for a picture. Harry's own choice, 22 Dec 2026.
     function me() { return request.auth.uid; }
     function today() { return int(math.floor(request.time.toMillis() / 86400000.0)); }
     // When the helper last looked for work, so the gallery can say whether it is on
@@ -27,10 +28,10 @@ service cloud.firestore {
     // How many pictures someone has asked for today. It changes only together with a new request, and names it.
     match /people/{uid} {
       allow get: if request.auth != null && me() == uid;
-      allow create, update: if request.auth != null && me() == uid
+      allow create, update: if isHarry() && me() == uid
         && request.resource.data.keys().hasOnly(['day', 'count', 'render']) && request.resource.data.day == today()
         && request.resource.data.count == (resource != null && resource.data.day == today() ? resource.data.count + 1 : 1)
-        && request.resource.data.count <= (isHarry() ? 20 : 5)
+        && request.resource.data.count <= 20
         && request.resource.data.render is string
         && !exists(/databases/$(database)/documents/renders/$(request.resource.data.render))
         && existsAfter(/databases/$(database)/documents/renders/$(request.resource.data.render));
@@ -38,7 +39,7 @@ service cloud.firestore {
     // One request, later one picture. Only the person who asked can see or delete it, and only the helper can change it.
     match /renders/{id} {
       allow read, delete: if request.auth != null && resource.data.uid == me();
-      allow create: if request.auth != null && request.resource.data.uid == me()
+      allow create: if isHarry() && request.resource.data.uid == me()
         && getAfter(/databases/$(database)/documents/people/$(me())).data.render == id
         // counted just now, not left over from an earlier request that was deleted
         && (!exists(/databases/$(database)/documents/people/$(me())) || get(/databases/$(database)/documents/people/$(me())).data.render != id)
