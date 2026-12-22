@@ -3,7 +3,7 @@
 //
 // index.html calls frame() before drawing. While it returns true the tour owns the camera; when paused it hands the camera back to
 // OrbitControls, so anyone can look around and then carry on from where the tour was.
-import {TOURS} from './stops.js?v=4';
+import {TOURS} from './stops.js?v=5';
 
 const RAMP = 1.6;     // seconds the hover takes to get up to speed, and to settle
 const OVERLAP = 1.3;  // seconds of hover blended into the end of each glide, so the camera never stops dead
@@ -16,7 +16,7 @@ const smooth = t => { t = clamp(t, 0, 1); return t * t * t * (t * (6 * t - 15) +
 const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const near = (a, to) => a + Math.PI * 2 * Math.round((to - a) / (Math.PI * 2)); // the same angle, within half a turn of `to`
 
-export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, getPhase, setPhase, select, setView, isInside}) {
+export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, getPhase, setPhase, select, setView, isInside, map}) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const portrait = () => innerWidth / innerHeight < .8;
@@ -178,7 +178,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
   function start(phase) {
     const fresh = !run;
     if (fresh) { opener = document.activeElement; $('labcancel')?.click(); if (isInside()) $('inside').click(); }
-    run = {phase, other: phase === 'phase1' ? 'phase2' : 'phase1', stops: [], i: 0, t: 0, hold: true, g: null};
+    run = {phase, map: run?.map, other: phase === 'phase1' ? 'phase2' : 'phase1', stops: [], i: 0, t: 0, hold: true, g: null};
     $('tourpick').hidePopover?.(); document.body.classList.add('touring'); root.hidden = false; root.classList.remove('off'); show(false); orbit.enabled = false;
     fadeEl.classList.add('up'); clearTimeout(cutTimer); awake(true);
     cutTimer = setTimeout(() => {
@@ -192,6 +192,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
   function finish() {
     if (!run) return; clearTimeout(cutTimer); awake(false);
     if (run.stops.length && !run.paused) handOver();
+    if (run.map) map.show(true);
     run = null; orbit.enabled = true; frameUp(0, false); show(false); root.classList.add('off'); root.hidden = true; fadeEl.classList.remove('up'); document.body.classList.remove('touring');
     (opener?.isConnected && opener !== document.body ? opener : $('tourbtn')).focus?.({preventScroll: true});
   }
@@ -208,6 +209,8 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
   // Moves the tour on by dt seconds. True while the tour has the camera
   function step(dt) {
     if (!run) return false;
+    // The tour shows our own model: Google's trees are rough close up, and drawing them slows the glides. It can also finish loading part way through
+    if (map.shown()) { run.map = true; map.show(false); }
     if (!run.stops.length) return true;
     const s = stop(); frameUp(dt, true, s);
     if (run.paused) { label(s); return false; }
@@ -235,7 +238,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
     label(s); progress(); return true;
   }
   function say() { run.said = true; write(); show(true); }
-  function frame() { const t = performance.now(), dt = Math.min(.1, (t - last) / 1000); last = t; return step(dt); }
+  function frame() { const t = performance.now(), dt = Math.min(.3, (t - last) / 1000); last = t; return step(dt); }
 
   // ---- buttons, touch and keys ----
   document.querySelectorAll('#tourpick button[data-tour]').forEach(b => { b.onclick = () => start(b.dataset.tour); });
