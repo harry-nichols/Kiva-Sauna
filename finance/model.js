@@ -2,8 +2,8 @@
 // All money is in pounds. The ticket has three parts: one covers costs, one goes to Avon Wildlife Trust and one to the
 // Friends of Old Sneed Park Nature Reserve. The two charity parts are passed on in full, whether or not costs are covered.
 
-import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=22';
-import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=13';
+import {POPUP_ITEMS, SPARE, VISION_ITEMS, SAUNAS, sum, group, GROWTH_ITEMS, GROWTH_SAUNAS} from './items.js?v=23';
+import {wear, WEAR, GROWTH_WEAR} from './wear.js?v=14';
 
 // How much of each item is there comes from the Features list as share(id): 0 when switched off, 1 as designed (features/features.js).
 // Without one, the sums are for the designs as they stand: everything in the Vision, and the Pop-up without its optional extras.
@@ -110,15 +110,15 @@ export const VISION = {
   tubCare: 1500, looCare: 1000                                // hot tub water treatment and emptying the toilets, a year
 };
 
-// ---- Growth: the same sums for the stage in between. One barrel, a tea table, no members' ticket, hot tub or composting toilets yet ----
+// ---- Growth: the same sums for the stage in between. One horse box sauna, a tea table, no members' ticket, hot tub or composting toilets yet ----
 // Four days of sessions and the organising come to 37 paid hours a week. The weeks, takings and fixed costs are guesses.
-// On two of the four days, two horse box saunas come too. Their owners bring, heat, staff and insure them, sell their own tickets at `rate` and pay
+// On two of the four days, two more come too, with `seats` between them. Their owners bring, heat, staff and insure them, sell their own tickets at `rate` and pay
 // us `cut` of that for the pitch. So they cost us nothing to run, and the only thing at risk is the income. They fill as well as our own sauna does.
 export const GROWTH = {
   weeks: 40, days: 4, sessions: 5, seats: 10, fill: 60, cost: 11, trust: 3, friends: 1,
   members: 0, visits: 1, memberPrice: 8.5, membership: 5,
   crew: 1, organising: 2, fixed: 5000, foodTakings: 150, foodCut: .12,
-  visiting: {boxes: 2, seats: 6, days: 2, rate: 15, cut: .15},
+  visiting: {seats: 15, days: 2, rate: 15, cut: .15},
   stoves: 1, tubCare: 0, looCare: 0
 };
 const PLANS = {
@@ -139,7 +139,7 @@ function yearOf(plan, change = {}, on = all, more = []) {
   const barrels = Math.round(plan.barrels * share('saunas')), v = {...plan.start, seats: 10 * barrels, stoves: barrels, ...change}, {saunas: bought, items} = setupItems(plan, share, more), setup = sum(items), days = v.weeks * v.days, places = days * v.sessions * v.seats, guests = places * v.fill / 100;
   const cheap = Math.min(guests, v.members * (v.visits - 1)), full = guests - cheap, price = v.cost + v.trust + v.friends;
   const food = days * v.foodTakings * v.foodCut * share('stalls'), tickets = full * price + cheap * v.memberPrice;
-  const o = v.visiting, visitors = o ? v.weeks * o.days * v.sessions * o.boxes * o.seats * share('visitors') * v.fill / 100 : 0, pitch = o ? visitors * o.rate * o.cut : 0, sales = tickets + food + pitch;
+  const o = v.visiting, visitors = o ? v.weeks * o.days * v.sessions * o.seats * share('visitors') * v.fill / 100 : 0, pitch = o ? visitors * o.rate * o.cut : 0, sales = tickets + food + pitch;
   const saunas = sum(bought), worn = wear(share, sum(more), 15, plan.wear), upkeep = v.tubCare * share('hottub') + v.looCare * share('toilets');
   const logs = wood(v.sessions, v.stoves, days, {fire: share('fire') > 0, tub: share('hottub'), snug: share('snug') > 0}), team = staff(v.sessions, v.days, v.organising, v.crew);
   const costs = [
