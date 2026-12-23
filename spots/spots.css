@@ -1,0 +1,29 @@
+/* 360° photo spots (spots.js): the ring on the ground, the picture, and the bar that says what it is and leads back to the model */
+#spots{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+:is(.pano-open,.touring,.lab-placing) #spots{display:none}
+.spot{position:absolute;left:0;top:0;width:60px;height:60px;padding:0;pointer-events:auto;border-radius:50%}
+.spot[hidden]{display:none}
+/* Flattened, so that it reads as lying on the ground */
+.spot::before{content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;width:44px;height:30px;border-radius:50%;border:3px solid #fff;background:radial-gradient(closest-side,#fff 0 34%,rgba(255,255,255,.22) 38%);box-shadow:0 0 0 1px rgba(0,0,0,.3),0 2px 12px rgba(0,0,0,.5);transition:background .16s,scale .16s}
+.spot span{position:absolute;top:50%;left:50%;translate:-50% 19px;font:600 12px/1 var(--sans);color:#fff;text-shadow:0 0 3px #000,0 1px 6px rgba(0,0,0,.85)}
+.spot.far::before{width:32px;height:22px;border-width:2.5px}.spot.far span{translate:-50% 14px}
+.spot:active{transform:none}
+@media(hover:hover){.spot:hover{background:none}.spot:hover::before{scale:1.12;background:radial-gradient(closest-side,var(--acc) 0 62%,rgba(255,255,255,.3) 66%)}}
+
+#pano{position:fixed;inset:0;z-index:2;opacity:0;transition:opacity .38s;background:#2a3027}
+#pano.up{opacity:1}#pano[hidden]{display:none}
+#pano canvas{width:100%;height:100%;cursor:grab;outline-offset:-3px}#pano canvas.held{cursor:grabbing}
+#pano canvas:focus:not(:focus-visible){outline:none}
+#panoload{position:absolute;inset:0 0 auto;height:3px;background:var(--acc);transform-origin:0 0;opacity:0;transition:opacity .3s}#panoload.on{opacity:1}
+
+#panobar{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);display:flex;align-items:center;gap:14px;padding:5px 22px 5px 5px;border-radius:26px;max-width:calc(100vw - var(--gap)*2)}
+#panobar[hidden]{display:none}
+#panoback{flex:none;height:44px;padding:0 18px 0 13px;background:var(--acc);color:#fff;font:600 14px/1 var(--sans)}
+@media(hover:hover){#panoback:hover{background:var(--acc);filter:brightness(1.07)}}
+#panobar p{font-size:12.5px;line-height:1.35}#panobar b{display:block;font:600 14px/1.25 var(--sans)}#panobar span{color:var(--mute)}#panoback span{color:inherit;white-space:pre}#panoback i{font-style:normal}
+/* Messages and layers that belong to the model wait until it is back */
+.pano-open :is(#newer,#cloudbar,#note,#attr,#noise,#wild,#labels){display:none}
+/* A panel on the right would cover the bar */
+@media(min-width:721px) and (max-width:1399px){body:is(.finance-open,.plan-open) #panobar{left:calc(var(--sl) + var(--gap));translate:none;max-width:calc(100vw - var(--aside) - var(--gap)*3)}}
+@media(max-width:720px){#panobar{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap) + var(--bar) + 8px);translate:none;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:none;gap:10px;padding-right:12px}
+ #panoback{padding:0 15px 0 11px}#panoback i{display:none}#panobar b{font-size:13px}#panobar p span{font-size:11.5px;display:block;line-height:1.25}}

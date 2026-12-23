@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="features/features.css?v=2">
 <link rel="stylesheet" href="photo/photo.css?v=4">
 <link rel="stylesheet" href="tour/tour.css?v=2">
+<link rel="stylesheet" href="spots/spots.css?v=1">
 <link rel="stylesheet" href="wildlife/wildlife.css?v=2">
 <link rel="stylesheet" href="guide/guide.css?v=1">
 <link rel="stylesheet" href="where/where.css?v=1">
@@ -247,7 +248,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {registerPopupModels} from './models/popup/library.js?v=54';
 import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=37';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=27';
-import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,joinParts,WEAK} from './models/realism/detail.js?v=1';
+import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,drawn,joinParts,WEAK,LIGHT} from './models/realism/detail.js?v=1';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {openShed} from './models/site/shed-inside.js?v=10';
 import {solarRoof} from './models/site/solar.js?v=1';
@@ -715,7 +716,9 @@ function clearPlants(){buildStones();if(!plantGroup)return;const bare=[CONTAINER
 const fromDefault=siteLayout;
 function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
  document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));persist()}
-$('phases').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!==phase)setPhase(b.dataset.p)});
+let spots=null;// 360° photo spots, loaded further down: while a picture is showing, the picture changes phase first
+$('phases').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const k=b.dataset.p;
+ if(spots?.open)return spots.phase(k,()=>setPhase(k));if(k!==phase)setPhase(k)});
 dispatchEvent(new Event('kiva-features'));
 // `own`: a copy the viewer asked for. It says which layout it was made from, or that is worked out later; without either, everything in an old copy
 // would count as the viewer's own change to today's layout, and no update would ever reach it
@@ -1045,6 +1048,9 @@ let tour=null;
 import('./tour/tour.js?v=27').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
+/* ---- 360° photo spots (spots/): a ring on the ground that opens a realistic picture from there, one for each phase ---- */
+import('./spots/spots.js?v=1').then(m=>{spots=window.kivaSpots=m.initSpots({THREE,camera,drawn,wake,light:LIGHT,select,getPhase:()=>phase,heightAt:(x,z)=>heightAt(x,z),isEdited:k=>!!saving().layouts[k]})}).catch(e=>console.warn('The 360° pictures did not load',e));
+
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
 let effects=null;
 import('./effects/effects.js?v=1').then(m=>{effects=window.kivaEffects=m.initEffects({scene,camera,objects});const b=$('motionbtn'),K='kiva.motion';let v=null;try{v=localStorage.getItem(K)}catch(e){}
@@ -1060,7 +1066,8 @@ onDetail(n=>{const s=detail.settings;renderer.setPixelRatio(Math.min(devicePixel
 const drawer=createDrawer({renderer,scene,camera,sun,roots:()=>[...objects,surfaceGroup],skip:()=>[mapRoot,skirt,tc.getHelper()]}),pace=createPacer();
 tc.addEventListener('change',()=>wake());
 const view0=new THREE.Matrix4(),proj0=new THREE.Matrix4();
-renderer.setAnimationLoop(()=>{const touring=!!tour&&tour.frame();if(!touring)keyMove();
+renderer.setAnimationLoop(()=>{if(spots?.open)return;// a 360° picture covers the model
+ const touring=!!tour&&tour.frame();if(!touring)keyMove();
  // Close in, OrbitControls pans and zooms in tiny steps; keep them brisk at any distance
  {const d=camera.position.distanceTo(orbit.target);orbit.panSpeed=walking?1:Math.min(10,Math.max(1,12/d));orbit.zoomSpeed=d<15?2:1}
  if(!touring){stayNear();orbit.update()}

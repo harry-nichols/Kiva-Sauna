@@ -69,6 +69,15 @@ The stops, their words and their camera moves are in `tour/stops.js`, with notes
 that object when a layout changes and is skipped when there isn't one. After moving things about, watch the tour once: the glides between stops
 don't steer round new obstacles by themselves. `tour/tour.js` does the flying. Raise the `?v=` numbers when either changes.
 
+## 360° photo spots
+
+A white ring on the ground (`spots/`) opens a realistic 360° picture from that spot. While it is showing, the phase buttons switch between the four phases' pictures without turning the view. "Back to 3D model", Escape, or any button that works on the model (Orbit, Layers, Add and so on) leads back.
+
+- The pictures are Blender renders of the site's own design, so they never show a viewer's changes. The bar under the picture says so when there are some. Render them again after a layout change.
+- Nothing is downloaded until a ring is pressed. The model stops drawing while a picture covers it.
+- `python tools/spots/pack.py <spot> <folder of PNGs>` makes the web versions from `current.png`, `phase1.png`, `growth.png` and `phase2.png` (twice as wide as high, north in the middle, all from the same place). Then raise `PICS` in `spots/spots.js`.
+- Another spot is one more line in `SPOTS`, with its own four pictures.
+
 ## Time of day
 
 The clock button in the bottom bar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
