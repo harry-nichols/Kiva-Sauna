@@ -1,5 +1,6 @@
 // Noise screens for the Add library: timber, logs, willow, earth, straw and rubble, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {standingPlant} from '../models/realism/realism.js?v=37';
 
 // Elements that also stand in the way of the road. Trailers, big barrels and booths have gaps under them, so they block less.
@@ -220,5 +221,29 @@ export function registerScreens(LIB, THREE) {
       const g = new THREE.Group(); g.add(box(4, .05, .8, once('soil', () => mat({color: 0x4a3a28})))); addPlants(g, [[-1.5, 0, 0, 2], [.5, 0, .15, 2.1]]); addPlants(g, [[-.5, 0, -.1, 1.9], [1.5, 0, 0, 2]]); return g; }}
   };
   Object.assign(LIB, add);
+
+  // Timber end for the soil-packed willow wall: reclaimed boards across the end, held by a post at each corner, so the soil can't fall
+  // out. The top board is cut to the curve of the heaped earth. Faces +X, with its back at the end of a length
+  const HALF = {earthcurve: 1, earthwall: 2}, OVER = {earthcurve: .08, earthwall: 0};
+  const endGeo = () => once('endGeo', () => {
+    const parts = [], put = (geo, x, y, z, v) => { const g = geo.index ? geo.toNonIndexed() : geo; g.translate(x, y, z); const n = g.attributes.position.count; g.setAttribute('color', new THREE.Float32BufferAttribute(Float32Array.from({length: n * 3}, (_, i) => v * [.8, .6, .42][i % 3]), 3)); parts.push(g); };
+    const board = (h, k) => { const g = new THREE.BoxGeometry(.05, h - .008, .62), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * .3 + k * .23, k % 2 ? 1 - uv.getY(i) : uv.getY(i)); return g; };
+    for (let i = 0; i < 12; i++) put(board(.2, i), .005 + (i % 3) * .004, -.5 + i * .2, 0, [.8, 1.02, .68, .92, .74][i % 5]);   // up to 1.8 m, from below ground
+    const s = new THREE.Shape(); s.moveTo(-.31, 0); s.lineTo(.31, 0); s.lineTo(.31, .08); s.quadraticCurveTo(.27, .33, 0, .335); s.quadraticCurveTo(-.27, .33, -.31, .08); s.closePath();
+    const lid = new THREE.ExtrudeGeometry(s, {depth: .05, bevelEnabled: false, curveSegments: 8}); lid.rotateY(Math.PI / 2); { const uv = lid.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * .5 + .5, uv.getY(i) * 3); } put(lid, -.02, 1.802, 0, .86);
+    for (const z of [-.3, .3]) put(new THREE.CylinderGeometry(.045, .05, 2.72, 9), .035, .76, z, .62);
+    return mergeGeometries(parts);
+  });
+  const ends = new WeakMap();
+  // Puts an end on every length of soil wall that has nothing joined to it, and takes it off again where a length has been added
+  return {closeWalls(objects) {
+    const walls = objects.filter(o => HALF[o.userData.kind]), tip = (o, d) => { const L = HALF[o.userData.kind] * o.scale.x * d; return [o.position.x + L * Math.cos(o.rotation.y), o.position.z - L * Math.sin(o.rotation.y)]; };
+    const tips = walls.flatMap(o => [-1, 1].map(d => ({o, d, at: tip(o, d)})));
+    for (const {o, d, at} of tips) {
+      const open = !tips.some(t => t.o !== o && Math.hypot(t.at[0] - at[0], t.at[1] - at[1]) < .5), mine = ends.get(o) ?? {}; ends.set(o, mine);
+      if (open && !mine[d]) { const m = mine[d] = new THREE.Mesh(endGeo(), once('endM', () => mat({name: 'skin_timber', map: oldBoard(), vertexColors: true}))); m.name = 'Wall end'; m.position.x = d * (HALF[o.userData.kind] + OVER[o.userData.kind]); if (d < 0) m.rotation.y = Math.PI; m.castShadow = m.receiveShadow = true; o.add(m); }
+      if (!open && mine[d]) { mine[d].removeFromParent(); delete mine[d]; }
+    }
+  }};
   for (const [k, s] of Object.entries(ALREADY)) if (LIB[k]) LIB[k].screen = s;
 }

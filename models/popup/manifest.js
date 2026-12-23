@@ -619,8 +619,8 @@ export const POPUP_MODELS = [
    3.65,
    2.45
   ],
-  "spec": "Typical 5 m barrel sauna in untreated larch or thermowood, 2.4 m across, 2.6 m to the top: a 4.2 m hot room with two benches for 10, a wood stove, a half-moon window and a small porch. Stands on timber cradles and ground screws, no concrete.",
-  "facing": "Long side along X. Door, porch and step at -X; half-moon window at +X. Origin: ground, centre of the barrel.",
+  "spec": "Typical 5 m barrel sauna in untreated larch or thermowood, 2.4 m across, 2.6 m to the top: a 4.2 m hot room with two benches for 10, a wood stove, a half-moon window and a small porch. Stands level on timber cradles, with posts and steps down to the ground where it slopes, no concrete.",
+  "facing": "Long side along X. Door and porch at -X (the site adds the steps); half-moon window at +X. Origin: ground, centre of the barrel.",
   "replaces": null,
   "tris": 8876,
   "kb": 165

@@ -88,7 +88,7 @@ const FACING = {
  "rug": "2.3 m along X, 1.6 m along Z. Origin: ground, centre.",
  "checkin_desk": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
  "basic_desk": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
- "barrel_sauna": "Long side along X. Door, porch and step at -X; half-moon window at +X. Origin: ground, centre of the barrel.",
+ "barrel_sauna": "Long side along X. Door and porch at -X (the site adds the steps); half-moon window at +X. Origin: ground, centre of the barrel.",
  "hottub_wood": "Tub toward -X with its step at -X; stove and flue at +X. Origin: ground, 0.2 m from the tub's centre toward the stove.",
  "eco_stall_taco": "Long side along X. Both serving hatches face +Z, coffee at -X and tacos at +X; door at -X; water butt behind at -Z. Origin: ground, centre of the walls.",
  "snug": "Long side along X. Glazed door, windows and covered deck face +Z; side window at +X. Origin: ground, centre of the walls.",
