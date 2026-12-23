@@ -52,12 +52,15 @@ The artwork is `tools/mural/art.mjs`. To change it, edit that, then run `node to
 
 ## User guide
 
-The first time someone opens the site, a guide to the main features opens before the map can be seen, with a picture of each and a "Recently added" part.
+The first time someone opens the site, a guide opens before the map can be seen: three pages to click through (or swipe, or use the arrow keys) that say what the site is for.
 Closing it is remembered in the browser. The authors page comes before it (see The authors). After that it is behind the question mark at the top right, or **User guide** in the menu on phones, and
-adding `?guide` to the address opens it for anyone. It stays shut for automated browsers, so it doesn't get in the way of tests.
+adding `?guide` to the address opens it for anyone. It stays shut for automated browsers, so it doesn't get in the way of tests. The words are in `PAGES` at the top of `guide/guide.js`.
+Keep it to three pages: the detail belongs in the list below, and the tours show people each spot.
 
-The words are in `GUIDE` and `NEW` at the top of `guide/guide.js`. When something new goes live, add it to the top of `NEW`. The pictures are taken from the
-site by `tools/guide/pictures.cjs`; run it again when a feature looks different. It never loads Google's 3D map, which must not be stored.
+**Everything you can do**, in the menu and on the guide's last page, is the full list: every feature with a picture, and a "Recently added" part (`guide/everything.js`).
+It is separate from **Features**, which switches parts of the site on and off. The words are in `LIST` and `NEW` at the top. When something new goes live, add it to the top of `NEW`.
+
+The pictures for both are taken from the site by `tools/guide/pictures.cjs`; run it again when a feature looks different. It never loads Google's 3D map, which must not be stored.
 
 ## Guided tours
 
@@ -175,7 +178,7 @@ The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, men
 
 Buttons are grouped by what they are for, and a new one goes in the group it belongs to (each needs only an icon and a `span`, no position of its own):
 
-- `#menu`, behind the menu button: where the site is, the authors, signing in, saving, loading, adding labels, credits.
+- `#menu`, behind the menu button: where the site is, the authors, everything you can do, signing in, saving, loading, adding labels, credits.
 - `#plans`, beneath the phases: money and plans for the phase being shown (Finances). Give the button class `glass`.
 - `#quick`, top right: showing the site off (Tour, Photo view, Gallery), and the user guide. On phones `ui.js` moves this group into the menu.
 - `#build`, the left column: changing the layout (Add). On phones it stacks up from the bottom right corner. Its panels start at `--buildtop`.
