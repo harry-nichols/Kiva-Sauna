@@ -95,7 +95,7 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 #menu:popover-open{display:flex}
 #menu button{justify-content:flex-start;border-radius:12px;height:42px;font-size:14px;gap:11px}
 #menu button svg{opacity:.7}
-#menu :is(#wherebtn,#authorsbtn){height:auto;min-height:52px;text-align:left;line-height:1.25}:is(#wherebtn,#authorsbtn) small{display:block;margin-top:2px;font:400 12px/1.3 var(--sans);color:var(--mute)}
+#menu :is(#wherebtn,#authorsbtn,#everybtn){height:auto;min-height:52px;text-align:left;line-height:1.25}:is(#wherebtn,#authorsbtn,#everybtn) small{display:block;margin-top:2px;font:400 12px/1.3 var(--sans);color:var(--mute)}
 #menu [hidden]{display:none}
 #cloudstate{margin:0;padding:10px 14px 6px;font-size:13px;color:var(--mute);max-width:240px}
 #cloudstate.bad{color:var(--danger)}
@@ -312,5 +312,5 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-ope
 
 /* Slower devices (models/realism/detail.js): blurring what is behind the panels costs a lot on every redraw, so they are solid instead */
 .lite .glass,.lite .lab,.lite dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
-.lite .glass{background:light-dark(#faf9f6,#1c1e20)}
+.lite .glass:not(.on){background:light-dark(#faf9f6,#1c1e20)}
 .lite #quick>button.glass{background:none}

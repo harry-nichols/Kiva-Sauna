@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=29">
+<link rel="stylesheet" href="ui.css?v=30">
 <link rel="stylesheet" href="noise/noise.css?v=6">
 <link rel="stylesheet" href="finance/finance.css?v=18">
 <link rel="stylesheet" href="plan/plan.css?v=3">
@@ -22,7 +22,8 @@
 <link rel="stylesheet" href="tour/tour.css?v=2">
 <link rel="stylesheet" href="spots/spots.css?v=2">
 <link rel="stylesheet" href="wildlife/wildlife.css?v=2">
-<link rel="stylesheet" href="guide/guide.css?v=1">
+<link rel="stylesheet" href="guide/guide.css?v=2">
+<link rel="stylesheet" href="guide/everything.css?v=1">
 <link rel="stylesheet" href="where/where.css?v=1">
 <link rel="stylesheet" href="authors/authors.css?v=3">
 <link rel="stylesheet" href="gallery/gallery.css?v=3">
@@ -102,7 +103,7 @@
  <div id="quick" class="glass">
   <button id="tourbtn" popovertarget="tourpick" hidden title="A guided tour of the Pop-up, Growth or the Vision"><svg><use href="#i-tour"/></svg><span>Tour</span></button>
   <button id="photobtn" hidden title="Take a clean picture of this view, with a prompt for Gemini that turns it into a realistic photo. AI results are artist's impressions."><svg><use href="#i-photo"/></svg><span>Photo view</span></button>
-  <button id="guidebtn" aria-haspopup="dialog" title="User guide: what everything does, and what is new"><svg><use href="#i-guide"/></svg><span>User guide</span></button>
+  <button id="guidebtn" aria-haspopup="dialog" title="User guide: what this site is for, in three short pages"><svg><use href="#i-guide"/></svg><span>User guide</span></button>
  </div>
  <div id="build">
   <button id="libtoggle" class="add" aria-label="Add an object" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
@@ -146,6 +147,7 @@
  <hr id="quickrule">
  <button id="wherebtn" aria-haspopup="dialog" title="A map of Bristol with the site marked, its postcode and coordinates"><svg><use href="#i-pin"/></svg><span>Where the site is<small>Bennett's Patch, Bristol</small></span></button>
  <button id="authorsbtn" aria-haspopup="dialog" title="Who is behind the project, and why"><svg><use href="#i-people"/></svg><span>The authors<small>Why we started this</small></span></button>
+ <button id="everybtn" aria-haspopup="dialog" title="Every feature with a picture, and what has been added lately"><svg><use href="#i-list"/></svg><span>Everything you can do<small>Each feature, and what's new</small></span></button>
  <hr>
  <p id="cloudstate" role="status" hidden></p>
  <button id="cloudin" hidden title="Sign in with Google"><svg><use href="#i-key"/></svg>Sign in</button>
@@ -231,7 +233,8 @@
 <script src="ui.js?v=40"></script>
 <!-- Before the scene, so that a first visit opens on the authors page, then the guide, and not on the map: keep this order -->
 <script src="authors/authors.js?v=6"></script>
-<script src="guide/guide.js?v=12"></script>
+<script src="guide/everything.js?v=1"></script>
+<script src="guide/guide.js?v=13"></script>
 <script src="where/where.js?v=3"></script>
 <script src="config.js?v=4"></script>
 <script type="module">import('./plan/plan.js?v=21').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>

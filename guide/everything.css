@@ -1,0 +1,41 @@
+/* Everything you can do (everything.js). Uses the colours and dialog style from ui.css. */
+#every{width:min(1000px,calc(100vw - 28px));max-width:none;height:min(860px,calc(100dvh - 28px));max-height:none;padding:0;overflow:hidden}
+#every[open]{display:flex;flex-direction:column}
+#every h2,#every h3{margin:0;font:400 26px/1.1 var(--serif)}
+
+.everyhead{flex:none;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 26px;border-bottom:1px solid var(--line)}
+.everyhead h2{flex:none}
+.everyhead nav{flex:1;display:flex;justify-content:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.everyhead nav::-webkit-scrollbar{display:none}
+.everyhead nav button{flex:none;height:36px;padding:0 14px;font-size:13px;background:none}
+.everyhead nav button.on{background:var(--on);color:var(--on-ink)}
+#everyx{flex:none;width:40px;height:40px;padding:0}
+
+#everybody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;outline:0;padding-bottom:calc(var(--sb) + 26px)}
+#everybody p{margin:0}
+#everybody section{padding:28px 26px 0;scroll-margin-top:-6px}
+#everybody section>h3{font-size:30px}
+#everybody ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px 20px}
+#everybody li{display:flex;flex-direction:column}
+#everybody li img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:16px;background:var(--fill);box-shadow:0 0 0 1px var(--line)}
+#everybody h4{margin:12px 0 0;font:600 15.5px/1.3 var(--sans);letter-spacing:-.01em}
+#everybody li p{margin-top:4px;font-size:14px;line-height:1.5}
+#everybody li p b{color:var(--ink);font-weight:600}
+#everybody li .everywhere{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;font-weight:500;color:var(--ink)}
+.everywhere svg{flex:none;width:17px;height:17px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.everywhere time{color:var(--mute)}
+#every-new>p{margin-top:22px}
+
+@media(max-width:720px){
+ #every{width:100vw;height:100dvh;margin:0;border-radius:0;padding:var(--st) 0 0}
+ .everyhead{flex-wrap:wrap;gap:4px 8px;padding:8px 8px 8px 18px}
+ .everyhead h2{flex:1}
+ .everyhead nav{order:1;flex:1 0 100%;justify-content:flex-start;margin-left:-10px}
+ .everyhead nav button{height:40px;font-size:14px}
+ #everyx{width:44px;height:44px}
+ #everybody section{padding:26px 18px 0}
+ #everybody ul{grid-template-columns:1fr;gap:28px}
+ #everybody li p{font-size:15px}
+}
+/* A phone on its side has little height to spare */
+@media(max-height:480px) and (min-width:721px){.everyhead{padding-top:6px;padding-bottom:6px}}
