@@ -71,12 +71,13 @@ don't steer round new obstacles by themselves. `tour/tour.js` does the flying. R
 
 ## 360° photo spots
 
-A white ring on the ground (`spots/`) opens a realistic 360° picture from that spot. While it is showing, the phase buttons switch between the four phases' pictures without turning the view. "Back to 3D model", Escape, or any button that works on the model (Orbit, Layers, Add and so on) leads back.
+A white ring on the ground (`spots/`) opens a realistic 360° picture from that spot. While it is showing, the phase buttons switch between the phases' pictures without turning the view. "Back to 3D model", Escape, or any button that works on the model (Orbit, Layers, Add and so on) leads back.
 
 - The pictures are Blender renders of the site's own design, so they never show a viewer's changes. The bar under the picture says so when there are some. Render them again after a layout change.
 - Nothing is downloaded until a ring is pressed. The model stops drawing while a picture covers it.
 - `python tools/spots/pack.py <spot> <folder of PNGs>` makes the web versions from `current.png`, `phase1.png`, `growth.png` and `phase2.png` (twice as wide as high, north in the middle, all from the same place). Then raise `PICS` in `spots/spots.js`.
-- Another spot is one more line in `SPOTS`, with its own four pictures.
+- `phases` in `SPOTS` lists the phases whose picture may be seen. The ring shows only in those, and the other phase buttons lead back to the model. For now that is the Vision only, until Harry has approved the others.
+- Another spot is one more line in `SPOTS`, with its own pictures.
 
 ## Time of day
 

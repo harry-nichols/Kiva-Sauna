@@ -9,7 +9,8 @@
 const PICS = 1;   // raise when a picture changes
 const SPOTS = [
   // eye: where the camera stood; to: what the picture opens on. Site metres: x east, y up, z south
-  {key: 'barrels', name: 'the barrel saunas spot', eye: [4.29, 2.85, 12.97], to: [10.34, 1.64, 10.84]}
+  // phases: the ones whose picture is ready to be seen. The ring shows only in those, and going to another phase leads back to the model
+  {key: 'barrels', phases: ['phase2'], name: 'the barrel saunas spot', eye: [4.29, 2.85, 12.97], to: [10.34, 1.64, 10.84]}
 ];
 const PHASES = {current: 'The site today', phase1: 'The Pop-up', growth: 'Growth', phase2: 'The Vision'};
 // These change or move about the model, so pressing one goes back to it first
@@ -44,7 +45,7 @@ export function initSpots({THREE, camera, heightAt, getPhase, isEdited, select, 
     if (spot || frame === drawn.count) return; frame = drawn.count;
     for (const {s, b} of rings) {
       v.set(s.eye[0], heightAt(s.eye[0], s.eye[2]) + .05, s.eye[2]); const far = v.distanceTo(camera.position); v.project(camera);
-      const on = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; b.hidden = !on; if (!on) continue;
+      const on = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && s.phases.includes(getPhase()); b.hidden = !on; if (!on) continue;
       b.classList.toggle('far', far > 60);
       b.style.transform = `translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-50%)`;
     }
@@ -126,11 +127,11 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
     }
   }
   // The other phases one at a time, so that switching doesn't wait
-  async function fetchRest() { const s = spot; for (const k in PHASES) { if (spot !== s) return; await file(url(k, true)).catch(() => {}); } for (const k in PHASES) { if (spot !== s) return; await file(url(k)).catch(() => {}); } }
+  async function fetchRest() { const s = spot; for (const k of s.phases) { if (spot !== s) return; await file(url(k, true)).catch(() => {}); } for (const k of s.phases) { if (spot !== s) return; await file(url(k)).catch(() => {}); } }
 
   // ---- in and out ----
   function enter(s, b) {
-    if (spot || (!gl && !start())) return;
+    if (spot || !s.phases.includes(getPhase()) || (!gl && !start())) return;
     for (const [open, id] of [['feat-open', 'featbtn'], ['lib-open', 'libtoggle']]) if (body.classList.contains(open)) $(id).click();   // these change the model
     spot = s; opener = b; select(null); body.classList.add('pano-open'); pano.hidden = bar.hidden = false;
     const x = s.to[0] - s.eye[0], y = s.to[1] - s.eye[1], z = s.to[2] - s.eye[2], tall = innerWidth / innerHeight;
@@ -153,7 +154,7 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
   $('panoback').onclick = leave;
   document.addEventListener('click', e => { if (spot && e.target instanceof Element && e.target.closest(MODEL)) leave(); }, true);
   // Something other than the phase buttons changed the phase, such as loading a saved layout
-  addEventListener('kiva-change', () => { if (spot && !later && getPhase() !== key) show(getPhase()); });
+  addEventListener('kiva-change', () => { if (spot && !later && getPhase() !== key) spot.phases.includes(getPhase()) ? show(getPhase()) : leave(); });
 
   // ---- looking around ----
   const look = {yaw: 0, pitch: 0, fov: 72, vy: 0, vp: 0}, held = new Map(), keys = new Set(); let pinch = 0, moved = 0, last = 0;
@@ -194,6 +195,7 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
     get open() { return !!spot; }, look, enter: k => { const r = rings.find(r => r.s.key === k); if (r) enter(r.s, r.b); }, leave,
     // The picture changes first. The model behind it takes up to half a second to rebuild, which would freeze the fade, so it follows once that is over
     phase(k, change) {
+      if (!spot.phases.includes(k)) { clearTimeout(laterTimer); later = null; leave(); if (getPhase() !== k) change(); return; }
       if (k === key) { if (!pano.dataset.sharp || pano.dataset.sharp !== k) show(k); return; }
       show(k); clearTimeout(laterTimer);
       later = () => { if (getPhase() !== k) change(); }; laterTimer = setTimeout(settle, calm.matches ? 50 : FADE * 1000 + 250);
