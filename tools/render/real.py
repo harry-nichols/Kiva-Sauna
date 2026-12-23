@@ -138,7 +138,7 @@ def drop(o, keep):
 
 def retimber(objs, kind_of, tex, rng):
     """Barrels rebuilt where they need it, and photographed timber on everything made of boards."""
-    larch, aged = timber('larch', tex, .80, 1.36, .46, 1.2), timber('weathered larch', tex, .72, 1.05, .74, 1.5); inner = timber('hot room timber', tex, .50, 1.85, .05, .3); dark = timber('dark timber', tex, .62, .72, .35); oiled = timber('oiled cladding', tex, .88, 1.02, .22, .9)
+    larch, aged = timber('larch', tex, .80, 1.36, .46, 1.2), timber('weathered larch', tex, .72, 1.05, .74, 1.5); inner = timber('hot room timber', tex, .50, 1.85, .05, .3); cabin = timber('cabin boards', tex, .60, 1.28, .20, .7); dark = timber('dark timber', tex, .62, .72, .35); oiled = timber('oiled cladding', tex, .88, 1.02, .22, .9)
     steel, black, pane, ember = metal('galvanised band', (.46, .47, .48), .42, .25), metal('black iron', (.035, .034, .033), .55, .3), glass('door glass'), glow('stove fire', (1., .22, .03), 1.1); library, gone = None, []; done = {}
     for o in objs:
         if o.type != 'MESH' or not o.data.materials or not o.data.materials[0]: continue
@@ -159,12 +159,91 @@ def retimber(objs, kind_of, tex, rng):
                 stave = size[:, 0] > 4.5; c = mid[lab]; ang = np.arctan2(c[:, 2] - 1.4, c[:, 1]); t = np.stack([0 * ang, -np.sin(ang), np.cos(ang)], 1); rad = np.stack([0 * ang, np.cos(ang), np.sin(ang)], 1); d = co - c; s = stave[lab]   # a hair between the staves, and none quite level or the same length
                 co[s] = (co - t * (d * t).sum(1, keepdims=True) * .030 + rad * rng.normal(0, .0016, q)[lab, None] + np.sign(d[:, :1]) * [[1, 0, 0]] * rng.normal(0, .0022, q)[lab, None])[s]; me.vertices.foreach_set('co', co.ravel()); drop(o, ~end[lab])
             grain(me, rng)
-        me.materials[0] = larch if barrel and n == 'skin_furn' else dark if n == 'skin_stain' else inner if n == 'skin_lining' else oiled if hired and not o.name.startswith(('Posts', 'Steps')) else aged if hired or k.startswith(('shower', 'bucket', 'boardwalk', 'compost', 'reserve', 'trail', 'bug', 'woodstore', 'sign', 'bikerack', 'plant_stall', 'earthcurve')) else larch
+        me.materials[0] = larch if barrel and n == 'skin_furn' else dark if n == 'skin_stain' else inner if n == 'skin_lining' else cabin if k == 'snug' else oiled if hired and not o.name.startswith(('Posts', 'Steps')) else aged if hired or k.startswith(('shower', 'bucket', 'boardwalk', 'compost', 'reserve', 'trail', 'bug', 'woodstore', 'sign', 'bikerack', 'plant_stall', 'earthcurve')) else larch
     library = barrel_parts(rng, larch, inner, dark, black, ember); new = []
     for root in {o2 for o in objs if kind_of(o) == 'barrel_sauna' for o2 in [top(o)]}:
         for me in library: a = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(a); a.matrix_world = root.matrix_world.copy(); new.append(a)
     for o in gone: objs.remove(o); bpy.data.objects.remove(o)
     return new
+
+
+SOFT = ('skin_canvas.', 'skin_cloth')
+HARD = ('enamel', 'clay', 'jar', 'brass')
+
+
+def soften(objs, kind_of):
+    """Cushions and throws get round edges and creases, cups and pots lose their corners, rugs get a pile. The website draws them with few faces."""
+    import bmesh
+    crease = bpy.data.textures.new('creases', 'CLOUDS'); crease.noise_scale = .11; crease.noise_depth = 3; seen = {}
+    for o in objs:
+        if o.type != 'MESH' or not o.data.materials or not o.data.materials[0]: continue
+        m = o.data.materials[0]; n = m.name; soft = n.startswith(SOFT) and kind_of(o) in ('snug', 'armchair', 'banquette', 'pallet_sofa'); hard = n.split('.')[0] in HARD
+        if n.startswith('face.rug') and n not in seen: seen[n] = pile(m)
+        if not (soft or hard) or len(o.data.polygons) < 24: continue
+        if o.data.name not in seen:
+            b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0004)
+            flat = [f for f in b.faces if all(len(e.link_faces) < 2 for e in f.edges)]                # loose strips, such as fringes, stay as they are
+            if len(flat) > len(b.faces) * .5: b.free(); seen[o.data.name] = False; continue
+            lay = b.edges.layers.float.get('crease_edge') or b.edges.layers.float.new('crease_edge')
+            for e in b.edges:
+                if hard and len(e.link_faces) == 2 and e.calc_face_angle(0.) > .9: e[lay] = .9
+            for f in b.faces: f.smooth = True
+            b.to_mesh(o.data); b.free(); seen[o.data.name] = True
+        if not seen[o.data.name]: continue
+        s = o.modifiers.new('rounded', 'SUBSURF'); s.levels = s.render_levels = 2 if hard else 3
+        if soft: d = o.modifiers.new('creases', 'DISPLACE'); d.texture = crease; d.strength = .014; d.mid_level = .5; d.texture_coords = 'GLOBAL'
+    return seen
+
+
+def rounder(o):
+    """The hot tub's rim and hoops as true circles, not many-sided ones."""
+    import bmesh
+    me = o.data; co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); ed = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', ed); lab = islands(co, ed.reshape(-1, 2)); ring = {i for i in range(lab.max() + 1) if min(np.ptp(co[lab == i][:, 0]), np.ptp(co[lab == i][:, 1])) > 1.2}
+    for i in sorted(ring):
+        mid = (co[lab == i].min(0) + co[lab == i].max(0)) / 2; b = bmesh.new(); b.from_mesh(me); r = lambda v: math.hypot(v.co.x - mid[0], v.co.y - mid[1])
+        mine = {tuple(np.round(c, 4)) for c in co[lab == i]}; own = {v for v in b.verts if tuple(np.round(np.array(v.co), 4)) in mine}; old = set(b.verts)
+        es = [e for e in b.edges if e.verts[0] in own and e.verts[1] in own and abs(r(e.verts[0]) - r(e.verts[1])) < .004 and abs(e.verts[0].co.z - e.verts[1].co.z) < .004 and e.calc_length() > .02]
+        near = sorted({round(r(v), 3) for e in es for v in e.verts})
+        if es: bmesh.ops.subdivide_edges(b, edges=es, cuts=5, use_grid_fill=True)
+        for v in [v for v in b.verts if v not in old]: q = r(v); t = min((x for x in near if x > q - .003), default=q); v.co.x = mid[0] + (v.co.x - mid[0]) * t / q; v.co.y = mid[1] + (v.co.y - mid[1]) * t / q
+        b.to_mesh(me); b.free()
+
+
+def pile(m):
+    """Woven wool: tufts in relief, a little uneven in tone."""
+    b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); t = m.node_tree; new = lambda k, **v: (lambda x: [setattr(x, a, c) for a, c in v.items()] and x or x)(t.nodes.new(k)); g = new('ShaderNodeNewGeometry')
+    fine, slow = new('ShaderNodeTexNoise'), new('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value = 160.; fine.inputs['Detail'].default_value = 3.; slow.inputs['Scale'].default_value = 5.; slow.inputs['Detail'].default_value = 5.
+    for x in (fine, slow): t.links.new(g.outputs['Position'], x.inputs['Vector'])
+    bp = new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .9; bp.inputs['Distance'].default_value = .006; t.links.new(fine.outputs[0], bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal'])
+    a = new('ShaderNodeMath', operation='MULTIPLY_ADD'); a.inputs[1].default_value = .9; a.inputs[2].default_value = .5; t.links.new(slow.outputs[0], a.inputs[0]); a2 = new('ShaderNodeMath', operation='MULTIPLY_ADD'); a2.inputs[1].default_value = .8; a2.inputs[2].default_value = -.4; t.links.new(fine.outputs[0], a2.inputs[0])
+    c = new('ShaderNodeMath', operation='ADD'); t.links.new(a.outputs[0], c.inputs[0]); t.links.new(a2.outputs[0], c.inputs[1]); h = new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = .9; t.links.new(c.outputs[0], h.inputs['Value']); s = b.inputs['Base Color']
+    if s.is_linked: t.links.new(s.links[0].from_socket, h.inputs['Color'])
+    else: h.inputs['Color'].default_value = s.default_value
+    t.links.new(h.outputs[0], s); b.inputs['Roughness'].default_value = 1.; b.inputs['Specular IOR Level'].default_value = .1; return True
+
+
+def embers(name):
+    """Charred logs, glowing in the cracks."""
+    m = bpy.data.materials.new(name); n = MAT.N(m); o = n.new('NewGeometry').outputs['Position']; f = n.ramp(n.noise(o, 26., 5., .65), (.50, 0.), (.66, 1.)); p = n.new('BsdfPrincipled', Base_Color=n.mix(n.noise(o, 60., 3.), (.012, .010, .009), (.10, .09, .08)), Roughness=.95, Normal=n.new('Bump', Strength=.9, Distance=.01, Height=n.noise(o, 40., 4.)))
+    p.inputs['Emission Color'].default_value = (1., .16, .02, 1); n.t.links.new(n.math('MULTIPLY', f, 9.), p.inputs['Emission Strength']); n.surface(p); return m
+
+
+def rind(name, dark=(.035, .024, .017), light=(.17, .125, .085)):
+    """Rough bark on a cut log: deep upright cracks, with a little green."""
+    m = bpy.data.materials.new(name); n = MAT.N(m); o = n.new('NewGeometry').outputs['Position']; wob = n.new('MixRGB', i0=.05, i1=o, i2=n.new('TexNoise', Vector=o, Scale=9.).outputs[1]); v = n.new('Mapping', Vector=wob.outputs[0], Scale=(1., 1., .22)).outputs[0]
+    cell = n.new('TexVoronoi', Vector=v, Scale=42.); cell.feature = 'DISTANCE_TO_EDGE'; h = n.ramp(cell.outputs[0], (.0, 0.), (.22, 1.)); f = n.noise(o, 70., 4.); c = n.mix(n.math('MULTIPLY', h, n.fmix(f, .5, 1.1)), dark, light); c = n.mix(n.ramp(n.noise(o, 4., 4.), (.58, 0.), (.76, .45)), c, (.10, .12, .055))
+    n.surface(n.new('BsdfPrincipled', Base_Color=c, Roughness=.95, Specular_IOR_Level=.2, Normal=n.new('Bump', Strength=1., Distance=.012, Height=n.math('ADD', h, n.math('MULTIPLY', f, .35))))); return m
+
+
+def ash(name):
+    m = bpy.data.materials.new(name); n = MAT.N(m); o = n.new('NewGeometry').outputs['Position']; f = n.noise(o, 38., 6., .7)
+    n.surface(n.new('BsdfPrincipled', Base_Color=n.mix(n.ramp(f, (.35, 0.), (.68, 1.)), (.022, .020, .018), (.27, .25, .23)), Roughness=1., Normal=n.new('Bump', Strength=1., Distance=.02, Height=f))); return m
+
+
+def tub_water(name):
+    """Hot water in a timber tub: clear, a little green, moving."""
+    m = bpy.data.materials.new(name); n = MAT.N(m); o = n.new('NewGeometry').outputs['Position']; h = n.math('ADD', n.noise(o, 5., 2.), n.math('MULTIPLY', n.noise(o, 17., 2.), .35)); s = n.noise(o, 1.4, 3.)
+    n.surface(n.new('BsdfPrincipled', Base_Color=n.mix(s, (.010, .014, .010), (.020, .025, .016)), Roughness=.02, IOR=1.33, Normal=n.new('Bump', Strength=.30, Distance=.03, Height=h))); return m
 
 
 def top(o):

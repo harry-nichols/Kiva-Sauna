@@ -151,7 +151,7 @@ if REAL:                                                     # people are what g
     for top in [o for o in objs if '__' in o.name and kind_of(o).startswith('person')]:
         for o in [top, *top.children_recursive]: objs.remove(o); bpy.data.objects.remove(o)
 extra_parts = []
-wet = MAT.water('water in the tubs')
+wet = MAT.water('water in the tubs'); warm = REAL.tub_water('water in the hot tub') if REAL else wet; coals = REAL.embers('coals') if REAL else None
 varnished = {m.name for o in objs if o.type == 'MESH' and kind_of(o).startswith('sauna_') for m in o.data.materials}   # the hired saunas keep their stained timber; wet = MAT.water('water in the tubs')
 for m in mats:
     n = m.name.split('.')[0]; b = bsdf(m); size = next((tuple(x.image.size) for x in m.node_tree.nodes if x.type == 'TEX_IMAGE' and x.image), None)
@@ -163,7 +163,8 @@ for m in mats:
         continue
     if m.name in varnished and n.startswith('skin_') and n != 'skin_paint': continue
     if n == 'glow': set_emission(m, (1., .40, .09), 11.)
-    elif n.startswith('glow_in'): set_emission(m, (1., .52, .20), 6.)
+    elif REAL and n == 'glow_in' and '.shade' in m.name: set_emission(m, (1., .74, .48), 3.)
+    elif n.startswith('glow_in'): set_emission(m, (1., .70, .42) if REAL else (1., .52, .20), 6.)
     elif n == 'ember': set_emission(m, (1., .20, .03), 9.)
     elif n in ('lightW', 'lightR'): set_emission(m, (1, 1, 1), 0.)
     elif n in ('skin_furn', 'skin_timber', 'skin_oak'): tone(m, .72, .62); b.inputs['Roughness'].default_value = .72
@@ -175,7 +176,20 @@ for m in mats:
 
 for m in {m for o in objs if o.type == 'MESH' and kind_of(o) == 'sauna_black' for m in o.data.materials if m.name.startswith('skin_paint')}:
     tone(m, .8, .42); bsdf(m).inputs['Metallic'].default_value = 0.; bsdf(m).inputs['Specular IOR Level'].default_value = .3   # stays black in low sun
-if REAL: extra_parts = REAL.retimber(objs, kind_of, TEX, rng); say('timber')
+if REAL: extra_parts = REAL.retimber(objs, kind_of, TEX, rng); REAL.soften(objs, kind_of); say('timber')
+if REAL:                                                     # the stove's window, which a camera would show as flames and not as white
+    for o in objs:
+        if o.type == 'MESH' and kind_of(o) == 'hottub_wood' and o.data.materials and o.data.materials[0].name.split('.')[0] in ('larch', 'steel', 'zinc'): REAL.rounder(o)
+    blaze = REAL.glow('stove window glow', (1., .22, .03), 1.3)
+    bark, burnt, cinders, steel = REAL.rind('log bark'), REAL.rind('burning logs', (.008, .007, .006), (.050, .040, .032)), REAL.ash('ash bed'), REAL.metal('fire bowl', (.10, .068, .052), .62, 1.)
+    for o in objs:
+        if o.type != 'MESH' or kind_of(o) not in ('reserve_log', 'firepit', 'snug'): continue
+        n = o.data.materials[0].name.split('.')[0]; new = (burnt if kind_of(o) == 'firepit' else bark) if n == 'skin_bark' else {'ash': cinders, 'rust': steel}.get(n)
+        if new: o.data.materials[0] = new
+    for o in objs:
+        if o.type != 'MESH' or kind_of(o) != 'snug' or o.data.materials[0].name != 'glow_in': continue
+        o.data.materials.append(blaze); M4 = REAL.top(o).matrix_world.inverted() @ o.matrix_world
+        for p in o.data.polygons: p.material_index = int((M4 @ p.center - Vector((2.3, .738, .65))).length < .2)     # where eco.mjs puts it
 # The website draws wild planting and the willow wall's climbers as flat pictures: real plants replace them further down
 for o in list(objs):
     if o.type == 'MESH' and (kind_of(o).startswith('wild_') or not bsdf(o.data.materials[0]) or kind_of(o) == 'earthcurve' and len(o.data.polygons) <= 2):
@@ -200,11 +214,12 @@ for o in objs:
 for o in objs:
     if o.type == 'MESH':
         for s in o.material_slots:
-            if s.material and s.material.name.split('.')[0] == 'water': s.material = wet
+            if s.material and s.material.name.split('.')[0] == 'water': s.material = warm if kind_of(o) == 'hottub_wood' else wet
+            if REAL and s.material and s.material.name.split('.')[0] == 'ember': s.material = coals
 
 parts, mats = load('shed'); part_names = [o.name for o in parts]; say('shed', len(parts)); old = [MAT.timber(f'veranda timber {a}', i) for i, a in enumerate('xyz')]; inside = [MAT.timber(f'frame timber {a}', i, (.10, .060, .030), (.36, .235, .125)) for i, a in enumerate('xyz')]
 clear = MAT.rooflight('rooflight')
-if REAL: shed_wood = [REAL.timber('veranda boards', TEX, .85, .60, .42, sun=(.19, .155, .115)), REAL.timber('frame boards', TEX, .7, 1.1, .15, .5)]
+if REAL: shed_wood = [REAL.timber('veranda boards', TEX, .85, .60, .42, sun=(.19, .155, .115)), REAL.timber('frame boards', TEX, .56, 1.0, .26, .6)]
 for o in parts:
     if o.type == 'MESH' and o.name.startswith('Shed floor') and TOUR: tone(o.data.materials[0], .62, .8)   # the eye gets used to lamplight, a picture doesn't
 roof_side = {}
@@ -427,13 +442,13 @@ def volume(name, x, z, y, r, h, mat):
 
 for kind, x, y, z, turn in layout:
     if kind == 'firepit':
-        volume('fire', x, z, y + .36, .30, .72, MAT.flame('fire', 34. if REAL else 75.)); light(x, z, y + .62, 70, (1., .42, .12), .16)
+        volume('fire', x, z, y + .36, .30, .72, MAT.flame('fire', 11. if REAL else 75.)); light(x, z, y + .62, 20 if REAL else 70, (1., .42, .12), .16)
 for a in () if REAL and args.phase == 'current' else (-5.2, -2.6, .2, 3.): lx, lz = site.local(a, -.3); light(lx, lz, 2.75, 38, (1., .80, .60) if TOUR else (1., .62, .32), .25)     # lamps inside the shed
 for kind, x, y, z, turn in layout:                              # lamplight inside the saunas
     if kind == 'barrel_sauna': light(x, z, y + 1.9, *((7, (1., .66, .38)) if REAL else (14, (1., .52, .22))), .08)
-    if kind == 'snug' or kind.startswith('eco_stall'): light(x, z, y + 2.1, 26, (1., .60, .30), .12)
-    if kind == 'floor_lamp': light(x, z, y + 1.35, 12, (1., .60, .30), .14)
-    if kind == 'pendant_lamp': light(x, z, y + 1.85, 14, (1., .60, .30), .12)
+    if kind == 'snug' or kind.startswith('eco_stall'): light(x, z, y + 2.1, 26, (1., .78, .56) if REAL else (1., .60, .30), .12)
+    if kind == 'floor_lamp': light(x, z, y + 1.35, 12, (1., .76, .52) if REAL else (1., .60, .30), .14)
+    if kind == 'pendant_lamp': light(x, z, y + 1.85, 14, (1., .76, .52) if REAL else (1., .60, .30), .12)
     if kind == 'lantern_set': light(x, z, y + .45, 4, (1., .55, .24), .06)
     if kind in ('festoon_post', 'festoon_rail'): light(x, z, y + (1.3 if kind == 'festoon_post' else 2.), 3, (1., .60, .28), .2)
     elif kind.startswith('festoon'): light(x, z, y + 2.05, 9, (1., .60, .28), .2)
@@ -446,10 +461,10 @@ if TOUR:                                                      # from inside the 
     for kind, x, y, z, turn in layout:
         if kind != 'snug': continue
         at = lambda u, v, h: B(x + u * math.cos(turn) + v * math.sin(turn), z - u * math.sin(turn) + v * math.cos(turn), y + h)
-        for n, (side, a, b, lo, hi) in enumerate((('b', -3, 3, .1, 2.42), ('l', -1.8, 1.8, .1, 2.42), ('r', -1.8, -.9, .1, 2.42), ('r', .9, 1.8, .1, 2.6), ('r', -.9, .9, .1, 1.), ('r', -.9, .9, 2.1, 2.5),
+        for n, (side, a, b, lo, hi) in enumerate((('b', -3, 3, .1, 2.42), ('l', -1.8, 1.8, .1, 0), ('r', -1.8, -.9, .1, 0), ('r', .9, 1.8, .1, 0), ('r', -.9, .9, .1, 1.), ('r', -.9, .9, 2.1, 2.5),
                                                   ('f', -3, -2.6, .1, 2.95), ('f', -1., -.55, .1, 2.95), ('f', .55, 1., .1, 2.95), ('f', 2.6, 3, .1, 2.95), ('f', -2.6, -1., .1, .9), ('f', 1., 2.6, .1, .9), ('f', -2.6, 2.6, 2.25, 2.95))):
             p = {'b': lambda t: (t, -1.8), 'f': lambda t: (t, 1.8), 'l': lambda t: (-3, t), 'r': lambda t: (3, t)}[side]
-            add(f'sheet {n}', P.make_mesh(f'sheet {n}', np.array([at(*p(a), lo), at(*p(b), lo), at(*p(b), hi), at(*p(a), hi)]), np.array([[0, 1, 2, 3]]), [paper], smooth=False))
+            add(f'sheet {n}', P.make_mesh(f'sheet {n}', np.array([at(*p(a), lo), at(*p(b), lo), at(*p(b), hi or 2.70 + .144 * b), at(*p(a), hi or 2.70 + .144 * a)]), np.array([[0, 1, 2, 3]]), [paper], smooth=False))
 for kind, x, y, z, turn in layout:
     if kind.startswith('sauna_') or kind in ('barrel_sauna', 'hottub_wood', 'snug'):
         o = next((q for q in objs if q.name.startswith(kind + '__') and (q.matrix_world.translation - B(x, z, y)).length < .2), None); pts = [m.matrix_world @ v.co for m in ([o] + list(o.children_recursive)) if m.type == 'MESH' for v in m.data.vertices] if o else []
