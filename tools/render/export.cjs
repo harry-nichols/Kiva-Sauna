@@ -37,7 +37,9 @@ const srv=http.createServer((q,r)=>{let p;try{p=decodeURIComponent(q.url.split('
   const site=d.scene.children.find(o=>o.type==='Group'&&Math.abs(o.rotation.y-15.8*Math.PI/180)<1e-4&&!d.objects.includes(o));
   const S=site.clone(true);S.traverse(o=>{if(o.material&&!Array.isArray(o.material)&&!o.name)o.name='p'});await save(strip(S),'shed.glb');
   const dr=d.scene.children.find(o=>o.name==='Existing site scenery'),D=new THREE.Group(),M=new THREE.Matrix4();
-  dr.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const m=new THREE.Mesh(o.geometry,o.material);m.name=o.name+'__'+i;m.applyMatrix4(M);D.add(m)}});await save(D,'props.glb');
+  const spread=(from,to)=>from.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const m=new THREE.Mesh(o.geometry,o.material);m.name=(o.name||'p')+'__'+i;m.applyMatrix4(M);to.add(m)}});
+  spread(dr,D);await save(D,'props.glb');
+  const E=new THREE.Group();for(const n of['Woodchip','Shower stones']){const g=d.scene.getObjectByName(n);if(g?.visible)spread(g,E)}await save(E,'edges.glb');  // the logs along the woodchip and the stones under the showers
   const rd=d.scene.children.find(o=>o.type==='Group'&&o.children.some(c=>c.name==='Portway bus lane'));if(rd)await save(rd.clone(true),'road.glb');
   await fetch('/layout.json',{method:'POST',body:JSON.stringify(d.objects.map(o=>[o.userData.kind,...o.position.toArray(),o.rotation.y]))});
   return log.join('\n')}));

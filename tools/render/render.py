@@ -1,6 +1,7 @@
 """Photoreal still of the site with Blender's Cycles.
    python render.py --work <folder with exp/ and ph/> --phase phase1 --view saunas --width 960 --samples 48 --out still.png
    python render.py --work <folder> --request request.json --out still.png     (a visitor's own view and layout, see README.md)
+   python render.py --work <folder> --phase phase2 --tour pano.json --width 6144 --samples 16 --out <folder>     (a 360 picture from every spot in pano.json)
 See README.md in this folder for the whole run."""
 import argparse
 import json
@@ -19,7 +20,7 @@ import plants as P
 from ground import REPO, Site, signed, smooth
 
 ap = argparse.ArgumentParser()
-for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', ''), ('request', ''), ('device', 'cpu')):
+for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', ''), ('request', ''), ('tour', ''), ('only', ''), ('device', 'cpu')):
     ap.add_argument('--' + a, default=d)
 ap.add_argument('--width', type=int, default=960); ap.add_argument('--samples', type=int, default=48); ap.add_argument('--exposure', type=float, default=.95)
 args = ap.parse_args(); ASK = json.load(open(args.request)) if args.request else None
@@ -32,7 +33,14 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene; root = scene.collection
 site = Site(args.phase); masks = site.masks(W); say('masks')
 B = lambda x, z, y: Vector((x, -z, y))                      # site metres to Blender (z up)
-if ASK:                                                      # the website's camera is already in site metres
+TOUR = json.load(open(args.tour)) if args.tour else None; EYES = None
+if TOUR:                                                     # 360 pictures: one scene for every spot, planted all the way round each of them
+    FLOOR = .276; SPOTS = {}
+    for name, v in TOUR['spots'].items():
+        (x, z), (lx, lz) = [p[::2] if v.get('site') else site.local(p[0], p[2]) for p in (v['camera'], v['target'])]
+        y, ly = [(FLOOR if v.get('floor') else float(site.height(a, b))) + p[1] for a, b, p in ((x, z, v['camera']), (lx, lz, v['target']))]; SPOTS[name] = dict(v, eye=(float(x), y, float(z)), to=(float(lx), ly, float(lz)))
+    EYES = np.array([v['eye'] for v in SPOTS.values()]); (cx, cy, cz), (tx, ty, tz) = EYES[0], SPOTS[next(iter(SPOTS))]['to']; rw, rh, up = 2, 1, 1.7; view = {'lens': 18, 'clear': 1.8}
+elif ASK:                                                    # the website's camera is already in site metres
     (cx, cy, cz), (tx, ty, tz) = ASK['camera']['from'], ASK['camera']['to']; rw, rh = ASK['ratio']
     up = cy - float(site.height(cx, cz)); half = math.tan(math.radians(ASK['camera']['fov']) / 2) * max(1., rw / rh)   # fov is top to bottom; Blender's lens is for the longer side
     view = {'lens': 18 / half, 'clear': 0. if up > 3 else 2.5}
@@ -57,6 +65,12 @@ if np.linalg.norm(look) < .5: look = np.array([0., -1.])      # straight down, n
 EYE = np.array(cam.matrix_world.to_3x3()); SIDE = 18 / view['lens']; WIDE, TALL = (SIDE, SIDE * rh / rw) if rw >= rh else (SIDE * rw / rh, SIDE)   # half the picture at one metre
 
 
+def away(x, z):
+    """Distance on the ground to the nearest camera."""
+    if EYES is None: return np.hypot(x - cx, z - cz)
+    return np.min([np.hypot(x - a, z - b) for a, _, b in EYES], 0)
+
+
 def ahead(x, z, y=None):
     """Distance in front of the camera, and how far across and up, for points on the ground."""
     d = np.stack([x - cx, -(z - cz), (site.height(x, z) if y is None else y) - cy], -1) @ EYE
@@ -65,6 +79,7 @@ def ahead(x, z, y=None):
 
 def seen(x, z, margin=1.5, behind=0.):
     """Keep only what is in or close to the picture: small things out of view cost memory and add nothing."""
+    if EYES is not None: return np.ones(len(x), bool)
     if HIGH:
         f, s, u = ahead(x, z); m = margin + 3; return (f > -m) & (np.abs(s) < f * WIDE * 1.05 + m) & (np.abs(u) < f * TALL * 1.05 + m)
     dx, dz = x - cx, z - cz; f = dx * look[0] + dz * look[1]; s = np.abs(dx * -look[1] + dz * look[0])
@@ -154,11 +169,18 @@ for m in {m for o in objs if o.type == 'MESH' and kind_of(o) == 'sauna_black' fo
 for o in list(objs):
     if o.type == 'MESH' and (kind_of(o).startswith('wild_') or not bsdf(o.data.materials[0]) or kind_of(o) == 'earthcurve' and len(o.data.polygons) <= 2):
         objs.remove(o); bpy.data.objects.remove(o)
-for hx, hz in view.get('empty', {}).get(args.phase, []):       # seats left empty because the person would fill the foreground
-    hx, hz = site.local(hx, hz)
-    for o in [o for o in objs if o.type == 'MESH' and kind_of(o).startswith('person') and math.hypot(o.matrix_world.translation.x - hx, -o.matrix_world.translation.y - hz) < .8]:
-        objs.remove(o); bpy.data.objects.remove(o)
+EMPTY = [(*site.local(hx, hz), .8) for hx, hz in (TOUR.get('empty', []) if TOUR else view.get('empty', {}).get(args.phase, []))]
+if TOUR: EMPTY += [(x, z, 1.7) for x, _, z in EYES]
+for hx, hz, near in EMPTY:                                    # places left empty because the person would fill the foreground
+    near2 = lambda o: (o.matrix_world.translation.x - hx) ** 2 + (o.matrix_world.translation.y + hz) ** 2 < near ** 2
+    for top in [o for o in objs if '__' in o.name and kind_of(o).startswith('person') and near2(o)]:   # the whole person, not only the parts that are close
+        for o in [top, *top.children_recursive]: objs.remove(o); bpy.data.objects.remove(o)
 roofs = []                                                    # points on the planted roofs
+bank = []                                                     # and on the slow worm bank, whose blades are drawn flat on the website
+for o in [o for o in objs if o.type == 'MESH' and kind_of(o) == 'slowworm_bank']:
+    n = o.data.materials[0].name.split('.')[0]
+    if n == 'moss': v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); M4 = np.array(o.matrix_world); v = v.reshape(-1, 3) @ M4[:3, :3].T + M4[:3, 3]; bank.append(v[rng.integers(0, len(v), 420)] + rng.normal(0, .06, (420, 3)) * (1, 1, 0)); o.data.materials[0] = o.data.materials[0].copy(); tone(o.data.materials[0], .6, .35)
+    elif n == 'green': objs.remove(o); bpy.data.objects.remove(o)
 for o in objs:
     if o.type == 'MESH' and o.data.materials[0].name.startswith('sedum'):
         v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); M4 = np.array(o.matrix_world); v = v.reshape(-1, 3) @ M4[:3, :3].T + M4[:3, 3]; roofs.append(v[rng.integers(0, len(v), 90)])
@@ -169,6 +191,8 @@ for o in objs:
 
 parts, mats = load('shed'); say('shed', len(parts)); old = [MAT.timber(f'veranda timber {a}', i) for i, a in enumerate('xyz')]; inside = [MAT.timber(f'frame timber {a}', i, (.10, .060, .030), (.36, .235, .125)) for i, a in enumerate('xyz')]
 clear = MAT.rooflight('rooflight')
+for o in parts:
+    if o.type == 'MESH' and o.name.startswith('Shed floor') and TOUR: tone(o.data.materials[0], .62, .8)   # the eye gets used to lamplight, a picture doesn't
 roof_side = {}
 for o in parts:
     if o.type != 'MESH' or not o.data.materials or not o.data.materials[0]:
@@ -191,6 +215,7 @@ for m in mats:
         t = m.node_tree; b = bsdf(m); bp = t.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .012
         t.links.new(next(x for x in t.nodes if x.type == 'TEX_IMAGE').outputs[0], bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal'])
 props, _ = load('props'); load('road'); say('props and road')
+if os.path.exists(EXP + '/edges.glb'): load('edges')          # logs along the woodchip
 if os.path.exists(W + '/board.png'):                          # the real information board, straightened from Harry's photo
     o = next(o for o in props if o.type == 'MESH' and 'info_board' in o.name); M3 = o.matrix_world.to_3x3().inverted().transposed(); ca = o.data.color_attributes[0]
     pick = lambda p: ca.data[p.loop_start if ca.domain == 'CORNER' else p.vertices[0]].color[0]
@@ -265,7 +290,7 @@ while len(far) < 9000:                                          # wooded slopes 
     if site.x0 + 4 < x < site.x0 + site.t['w'] - 4 and site.z0 + 4 < z < site.z0 + site.t['d'] - 4 or -215 < x < -100: continue
     far.append((x, z, rng.uniform(7, 14), rng.choice([0, 2, 2, 4, 4, 4, 5])))
 R = np.array(rows + far, float); R = R[~((np.arange(len(R)) >= len(plan['trees'])) & (site.at(0, 0, R[:, 0], R[:, 1]) > .3))]
-keep = ~bare(R[:, 0], R[:, 1], .9) & ((np.hypot(R[:, 0] - cx, R[:, 1] - cz) > (5. if up < 3 else 6.)) | (R[:, 2] < up - 2)); f = (R[:, 0] - cx) * look[0] + (R[:, 1] - cz) * look[1]; R = R[keep & ((f > -45 - 2 * up) | (np.hypot(R[:, 0] - cx, R[:, 1] - cz) < 45))]
+keep = ~bare(R[:, 0], R[:, 1], .9) & ((away(R[:, 0], R[:, 1]) > (3. if TOUR else 5. if up < 3 else 6.)) | (R[:, 2] < up - 2)); f = (R[:, 0] - cx) * look[0] + (R[:, 1] - cz) * look[1]; R = R[keep & (bool(TOUR) | (f > -45 - 2 * up) | (np.hypot(R[:, 0] - cx, R[:, 1] - cz) < 45))]
 idx = np.array([rng.integers(*group[int(k)]) for k in R[:, 3]]); s = R[:, 2] / 10.
 scatter('trees', trees, R[:, 0], site.height(R[:, 0], R[:, 1]), R[:, 1], rng.uniform(0, 6.28, len(R)), np.stack([s ** .8, s ** .8, s], 1), idx, .03); say('trees', len(R))
 
@@ -273,24 +298,31 @@ mounds = [P.bramble(f'bramble{k}', np.random.default_rng(60 + k), [cane, brleaf]
 tufts = [P.tuft(f'tuft{k}', np.random.default_rng(80 + k), [blade], h=.25, blades=150) for k in range(5)]; tall = [P.tuft(f'tall{k}', np.random.default_rng(90 + k), [straw], h=.9, blades=200, spread=.2, flop=.8, width=.004) for k in range(3)]
 U = np.array([(r[0], r[1], r[2], r[3]) for key in ('under', 'bank', 'bankDeep', 'youngUnder') for r in plan[key]], float); extra = U[(U[:, 1] > 8) | (U[:, 0] > 8)]; extra = np.concatenate([extra + np.c_[rng.normal(0, .9, (len(extra), 2)), np.zeros((len(extra), 2))] for _ in range(2)]); U = np.concatenate([U, extra])
 reach = np.where(np.isin(U[:, 3], (0, 1, 7, 8, 9, 10)), np.maximum(U[:, 2], .55) * .95, .5)   # how far each mound spreads
-U = U[~bare(U[:, 0], U[:, 1], reach) & (np.hypot(U[:, 0] - cx, U[:, 1] - cz) > view.get('clear', 4.5) + reach) & seen(U[:, 0], U[:, 1], 14, -8)]; gy = site.height(U[:, 0], U[:, 1]); kind = U[:, 3].astype(int)
+U = U[~bare(U[:, 0], U[:, 1], reach) & (away(U[:, 0], U[:, 1]) > view.get('clear', 4.5) + reach) & seen(U[:, 0], U[:, 1], 14, -8)]; gy = site.height(U[:, 0], U[:, 1]); kind = U[:, 3].astype(int)
 for name, lib, kinds, size in (('brambles', mounds, (0, 1, 7, 8, 9, 10), 1.), ('scrub', bushes, (5, 6), 2.), ('long grass', tall, (2, 4, 11, 3), .9)):
     q = np.isin(kind, kinds); s = U[q, 2] / size; scatter(name, lib, U[q, 0], gy[q] - .03, U[q, 1], rng.uniform(0, 6.28, q.sum()), np.stack([np.maximum(s, .55)] * 2 + [s], 1)); say(name, q.sum())
 
 # The Vision's wild planting, the grass along the willow wall and the planted roofs
 sedge = [P.tuft(f'sedge{k}', np.random.default_rng(140 + k), [MAT.foliage('sedge', ((.0, (.018, .045, .010)), (1., (.075, .125, .030))), .35, .4)], h=.6, blades=170, spread=.12, flop=.95, width=.005) for k in range(2)]
 red = MAT.foliage('dogwood stems', ((.0, (.17, .022, .014)), (1., (.33, .065, .028))), 0., .5); dogwood = [P.scrub(f'dogwood{k}', np.random.default_rng(150 + k), [red, scrubleaf], h=1.8, stems=16, leaves=3500) for k in range(2)]
-wild = {'wild_meadow': (tall, 7, 1.1, (.55, 1.05)), 'wild_sedge': (sedge, 8, .9, (.6, 1.1)), 'wild_dogwood': (dogwood, 3, .55, (.75, 1.1)), 'wild_hazel': (bushes, 4, .6, (1.3, 1.9))}
+wild = {'wild_meadow': (tall, 7, 1.1, (.55, 1.05)), 'wild_sedge': (sedge, 8, .9, (.6, 1.1)), 'wild_dogwood': (dogwood, 3, .55, (.75, 1.1)), 'wild_hazel': (bushes, 4, .6, (1.3, 1.9)), 'wild_bush': (bushes, 3, .7, (.45, .85))}
 for name, (lib, count, spread, (a, b)) in wild.items():
     at = np.array([(x, z) for kind, x, y, z, turn in layout if kind == name for _ in range(count)])
-    if len(at): at = at + rng.normal(0, spread * .5, at.shape); at = at[np.hypot(at[:, 0] - cx, at[:, 1] - cz) > view.get('clear', 4.5) * .6]; scatter(name, lib, at[:, 0], site.height(at[:, 0], at[:, 1]) - .02, at[:, 1], rng.uniform(0, 6.28, len(at)), rng.uniform(a, b, len(at)))
+    if len(at): at = at + rng.normal(0, spread * .5, at.shape); at = at[away(at[:, 0], at[:, 1]) > view.get('clear', 4.5) * (1. if TOUR else .6)]; scatter(name, lib, at[:, 0], site.height(at[:, 0], at[:, 1]) - .02, at[:, 1], rng.uniform(0, 6.28, len(at)), rng.uniform(a, b, len(at)))
 top = np.array([(x + math.cos(turn) * u + math.sin(turn) * w, y + 1.98, z - math.sin(turn) * u + math.cos(turn) * w) for kind, x, y, z, turn in layout if kind == 'earthcurve' for u, w in zip(rng.uniform(-1.05, 1.05, 34), rng.normal(0, .12, 34))])
 if len(top): scatter('wall top', tufts, top[:, 0], top[:, 1], top[:, 2], rng.uniform(0, 6.28, len(top)), rng.uniform(.5, 1.2, len(top)), None, .2)
 if roofs: v = np.concatenate(roofs); scatter('roof plants', tufts, v[:, 0], v[:, 2] - .01, -v[:, 1], rng.uniform(0, 6.28, len(v)), rng.uniform(.25, .7, len(v)), None, .3)
 
 
+if bank: v = np.concatenate(bank); scatter('bank plants', tufts, v[:, 0], v[:, 2] - .03, -v[:, 1], rng.uniform(0, 6.28, len(v)), rng.uniform(.5, 1.1, len(v)), None, .3)
+
+
 def points(n, reach):
     """Random points in front of the camera, denser close by."""
+    if TOUR:                                                  # as dense as in a single picture, but all round every spot
+        c = .25; a = np.arange(EYES[:, 0].min() - reach, EYES[:, 0].max() + reach, c); b = np.arange(EYES[:, 2].min() - reach, EYES[:, 2].max() + reach, c); x, z = [q.ravel() for q in np.meshgrid(a, b)]; r = away(x, z)
+        k = r < reach; x, z, r = x[k], z[k], r[k]; per = n * 1.613 / reach ** 1.613 / 1.58 * np.maximum(r, .5) ** -.387 * smooth(reach, reach * .7, r) * c * c
+        k = np.repeat(np.arange(len(x)), rng.poisson(per)); x, z = x[k] + rng.random(len(k)) * c, z[k] + rng.random(len(k)) * c; return x, z, away(x, z)
     if HIGH:                                                  # evenly over the picture, then dropped on to the ground
         a, b = rng.uniform(-1.04, 1.04, n) * WIDE, rng.uniform(-1.04, 1.04, n) * TALL; d = np.stack([a, b, -np.ones(n)], -1) @ EYE.T; d = d[d[:, 2] < -.02]; t = up / -d[:, 2]
         for _ in range(3): t = np.maximum((cy - site.height(cx + d[:, 0] * t, cz - d[:, 1] * t)) / -d[:, 2], .5)   # settles on sloping ground
@@ -301,7 +333,7 @@ def points(n, reach):
 x, z, r = points(90000, 42); hard, litter, trail = site.at(0, 0, x, z), site.at(0, 2, x, z), site.at(2, 1, x, z); edge = (hard > .08) & (hard < .8)
 q = (rng.random(len(x)) < np.where(edge, .9, np.where(hard > .5, .006, np.where(litter > .5, .45, .6)))) & ~bare(x, z, .1); x, z, hd = x[q], z[q], hard[q]
 scatter('grass', tufts, x, site.height(x, z), z, rng.uniform(0, 6.28, len(x)), rng.uniform(.45, 1.25, len(x)) * np.where(hd > .5, .55, 1), None, .12); say('grass', len(x))
-dead = MAT.scattered('fallen leaves', ((.0, (.050, .026, .014)), (.35, (.135, .070, .032)), (.65, (.23, .135, .062)), (.85, (.30, .20, .10)), (1., (.36, .22, .045))), .6, .15); leaves = [P.fallen_leaf(f'leaf{k}', np.random.default_rng(100 + k), [dead], .075) for k in range(6)]
+dead = MAT.scattered('fallen leaves', ((.0, (.050, .026, .014)), (.35, (.135, .070, .032)), (.65, (.23, .135, .062)), (.85, (.30, .20, .10)), (1., (.36, .22, .045))), .9, .15); leaves = [P.fallen_leaf(f'leaf{k}', np.random.default_rng(100 + k), [dead], .075) for k in range(6)]
 x, z, r = points(120000, 24); litter, chip = site.at(0, 2, x, z), site.at(1, 0, x, z); q = (rng.random(len(x)) < np.where(litter > .4, .10, np.where(chip > .5, .006, .012))) & ~(signed(x, z, site.house) > -.05); x, z = x[q], z[q]
 scatter('fallen leaves', leaves, x, ground_y(x, z) + .004, z, rng.uniform(0, 6.28, len(x)), rng.uniform(.5, 1.25, len(x)), None, .22); say('leaves', len(x))
 cm = MAT.scattered('woodchip', ((.0, (.085, .050, .027)), (.3, (.20, .125, .068)), (.6, (.33, .225, .130)), (.85, (.46, .335, .205)), (1., (.60, .47, .31))), .85); chips = [P.chip(f'chip{k}', np.random.default_rng(120 + k), [cm]) for k in range(14)]
@@ -335,7 +367,7 @@ def volume(name, x, z, y, r, h, mat):
 for kind, x, y, z, turn in layout:
     if kind == 'firepit':
         volume('fire', x, z, y + .36, .30, .72, MAT.flame('fire', 75.)); light(x, z, y + .62, 70, (1., .42, .12), .16)
-for a in (-5.2, -2.6, .2, 3.): lx, lz = site.local(a, -.3); light(lx, lz, 2.75, 38, (1., .62, .32), .25)     # lamps inside the shed
+for a in (-5.2, -2.6, .2, 3.): lx, lz = site.local(a, -.3); light(lx, lz, 2.75, 38, (1., .80, .60) if TOUR else (1., .62, .32), .25)     # lamps inside the shed
 for kind, x, y, z, turn in layout:                              # lamplight inside the saunas
     if kind == 'barrel_sauna': light(x, z, y + 1.9, 14, (1., .52, .22), .08)
     if kind == 'snug' or kind.startswith('eco_stall'): light(x, z, y + 2.1, 26, (1., .60, .30), .12)
@@ -378,4 +410,22 @@ s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium Hig
 s.view_layers[0].use_pass_z = True; s.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER' if args.out.endswith('.exr') else 'PNG'; s.render.filepath = os.path.abspath(args.out)
 if args.blend:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend)); say('saved', args.blend)
-say('rendering'); bpy.ops.render.render(write_still=True); say('done')
+if not TOUR:
+    say('rendering'); bpy.ops.render.render(write_still=True); say('done'); sys.exit()
+
+# ---- The 360 pictures: north in the middle, so a page can turn compass bearings straight into places in the picture
+cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'; cam.data.dof.use_dof = False; cam.data.clip_end = 2000; s.render.use_persistent_data = True
+os.makedirs(args.out, exist_ok=True); s.render.image_settings.color_mode = 'RGB'; cam.rotation_euler = (math.pi / 2, 0, 0)
+deps = bpy.context.evaluated_depsgraph_get(); out = {}                       # where each spot is, what it opens on, and which other spots can be seen from it
+for name, v in SPOTS.items():
+    here = B(v['eye'][0], v['eye'][2], v['eye'][1]); sees = []
+    for other, o in SPOTS.items():
+        ray = B(o['eye'][0], o['eye'][2], o['eye'][1] - .5) - here
+        if other != name and not scene.ray_cast(deps, here, ray.normalized(), distance=ray.length - .3)[0]: sees.append(other)
+    out[name] = {'eye': [round(q, 2) for q in v['eye']], 'to': [round(q, 2) for q in v['to']], 'sees': sees}
+json.dump(out, open(os.path.join(args.out, 'spots.json'), 'w')); say('sight lines')
+for name in args.only.split(',') if args.only else SPOTS:
+    v = SPOTS[name]; file = os.path.join(os.path.abspath(args.out), name + '.png')
+    if os.path.exists(file): continue
+    cam.location = B(v['eye'][0], v['eye'][2], v['eye'][1]); s.view_settings.exposure = SUN['exposure'] + v.get('exposure', 0.)
+    s.render.filepath = file + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(file + '.part.png', file); say(name, 'done')

@@ -1,0 +1,71 @@
+/* The 360° tour, in the colours and glass style of the site's ui.css */
+:root{
+ color-scheme:light dark;
+ --ink:light-dark(#16181a,#f3f1ed);--mute:light-dark(rgba(22,24,26,.68),rgba(243,241,237,.7));
+ --glass:light-dark(rgba(250,249,246,.9),rgba(22,24,26,.86));--solid:light-dark(#faf9f6,#1b1d1f);
+ --line:light-dark(rgba(22,24,26,.08),rgba(255,255,255,.1));--fill:light-dark(rgba(22,24,26,.07),rgba(255,255,255,.1));
+ --acc:#c4532d;--gap:14px;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+ --serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#2a3027;color:var(--ink);font:14px/1.45 var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+#view.held{cursor:grabbing}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 0 0 1px var(--line),0 12px 36px -8px rgba(0,0,0,.3)}
+button{appearance:none;border:0;background:none;color:inherit;font:500 14px/1 var(--sans);height:44px;min-width:44px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap}
+button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(hover:hover){button:not(:disabled):hover{background:var(--fill)}}
+
+header{position:fixed;z-index:4;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+#name{height:48px;padding:0 18px 0 14px;border-radius:999px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+#name b{font:400 24px/1 var(--serif);letter-spacing:.04em}
+#name span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}#name i{font-style:normal}
+.logo{width:14px;height:31px;flex:none}
+#tools{flex:none;padding:2px;border-radius:999px;display:flex;pointer-events:auto}
+
+/* What is in the picture: the subject's label, and a ring for each spot you can hop to */
+#pins{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;transition:opacity .25s}
+#pins.off{opacity:0}
+#pins>*{position:absolute;left:0;top:0;will-change:transform}
+.mark{padding:8px 15px;border-radius:999px;background:light-dark(rgba(255,255,255,.95),rgba(30,32,34,.93));font:600 14px/1.1 var(--sans);white-space:nowrap;box-shadow:0 6px 20px -4px rgba(0,0,0,.45)}
+.mark::after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:26px;background:#fff}
+.hop{height:auto;min-width:0;padding:4px;flex-direction:column;gap:6px;pointer-events:auto;color:#fff;border-radius:14px;font-size:13px;text-shadow:0 0 3px #000,0 1px 8px rgba(0,0,0,.8)}
+.hop::before{content:'';width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#fff 0 24%,rgba(255,255,255,.18) 27%);box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.hop.far::before{width:24px;height:24px;border-width:2px}
+@media(hover:hover){.hop:not(:disabled):hover{background:none}.hop:hover::before{background:radial-gradient(circle,var(--acc) 0 60%,rgba(255,255,255,.3) 63%)}}
+
+main{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + 18px);width:min(500px,calc(100vw - var(--gap)*2));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#words{padding:15px 20px 17px;border-radius:22px}
+#words h1{font:400 28px/1.1 var(--serif)}
+#words p{margin-top:6px;font-size:15px;line-height:1.46}
+#steps{padding:3px 5px;border-radius:26px;display:flex;align-items:center;pointer-events:auto}
+#next{background:var(--acc);color:#fff;padding:0 13px 0 18px;margin-left:4px;font-weight:600}
+@media(hover:hover){#next:not(:disabled):hover{background:#a9431f}}
+#count{flex:1;padding:0 12px;text-align:right;font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+#hide svg{transition:rotate .2s}.quiet #hide svg{rotate:180deg}.quiet #words{display:none}
+
+#hint{position:fixed;z-index:3;left:50%;top:calc(var(--st) + 76px);translate:-50% 0;padding:11px 20px;border-radius:999px;font-weight:500;pointer-events:none;transition:opacity .5s}
+#hint.off{opacity:0}
+#bar{position:fixed;z-index:6;inset:0 0 auto;height:3px;opacity:0;transition:opacity .3s}#bar.on{opacity:1}
+#bar i{display:block;height:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}
+
+#stops{position:fixed;z-index:5;top:calc(var(--st) + 72px);right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + 18px);width:min(400px,calc(100vw - var(--gap)*2));padding:10px;border-radius:22px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;grid-auto-rows:max-content}
+#stops button{height:auto;padding:0 0 9px;flex-direction:column;align-items:stretch;gap:8px;border-radius:14px;text-align:left;white-space:normal;font-size:13px;line-height:1.25;overflow:hidden}
+#stops img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:14px;background:var(--fill)}
+#stops span{padding:0 6px}
+#stops [aria-current]{background:var(--fill);font-weight:600}#stops [aria-current] img{box-shadow:inset 0 0 0 3px var(--acc);outline:3px solid var(--acc);outline-offset:-3px}
+
+@media(max-width:600px){
+ #name i,#tools span{display:none}
+ main{bottom:calc(var(--sb) + 12px)}
+ #words{padding:12px 17px 14px}#words h1{font-size:24px}#words p{font-size:14px;line-height:1.42}
+}
+@media(max-height:480px){main{left:calc(var(--sl) + var(--gap));translate:none;width:min(360px,46vw)}#words p{font-size:13px;line-height:1.35}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
