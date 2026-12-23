@@ -119,9 +119,9 @@ export async function ecoModels(real, save, stepBox, kit = {}) {
     // timber cradles on ground screws, so it can stand level on a slope with no concrete
     for (const x of [-1.9, 0, 1.9]) { const s = new THREE.Shape(); s.moveTo(-.95, 0); s.lineTo(.95, 0); s.lineTo(.95, .5); for (let i = 0; i <= 10; i++) { const z = .95 - 1.9 * i / 10; s.lineTo(z, cy - Math.sqrt((r + .02) ** 2 - z * z)); } s.closePath(); m.extrude('stain', s, .09, [x, 0, 0], [0, 90, 0]); for (const z of [-.8, .8]) m.cyl('zinc', .05, .05, .1, [x, .03, z], undefined, 8); }
     flue(m, -1.7, .42, cy + r - .05, cy + r + .95); m.cyl('black', .11, .14, .06, [-1.7, cy + r - .01, .42], undefined, 14);
-    stepBox(m, .7, xf + .28, 0, 90);
+    // no steps here: models/popup/supports.js adds posts and steps to suit the ground, from the porch floor and these cradles
     turn(m);
-    await save(m, {n: 'Barrel sauna (10)', s: '5.0 × 2.4 m', spec: 'Typical 5 m barrel sauna in untreated larch or thermowood, 2.4 m across, 2.6 m to the top: a 4.2 m hot room with two benches for 10, a wood stove, a half-moon window and a small porch. Stands on timber cradles and ground screws, no concrete.'});
+    await save(m, {n: 'Barrel sauna (10)', s: '5.0 × 2.4 m', spec: 'Typical 5 m barrel sauna in untreated larch or thermowood, 2.4 m across, 2.6 m to the top: a 4.2 m hot room with two benches for 10, a wood stove, a half-moon window and a small porch. Stands level on timber cradles, with posts and steps down to the ground where it slopes, no concrete.'});
   }
   /* ---------- Wood-fired hot tub for 5: 1.9 m round tub with an outside stove ---------- */
   {
