@@ -252,7 +252,7 @@ import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,joinParts,WEAK}
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {openShed} from './models/site/shed-inside.js?v=10';
 import {solarRoof} from './models/site/solar.js?v=1';
-import {registerScreens} from './noise/screens.js?v=28';
+import {registerScreens} from './noise/screens.js?v=29';
 import * as features from './features/features.js?v=23';
 {
 const $=id=>document.getElementById(id);
@@ -456,7 +456,7 @@ const LIB={
 // Real-size GLB models of the pop-up elements (models/popup): replaces the box versions above and adds more
 registerPopupModels(LIB,THREE,()=>{settleAll();liftRoofs();if(sel)info()});
 // Fences, banks and other noise screens (noise/)
-registerScreens(LIB,THREE);
+const {closeWalls}=registerScreens(LIB,THREE);
 $('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
  '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
@@ -695,7 +695,7 @@ const STAIRS=[[-15.3,-12.2],[-16.4,-11.9],[-17.9,-14.6],[-21.6,-14.6],[-21.6,-17
 const STAIRS_VIEW=[[-19.6,-16.4],[-21.4,-14.4],[-24.4,-15],[-25,-20.5],[-20.4,-20.5]];
 // The shipping container (models/site/layout.json) with a little room round it: nothing grows through it, and the leafy screens along the boundary (6 m wide or more) stay back so it can be seen
 const CONTAINER=[[-3.6,-1.8],[3.6,-1.8],[3.6,1.8],[-3.6,1.8]].map(([u,v])=>[-15.77+u*Math.cos(.585)+v*Math.sin(.585),-22.15-u*Math.sin(.585)+v*Math.cos(.585)]);
-function clearPlants(){buildStones();if(!plantGroup)return;const bare=[CONTAINER,STAIRS,SLAB,...outlines(chipNow())],onBare=(x,z)=>bare.some(p=>inPoly(x,z,p)),verge=chipNow()?(LOGS[phase]||[]).flat():[],boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.1,pBox.max.x+.1,pBox.min.z-.1,pBox.max.z+.1]});
+function clearPlants(){buildStones();closeWalls(objects);if(!plantGroup)return;const bare=[CONTAINER,STAIRS,SLAB,...outlines(chipNow())],onBare=(x,z)=>bare.some(p=>inPoly(x,z,p)),verge=chipNow()?(LOGS[phase]||[]).flat():[],boxes=objects.filter(o=>o.userData.kind!=='person').map(o=>{pBox.setFromObject(o);return [pBox.min.x-.1,pBox.max.x+.1,pBox.min.z-.1,pBox.max.z+.1]});
  const first=plantGroup.children[0]&&plantGroup.children[0].material,isTree=im=>im.material===first||im.material.userData.stand;// stand: the young planted trees
  // Vision only: the birch scrub between the saunas and the railway is thinned to one tree in twelve (in leaf, one in four closed the view again), and the wood's edge behind it is kept low, so the wooded hillside of the Old Sneed Park
  // reserve shows from the seating, fire and saunas (Harry, 21 Dec 2026). Current and the pop-up keep every surveyed tree.
