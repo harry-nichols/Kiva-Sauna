@@ -10,7 +10,7 @@ const PICS = 1;   // raise when a picture changes
 const SPOTS = [
   // eye: where the camera stood; to: what the picture opens on. Site metres: x east, y up, z south
   // phases: the ones whose picture is ready to be seen. The ring shows only in those, and going to another phase leads back to the model
-  {key: 'barrels', phases: ['current'], name: 'the barrel saunas spot', eye: [4.29, 2.85, 12.97], to: [10.34, 1.64, 10.84]}
+  {key: 'barrels', phases: ['current', 'phase2'], name: 'the barrel saunas spot', eye: [4.29, 2.85, 12.97], to: [10.34, 1.64, 10.84]}
 ];
 const PHASES = {current: 'The site today', phase1: 'The Pop-up', growth: 'Growth', phase2: 'The Vision'};
 // These change or move about the model, so pressing one goes back to it first
