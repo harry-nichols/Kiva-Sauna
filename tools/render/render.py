@@ -23,7 +23,7 @@ from ground import REPO, Site, signed, smooth
 ap = argparse.ArgumentParser()
 for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', ''), ('request', ''), ('tour', ''), ('only', ''), ('device', 'cpu')):
     ap.add_argument('--' + a, default=d)
-ap.add_argument('--real', action='store_true'); ap.add_argument('--crop', default='')   # --crop: a test of part of a 360 picture, as bearing,tilt,angle in degrees
+ap.add_argument('--real', action='store_true'); ap.add_argument('--crop', default=''); ap.add_argument('--part', default='')   # --crop: a test of part of a 360 picture, as bearing,tilt,angle in degrees
 ap.add_argument('--width', type=int, default=960); ap.add_argument('--samples', type=int, default=48); ap.add_argument('--exposure', type=float, default=.95)
 args = ap.parse_args(); REAL = __import__('real') if args.real else None
 ASK = json.load(open(args.request)) if args.request else None
@@ -513,8 +513,14 @@ for name, v in SPOTS.items():
         if other != name and not scene.ray_cast(deps, here, ray.normalized(), distance=ray.length - .3)[0]: sees.append(other)
     out[name] = {'eye': [round(q, 2) for q in v['eye']], 'to': [round(q, 2) for q in v['to']], 'sees': sees}
 json.dump(out, open(os.path.join(args.out, 'spots.json'), 'w')); say('sight lines')
+if REAL:                                                     # a full-size picture has to fit, with its noise removal, in about 14 GB
+    del deps; s.view_layers[0].use_pass_z = False; s.render.use_simplify = True; s.render.simplify_subdivision_render = 6; c.texture_limit_render = '2048'
+    for i in [i for i in bpy.data.images if not i.users or 'wasteland' in i.name]: bpy.data.images.remove(i)
+    if args.part:                                            # --part 1/2 then 2/2: upright strips that overlap by 128 pixels, for a computer short of memory. tone_real.py joins them
+        k, n = map(int, args.part.split('/')); s.render.use_border = s.render.use_crop_to_border = True; s.render.border_min_x = max(0, (k - 1) / n - 64 / args.width); s.render.border_max_x = min(1, k / n + 64 / args.width); s.render.border_min_y, s.render.border_max_y = 0, 1
+    s.render.use_persistent_data = len(args.only.split(',')) > 1 or ';' in args.crop
 for name in args.only.split(',') if args.only else SPOTS:
-    v = SPOTS[name]; file = os.path.join(os.path.abspath(args.out), name + ext)
+    v = SPOTS[name]; file = os.path.join(os.path.abspath(args.out), name + (f'-part{args.part[0]}' if args.part else '') + ext)
     if os.path.exists(file): continue
     cam.location = B(v['eye'][0], v['eye'][2], v['eye'][1]); s.view_settings.exposure = SUN['exposure'] + v.get('exposure', 0.)
     for i, q in enumerate(args.crop.split(';')[1:]): a, b, c = map(float, q.split(',')); cam.data.angle = math.radians(c); cam.rotation_euler = (math.radians(90 + b), 0, math.radians(-a)); s.render.filepath = f'{file[:-4]}-{i + 2}{ext}'; bpy.ops.render.render(write_still=True)

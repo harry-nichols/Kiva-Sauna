@@ -1,5 +1,6 @@
 """Turns a --real render into a picture the way a camera does: bright sky held back, shade opened up, a trace of grain.
-   python tone_real.py in.exr out.jpg [exposure]"""
+   python tone_real.py in.exr out.jpg [exposure]     where in.exr was made in strips, name it without the -part1"""
+import glob
 import os
 import sys
 
@@ -8,7 +9,11 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 src, out = map(os.path.abspath, sys.argv[1:3]); ev = float(sys.argv[3]) if len(sys.argv) > 3 else 0.
-im = bpy.data.images.load(src); w, h = im.size; a = np.empty(w * h * im.channels, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, -1)
+def load(p):
+    im = bpy.data.images.load(p); w, h = im.size; a = np.empty(w * h * im.channels, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(h, w, -1)
+parts = [src] if os.path.exists(src) else sorted(glob.glob(src[:-4] + '-part*.exr')); a = load(parts[0]); fade = np.linspace(0, 1, 128, dtype=np.float32)[None, :, None]
+for p in parts[1:]: b = load(p); a = np.concatenate([a[:, :-128], a[:, -128:] * (1 - fade) + b[:, :128] * fade, b[:, 128:]], 1)     # strips from render.py --part
+h, w = a.shape[:2]
 lum = np.log2(np.maximum(a[..., :3] @ np.array([.2126, .7152, .0722], np.float32), 1e-4))
 # brightness of each area, kept sharp at strong edges (a guided filter, worked out small)
 q = max(1, w // 1024); small = np.asarray(Image.fromarray(lum).resize((w // q, h // q), Image.BOX)); r = small.shape[1] // 40

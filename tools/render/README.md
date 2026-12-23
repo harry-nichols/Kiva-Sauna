@@ -32,7 +32,7 @@ from separate rods, and a sky and sun taken from the same photograph. People are
    (`--crop=60,-10,80` instead makes an ordinary view: bearing, tilt and angle in degrees; several can be given, split by `;`)
 3. `v/bin/python tone_real.py ~/stills/real/barrels.exr vision.png .7` holds back the sky and opens up the shade, as a camera does
 
-`--phase` can be `current`, `phase1`, `growth` or `phase2`, each exported first. All four share the same trees, light and camera, and Current has the shed's doors shut. One render needs 6 to 8 GB of memory, so run them one at a time.
+`--phase` can be `current`, `phase1`, `growth` or `phase2`, each exported first. All four share the same trees, light and camera, and Current has the shed's doors shut. One render needs 6 to 8 GB of memory, so run them one at a time. If that is still too much, add `--part 1/2`, then run it again with `--part 2/2`; `tone_real.py` joins the two when given the name without `-part1`.
 
 ## The gallery's helper
 
