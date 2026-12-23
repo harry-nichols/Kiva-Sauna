@@ -1,14 +1,10 @@
-/* 360° photo spots (spots.js): the ring on the ground, the picture, and the bar that says what it is and leads back to the model */
+/* 360° photo spots (spots.js): the name over the ring, the picture, and the bar that says what it is and leads back to the model */
 #spots{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 :is(.pano-open,.touring,.lab-placing) #spots{display:none}
-.spot{position:absolute;left:0;top:0;width:60px;height:60px;padding:0;pointer-events:auto;border-radius:50%}
+/* The ring itself is in the scene. This is its name, which shows when it is pointed at, or from close by on a touch screen */
+.spot{position:absolute;left:0;top:0;height:28px;padding:0 12px;font:600 12px/1 var(--sans);background:light-dark(rgba(255,255,255,.92),rgba(30,32,34,.9));color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 14px -4px rgba(0,0,0,.35);opacity:0;transition:opacity .18s}
 .spot[hidden]{display:none}
-/* Flattened, so that it reads as lying on the ground */
-.spot::before{content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;width:44px;height:30px;border-radius:50%;border:3px solid #fff;background:radial-gradient(closest-side,#fff 0 34%,rgba(255,255,255,.22) 38%);box-shadow:0 0 0 1px rgba(0,0,0,.3),0 2px 12px rgba(0,0,0,.5);transition:background .16s,scale .16s}
-.spot span{position:absolute;top:50%;left:50%;translate:-50% 19px;font:600 12px/1 var(--sans);color:#fff;text-shadow:0 0 3px #000,0 1px 6px rgba(0,0,0,.85)}
-.spot.far::before{width:32px;height:22px;border-width:2.5px}.spot.far span{translate:-50% 14px}
-.spot:active{transform:none}
-@media(hover:hover){.spot:hover{background:none}.spot:hover::before{scale:1.12;background:radial-gradient(closest-side,var(--acc) 0 62%,rgba(255,255,255,.3) 66%)}}
+.spot:is(.lit,.near,:focus-visible){opacity:1}.spot.near{pointer-events:auto}
 
 #pano{position:fixed;inset:0;z-index:2;opacity:0;transition:opacity .38s;background:#2a3027}
 #pano.up{opacity:1}#pano[hidden]{display:none}

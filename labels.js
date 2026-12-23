@@ -7,12 +7,13 @@ import {drawn} from './models/realism/detail.js?v=1';
 //    ({key, text, x, z, y or up}) or tied to a kind of object ({key, text, kinds, up}). A tied label follows its object
 //    when it is moved and only shows in the phases that have one. `phases` limits a fixed label to some phases, `when` to times its test passes.
 //  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too.
-// Each feature shows a faint dot. Its label fades in when the mouse comes near, or when the dot is tapped on a touch screen;
+// Each feature shows a faint dot once the camera is near it, so that a view of the whole site is clear of them. Its label fades in when the mouse comes near, or when the dot is tapped on a touch screen;
 // "Show all labels" in the menu keeps them all up, for presenting.
 // `seen(point)` can hide a label, such as one behind a wall. Labels also keep clear of the buttons and panels.
 // Both can be renamed, moved, raised, lowered and deleted. Changes are kept in this browser and travel with Copy layout.
 export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features, seen = () => true}) {
   const KEY = 'sauna-site-labels-v1';
+  const SHOWS = 26, GONE = 40; // metres from the camera: dots are at their clearest within the first and gone by the second
   const NEAR = 1.5; // metres: how close an object must be to where a viewer's label last saw it
   const $ = id => document.getElementById(id);
   const host = $('view');
@@ -131,10 +132,12 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
         a.copy(v).project(camera); b.copy(v).setY(v.y + l.h).project(camera);
         ok = a.z > -1 && a.z < 1 && Math.abs(a.x) < 1 && Math.abs(a.y) < 1;
       }
+      const strength = all || l === active ? 1 : Math.min(1, Math.max(0, (GONE - v.distanceTo(camera.position)) / (GONE - SHOWS))); if (strength < .05) ok = false;
       const ax = (a.x + 1) / 2 * w, ay = (1 - a.y) / 2 * h;
       if (ok && l !== active) ok = !controls.some(c => ax > c.left - 4 && ax < c.right + 4 && ay > c.top - 4 && ay < c.bottom + 4);
       e.pill.style.display = e.line.style.display = e.dot.style.display = ok ? '' : 'none';
       e.ok = ok; if (!ok) { e.on = false; return; }
+      e.dot.style.setProperty('--near', strength.toFixed(2));
       let bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
       // keep a readable stalk however far away the camera is, and a short one while labels come and go with the pointer
       const len = Math.hypot(bx - ax, by - ay);

@@ -71,7 +71,7 @@ don't steer round new obstacles by themselves. `tour/tour.js` does the flying. R
 
 ## 360° photo spots
 
-A white ring on the ground (`spots/`) opens a realistic 360° picture from that spot. While it is showing, the phase buttons switch between the phases' pictures without turning the view. "Back to 3D model", Escape, or any button that works on the model (Orbit, Layers, Add and so on) leads back.
+A ring painted on the ground (`spots/`) opens a realistic 360° picture from that spot. It is part of the scene, faint behind whatever stands in front of it, and says "360° view" only when pointed at, or from close by on a phone. While it is showing, the phase buttons switch between the phases' pictures without turning the view. "Back to 3D model", Escape, or any button that works on the model (Orbit, Layers, Add and so on) leads back.
 
 - The pictures are Blender renders of the site's own design, so they never show a viewer's changes. The bar under the picture says so when there are some. Render them again after a layout change.
 - Nothing is downloaded until a ring is pressed. The model stops drawing while a picture covers it.
@@ -102,6 +102,10 @@ and ambient music. Zooming in moves you closer, so the road and the site trade p
 The road uses the noise layer's map and walls, so the Road noise slider can be heard as it moves. The other levels are typical figures (`DB` at the top
 of the file), not measurements. The seven loops are 5 minutes each, about 13.5 MB in all, and nothing downloads until the button is pressed.
 `tools/sound/make-loops.py` builds them, `tools/sound/check.cjs` tests them, and sources and licences are in `sound/CREDITS.md`.
+
+## Staying up to date
+
+`fresh.js` reloads the page when the site has a newer version, both as it opens and when someone returns to a tab they left for more than a minute. Without it a browser may show a page up to 10 minutes old. It leaves anything in progress alone.
 
 ## Speed and slower devices
 `models/realism/detail.js` decides how much is drawn, and when:
