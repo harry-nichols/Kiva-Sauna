@@ -441,6 +441,15 @@ for kind, x, y, z, turn in layout:                              # lamplight insi
     if kind.startswith('sauna_'):
         for d in (-.9, .5): light(x + math.cos(turn) * d, z - math.sin(turn) * d, y + 2.15, 16, (1., .52, .22), .08)
 flue = MAT.smoke('wood smoke', .4 if REAL else 1.9)
+if TOUR:                                                      # from inside the Snug, daylight shows between its boards: a thin sheet in the middle of each wall stops it (sizes from tools/popup-models/eco.mjs)
+    paper = bpy.data.materials.new('behind the boards'); MAT.N(paper).surface(MAT.N(paper).new('BsdfPrincipled', Base_Color=(.05, .034, .022), Roughness=1.))
+    for kind, x, y, z, turn in layout:
+        if kind != 'snug': continue
+        at = lambda u, v, h: B(x + u * math.cos(turn) + v * math.sin(turn), z - u * math.sin(turn) + v * math.cos(turn), y + h)
+        for n, (side, a, b, lo, hi) in enumerate((('b', -3, 3, .1, 2.42), ('l', -1.8, 1.8, .1, 2.42), ('r', -1.8, -.9, .1, 2.42), ('r', .9, 1.8, .1, 2.6), ('r', -.9, .9, .1, 1.), ('r', -.9, .9, 2.1, 2.5),
+                                                  ('f', -3, -2.6, .1, 2.95), ('f', -1., -.55, .1, 2.95), ('f', .55, 1., .1, 2.95), ('f', 2.6, 3, .1, 2.95), ('f', -2.6, -1., .1, .9), ('f', 1., 2.6, .1, .9), ('f', -2.6, 2.6, 2.25, 2.95))):
+            p = {'b': lambda t: (t, -1.8), 'f': lambda t: (t, 1.8), 'l': lambda t: (-3, t), 'r': lambda t: (3, t)}[side]
+            add(f'sheet {n}', P.make_mesh(f'sheet {n}', np.array([at(*p(a), lo), at(*p(b), lo), at(*p(b), hi), at(*p(a), hi)]), np.array([[0, 1, 2, 3]]), [paper], smooth=False))
 for kind, x, y, z, turn in layout:
     if kind.startswith('sauna_') or kind in ('barrel_sauna', 'hottub_wood', 'snug'):
         o = next((q for q in objs if q.name.startswith(kind + '__') and (q.matrix_world.translation - B(x, z, y)).length < .2), None); pts = [m.matrix_world @ v.co for m in ([o] + list(o.children_recursive)) if m.type == 'MESH' for v in m.data.vertices] if o else []
