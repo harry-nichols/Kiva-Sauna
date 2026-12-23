@@ -76,7 +76,7 @@ A white ring on the ground (`spots/`) opens a realistic 360° picture from that 
 - The pictures are Blender renders of the site's own design, so they never show a viewer's changes. The bar under the picture says so when there are some. Render them again after a layout change.
 - Nothing is downloaded until a ring is pressed. The model stops drawing while a picture covers it.
 - `python tools/spots/pack.py <spot> <folder of PNGs>` makes the web versions from `current.png`, `phase1.png`, `growth.png` and `phase2.png` (twice as wide as high, north in the middle, all from the same place). Then raise `PICS` in `spots/spots.js`.
-- `phases` in `SPOTS` lists the phases whose picture may be seen. The ring shows only in those, and the other phase buttons lead back to the model. For now that is the Vision only, until Harry has approved the others.
+- `phases` in `SPOTS` lists the phases whose picture may be seen. The ring shows only in those, and the other phase buttons lead back to the model. A picture goes in only once Harry has approved it.
 - Another spot is one more line in `SPOTS`, with its own pictures.
 
 ## Time of day
