@@ -1,4 +1,5 @@
-// 360° photo spots: a white ring on the ground of the model. Pressing it shows a realistic picture taken from that spot, which you can look round
+// 360° photo spots: a quiet ring painted on the ground of the model, part of the scene like anything else there. It says "360° view" only when pointed at,
+// or once the camera is near on a touch screen. Pressing it shows a realistic picture taken from that spot, which you can look round
 // in every direction. The phase buttons then switch between the four phases' pictures without turning the view, so before and after line up.
 //
 // The pictures are rendered in Blender (tools/render), not drawn from the live model, so they always show the site's own design and never a viewer's changes.
@@ -19,7 +20,7 @@ const MODEL = '#orbit, #walk, #top, #layersbtn, #timebtn, #resetview, #libtoggle
 const FADE = .55, RAD = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-export function initSpots({THREE, camera, heightAt, getPhase, isEdited, select, drawn, wake, light}) {
+export function initSpots({THREE, camera, scene, heightAt, getPhase, isEdited, select, drawn, wake, light}) {
   const $ = id => document.getElementById(id), body = document.body;
   body.insertAdjacentHTML('beforeend', `<div id="spots"></div>
 <section id="pano" aria-label="360° picture" hidden>
@@ -33,23 +34,65 @@ export function initSpots({THREE, camera, heightAt, getPhase, isEdited, select, 
   const pano = $('pano'), canvas = pano.querySelector('canvas'), bar = $('panobar'), load = $('panoload');
 
   // ---- the rings ----
-  const v = new THREE.Vector3();
+  // Two arcs that chase each other, for "all the way round", with a faint dark edge so they read on both grass and woodchip
+  function ringPicture() {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 512; g.translate(256, 256); g.lineCap = 'round';
+    const arcs = () => { for (const a of [0, Math.PI]) {
+      g.beginPath(); g.arc(0, 0, 196, a + .22, a + Math.PI - .34); g.stroke();
+      g.save(); g.rotate(a + Math.PI - .3); g.translate(196, 0); g.beginPath(); g.moveTo(-34, -30); g.lineTo(0, 4); g.lineTo(34, -30); g.stroke(); g.restore();
+    } };
+    g.shadowColor = 'rgba(20,24,14,.9)'; g.shadowBlur = 16; g.strokeStyle = '#fff'; g.lineWidth = 17; arcs(); g.shadowBlur = 0; arcs();
+    const f = g.createRadialGradient(0, 0, 0, 0, 0, 176); f.addColorStop(0, 'rgba(255,255,255,.3)'); f.addColorStop(1, 'rgba(255,255,255,.1)'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, 170, 0, 7); g.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
+  const SIZE = 1.15, COLOUR = 0xf3c878, LIT = 0xffe9c4, SEEN = .85, BEHIND = [.25, .8];   // metres from middle to edge; how strong it is in view, and through what stands in front, close up and from afar
+  const group = new THREE.Group(), map = ringPicture(); group.name = '360° spots'; scene.add(group);
+  const paint = more => new THREE.MeshBasicMaterial({map, color: COLOUR, transparent: true, fog: false, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8, ...more});
+  const v = new THREE.Vector3(), touch = matchMedia('(hover:none)');
   const rings = SPOTS.map(s => {
-    const b = document.createElement('button'); b.className = 'spot'; b.innerHTML = '<span>360°</span>';
-    b.title = 'See a realistic 360° picture from here'; b.setAttribute('aria-label', `Open the 360° picture from ${s.name}`);
-    b.onclick = () => enter(s, b); $('spots').append(b); return {s, b};
+    const mesh = new THREE.Group(), [x, , z] = s.eye;
+    for (const m of [paint({opacity: SEEN}), paint({opacity: BEHIND[0], depthFunc: THREE.GreaterDepth})]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(SIZE * 2, SIZE * 2, 8, 8), m); o.raycast = () => {}; o.renderOrder = 8; mesh.add(o); }
+    group.add(mesh);
+    const b = document.createElement('button'); b.className = 'spot'; b.textContent = '360° view'; b.setAttribute('aria-label', `Open the 360° picture from ${s.name}`);
+    b.onclick = () => enter(s, b); $('spots').append(b); return {s, b, mesh, x, z, on: false};
   });
-  let frame = -1;
+  // Laid over the slope of the ground, which is not final until a moment after the page opens
+  function lay() { for (const {mesh, x, z} of rings) {
+    const y = heightAt(x, z); mesh.position.set(x, y + .05, z);
+    for (const o of mesh.children) { const p = o.geometry.attributes.position, flat = o.userData.flat ??= p.array.slice(); for (let i = 0; i < p.count; i++) { const a = flat[i * 3], b = -flat[i * 3 + 1]; p.setXYZ(i, a, heightAt(x + a, z + b) - y, b); } p.needsUpdate = true; o.geometry.computeBoundingSphere(); }
+  } wake(); }
+  lay(); setTimeout(lay, 3500);
+
+  let frame = -1, over = null;
   function place() {
     requestAnimationFrame(place);
     if (spot || frame === drawn.count) return; frame = drawn.count;
-    for (const {s, b} of rings) {
-      v.set(s.eye[0], heightAt(s.eye[0], s.eye[2]) + .05, s.eye[2]); const far = v.distanceTo(camera.position); v.project(camera);
-      const on = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && s.phases.includes(getPhase()); b.hidden = !on; if (!on) continue;
-      b.classList.toggle('far', far > 60);
-      b.style.transform = `translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-50%)`;
+    for (const r of rings) {
+      const show = r.s.phases.includes(getPhase()) && !body.classList.contains('touring'); if (r.mesh.visible !== show) { r.mesh.visible = show; wake(); }
+      const far = v.copy(r.mesh.position).distanceTo(camera.position), size = clamp(far / 28, 1, 3); if (Math.abs(r.mesh.scale.x - size) > .01) { r.mesh.scale.setScalar(size); wake(); }
+      r.behind = BEHIND[0] + (BEHIND[1] - BEHIND[0]) * clamp((far - 18) / 40, 0, 1); if (r !== over) r.mesh.children[1].material.opacity = r.behind;
+      const tilt = Math.abs(camera.position.y - v.y) / far, w = SIZE * size * innerHeight / (2 * far * Math.tan(camera.fov * RAD / 2)); v.project(camera);
+      r.on = show && v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; r.b.hidden = !r.on; if (!r.on) continue;
+      Object.assign(r, {px: (v.x + 1) / 2 * innerWidth, py: (1 - v.y) / 2 * innerHeight, w, h: w * tilt});
+      r.b.classList.toggle('near', touch.matches && far < 28);
+      r.b.style.transform = `translate(${r.px.toFixed(1)}px,${(r.py - r.h - 8).toFixed(1)}px) translate(-50%,-100%)`;
     }
+    if (over && !over.on) point(null);
   }
+  // Pointing at a ring, or tapping it. `least` keeps a small one easy to hit; the ring itself stays part of the scene, so dragging and zooming over it still work
+  const at = (x, y, least) => rings.find(r => r.on && ((x - r.px) / Math.max(least, r.w)) ** 2 + ((y - r.py) / Math.max(least, r.h)) ** 2 < 1) || null;
+  function point(r) {
+    if (r === over) return; if (over) over.b.classList.remove('lit'); over = r; r?.b.classList.add('lit'); $('view').style.cursor = r ? 'pointer' : '';
+    for (const q of rings) q.mesh.children.forEach(({material: m}, i) => { m.color.set(q === r ? LIT : COLOUR); m.opacity = i ? (q === r ? .75 : q.behind) : q === r ? 1 : SEEN; }); wake();
+  }
+  addEventListener('pointermove', e => { if (!spot && e.pointerType !== 'touch') point(!e.buttons && e.target instanceof Element && e.target.closest('#view') && !body.classList.contains('lab-placing') ? at(e.clientX, e.clientY, 12) : null); });
+  let down = null;
+  $('view').addEventListener('pointerdown', e => { down = e.isPrimary ? [e.clientX, e.clientY] : null; }, true);
+  $('view').addEventListener('pointerup', e => {
+    if (spot || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || body.classList.contains('lab-placing')) return;
+    const r = at(e.clientX, e.clientY, e.pointerType === 'touch' ? 24 : 12); if (!r || (e.labelTap && !at(e.clientX, e.clientY, 0))) return;
+    e.labelTap = true; point(null); enter(r.s, r.b);   // labelTap: the scene leaves this tap alone (see labels.js)
+  }, true);
 
   // ---- drawing: one flat picture bent round the viewer ----
   let gl = null, U, biggest;

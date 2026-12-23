@@ -23,7 +23,7 @@
     ]],
     ['layers', 'Look closer', [
       ['inside', 'Look inside the buildings', 'Lift the roof and front wall to see the changing areas, seating and tea bar.', ['layers', 'Layers, then Look inside']],
-      ['labels', 'Find out what things are', 'Point at a white dot, or tap it on a phone, to see its name. <b>Every label at once</b> is handy for presenting.', ['layers', 'Layers, then Labels']],
+      ['labels', 'Find out what things are', 'Zoom in, then point at a white dot, or tap it on a phone, to see its name. <b>Every label at once</b> is handy for presenting.', ['layers', 'Layers, then Labels']],
       ['noise', 'Check the road noise', 'A colour map of how loud the Portway is across the site, and what different walls and banks would change.', ['layers', 'Layers, then Road noise']],
       ['wildlife', 'Protect the wildlife', 'Where the ground matters most to wildlife, and where building should stop.', ['layers', 'Layers, then Wildlife']]
     ]],

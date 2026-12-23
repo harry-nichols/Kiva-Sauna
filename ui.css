@@ -269,7 +269,7 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 #labels.off{display:none}
 #labels svg{position:absolute;inset:0;width:100%;height:100%}
 #labels line{stroke:#fff;stroke-width:1.2;opacity:0;transition:opacity .18s;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
-#labels circle{fill:#fff;stroke:rgba(22,24,26,.55);stroke-width:1.2;opacity:.55;transition:opacity .18s}
+#labels circle{fill:#fff;stroke:rgba(22,24,26,.55);stroke-width:1.2;opacity:calc(.55*var(--near,1));transition:opacity .18s}
 #labels line.lit{opacity:.9}#labels circle.lit{opacity:1}
 .lab{position:absolute;left:0;top:0;height:26px;padding:0 11px;border-radius:999px;background:light-dark(rgba(255,255,255,.9),rgba(30,32,34,.86));color:var(--ink);font:600 12px/1 var(--sans);letter-spacing:.005em;box-shadow:0 0 0 1px var(--line),0 4px 14px -4px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;will-change:transform;opacity:0;transition:opacity .18s}
 .lab.lit{opacity:1;pointer-events:auto}
@@ -297,7 +297,7 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-ope
 @media(min-width:721px){#attr{right:calc(var(--sr) + var(--gap) + var(--aside));max-width:min(40vw,calc(50vw - 380px))}:is(.noise-open,.finance-open,.wild-open,.plan-open) #attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:26vw}}
 @media(min-width:721px) and (max-width:1599px){#attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:30vw}}
 @media(min-width:721px){#quickrule{display:none}}
-@media(hover:none){#labels circle{opacity:.8}}
+@media(hover:none){#labels circle{opacity:calc(.8*var(--near,1))}}
 
 /* offer of the site's newer layout, shown over a viewer's own saved one */
 #newer,#cloudbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:calc(100vw - var(--gap)*2);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;border-radius:24px;font-size:14px}
