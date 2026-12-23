@@ -179,7 +179,7 @@ for m in {m for o in objs if o.type == 'MESH' and kind_of(o) == 'sauna_black' fo
 if REAL: extra_parts = REAL.retimber(objs, kind_of, TEX, rng); REAL.soften(objs, kind_of); say('timber')
 if REAL:                                                     # the stove's window, which a camera would show as flames and not as white
     for o in objs:
-        if o.type == 'MESH' and kind_of(o) == 'hottub_wood' and o.data.materials and o.data.materials[0].name.split('.')[0] in ('larch', 'steel', 'zinc'): REAL.rounder(o)
+        if o.type == 'MESH' and kind_of(o) == 'hottub_wood' and o.data.materials and o.data.materials[0].name.split('.')[0] in ('larch', 'steel', 'water in the hot tub'): REAL.rounder(o)
     blaze = REAL.glow('stove window glow', (1., .22, .03), 1.3)
     bark, burnt, cinders, steel = REAL.rind('log bark'), REAL.rind('burning logs', (.008, .007, .006), (.050, .040, .032)), REAL.ash('ash bed'), REAL.metal('fire bowl', (.10, .068, .052), .62, 1.)
     for o in objs:

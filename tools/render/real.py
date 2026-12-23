@@ -203,9 +203,9 @@ def rounder(o):
         mid = (co[lab == i].min(0) + co[lab == i].max(0)) / 2; b = bmesh.new(); b.from_mesh(me); r = lambda v: math.hypot(v.co.x - mid[0], v.co.y - mid[1])
         mine = {tuple(np.round(c, 4)) for c in co[lab == i]}; own = {v for v in b.verts if tuple(np.round(np.array(v.co), 4)) in mine}; old = set(b.verts)
         es = [e for e in b.edges if e.verts[0] in own and e.verts[1] in own and abs(r(e.verts[0]) - r(e.verts[1])) < .004 and abs(e.verts[0].co.z - e.verts[1].co.z) < .004 and e.calc_length() > .02]
-        near = sorted({round(r(v), 3) for e in es for v in e.verts})
-        if es: bmesh.ops.subdivide_edges(b, edges=es, cuts=5, use_grid_fill=True)
-        for v in [v for v in b.verts if v not in old]: q = r(v); t = min((x for x in near if x > q - .003), default=q); v.co.x = mid[0] + (v.co.x - mid[0]) * t / q; v.co.y = mid[1] + (v.co.y - mid[1]) * t / q
+        if es:
+            turn = lambda v: math.atan2(v.co.y - mid[1], v.co.x - mid[0]); e = es[0]; step = 2 * math.asin(min(e.calc_length() / 2 / r(e.verts[0]), 1)); start = turn(e.verts[0]); bmesh.ops.subdivide_edges(b, edges=es, cuts=5, use_grid_fill=True)
+            for v in [v for v in b.verts if v not in old]: k = math.cos((turn(v) - start) % step - step / 2) / math.cos(step / 2); v.co.x = mid[0] + (v.co.x - mid[0]) * k; v.co.y = mid[1] + (v.co.y - mid[1]) * k      # from the straight side out to the circle
         b.to_mesh(me); b.free()
 
 
