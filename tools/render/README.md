@@ -30,7 +30,7 @@ from separate rods, and a sky and sun taken from the same photograph. People are
 1. `python fetch.py ~/stills --real` adds about 600 MB, and `pip install scipy` is needed too
 2. `v/bin/python render.py --work ~/stills --phase phase2 --tour pano.json --only barrels --real --width 6144 --samples 24 --out ~/stills/real`
    (`--crop=60,-10,80` instead makes an ordinary view: bearing, tilt and angle in degrees; several can be given, split by `;`)
-3. `v/bin/python tone_real.py ~/stills/real/barrels.exr vision.png .3` holds back the sky and opens up the shade, as a camera does
+3. `v/bin/python tone_real.py ~/stills/real/barrels.exr vision.png .7` holds back the sky and opens up the shade, as a camera does
 
 `--phase` can be `current`, `phase1`, `growth` or `phase2`, each exported first. All four share the same trees, light and camera, and Current has the shed's doors shut. One render needs 6 to 8 GB of memory, so run them one at a time.
 

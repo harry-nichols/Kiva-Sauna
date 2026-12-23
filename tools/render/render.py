@@ -187,7 +187,7 @@ for hx, hz, near in EMPTY:                                    # places left empt
     for top in [o for o in objs if '__' in o.name and kind_of(o).startswith('person') and near2(o)]:   # the whole person, not only the parts that are close
         for o in [top, *top.children_recursive]: objs.remove(o); bpy.data.objects.remove(o)
 if REAL:                                                     # the walls' painted weave and posts make way for real ones
-    for o in [o for o in objs if o.type == 'MESH' and kind_of(o) == 'earthcurve' and not any(x.type == 'TEX_IMAGE' and x.image and tuple(x.image.size) == (256, 128) for x in o.data.materials[0].node_tree.nodes)]: objs.remove(o); bpy.data.objects.remove(o)
+    for o in [o for o in objs if o.type == 'MESH' and kind_of(o) == 'earthcurve' and not o.name.startswith('Wall end') and not any(x.type == 'TEX_IMAGE' and x.image and tuple(x.image.size) == (256, 128) for x in o.data.materials[0].node_tree.nodes)]: objs.remove(o); bpy.data.objects.remove(o)
 roofs = []                                                    # points on the planted roofs
 bank = []                                                     # and on the slow worm bank, whose blades are drawn flat on the website
 for o in [o for o in objs if o.type == 'MESH' and kind_of(o) == 'slowworm_bank']:
@@ -250,6 +250,10 @@ for o in objs:
 
 turned = lambda x, z, turn, w, d: [(x + math.cos(turn) * a + math.sin(turn) * b, z - math.sin(turn) * a + math.cos(turn) * b) for a, b in ((-w, -d), (w, -d), (w, d), (-w, d))]
 tight = [turned(x, z, turn, *((2.45, .8) if kind == 'barrel_sauna' else (1.05, .27))) for kind, x, y, z, turn in layout if kind in ('barrel_sauna', 'earthcurve')] if REAL else []   # their true footprints, turned as they stand
+if REAL:                                                     # and the steps up to each barrel
+    for o in objs:
+        if o.type == 'MESH' and o.name.startswith('Steps') and kind_of(o) == 'barrel_sauna':
+            root = REAL.top(o); lo = min((root.matrix_world.inverted() @ o.matrix_world @ Vector(v)).x for v in o.bound_box); mid = root.matrix_world @ Vector(((lo - 2.4) / 2, 0, 0)); tight.append(turned(mid.x, -mid.y, root.matrix_world.to_euler().z, (-2.4 - lo) / 2, .62))
 
 
 def bare(x, z, r=0.):
@@ -348,7 +352,13 @@ TOP = 90 if REAL else 34
 top = np.array([(x + math.cos(turn) * u + math.sin(turn) * w, y + 1.98, z - math.sin(turn) * u + math.cos(turn) * w) for kind, x, y, z, turn in layout if kind == 'earthcurve' for u, w in zip(rng.uniform(-1.05, 1.05, TOP), rng.normal(0, .12, TOP))])
 if REAL and len(top):
     posts = MAT.bark('willow posts', (.050, .036, .024), (.20, .15, .10), 3.); soil = MAT.bark('packed soil', (.022, .014, .009), (.060, .040, .026), 9.); walls = [REAL.willow_panel(f'willow{k}', np.random.default_rng(200 + k), [REAL.willow(TEX), posts, soil, ivy]) for k in range(6)]
-    q = np.array([l[1:] for l in layout if l[0] == 'earthcurve']); scatter('willow wall', walls, q[:, 0], q[:, 1], q[:, 2], q[:, 3], np.ones(len(q)))
+    ends = {}                                                # lengths with a timber end: their rods stop at its boards
+    for o in objs:
+        if o.type == 'MESH' and o.name.startswith('Wall end'): root = REAL.top(o); ends.setdefault(int(root.name.split('__')[1].split('.')[0]), set()).add(1 if (root.matrix_world.inverted() @ o.matrix_world.translation).x > 0 else -1)
+    which = [k for k, l in enumerate(layout) if l[0] == 'earthcurve']; q = np.array([layout[k][1:] for k in which]); idx = (fixed(q[:, 0], q[:, 2], 2) * len(walls)).astype(int)
+    for k, i in enumerate(which):
+        if i in ends: idx[k] = len(walls); walls.append(REAL.willow_panel(f'willow end {i}', np.random.default_rng(300 + i), [w for w in walls[0].materials], shut=ends[i]))
+    scatter('willow wall', walls, q[:, 0], q[:, 1], q[:, 2], q[:, 3], np.ones(len(q)), idx)
 if len(top): scatter('wall top', tufts, top[:, 0], top[:, 1], top[:, 2], rng.uniform(0, 6.28, len(top)), rng.uniform(.5, 1.2, len(top)), None, .2)
 if roofs: v = np.concatenate(roofs); scatter('roof plants', tufts, v[:, 0], v[:, 2] - .01, -v[:, 1], rng.uniform(0, 6.28, len(v)), rng.uniform(.25, .7, len(v)), None, .3)
 

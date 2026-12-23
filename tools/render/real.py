@@ -159,7 +159,7 @@ def retimber(objs, kind_of, tex, rng):
                 stave = size[:, 0] > 4.5; c = mid[lab]; ang = np.arctan2(c[:, 2] - 1.4, c[:, 1]); t = np.stack([0 * ang, -np.sin(ang), np.cos(ang)], 1); rad = np.stack([0 * ang, np.cos(ang), np.sin(ang)], 1); d = co - c; s = stave[lab]   # a hair between the staves, and none quite level or the same length
                 co[s] = (co - t * (d * t).sum(1, keepdims=True) * .030 + rad * rng.normal(0, .0016, q)[lab, None] + np.sign(d[:, :1]) * [[1, 0, 0]] * rng.normal(0, .0022, q)[lab, None])[s]; me.vertices.foreach_set('co', co.ravel()); drop(o, ~end[lab])
             grain(me, rng)
-        me.materials[0] = larch if barrel and n == 'skin_furn' else dark if n == 'skin_stain' else inner if n == 'skin_lining' else oiled if hired else aged if k.startswith(('shower', 'bucket', 'boardwalk', 'compost', 'reserve', 'trail', 'bug', 'woodstore', 'sign', 'bikerack', 'plant_stall')) else larch
+        me.materials[0] = larch if barrel and n == 'skin_furn' else dark if n == 'skin_stain' else inner if n == 'skin_lining' else oiled if hired and not o.name.startswith(('Posts', 'Steps')) else aged if hired or k.startswith(('shower', 'bucket', 'boardwalk', 'compost', 'reserve', 'trail', 'bug', 'woodstore', 'sign', 'bikerack', 'plant_stall', 'earthcurve')) else larch
     library = barrel_parts(rng, larch, inner, dark, black, ember); new = []
     for root in {o2 for o in objs if kind_of(o) == 'barrel_sauna' for o2 in [top(o)]}:
         for me in library: a = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(a); a.matrix_world = root.matrix_world.copy(); new.append(a)
@@ -202,20 +202,24 @@ def willow(tex):
     n.surface(n.new('BsdfPrincipled', Base_Color=c, Roughness=.68, Specular_IOR_Level=.4, Normal=n.new('Bump', Strength=.4, Distance=.002, Height=n.noise(o, 120., 4.)))); return m
 
 
-def willow_panel(name, rng, mats, W=2.16, H=1.93):
-    """Two woven faces 0.5 m apart with soil between. mats: rods, posts, soil, ivy."""
+def willow_panel(name, rng, mats, W=2.16, H=1.93, shut=()):
+    """Two woven faces 0.5 m apart with soil between. mats: rods, posts, soil, ivy. shut: the ends (-1, 1) closed with boards."""
     T = P.Tubes(); half = W / 2
     for side in (-1, 1):
         gaps = np.linspace(-half - .18, half + .18, 8); pitch = gaps[1] - gaps[0]
-        for g in gaps: T.add(P.wander(rng, [g, side * .235, -.55], [rng.normal(0, .02), rng.normal(0, .015), 1], .55 + H + rng.uniform(.02, .24), 7, .008), np.linspace(1, .86, 8) * rng.uniform(.021, .029), 9, 1, rng.random())
+        for g in gaps:
+            if any(g * e > half - .05 for e in shut): continue
+            T.add(P.wander(rng, [g, side * .235, -.55], [rng.normal(0, .02), rng.normal(0, .015), 1], .55 + H + rng.uniform(.02, .24), 7, .008), np.linspace(1, .86, 8) * rng.uniform(.021, .029), 9, 1, rng.random())
         z, row = -.05, 0
         while z < H:
             r = rng.uniform(.0052, .0125); x = np.linspace(-half - .06, half + .06, 40); swing = (.029 + r) * np.sin((x - gaps[0]) / pitch * math.pi + math.pi * (row % 2) + math.pi / 2)
             sag = .016 * np.sin(x * rng.uniform(1, 3) + rng.uniform(0, 6)) + rng.normal(0, .0035, 40); y = side * .235 + swing + rng.normal(0, .0028, 40); fat = np.linspace(1.15, .72, 40)[::rng.choice([-1, 1])] * r
             a, b = (0, 40) if rng.random() < .72 else sorted((int(rng.integers(0, 14)), int(rng.integers(26, 41))))          # some rods start or stop part way, and their ends stick out
             pts = np.stack([x, y, z + sag], 1)[a:b]
+            girth = fat[a:b]
+            for e in shut: keep = pts[:, 0] * e < half - .02; pts, girth = pts[keep], girth[keep]
             if b < 40: pts[-1, 1] += side * rng.uniform(.01, .07); pts[-1, 2] += rng.normal(0, .02)
-            T.add(pts, fat[a:b], 6, 0, rng.random()); z += r * rng.uniform(1.25, 1.85); row += 1
+            T.add(pts, girth, 6, 0, rng.random()); z += r * rng.uniform(1.25, 1.85); row += 1
     v, f, m, t = np.concatenate(T.v), [np.concatenate(T.f)], np.concatenate(T.m), np.concatenate(T.t)
     n = len(v); box = np.array([[a, b, c] for c in (-.5, H - .03) for a, b in ((-half, -.2), (half, -.2), (half, .2), (-half, .2))]); v = np.concatenate([v, box]); f.append(np.array([[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]) + n); m = np.concatenate([m, np.full(5, 2)]); t = np.concatenate([t, np.zeros(8)])
     if rng.random() < .55:                                     # ivy finding its way up
