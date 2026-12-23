@@ -14,6 +14,13 @@ def get(a):
             if k in f and res in f[k]: curl(f[k][res]['jpg']['url'],f'{R}{n}/{s}.jpg')
     return n
 WANT = ['wasteland_clouds_puresky:4k'] + [n + ':2k' for n in ('asphalt_02', 'concrete_floor_worn_001', 'forest_leaves_02', 'concrete_moss', 'leaves_forest_ground', 'wood_chips', 'winter_leaves')]
+MODELS = 'tree_small_02 island_tree_01 island_tree_02 searsia_lucida nettle_plant weed_plant_02 fern_02 grass_medium_02 dandelion_01 celandine_01 bark_debris_01 dry_branches_medium_01'.split()
+def model(n):
+    g = json.loads(curl(f'https://api.polyhaven.com/files/{n}'))['blend']['1k']['blend']; d = os.path.join(sys.argv[1], 'models', n, '')
+    curl(g['url'], d + n + '.blend'); [curl(x['url'], d + k) for k, x in g['include'].items()]; return n
+if '--real' in sys.argv: WANT += ['kloofendal_48d_partly_cloudy_puresky:8k', 'roof_planks:2k']          # the scanned look, about 600 MB more
 with ThreadPoolExecutor(8) as p:
+    for name in p.map(model, MODELS if '--real' in sys.argv else []):
+        print('ok', name)
     for name in p.map(get, WANT):
         print('ok', name)

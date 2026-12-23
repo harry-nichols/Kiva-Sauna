@@ -1,6 +1,7 @@
 """Photoreal still of the site with Blender's Cycles.
    python render.py --work <folder with exp/ and ph/> --phase phase1 --view saunas --width 960 --samples 48 --out still.png
    python render.py --work <folder> --request request.json --out still.png     (a visitor's own view and layout, see README.md)
+   add --real for the closest-to-a-photo look (real.py): scanned plants and timber, rebuilt barrels and willow walls, no people. Run fetch.py with --real first
    python render.py --work <folder> --phase phase2 --tour pano.json --width 6144 --samples 16 --out <folder>     (a 360 picture from every spot in pano.json)
 See README.md in this folder for the whole run."""
 import argparse
@@ -22,8 +23,10 @@ from ground import REPO, Site, signed, smooth
 ap = argparse.ArgumentParser()
 for a, d in (('work', '.'), ('phase', 'phase1'), ('view', 'saunas'), ('out', 'still.png'), ('blend', ''), ('request', ''), ('tour', ''), ('only', ''), ('device', 'cpu')):
     ap.add_argument('--' + a, default=d)
+ap.add_argument('--real', action='store_true'); ap.add_argument('--crop', default='')   # --crop: a test of part of a 360 picture, as bearing,tilt,angle in degrees
 ap.add_argument('--width', type=int, default=960); ap.add_argument('--samples', type=int, default=48); ap.add_argument('--exposure', type=float, default=.95)
-args = ap.parse_args(); ASK = json.load(open(args.request)) if args.request else None
+args = ap.parse_args(); REAL = __import__('real') if args.real else None
+ASK = json.load(open(args.request)) if args.request else None
 if ASK: args.phase = ASK['phase']
 W = os.path.abspath(args.work); TEX = W + '/ph'; EXP = f'{W}/exp/{args.phase}'
 T0 = time.time(); say = lambda *a: print(f'>> {time.time() - T0:5.0f}s', *a, flush=True)
@@ -37,6 +40,7 @@ TOUR = json.load(open(args.tour)) if args.tour else None; EYES = None
 if TOUR:                                                     # 360 pictures: one scene for every spot, planted all the way round each of them
     FLOOR = .276; SPOTS = {}
     for name, v in TOUR['spots'].items():
+        if REAL and args.only and name not in args.only.split(','): continue   # planted closely round the spots that are wanted
         (x, z), (lx, lz) = [p[::2] if v.get('site') else site.local(p[0], p[2]) for p in (v['camera'], v['target'])]
         y, ly = [(FLOOR if v.get('floor') else float(site.height(a, b))) + p[1] for a, b, p in ((x, z, v['camera']), (lx, lz, v['target']))]; SPOTS[name] = dict(v, eye=(float(x), y, float(z)), to=(float(lx), ly, float(lz)))
     EYES = np.array([v['eye'] for v in SPOTS.values()]); (cx, cy, cz), (tx, ty, tz) = EYES[0], SPOTS[next(iter(SPOTS))]['to']; rw, rh, up = 2, 1, 1.7; view = {'lens': 18, 'clear': 1.8}
@@ -95,9 +99,10 @@ def axis(lo, hi, a, b, fine):
 X, Z = np.meshgrid(axis(-520, 520, -34, 24, .14), axis(-520, 520, -30, 26, .14)); H = site.height(X, Z)
 bump = lambda s, a: a * (np.sin(X * s + 1.3 * np.sin(Z * s * .7)) * np.cos(Z * s * 1.1 + np.sin(X * s * .6)))
 soft = 1 - np.clip(site.at(0, 0, X, Z) + site.at(1, 1, X, Z), 0, 1); chipm = site.at(1, 0, X, Z)
+if REAL: soft = soft * (1 - chipm)                           # or the humps hide the woodchip in patches
 H = H + soft * (bump(1.1, .025) + bump(3.7, .012)) + chipm * (.03 + bump(5.1, .006)) + site.at(1, 1, X, Z) * .02
 ny, nx = X.shape; i = (np.arange(ny - 1)[:, None] * nx + np.arange(nx - 1)[None]).ravel()
-g = P.make_mesh('ground', np.stack([X, -Z, H], -1).reshape(-1, 3), np.stack([i, i + nx, i + nx + 1, i + 1], 1), [MAT.ground(masks, TEX)])
+g = P.make_mesh('ground', np.stack([X, -Z, H], -1).reshape(-1, 3), np.stack([i, i + nx, i + nx + 1, i + 1], 1), [MAT.ground(masks, TEX, args.real)])
 vi = np.empty(len(g.loops), np.int32); g.loops.foreach_get('vertex_index', vi); fx, fz = X.ravel()[vi], Z.ravel()[vi]
 for nm, uv in (('metres', np.stack([fx, -fz], 1)), ('site', np.stack([(fx - site.x0) / site.t['w'], 1 - (fz - site.z0) / site.t['d']], 1))):
     g.uv_layers.new(name=nm).data.foreach_set('uv', uv.astype(np.float32).ravel())
@@ -141,12 +146,17 @@ def kind_of(o):
     return o.name.split('__')[0]
 
 
-objs, mats = load('objects'); say('objects', len(objs)); wet = MAT.water('water in the tubs')
+objs, mats = load('objects'); say('objects', len(objs))
+if REAL:                                                     # people are what gives a picture away: leave them out
+    for top in [o for o in objs if '__' in o.name and kind_of(o).startswith('person')]:
+        for o in [top, *top.children_recursive]: objs.remove(o); bpy.data.objects.remove(o)
+extra_parts = []
+wet = MAT.water('water in the tubs')
 varnished = {m.name for o in objs if o.type == 'MESH' and kind_of(o).startswith('sauna_') for m in o.data.materials}   # the hired saunas keep their stained timber; wet = MAT.water('water in the tubs')
 for m in mats:
     n = m.name.split('.')[0]; b = bsdf(m); size = next((tuple(x.image.size) for x in m.node_tree.nodes if x.type == 'TEX_IMAGE' and x.image), None)
     if b and size == (256, 128): tone(m, .55, .5)              # earth along the top of the willow wall
-    if b and size == (512, 640):                               # woven rods: relief from their own picture
+    if b and size == (512, 640) and not REAL:                  # woven rods: relief from their own picture
         tone(m, .8, .9); t = m.node_tree; bp = t.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .9; bp.inputs['Distance'].default_value = .02
         t.links.new(next(x for x in t.nodes if x.type == 'TEX_IMAGE').outputs[0], bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal'])
     if not b:
@@ -165,6 +175,7 @@ for m in mats:
 
 for m in {m for o in objs if o.type == 'MESH' and kind_of(o) == 'sauna_black' for m in o.data.materials if m.name.startswith('skin_paint')}:
     tone(m, .8, .42); bsdf(m).inputs['Metallic'].default_value = 0.; bsdf(m).inputs['Specular IOR Level'].default_value = .3   # stays black in low sun
+if REAL: extra_parts = REAL.retimber(objs, kind_of, TEX, rng); say('timber')
 # The website draws wild planting and the willow wall's climbers as flat pictures: real plants replace them further down
 for o in list(objs):
     if o.type == 'MESH' and (kind_of(o).startswith('wild_') or not bsdf(o.data.materials[0]) or kind_of(o) == 'earthcurve' and len(o.data.polygons) <= 2):
@@ -175,6 +186,8 @@ for hx, hz, near in EMPTY:                                    # places left empt
     near2 = lambda o: (o.matrix_world.translation.x - hx) ** 2 + (o.matrix_world.translation.y + hz) ** 2 < near ** 2
     for top in [o for o in objs if '__' in o.name and kind_of(o).startswith('person') and near2(o)]:   # the whole person, not only the parts that are close
         for o in [top, *top.children_recursive]: objs.remove(o); bpy.data.objects.remove(o)
+if REAL:                                                     # the walls' painted weave and posts make way for real ones
+    for o in [o for o in objs if o.type == 'MESH' and kind_of(o) == 'earthcurve' and not any(x.type == 'TEX_IMAGE' and x.image and tuple(x.image.size) == (256, 128) for x in o.data.materials[0].node_tree.nodes)]: objs.remove(o); bpy.data.objects.remove(o)
 roofs = []                                                    # points on the planted roofs
 bank = []                                                     # and on the slow worm bank, whose blades are drawn flat on the website
 for o in [o for o in objs if o.type == 'MESH' and kind_of(o) == 'slowworm_bank']:
@@ -189,8 +202,9 @@ for o in objs:
         for s in o.material_slots:
             if s.material and s.material.name.split('.')[0] == 'water': s.material = wet
 
-parts, mats = load('shed'); say('shed', len(parts)); old = [MAT.timber(f'veranda timber {a}', i) for i, a in enumerate('xyz')]; inside = [MAT.timber(f'frame timber {a}', i, (.10, .060, .030), (.36, .235, .125)) for i, a in enumerate('xyz')]
+parts, mats = load('shed'); part_names = [o.name for o in parts]; say('shed', len(parts)); old = [MAT.timber(f'veranda timber {a}', i) for i, a in enumerate('xyz')]; inside = [MAT.timber(f'frame timber {a}', i, (.10, .060, .030), (.36, .235, .125)) for i, a in enumerate('xyz')]
 clear = MAT.rooflight('rooflight')
+if REAL: shed_wood = [REAL.timber('veranda boards', TEX, .85, .60, .42, sun=(.19, .155, .115)), REAL.timber('frame boards', TEX, .7, 1.1, .15, .5)]
 for o in parts:
     if o.type == 'MESH' and o.name.startswith('Shed floor') and TOUR: tone(o.data.materials[0], .62, .8)   # the eye gets used to lamplight, a picture doesn't
 roof_side = {}
@@ -207,6 +221,7 @@ for o in parts:
     else: new = None
     if new:
         o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(new)
+        if REAL and new is not clear: o.data.materials[0] = shed_wood[new in inside]; REAL.grain(o.data, rng)
         if new is not clear and size.min() > .03:
             v = o.modifiers.new('worn edges', 'BEVEL'); v.width = .006; v.segments = 2
 for m in mats:
@@ -214,6 +229,7 @@ for m in mats:
     if img and img.size[0] in (3072,) or img and tuple(img.size) == (1024, 600):   # Harry's wall photos: give the boards some relief
         t = m.node_tree; b = bsdf(m); bp = t.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .012
         t.links.new(next(x for x in t.nodes if x.type == 'TEX_IMAGE').outputs[0], bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal'])
+if REAL and args.phase == 'current': REAL.shut_doors([bpy.data.objects[q] for q in part_names if q in bpy.data.objects], TEX, rng)
 props, _ = load('props'); load('road'); say('props and road')
 if os.path.exists(EXP + '/edges.glb'): load('edges')          # logs along the woodchip
 if os.path.exists(W + '/board.png'):                          # the real information board, straightened from Harry's photo
@@ -228,16 +244,26 @@ if os.path.exists(W + '/board.png'):                          # the real informa
 boxes = []; bpy.context.view_layer.update()
 for o in objs:
     if o.type == 'MESH':
-        if kind_of(o).startswith('festoon_') or kind_of(o) == 'wall_canvas' or kind_of(o).startswith('person'): continue
+        if kind_of(o).startswith('festoon_') or kind_of(o) == 'wall_canvas' or kind_of(o).startswith('person') or REAL and kind_of(o) in ('barrel_sauna', 'earthcurve', 'hooded_light'): continue
         c = np.array([o.matrix_world @ Vector(v) for v in o.bound_box]); boxes.append((c[:, 0].min(), c[:, 0].max(), -c[:, 1].max(), -c[:, 1].min()))
+
+
+turned = lambda x, z, turn, w, d: [(x + math.cos(turn) * a + math.sin(turn) * b, z - math.sin(turn) * a + math.cos(turn) * b) for a, b in ((-w, -d), (w, -d), (w, d), (-w, d))]
+tight = [turned(x, z, turn, *((2.45, .8) if kind == 'barrel_sauna' else (1.05, .27))) for kind, x, y, z, turn in layout if kind in ('barrel_sauna', 'earthcurve')] if REAL else []   # their true footprints, turned as they stand
 
 
 def bare(x, z, r=0.):
     """True where a plant of radius r has to go."""
     out = (signed(x, z, site.house) > -r) | (signed(x, z, site.veranda) > -r)
     for p in site.chips: out |= signed(x, z, p) > -r * .8
+    for q in tight: out |= signed(x, z, q) > -r
     for a, b, c, d in boxes: out |= (x > a - r) & (x < b + r) & (z > c - r) & (z < d + r)
     return out
+
+
+def fixed(x, z, k=0):
+    """A random number from 0 to 1 that depends only on the place, so a tree is the same tree in every phase."""
+    return np.modf(np.abs(np.sin(np.round(np.asarray(x, float), 2) * 12.9898 + np.round(np.asarray(z, float), 2) * 78.233 + k * 37.719) * 43758.5453))[0]
 
 
 # ---- Copies of small meshes on points, through one geometry-nodes modifier
@@ -248,6 +274,7 @@ def scatter(name, meshes, x, y, z, turn, scale, idx=None, tilt=0.):
     if not len(x): return
     coll = bpy.data.collections.new(name); hidden.children.link(coll)
     for k, me in enumerate(meshes): add(f'{name}-{k:02d}', me, coll)
+    if REAL: turn = fixed(x, z, 1) * 6.283 if name != 'willow wall' else turn; idx = (fixed(x, z, 2) * len(meshes)).astype(int) if idx is None else idx
     idx = rng.integers(0, len(meshes), len(x)) if idx is None else idx; scale = np.asarray(scale, float); scale = np.repeat(scale[:, None], 3, 1) if scale.ndim == 1 else scale
     me = bpy.data.meshes.new(name + ' points'); me.vertices.add(len(x)); me.vertices.foreach_set('co', np.stack([x, -np.asarray(z), y], 1).astype(np.float32).ravel())
     rot = np.stack([rng.normal(0, tilt, len(x)) if tilt else np.zeros(len(x)), rng.normal(0, tilt, len(x)) if tilt else np.zeros(len(x)), turn], 1)
@@ -272,18 +299,24 @@ cane = MAT.foliage('bramble canes', ((.0, (.07, .028, .025)), (1., (.15, .10, .0
 straw = MAT.foliage('dry grass', ((.0, (.055, .095, .018)), (.55, (.12, .16, .038)), (.85, (.24, .23, .085)), (1., (.42, .34, .16))), .4, .55, .3)
 green = lambda name, lo, mid, hi: MAT.foliage(name, ((.0, lo), (.55, mid), (1., hi)), .42, .42)
 birchleaf = green('birch leaves', (.050, .090, .018), (.092, .145, .030), (.17, .22, .050)); youngleaf = green('sapling leaves', (.038, .078, .016), (.072, .125, .027), (.13, .185, .042)); ashleaf = green('ash and oak leaves', (.026, .060, .013), (.056, .105, .024), (.11, .165, .038)); scrubleaf = green('scrub leaves', (.030, .064, .014), (.062, .112, .026), (.12, .17, .045))
-birches = [P.birch(f'birch{k}', np.random.default_rng(10 + k), [white, twig, birchleaf], leaves=24000, stems=1 if k < 3 else 2) for k in range(5)]
-poles = [P.birch(f'pole{k}', np.random.default_rng(20 + k), [white if k % 2 else grey, twig, birchleaf], first=.42, full=.42, leaves=9000) for k in range(6)]
-multi = [P.birch(f'multi{k}', np.random.default_rng(30 + k), [grey, limbs, youngleaf], first=.12, full=.5, stems=4, leaves=26000) for k in range(3)]
+LEAF, LSIZE, TWIG = (3, .050, 2.2) if REAL else (1, .075, 1.)              # true leaf size close up
+birches = [P.birch(f'birch{k}', np.random.default_rng(10 + k), [white, twig, birchleaf], leaves=LEAF * 24000, size=LSIZE, twigs=TWIG, stems=1 if k < 3 else 2) for k in range(5)]
+poles = [P.birch(f'pole{k}', np.random.default_rng(20 + k), [white if k % 2 else grey, twig, birchleaf], first=.42, full=.42, leaves=LEAF * 9000, size=LSIZE, twigs=TWIG) for k in range(6)]
+multi = [P.birch(f'multi{k}', np.random.default_rng(30 + k), [grey, limbs, youngleaf], first=.12, full=.5, stems=4, leaves=LEAF * 26000, size=LSIZE, twigs=TWIG) for k in range(3)]
 oaks = [P.broadleaf(f'oak{k}', np.random.default_rng(40 + k), [grey, limbs, ashleaf], h=10., leaves=34000) for k in range(4)]; ivied = [P.broadleaf(f'ivied{k}', np.random.default_rng(50 + k), [grey, limbs, ivy, ashleaf], h=10., ivy=12000, leaves=24000) for k in range(3)]
+if REAL:
+    summer = (.535, .95, 1.05, .38); oaks = sum((REAL.scans(W, a, [a + '_LOD1'], 10., t) for a, t in (('tree_small_02', (.50, .85, 1.25, .38)), ('island_tree_01', summer), ('tree_small_02', None), ('island_tree_02', summer))), []); ivied = oaks[1:]
 trees = birches + poles + multi + oaks + ivied; group = {0: (0, 5), 1: (0, 5), 2: (11, 14), 3: (11, 14), 4: (14, 18), 5: (18, 21), 9: (5, 11)}
 rows = [(x, z, h, k) for x, z, h, k, *_ in plan['trees']]
 reserve = [(8, -14), (30, -9), (30, 29), (9, 29), (6, 10)] if args.phase == 'phase2' else None   # RESERVE_VIEW in index.html: the Vision thins the birch here to show the Old Sneed Park hillside
 if reserve: rows = [r for r in rows if signed(np.array(r[0]), np.array(r[1]), reserve) < 0 or int(abs(r[0] * 7.3 + r[1] * 3.1)) % 12 == 0]
+keep_rng = rng
 for x, z, h, k in [r for r in rows if not reserve or signed(np.array(r[0]), np.array(r[1]), reserve) < 0]:   # the thin stems LiDAR can't pick out between the crowns
+    if REAL: rng = np.random.default_rng([int(abs(x) * 1000), int(abs(z) * 1000)])
     for _ in range(4):
         rows.append((x + rng.normal(0, 2.2), z + rng.normal(0, 2.2), h * rng.uniform(.55, .95), rng.choice([9, 9, 9, 2, 0])))
 rows += [(x, z, h, {0: 0, 1: 9}.get(k, 9)) for x, z, h, k in plan.get('young', [])]   # the two planted stands, already as close together as they grow
+rng = np.random.default_rng(7) if REAL else keep_rng
 road = np.array(site.road); far = []
 while len(far) < 9000:                                          # wooded slopes past the survey: suggested, not surveyed
     a, r = rng.uniform(0, 2 * math.pi), 60 + rng.random() ** 1.5 * 420; x, z = math.cos(a) * r, math.sin(a) * r
@@ -291,11 +324,13 @@ while len(far) < 9000:                                          # wooded slopes 
     far.append((x, z, rng.uniform(7, 14), rng.choice([0, 2, 2, 4, 4, 4, 5])))
 R = np.array(rows + far, float); R = R[~((np.arange(len(R)) >= len(plan['trees'])) & (site.at(0, 0, R[:, 0], R[:, 1]) > .3))]
 keep = ~bare(R[:, 0], R[:, 1], .9) & ((away(R[:, 0], R[:, 1]) > (3. if TOUR else 5. if up < 3 else 6.)) | (R[:, 2] < up - 2)); f = (R[:, 0] - cx) * look[0] + (R[:, 1] - cz) * look[1]; R = R[keep & (bool(TOUR) | (f > -45 - 2 * up) | (np.hypot(R[:, 0] - cx, R[:, 1] - cz) < 45))]
-idx = np.array([rng.integers(*group[int(k)]) for k in R[:, 3]]); s = R[:, 2] / 10.
+idx = np.array([rng.integers(*group[int(k)]) for k in R[:, 3]]) if not REAL else np.array([a + int(q * (b - a)) for (a, b), q in zip((group[int(k)] for k in R[:, 3]), fixed(R[:, 0], R[:, 1], 3))]); s = R[:, 2] / 10.
 scatter('trees', trees, R[:, 0], site.height(R[:, 0], R[:, 1]), R[:, 1], rng.uniform(0, 6.28, len(R)), np.stack([s ** .8, s ** .8, s], 1), idx, .03); say('trees', len(R))
 
 mounds = [P.bramble(f'bramble{k}', np.random.default_rng(60 + k), [cane, brleaf], canes=60, leaves=24) for k in range(5)]; bushes = [P.scrub(f'scrub{k}', np.random.default_rng(70 + k), [twig if k % 2 else limbs, scrubleaf], leaves=6500) for k in range(4)]
+if REAL: bushes = REAL.scans(W, 'searsia_lucida', ['searsia_lucida_c_LOD1', 'searsia_lucida_d_LOD1', 'searsia_lucida_a_LOD1', 'searsia_lucida_b_LOD1'], 2., (.535, 1.1, 1.05, .38))
 tufts = [P.tuft(f'tuft{k}', np.random.default_rng(80 + k), [blade], h=.25, blades=150) for k in range(5)]; tall = [P.tuft(f'tall{k}', np.random.default_rng(90 + k), [straw], h=.9, blades=200, spread=.2, flop=.8, width=.004) for k in range(3)]
+if REAL: rng = np.random.default_rng(8)
 U = np.array([(r[0], r[1], r[2], r[3]) for key in ('under', 'bank', 'bankDeep', 'youngUnder') for r in plan[key]], float); extra = U[(U[:, 1] > 8) | (U[:, 0] > 8)]; extra = np.concatenate([extra + np.c_[rng.normal(0, .9, (len(extra), 2)), np.zeros((len(extra), 2))] for _ in range(2)]); U = np.concatenate([U, extra])
 reach = np.where(np.isin(U[:, 3], (0, 1, 7, 8, 9, 10)), np.maximum(U[:, 2], .55) * .95, .5)   # how far each mound spreads
 U = U[~bare(U[:, 0], U[:, 1], reach) & (away(U[:, 0], U[:, 1]) > view.get('clear', 4.5) + reach) & seen(U[:, 0], U[:, 1], 14, -8)]; gy = site.height(U[:, 0], U[:, 1]); kind = U[:, 3].astype(int)
@@ -309,7 +344,11 @@ wild = {'wild_meadow': (tall, 7, 1.1, (.55, 1.05)), 'wild_sedge': (sedge, 8, .9,
 for name, (lib, count, spread, (a, b)) in wild.items():
     at = np.array([(x, z) for kind, x, y, z, turn in layout if kind == name for _ in range(count)])
     if len(at): at = at + rng.normal(0, spread * .5, at.shape); at = at[away(at[:, 0], at[:, 1]) > view.get('clear', 4.5) * (1. if TOUR else .6)]; scatter(name, lib, at[:, 0], site.height(at[:, 0], at[:, 1]) - .02, at[:, 1], rng.uniform(0, 6.28, len(at)), rng.uniform(a, b, len(at)))
-top = np.array([(x + math.cos(turn) * u + math.sin(turn) * w, y + 1.98, z - math.sin(turn) * u + math.cos(turn) * w) for kind, x, y, z, turn in layout if kind == 'earthcurve' for u, w in zip(rng.uniform(-1.05, 1.05, 34), rng.normal(0, .12, 34))])
+TOP = 90 if REAL else 34
+top = np.array([(x + math.cos(turn) * u + math.sin(turn) * w, y + 1.98, z - math.sin(turn) * u + math.cos(turn) * w) for kind, x, y, z, turn in layout if kind == 'earthcurve' for u, w in zip(rng.uniform(-1.05, 1.05, TOP), rng.normal(0, .12, TOP))])
+if REAL and len(top):
+    posts = MAT.bark('willow posts', (.050, .036, .024), (.20, .15, .10), 3.); soil = MAT.bark('packed soil', (.022, .014, .009), (.060, .040, .026), 9.); walls = [REAL.willow_panel(f'willow{k}', np.random.default_rng(200 + k), [REAL.willow(TEX), posts, soil, ivy]) for k in range(6)]
+    q = np.array([l[1:] for l in layout if l[0] == 'earthcurve']); scatter('willow wall', walls, q[:, 0], q[:, 1], q[:, 2], q[:, 3], np.ones(len(q)))
 if len(top): scatter('wall top', tufts, top[:, 0], top[:, 1], top[:, 2], rng.uniform(0, 6.28, len(top)), rng.uniform(.5, 1.2, len(top)), None, .2)
 if roofs: v = np.concatenate(roofs); scatter('roof plants', tufts, v[:, 0], v[:, 2] - .01, -v[:, 1], rng.uniform(0, 6.28, len(v)), rng.uniform(.25, .7, len(v)), None, .3)
 
@@ -333,10 +372,20 @@ def points(n, reach):
 x, z, r = points(90000, 42); hard, litter, trail = site.at(0, 0, x, z), site.at(0, 2, x, z), site.at(2, 1, x, z); edge = (hard > .08) & (hard < .8)
 q = (rng.random(len(x)) < np.where(edge, .9, np.where(hard > .5, .006, np.where(litter > .5, .45, .6)))) & ~bare(x, z, .1); x, z, hd = x[q], z[q], hard[q]
 scatter('grass', tufts, x, site.height(x, z), z, rng.uniform(0, 6.28, len(x)), rng.uniform(.45, 1.25, len(x)) * np.where(hd > .5, .55, 1), None, .12); say('grass', len(x))
+if REAL:                                                     # scanned grass and the weeds that come up with it
+    near = lambda n, reach, test: (lambda x, z, r: (lambda k: (x[k], z[k]))((rng.random(len(x)) < test(x, z)) & ~bare(x, z, .04)))(*points(n, reach))
+    clump = lambda x, z, size, bias=.5: smooth(bias - .12, bias + .12, .5 + .5 * np.sin(x * 2.1 / size + 3 * np.sin(z * 1.3 / size)) * np.cos(z * 1.7 / size + 2 * np.sin(x * .9 / size)))
+    open_ground = lambda x, z: np.where(site.at(0, 0, x, z) > .5, .12, 1.)
+    kinds = (('scanned grass', 'grass_medium_02', [f'grass_medium_02_{c}' for c in 'abcde'], 26000, 26, (.7, 1.25), (.50, 1.0, 1.25, .35), lambda x, z: open_ground(x, z)), ('nettles', 'nettle_plant', ['nettle_plant_tall_a_LOD1', 'nettle_plant_tall_b_LOD1'], 9000, 24, (1.6, 3.6), (.5, 1., 1.2, .35), lambda x, z: open_ground(x, z) * clump(x, z, 1.6, .72)),
+             ('dandelions', 'dandelion_01', [f'dandelion_01_{c}_LOD0' for c in 'abcde'], 5000, 14, (.8, 1.35), (.5, 1., 1.1, .25), lambda x, z: open_ground(x, z) * (.25 + .5 * clump(x, z, 1.1))), ('celandine', 'celandine_01', [f'celandine_01_geonodes_{c}_LOD1' for c in 'abc'], 6000, 14, (.7, 1.2), (.5, 1., 1., .3), lambda x, z: open_ground(x, z) * clump(x, z, .9, .7)),
+             ('low weeds', 'weed_plant_02', [f'weed_plant_02_{c}_LOD1' for c in 'abcde'], 9000, 14, (.7, 1.5), (.48, 1., 1.15, .3), lambda x, z: np.minimum(open_ground(x, z), .55) * clump(x, z, .8)), ('ferns', 'fern_02', ['fern_02_a', 'fern_02_b', 'fern_02_c', 'fern_02_d'], 1500, 26, (.6, 1.1), (.48, .95, 1.25, .35), lambda x, z: open_ground(x, z) * clump(x, z, 2.4, .8)))
+    for name, asset, names, n, reach, (a, b), tune, test in kinds: x, z = near(n, reach, test); scatter(name, REAL.scans(W, asset, names, None, tune), x, site.height(x, z), z, rng.uniform(0, 6.28, len(x)), rng.uniform(a, b, len(x)), None, .10); say(name, len(x))
+    twigs = REAL.scans(W, 'bark_debris_01', [f'bark_debris_01_{c}_LOD3' for c in 'abcd']) + REAL.scans(W, 'dry_branches_medium_01', [f'dry_branches_medium_01_{c}' for c in 'abc']); x, z, r = points(700, 16); q = ~(signed(x, z, site.house) > -.05) & ~(signed(x, z, site.veranda) > -.05); x, z = x[q], z[q]
+    scatter('twigs', twigs, x, ground_y(x, z) + .004, z, rng.uniform(0, 6.28, len(x)), rng.uniform(.12, .42, len(x)), None, .06)
 dead = MAT.scattered('fallen leaves', ((.0, (.050, .026, .014)), (.35, (.135, .070, .032)), (.65, (.23, .135, .062)), (.85, (.30, .20, .10)), (1., (.36, .22, .045))), .9, .15); leaves = [P.fallen_leaf(f'leaf{k}', np.random.default_rng(100 + k), [dead], .075) for k in range(6)]
-x, z, r = points(120000, 24); litter, chip = site.at(0, 2, x, z), site.at(1, 0, x, z); q = (rng.random(len(x)) < np.where(litter > .4, .10, np.where(chip > .5, .006, .012))) & ~(signed(x, z, site.house) > -.05); x, z = x[q], z[q]
+x, z, r = points(120000, 24); litter, chip = site.at(0, 2, x, z), site.at(1, 0, x, z); q = (rng.random(len(x)) < np.where(litter > .4, .10, np.where(chip > .5, .022 if REAL else .006, .012))) & ~(signed(x, z, site.house) > -.05); x, z = x[q], z[q]
 scatter('fallen leaves', leaves, x, ground_y(x, z) + .004, z, rng.uniform(0, 6.28, len(x)), rng.uniform(.5, 1.25, len(x)), None, .22); say('leaves', len(x))
-cm = MAT.scattered('woodchip', ((.0, (.085, .050, .027)), (.3, (.20, .125, .068)), (.6, (.33, .225, .130)), (.85, (.46, .335, .205)), (1., (.60, .47, .31))), .85); chips = [P.chip(f'chip{k}', np.random.default_rng(120 + k), [cm]) for k in range(14)]
+cm = MAT.scattered('woodchip', ((.0, (.085, .050, .027)), (.3, (.20, .125, .068)), (.6, (.33, .225, .130)), (.85, (.46, .335, .205)), (1., (.60, .47, .31))), .85, trodden=args.real); chips = [P.chip(f'chip{k}', np.random.default_rng(120 + k), [cm]) for k in range(14)]
 x, z, r = points(900000 if site.chips else 0, 19) if site.chips else (np.empty(0),) * 3; q = rng.random(len(x)) < smooth(.25, .75, site.at(1, 0, x, z)) + .0; x, z = x[q], z[q]
 scatter('woodchip', chips, x, ground_y(x, z) + rng.uniform(.0, .014, len(x)), z, rng.uniform(0, 6.28, len(x)), rng.uniform(.8, 1.7, len(x)), None, .38); say('woodchip', len(x))
 
@@ -347,12 +396,14 @@ if ASK:                                                      # the sun of the ti
     el = math.degrees(math.asin(u)); mix = lambda *keys: [float(np.interp(el, [k[0] for k in keys], [k[1][i] for k in keys])) for i in range(len(keys[0][1]))]
     r_, g_, b_, energy, sky, tr, tg, tb, ex = mix((-9, (1., .5, .3, 0, .03, .32, .48, 1., 2.2)), (-4, (1., .45, .2, 0, .12, .5, .55, 1., 1.7)), (0, (1., .42, .16, 1.2, .34, 1., .70, .66, 1.05)), (6, (1., .55, .26, 3.8, .52, 1., .88, .76, .55)), (15, (1., .69, .42, 5.6, .66, 1., .97, .93, .05)), (27, (1., .78, .55, 6.5, .75, 1., 1., 1., 0.)), (39, (1., .90, .78, 6.8, .80, .96, .98, 1., -.05)))
     SUN = dict(az=math.degrees(math.atan2(e, n)), el=max(el, 1.5), colour=(r_, g_, b_), energy=energy, sky=sky, tint=(tr, tg, tb), exposure=args.exposure + ex + (.9 if ASK.get('inside') else 0.), lamps=1.)
+if REAL: SUN['exposure'] -= .10
 w = bpy.data.worlds.new('sky'); scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); az, el = math.radians(SUN['az']), math.radians(SUN['el']); sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
 co, mp, env, bg, wo = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexEnvironment', 'Background', 'OutputWorld')); env.image = bpy.data.images.load(TEX + '/wasteland_clouds_puresky.exr')
 mp.inputs['Rotation'].default_value[2] = -(.59875 - .5) * 2 * math.pi - math.atan2(sun_dir.y, sun_dir.x); bg.inputs['Strength'].default_value = SUN['sky']
 tn = t.nodes.new('ShaderNodeMix'); tn.data_type = 'RGBA'; tn.blend_type = 'MULTIPLY'; tn.inputs[0].default_value = 1.; tn.inputs[7].default_value = (*SUN['tint'], 1.)
 for a, b in ((co.outputs[0], mp.inputs[0]), (mp.outputs[0], env.inputs[0]), (env.outputs[0], tn.inputs[6]), (tn.outputs[2], bg.inputs[0]), (bg.outputs[0], wo.inputs[0])): t.links.new(a, b)
 sun = add('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = SUN['energy']; sun.data.angle = math.radians(1.2); sun.data.color = SUN['colour']; sun.rotation_euler = sun_dir.to_track_quat('Z', 'Y').to_euler()
+if REAL: bpy.data.objects.remove(sun); sun_dir = REAL.sky(scene, TEX, 216.)
 
 
 def light(x, z, y, watts, colour, size=.12):
@@ -366,10 +417,10 @@ def volume(name, x, z, y, r, h, mat):
 
 for kind, x, y, z, turn in layout:
     if kind == 'firepit':
-        volume('fire', x, z, y + .36, .30, .72, MAT.flame('fire', 75.)); light(x, z, y + .62, 70, (1., .42, .12), .16)
-for a in (-5.2, -2.6, .2, 3.): lx, lz = site.local(a, -.3); light(lx, lz, 2.75, 38, (1., .80, .60) if TOUR else (1., .62, .32), .25)     # lamps inside the shed
+        volume('fire', x, z, y + .36, .30, .72, MAT.flame('fire', 34. if REAL else 75.)); light(x, z, y + .62, 70, (1., .42, .12), .16)
+for a in () if REAL and args.phase == 'current' else (-5.2, -2.6, .2, 3.): lx, lz = site.local(a, -.3); light(lx, lz, 2.75, 38, (1., .80, .60) if TOUR else (1., .62, .32), .25)     # lamps inside the shed
 for kind, x, y, z, turn in layout:                              # lamplight inside the saunas
-    if kind == 'barrel_sauna': light(x, z, y + 1.9, 14, (1., .52, .22), .08)
+    if kind == 'barrel_sauna': light(x, z, y + 1.9, *((7, (1., .66, .38)) if REAL else (14, (1., .52, .22))), .08)
     if kind == 'snug' or kind.startswith('eco_stall'): light(x, z, y + 2.1, 26, (1., .60, .30), .12)
     if kind == 'floor_lamp': light(x, z, y + 1.35, 12, (1., .60, .30), .14)
     if kind == 'pendant_lamp': light(x, z, y + 1.85, 14, (1., .60, .30), .12)
@@ -379,7 +430,7 @@ for kind, x, y, z, turn in layout:                              # lamplight insi
     if kind == 'hottub_wood': volume('steam', x, z, y + .8, 1.5, 1.7, MAT.smoke('steam', .9))
     if kind.startswith('sauna_'):
         for d in (-.9, .5): light(x + math.cos(turn) * d, z - math.sin(turn) * d, y + 2.15, 16, (1., .52, .22), .08)
-flue = MAT.smoke('wood smoke', 1.9)
+flue = MAT.smoke('wood smoke', .4 if REAL else 1.9)
 for kind, x, y, z, turn in layout:
     if kind.startswith('sauna_') or kind in ('barrel_sauna', 'hottub_wood', 'snug'):
         o = next((q for q in objs if q.name.startswith(kind + '__') and (q.matrix_world.translation - B(x, z, y)).length < .2), None); pts = [m.matrix_world @ v.co for m in ([o] + list(o.children_recursive)) if m.type == 'MESH' for v in m.data.vertices] if o else []
@@ -406,7 +457,7 @@ s = scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = graphics(args.de
 c.max_bounces = 7; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 4; c.transparent_max_bounces = 16; c.volume_bounces = 1; c.sample_clamp_indirect = 6.; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True
 # --width is the longer side
 s.render.resolution_x, s.render.resolution_y = (args.width, round(args.width * rh / rw)) if rw >= rh else (round(args.width * rw / rh), args.width); s.render.use_persistent_data = False; s.render.threads_mode = 'AUTO'
-s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = SUN['exposure']
+s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Base Contrast' if REAL else 'AgX - Medium High Contrast'; s.view_settings.exposure = SUN['exposure']
 s.view_layers[0].use_pass_z = True; s.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER' if args.out.endswith('.exr') else 'PNG'; s.render.filepath = os.path.abspath(args.out)
 if args.blend:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend)); say('saved', args.blend)
@@ -415,7 +466,11 @@ if not TOUR:
 
 # ---- The 360 pictures: north in the middle, so a page can turn compass bearings straight into places in the picture
 cam.data.type = 'PANO'; cam.data.panorama_type = 'EQUIRECTANGULAR'; cam.data.dof.use_dof = False; cam.data.clip_end = 2000; s.render.use_persistent_data = True
-os.makedirs(args.out, exist_ok=True); s.render.image_settings.color_mode = 'RGB'; cam.rotation_euler = (math.pi / 2, 0, 0)
+os.makedirs(args.out, exist_ok=True); s.render.image_settings.color_mode = 'RGB'; ext = '.exr' if REAL else '.png'
+if REAL: s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '16'     # tone_real.py turns it into a picture
+cam.rotation_euler = (math.pi / 2, 0, 0)
+if args.crop:                                                # an ordinary view from the spot, for tests and for sending
+    a, b, c = map(float, args.crop.split(';')[0].split(',')); cam.data.type = 'PERSP'; cam.data.lens_unit = 'FOV'; cam.data.angle = math.radians(c); cam.rotation_euler = (math.radians(90 + b), 0, math.radians(-a)); s.render.resolution_x, s.render.resolution_y = args.width, round(args.width * 9 / 14)
 deps = bpy.context.evaluated_depsgraph_get(); out = {}                       # where each spot is, what it opens on, and which other spots can be seen from it
 for name, v in SPOTS.items():
     here = B(v['eye'][0], v['eye'][2], v['eye'][1]); sees = []
@@ -425,7 +480,9 @@ for name, v in SPOTS.items():
     out[name] = {'eye': [round(q, 2) for q in v['eye']], 'to': [round(q, 2) for q in v['to']], 'sees': sees}
 json.dump(out, open(os.path.join(args.out, 'spots.json'), 'w')); say('sight lines')
 for name in args.only.split(',') if args.only else SPOTS:
-    v = SPOTS[name]; file = os.path.join(os.path.abspath(args.out), name + '.png')
+    v = SPOTS[name]; file = os.path.join(os.path.abspath(args.out), name + ext)
     if os.path.exists(file): continue
     cam.location = B(v['eye'][0], v['eye'][2], v['eye'][1]); s.view_settings.exposure = SUN['exposure'] + v.get('exposure', 0.)
-    s.render.filepath = file + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(file + '.part.png', file); say(name, 'done')
+    for i, q in enumerate(args.crop.split(';')[1:]): a, b, c = map(float, q.split(',')); cam.data.angle = math.radians(c); cam.rotation_euler = (math.radians(90 + b), 0, math.radians(-a)); s.render.filepath = f'{file[:-4]}-{i + 2}{ext}'; bpy.ops.render.render(write_still=True)
+    if ';' in args.crop: a, b, c = map(float, args.crop.split(';')[0].split(',')); cam.data.angle = math.radians(c); cam.rotation_euler = (math.radians(90 + b), 0, math.radians(-a))
+    s.render.filepath = file + '.part' + ext; bpy.ops.render.render(write_still=True); os.replace(file + '.part' + ext, file); say(name, 'done')

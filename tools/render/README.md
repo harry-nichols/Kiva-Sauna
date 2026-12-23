@@ -22,6 +22,18 @@ Pick a work folder outside the repo, say `~/stills`, then:
 
 `--blend scene.blend` also saves the scene, to open in Blender. When the ground plan changes, delete `mask-*.png` in the work folder.
 
+## The closest to a photo
+
+`--real` (`real.py`) swaps in scanned plants and timber, barrels rebuilt with single boards, bolts, glass doors and a hot room inside, willow walls woven
+from separate rods, and a sky and sun taken from the same photograph. People are left out. All of it is CC0, from Poly Haven.
+
+1. `python fetch.py ~/stills --real` adds about 600 MB, and `pip install scipy` is needed too
+2. `v/bin/python render.py --work ~/stills --phase phase2 --tour pano.json --only barrels --real --width 6144 --samples 24 --out ~/stills/real`
+   (`--crop=60,-10,80` instead makes an ordinary view: bearing, tilt and angle in degrees; several can be given, split by `;`)
+3. `v/bin/python tone_real.py ~/stills/real/barrels.exr vision.png .3` holds back the sky and opens up the shade, as a camera does
+
+`--phase` can be `current`, `phase1`, `growth` or `phase2`, each exported first. All four share the same trees, light and camera, and Current has the shed's doors shut. One render needs 6 to 8 GB of memory, so run them one at a time.
+
 ## The gallery's helper
 
 `worker.py` makes the pictures Harry asks for on the site, and nobody else's. To run it on a Mac with an Apple chip:

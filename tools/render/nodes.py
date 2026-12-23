@@ -69,7 +69,7 @@ class N:
         self.t.links.new(shader.outputs[0], self.out.inputs[0])
 
 
-def ground(masks, tex):
+def ground(masks, tex, real=False):
     m = bpy.data.materials.new('ground'); n = N(m); M, S = n.uv('metres'), n.uv('site')
     hard, moss, litter = n.split(n.image(masks[0], S, True))[:3]; chip, slab, wet = n.split(n.image(masks[1], S, True))[:3]; crack, trail, _ = n.split(n.image(masks[2], S, True))[:3]
     big, mid = n.noise(M, .35), n.noise(M, 2.1); fine = n.noise(M, 38., 4.)
@@ -93,6 +93,8 @@ def ground(masks, tex):
     pud = n.ramp(wet, (.70, 0.), (.86, 1.)); damp = n.math('MULTIPLY', n.math('MAXIMUM', wet, n.ramp(big, (.45, 0.), (.7, .55))), n.math('MAXIMUM', hard, slab))
     col = n.mix(damp, col, n.mix(1., col, (.5, .49, .47), 'MULTIPLY')); rough = n.fmix(damp, .93, .60); rough = n.fmix(pud, rough, .03)
     nm = n.new('NormalMap', Color=nor, Strength=1.0); nm.uv_map = 'metres'
+    if real:                                                 # past the survey the land is under trees and grass, not bare earth
+        x, y, _ = n.new('SeparateXYZ', Vector=M).outputs; col = n.mix(n.ramp(n.math('DIVIDE', n.math('SQRT', n.math('ADD', n.math('MULTIPLY', x, x), n.math('MULTIPLY', y, y))), 400.), (.17, 0.), (.32, 1.)), col, n.mix(n.noise(M, .05, 5.), (.022, .042, .012), (.060, .085, .026)))
     n.surface(n.new('BsdfPrincipled', Base_Color=col, Roughness=rough, Normal=nm, Specular_IOR_Level=.45)); return m
 
 
@@ -116,9 +118,11 @@ def foliage(name, stops, through=.35, rough=.55, vary=.35):
     n.surface(a); return m
 
 
-def scattered(name, stops, rough=.75, through=0.):
+def scattered(name, stops, rough=.75, through=0., trodden=False):
     """Colour picked per copy: woodchip and fallen leaves."""
     m = bpy.data.materials.new(name); n = N(m); c = n.ramp(n.new('ObjectInfo').outputs[5], *stops); c = n.mix(1., c, n.ramp(n.noise(n.new('TexCoord').outputs[3], 90., 3.), (.3, .72), (.7, 1.12)), 'MULTIPLY')
+    if trodden:                                              # patches gone grey, damp or muddy underfoot
+        w = n.new('NewGeometry').outputs['Position']; c = n.mix(n.ramp(n.noise(w, .55, 6., .62), (.40, .15), (.66, .85)), c, n.mix(1., n.hsv(c, s=.45), (.80, .78, .74), 'MULTIPLY')); c = n.mix(n.ramp(n.noise(w, 1.3, 7., .68), (.52, 0.), (.70, .8)), c, n.mix(1., c, (.40, .36, .32), 'MULTIPLY'))
     a = n.new('BsdfPrincipled', Base_Color=c, Roughness=rough, Specular_IOR_Level=.3)
     if through:
         a = n.new('MixShader', i0=through, i1=a, i2=n.new('BsdfTranslucent', Color=c))

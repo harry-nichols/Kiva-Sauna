@@ -63,17 +63,19 @@ def along(line, t):
     return line[i] + (line[i + 1] - line[i]) * (x - i), line[i + 1] - line[i]
 
 
-def in_leaf(name, rng, mats, T, leaves, size, twig=1):
+def in_leaf(name, rng, mats, T, leaves, size, twig=1, fine=False):
     """Turns the collected branches into a mesh, with leaves scattered along the twigs (the last material)."""
     v, f, m, t = np.concatenate(T.v), [np.concatenate(T.f)], np.concatenate(T.m), np.concatenate(T.t)
     if leaves:
-        ends = np.unique(f[0][m >= twig]); c = v[rng.choice(ends, leaves)] + rng.normal(0, size * .8, (leaves, 3)); c = c[c[:, 2] > .12 * v[:, 2].max()] if twig else c
+        if fine: q = f[0][(m >= twig) & (t[f[0][:, 0]] > .5)]; q = q[rng.integers(0, len(q), leaves)]; u = rng.random((leaves, 1)); c = v[q[:, 0]] * (1 - u) + v[q[:, 3]] * u + rng.normal(0, size * .45, (leaves, 3))   # spaced along the hanging twigs only
+        else: ends = np.unique(f[0][m >= twig]); c = v[rng.choice(ends, leaves)] + rng.normal(0, size * .8, (leaves, 3))
+        c = c[c[:, 2] > .12 * v[:, 2].max()] if twig else c
         lv, lf, lt = leaf_cards(rng, c, rng.normal(0, .5, c.shape) + [0, 0, .8], rng.uniform(.7, 1.3, len(c)) * size, .74)
         m = np.concatenate([m, np.full(len(lf), len(mats) - 1)]); f.append(lf + len(v)); v = np.concatenate([v, lv]); t = np.concatenate([t, lt])
     return make_mesh(name, v, f, mats, m, t)
 
 
-def birch(name, rng, mats, h=10., first=.22, full=1., stems=1, leaves=0, size=.075):
+def birch(name, rng, mats, h=10., first=.22, full=1., stems=1, leaves=0, size=.075, twigs=1.):
     """Silver birch in winter: rising limbs that end in fine, hanging twigs."""
     T = Tubes()
     for s in range(stems):
@@ -89,9 +91,9 @@ def birch(name, rng, mats, h=10., first=.22, full=1., stems=1, leaves=0, size=.0
                 u = rng.uniform(.2, 1); p2, a2 = along(limb, u); l2 = L * rng.uniform(.18, .42) * (1.15 - u * .5)
                 sub = wander(rng, p2, side_dir(rng, a2, rng.uniform(.4, .9)), l2, 4, .14, -.02)
                 T.add(sub, np.linspace(1, .4, 5) * max(.0028, rl * .32), 3, 1)
-                for w in range(int(3 + l2 * 7)):
-                    p3, a3 = along(sub, rng.uniform(.15, 1)); T.add(wander(rng, p3, side_dir(rng, a3, rng.uniform(.3, .9)), rng.uniform(.22, .6), 4, .1, -.33), [.0024, .0021, .0018, .0015, .0011], 3, 1)
-    return in_leaf(name, rng, mats, T, leaves, size)
+                for w in range(int((3 + l2 * 7) * twigs)):
+                    p3, a3 = along(sub, rng.uniform(.15, 1)); T.add(wander(rng, p3, side_dir(rng, a3, rng.uniform(.3, .9)), rng.uniform(.22, .6), 4, .1, -.33), [.0024, .0021, .0018, .0015, .0011], 3, 1, 1.)
+    return in_leaf(name, rng, mats, T, leaves, size, fine=twigs > 1)
 
 
 def broadleaf(name, rng, mats, h=9., leaves=0, size=.11, ivy=0, depth=8, trunk=.20, spread=.55):
