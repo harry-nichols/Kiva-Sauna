@@ -244,7 +244,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=54';
+import {registerPopupModels} from './models/popup/library.js?v=55';
+import {fitSupports} from './models/popup/supports.js?v=1';
 import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=37';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=27';
 import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,joinParts,WEAK} from './models/realism/detail.js?v=1';
@@ -468,7 +469,8 @@ function groundY(o){const x=o.position.x,z=o.position.z,g=heightAt(x,z)+(slabGro
  const under=[plinth,...objects.filter(p=>p!==o&&PLATFORMS.has(p.userData.kind))];under.forEach(u=>u.updateMatrixWorld(true));
  platRay.set(new THREE.Vector3(x,g+6,z),new THREE.Vector3(0,-1,0));platRay.far=7;
  const h=platRay.intersectObjects(under,true).find(i=>i.point.y<g+1.5);return h?Math.max(g,h.point.y):g}
-const settle=o=>{o.position.y=groundY(o)};
+const fit=o=>{if(o.userData.kind==='barrel_sauna')fitSupports(o,heightAt)};// posts and steps down to the ground
+const settle=o=>{o.position.y=groundY(o);fit(o)};
 function settleAll(){objects.filter(o=>PLATFORMS.has(o.userData.kind)).forEach(settle);objects.filter(o=>!PLATFORMS.has(o.userData.kind)).forEach(settle)}
 function add(kind,o={}){
  const def=LIB[kind];if(!def)return;
@@ -488,7 +490,7 @@ const tc=new TransformControls(camera,renderer.domElement);
 tc.setSpace('local');tc.showY=false;tc.setTranslationSnap(.1);tc.setRotationSnap(THREE.MathUtils.degToRad(5));
 scene.add(tc.getHelper());
 tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;claim?.drag(e.value&&tc.mode!=='rotate');if(!e.value)persist()});
-tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')settle(o);info()});
+tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')settle(o);else fit(o);info()});
 let sel=null,claim=null;
 function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind]?.n||'Your own model';info()}else{tc.detach();$('sel').style.display='none'}}
 function info(){if(!sel)return;const grow=claim?.note(sel)||'';$('onplants').textContent=grow;$('onplants').hidden=!grow;const p=sel.position,b=new THREE.Box3().setFromObject(sel),s=b.getSize(new THREE.Vector3());
