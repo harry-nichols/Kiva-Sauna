@@ -1052,7 +1052,7 @@ import('./tour/tour.js?v=27').then(m=>{tour=window.kivaTour=m.initTour({map:{sho
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- 360° photo spots (spots/): a ring on the ground that opens a realistic picture from there, one for each phase ---- */
-import('./spots/spots.js?v=3').then(m=>{spots=window.kivaSpots=m.initSpots({THREE,scene,camera,drawn,wake,light:LIGHT,select,getPhase:()=>phase,heightAt:(x,z)=>heightAt(x,z),isEdited:k=>!!saving().layouts[k]})}).catch(e=>console.warn('The 360° pictures did not load',e));
+import('./spots/spots.js?v=4').then(m=>{spots=window.kivaSpots=m.initSpots({THREE,scene,camera,drawn,wake,light:LIGHT,select,getPhase:()=>phase,heightAt:(x,z)=>heightAt(x,z),isEdited:k=>!!saving().layouts[k]})}).catch(e=>console.warn('The 360° pictures did not load',e));
 
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
 let effects=null;
