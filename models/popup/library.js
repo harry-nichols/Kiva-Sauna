@@ -3,8 +3,9 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
+import {again, getTexture} from '../../load.js?v=1';
 import {WEAK} from '../realism/detail.js?v=1';
-import {weather, standingPlant} from '../realism/realism.js?v=37';
+import {weather, standingPlant} from '../realism/realism.js?v=38';
 import {lamp} from '../realism/daylight.js?v=27';
 import {POPUP_MODELS as KIT} from './manifest.js?v=48';
 import {PEOPLE} from './people.js?v=34';
@@ -26,7 +27,7 @@ function skin(m, THREE) {
   const k = SKINS[m.name.split('.')[0]]; if (!k || m.map) return;
   const get = (f, srgb) => maps[f + k.tile] ??= (() => {
     // One picture in memory for every tile size it is used at
-    const first = sheets[f] ??= new THREE.TextureLoader().load(new URL(`tex/${f}.webp${V}`, BASE).href, p => p.userData.also.forEach(t => { t.needsUpdate = true; }));
+    const first = sheets[f] ??= getTexture(new URL(`tex/${f}.webp${V}`, BASE).href, p => p.userData.also.forEach(t => { t.needsUpdate = true; }));
     const t = first.clone(); if (!first.image) t.version = 0;   // nothing to send to the graphics card yet
     (first.userData.also ??= []).push(t);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(UV_SPAN / k.tile); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -66,14 +67,14 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
       }
       return g;
     }};
-    // Each file is fetched the first time a copy of it is placed, so a phase only downloads what stands in it
+    // Each file is fetched the first time a copy of it is placed, so a phase only downloads what stands in it. After a failure the next copy placed asks again
     const asked = files.map(() => false);
-    const load = f => { if (asked[f]) return; asked[f] = true; const file = WEAK && /^person_(sit_)?[a-h]\.glb$/.test(files[f]) ? files[f].replace('.glb', '_lite.glb') : files[f]; loader.load(new URL(file + V, BASE).href, gltf => {
+    const load = f => { if (asked[f]) return; asked[f] = true; const file = WEAK && /^person_(sit_)?[a-h]\.glb$/.test(files[f]) ? files[f].replace('.glb', '_lite.glb') : files[f]; again(() => loader.loadAsync(new URL(file + V, BASE).href)).then(gltf => {
       const t = tmpl[f] = gltf.scene;   // materials named glow_in... are lamps indoors, half lit by day
       t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name.startsWith('glow')) { if (!o.material.userData.lamp) lamp(o.material, o.material.name.startsWith('glow_in') ? .45 : .06); } else weather(o.material); } });
       if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; t.add(p); }
       for (const g of waiting[f].splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(t.clone(true))); }
       onLoaded(m.key);
-    }, undefined, err => console.warn('Could not load', file, err)); };
+    }).catch(err => { asked[f] = false; console.warn('Could not load', file, err); }); };
   }
 }

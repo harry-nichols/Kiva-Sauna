@@ -2,7 +2,6 @@
 #photo{width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
 #photo .photohead{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
 #photo .photohead button{height:40px;padding:0}
-#photo [hidden]{display:none}
 #photoimg{display:block;max-width:100%;max-height:36dvh;margin:14px auto 0;border-radius:14px}
 #photosay{color:var(--ink);font-weight:500}
 #photo ol{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.6}

@@ -1,7 +1,6 @@
 /* The user guide: three pages, a picture above a few words. Uses the colours and dialog style from ui.css. */
 #guide{width:min(720px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;overflow:hidden}
 #guide[open]{display:flex;flex-direction:column}
-#guide [hidden]{display:none}
 /* On a first visit the map stays out of sight until the guide is closed */
 #guide.first::backdrop{background:light-dark(#e9e6df,#0d0f10);-webkit-backdrop-filter:none;backdrop-filter:none}
 #guidex{position:absolute;z-index:1;top:14px;right:14px;width:40px;height:40px;padding:0;background:var(--solid);box-shadow:var(--shadow)}

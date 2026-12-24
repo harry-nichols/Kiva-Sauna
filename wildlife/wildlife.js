@@ -1,6 +1,8 @@
 // Wildlife layer: a heatmap of how much each spot matters to wildlife, a map of where building should stop, numbered key areas, and a panel.
 // The map is made by tools/wildlife/make-map.py, which lists what it rests on. This site is public: never add badger setts, bat roosts,
 // nests or the places of rare species here, or in map.json.
+import {getJson} from '../load.js?v=1';
+
 const BASE = new URL('./', import.meta.url);
 // One hue, light (matters less) to dark (matters more). Scores run 0 to 100.
 const STEPS = [[0, '#efe3f5'], [25, '#d2b1e3'], [50, '#ae7bcb'], [65, '#8447ab'], [80, '#561c80']];
@@ -227,7 +229,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     if (group) group.visible = on;
     if (!on) { job++; return; }
     if (!map) {
-      try { const r = await fetch(new URL('map.json?v=1', BASE)); if (!r.ok) throw new Error(r.status); map = await r.json(); }
+      try { map = await getJson(new URL('map.json?v=1', BASE)); }
       catch (e) { $('wsum').textContent = 'The wildlife map did not load. Close this and try again.'; return; }
       build(); drawHeat(); drawStops(); draw(); group.visible = on;
       show(view);

@@ -1,13 +1,13 @@
 // Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
 // green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
+import {getImage, getJson, getTexture} from '../../load.js?v=1';
 import {DAY, unlit} from './daylight.js?v=27';
 import {LIGHT, WEAK} from './detail.js?v=1';
 
 const url = f => new URL(f + '?v=30', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones and slower computers (LIGHT, in detail.js) get half-size ground textures, fewer texture reads and less undergrowth
 export {LIGHT};
-const loader = new THREE.TextureLoader();
 const SMALL = new Set(['trees.webp', 'plants.webp', 'thicket.webp', 'young.webp']);   // half-size copies (tools/realism/make-small.py) for WEAK devices
 const kept = {};   // each picture is loaded and held in memory once, however many things use it
 const tex = (f, srgb = true) => {
@@ -15,12 +15,11 @@ const tex = (f, srgb = true) => {
   return kept[f] ??= fresh(f, srgb);
 };
 const fresh = (f, srgb) => {
-  const t = loader.load(url(f));
+  const t = getTexture(url(f));
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = 8;
   return t;
 };
-const image = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url(f); });
 
 /* ---- Tone mapping and shadows. The sky, sun and lamps are in daylight.js ---- */
 export function setupLook({renderer, sun}) {
@@ -43,7 +42,7 @@ float fbm(vec2 p){return vn(p)*.62+vn(p*2.9+7.1)*.38;}
 
 // Layers in the atlases: 0 tarmac, 1 slab, 2 grass, 3 moss, 4 leaf litter, 5 ballast
 async function layers(file, srgb, size) {
-  const im = await image(file), n = Math.round(im.height / im.width), c = document.createElement('canvas');
+  const im = await getImage(url(file)), n = Math.round(im.height / im.width), c = document.createElement('canvas');
   c.width = size; c.height = size * n;
   const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0, size, size * n);
   const t = new THREE.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, size, size * n).data.buffer), size, size, n);
@@ -119,7 +118,7 @@ const mural = {on: false, walls: []};
 export function showMural(on) {
   mural.on = on;
   for (const w of mural.walls) {
-    if (on && !w.paint) loader.load(url(w.file), t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; w.paint = t; if (mural.on) w.mat.map = t; }, undefined, () => console.warn('Mural image did not load', w.file));
+    if (on && !w.paint) getTexture(url(w.file), t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; w.paint = t; if (mural.on) w.mat.map = t; });
     w.mat.map = on && w.paint ? w.paint : w.today;
   }
 }
@@ -278,7 +277,7 @@ function shadowMaterial(map, cols, rows) {
 }
 
 const within = boundary => (x, z) => { let c = false; for (let i = 0, j = boundary.length - 1; i < boundary.length; j = i++) { const [a, b] = boundary[i], [d, e] = boundary[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
-const json = f => fetch(url(f)).then(r => r.json());
+const json = f => getJson(url(f));
 // Rows of [x, z, height, sprite, y?, turn?] become instanced sprites, split into tiles so off-screen ones are skipped
 function planter(group, heightAt, TILE = 40) {
   const quad = new THREE.PlaneGeometry(1, 1), M = new THREE.Matrix4(), V = new THREE.Vector3(); quad.translate(0, .5, 0);
@@ -329,9 +328,9 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
 
 // Grass and small brambles along the edges of the hard surfaces and round the shed, where people walk and look closely
 async function tufts(heightAt) {
-  const im = await image('ground-a.png'), c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const im = await getImage(url('ground-a.png')), c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
-  const t = await fetch(new URL('../../terrain.json', import.meta.url)).then(r => r.json()), x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2;
+  const t = await getJson(new URL('../../terrain.json', import.meta.url)), x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2;
   const at = (x, z, k) => { const i = Math.floor((x - x0) * 2), j = Math.floor((z - z0) * 2); return i < 0 || j < 0 || i >= c.width || j >= c.height ? 0 : d[(j * c.width + i) * 4 + k] / 255; };
   const out = [], want = LIGHT ? 4500 : 15000, cs = Math.cos(.2758), sn = Math.sin(.2758);   // the shed's turn and middle, as SHED in index.html
   for (let n = 0; n < want * 9 && out.length < want; n++) {

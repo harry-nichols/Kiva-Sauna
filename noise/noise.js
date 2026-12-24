@@ -1,6 +1,7 @@
 // Road noise layer: a heatmap over the ground, and a panel comparing today with the screens in the current layout.
 // The estimate itself is in model.js; the starting levels are Defra's 2022 road noise map (defra-laeq16h.json).
 import {EAR, roadSources, arrivals, change, levelToday, screenLine} from './model.js?v=2';
+import {getJson} from '../load.js?v=1';
 
 const BASE = new URL('./', import.meta.url);
 // One warm hue, pale (quiet) to dark (loud), in 3 dB steps
@@ -233,8 +234,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     if (!on) { setStop(0); setWater(false); job++; if (mesh) mesh.visible = false; return; }
     if (!grid) {
       let route;
-      const get = f => fetch(new URL(f, BASE)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-      try { [grid, route] = await Promise.all([get('defra-laeq16h.json'), get('portway.json?v=1')]); }
+      try { [grid, route] = await Promise.all(['defra-laeq16h.json', 'portway.json?v=1'].map(f => getJson(new URL(f, BASE)))); }
       catch (e) { $('nsum').textContent = 'The noise map did not load. Close this and try again.'; return; }
       sources = roadSources(route); buildMap(route); buildMesh();
     }

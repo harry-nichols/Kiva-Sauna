@@ -2,6 +2,7 @@
 // Each sound is a 5-minute loop (made by tools/sound/make-loops.py, sources in CREDITS.md). Their levels are worked out in dB at the
 // camera, so what covers the road here is roughly what would cover it on site. Zooming in brings the camera nearer, so it does the mixing.
 import {roadSources, change, levelToday} from '../noise/model.js?v=2';
+import {getJson} from '../load.js?v=1';
 
 const BASE = new URL('./', import.meta.url);
 // Estimated levels in dB, 1 m from each source (the birds: anywhere outdoors). The road comes from the noise layer.
@@ -84,7 +85,7 @@ export function initSound({camera, objects, day, heightAt, shed, shedAngle, nois
     }
     tracks.master = master;
   }
-  const load = () => loading ??= Promise.all(['defra-laeq16h.json', 'portway.json?v=1'].map(f => fetch(new URL(`../noise/${f}`, BASE)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })))
+  const load = () => loading ??= Promise.all(['defra-laeq16h.json', 'portway.json?v=1'].map(f => getJson(new URL(`../noise/${f}`, BASE))))
     .then(([grid, route]) => { map = {grid, sources: roadSources(route)}; }).catch(e => { loading = null; throw e; });
 
   function mix() {

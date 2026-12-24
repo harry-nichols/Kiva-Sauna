@@ -38,7 +38,7 @@ export const PLACED = {
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
 const SAME = {shower: 'bucket_shower', woodstore: 'log_stack', checkin_desk: 'basic_desk'};
-const knows = (phase, kind) => Object.values(PLACED[phase] || {}).some(has => kind in has), as = (phase, kind) => !knows(phase, kind) && knows(phase, SAME[kind]) ? SAME[kind] : kind;
+const knows = (phase, kind) => Object.values(PLACED[phase] || {}).some(has => Object.hasOwn(has, kind)), as = (phase, kind) => !knows(phase, kind) && knows(phase, SAME[kind]) ? SAME[kind] : kind;
 export const asNow = as;   // for bringing layout updates into a saved layout
 // People, cars and visitors' bikes, however many there are
 const LOOSE = [['people', /^person/], ['cars', /^(car|van)$/], ['guestbikes', /^bike$/]];
@@ -84,7 +84,7 @@ export function owners(phase, kinds) {
     const n = seen[kind] = (seen[kind] || 0) + 1;
     if (kind === 'barrel_sauna' && inBarrels(phase)) return 'barrel' + n;
     let left = n, last = null;
-    for (const [id, has] of Object.entries(PLACED[phase] || {})) if (kind in has) { last = id; if (left <= many(has[kind])) return id; left -= many(has[kind]); }
+    for (const [id, has] of Object.entries(PLACED[phase] || {})) if (Object.hasOwn(has, kind)) { last = id; if (left <= many(has[kind])) return id; left -= many(has[kind]); }
     return last || 'add:' + kind;
   });
 }
@@ -96,11 +96,11 @@ function count(phase) {
 const NEEDS = {snugin: 'snug'};   // no furniture inside a cabin that isn't there
 const extra = (phase, id) => !!COSTS[phase]?.[id]?.extra;
 // Off means switched off by hand. An optional extra also starts off, unless a saved layout already has it
-const flipped = (phase, id) => moved[phase]?.[id];
-function wanted(phase, id) { return flipped(phase, id) ?? (!extra(phase, id) || !!count(phase)?.[id]); }
+const flipped = (phase, id) => moved[phase]?.[id], starts = (phase, id) => !extra(phase, id) || !!count(phase)?.[id];
+const wanted = (phase, id) => flipped(phase, id) ?? starts(phase, id);
 
 export function isOn(phase, id) {
-  if (!moved[phase]) return false;
+  if (!PLACED[phase]) return true;   // no switches: whatever someone places in the site as it is today is there
   if (id === 'saunas' && inBarrels(phase)) return share(phase, id) > 0;
   if (!wanted(phase, id) || NEEDS[id] && !isOn(phase, NEEDS[id])) return false;
   const n = count(phase); // an item whose objects have all been deleted is off too
@@ -108,7 +108,7 @@ export function isOn(phase, id) {
 }
 export function share(phase, id) {
   if (id === 'saunas' && inBarrels(phase)) return barrels(phase).filter(b => isOn(phase, b)).length / inBarrels(phase);
-  if (!isOn(phase, id)) return 0;
+  if (!PLACED[phase] || !isOn(phase, id)) return 0;
   const has = PLACED[phase][id], n = count(phase)?.[id]; if (!has || !n) return 1;
   const sum = f => Object.entries(has).reduce((t, [k, v]) => t + f(k, v) * worth(v), 0), all = sum((k, v) => many(v));
   return all ? sum(k => n[k] || 0) / all : 1;
@@ -120,7 +120,7 @@ export function added(phase) {
   const n = count(phase); if (!n) return [];
   return Object.keys(n).filter(id => id.startsWith('add:')).map(id => {
     const kind = id.slice(4); let each = null;
-    for (const there of PHASES) if (each === null) for (const [item, has] of Object.entries(PLACED[there])) if (kind in has && COSTS[there][item]) { each = COSTS[there][item].cost * worth(has[kind]) / Object.values(has).reduce((t, v) => t + many(v) * worth(v), 0); break; }
+    for (const there of PHASES) if (each === null) for (const [item, has] of Object.entries(PLACED[there])) if (Object.hasOwn(has, kind) && COSTS[there][item]) { each = COSTS[there][item].cost * worth(has[kind]) / Object.values(has).reduce((t, v) => t + many(v) * worth(v), 0); break; }
     return {id, kind, name: kindName(kind), count: n[id][kind], cost: each === null ? null : Math.round(each * n[id][kind]), on: isOn(phase, id)};
   });
 }
@@ -153,7 +153,8 @@ export function set(phase, id, on) {
   tell();
 }
 function flip(phase, id, on) { delete moved[phase][id]; if (wanted(phase, id) !== !!on) moved[phase][id] = !!on; }
-export const changed = phase => Object.keys(moved[phase] || {}).length > 0;
+// Is any switch in the panel away from where it starts? An older save can hold switches that are no longer there, or that change nothing
+export const changed = phase => list(phase).some(g => g.items.some(({id}) => wanted(phase, id) !== starts(phase, id)));
 export function reset(phase, ids = Object.keys(moved[phase] || {})) { ids.forEach(id => { delete moved[phase][id]; }); tell(); }
 // Only the switches that were moved are saved, in alphabetical order, so the same choices always save as the same text
 export const get = () => { const d = {}; for (const p of PHASES) { const e = Object.entries(moved[p]).sort((a, b) => a[0] < b[0] ? -1 : 1); if (e.length) d[p] = Object.fromEntries(e); } return d; };

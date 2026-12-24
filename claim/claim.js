@@ -1,14 +1,15 @@
 // What already grows on the ground: existing trees and shrubs from the laser survey and Harry's photo (tools/realism/make-young-trees.py writes
 // models/realism/claim.png, 0.5 m a pixel over the same rectangle as terrain.json). Nothing the design plants is in it.
 // It says when a placed object stands on something that already grows there, and colours the ground while an object is dragged or when switched on in Layers.
+import {getImage, getJson} from '../load.js?v=1';
+
 const KIND = [null, {n: 'shrubs or bramble', c: [240, 176, 48]}, {n: 'trees', c: [214, 64, 46]}, {n: 'big trees', c: [138, 24, 60]}];
 // People, things hung overhead or on walls, and planting don't take up ground
 const SKIP = /^person|festoon|bunting|lamp|string|wall_|^rug|^wild_|^tree|hanging|parasol|label/;
 export const LEAST = 1;   // square metres of overlap worth mentioning: the survey is no finer
 
 export async function initClaim({THREE, scene, objects, heightAt, inside, wake}) {
-  const [im, t] = await Promise.all([new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL('../models/realism/claim.png?v=1', import.meta.url); }),
-    fetch(new URL('../terrain.json', import.meta.url)).then(r => r.json())]);
+  const [im, t] = await Promise.all([getImage(new URL('../models/realism/claim.png?v=1', import.meta.url).href), getJson(new URL('../terrain.json', import.meta.url))]);
   const c = document.createElement('canvas'), W = c.width = im.width, H = c.height = im.height, g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0);
   const px = g.getImageData(0, 0, W, H), x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2, S = t.w / W, grid = Uint8Array.from({length: W * H}, (_, i) => Math.round(px.data[i * 4] / 80));
   const at = (x, z) => { const i = Math.floor((x - x0) / S), j = Math.floor((z - z0) / S); return i < 0 || j < 0 || i >= W || j >= H ? 0 : grid[j * W + i]; };

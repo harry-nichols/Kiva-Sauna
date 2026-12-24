@@ -7,6 +7,8 @@
 // middle of every picture, and all the pictures of one spot are taken from exactly the same place. Nothing is downloaded until a ring is pressed.
 //
 // index.html asks `open` before drawing the model, which rests while a picture covers it, and sends phase changes through phase().
+import {isTap} from '../tap.js?v=1';
+
 const PICS = 1;   // raise when a picture changes
 const SPOTS = [
   // eye: where the camera stood; to: what the picture opens on. Site metres: x east, y up, z south
@@ -86,10 +88,8 @@ export function initSpots({THREE, camera, scene, heightAt, getPhase, isEdited, s
     for (const q of rings) q.mesh.children.forEach(({material: m}, i) => { m.color.set(q === r ? LIT : COLOUR); m.opacity = i ? (q === r ? .75 : q.behind) : q === r ? 1 : SEEN; }); wake();
   }
   addEventListener('pointermove', e => { if (!spot && e.pointerType !== 'touch') point(!e.buttons && e.target instanceof Element && e.target.closest('#view') && !body.classList.contains('lab-placing') ? at(e.clientX, e.clientY, 12) : null); });
-  let down = null;
-  $('view').addEventListener('pointerdown', e => { down = e.isPrimary ? [e.clientX, e.clientY] : null; }, true);
   $('view').addEventListener('pointerup', e => {
-    if (spot || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || body.classList.contains('lab-placing')) return;
+    if (spot || !isTap(e) || body.classList.contains('lab-placing')) return;
     const r = at(e.clientX, e.clientY, e.pointerType === 'touch' ? 24 : 12); if (!r || (e.labelTap && !at(e.clientX, e.clientY, 0))) return;
     e.labelTap = true; point(null); enter(r.s, r.b);   // labelTap: the scene leaves this tap alone (see labels.js)
   }, true);
