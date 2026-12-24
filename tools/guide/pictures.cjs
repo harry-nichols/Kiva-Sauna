@@ -21,6 +21,7 @@ const SHOTS = {
   time: {phase: 'phase1', cam: [[3, 6.5, 15.5], [4, 0, 4]], shift: [0, -150], hour: 17.8, go: ['#timebtn'], clip: [320, 400, 640, 400]},
   sound: {phase: 'phase1', cam: [[-1, 2.8, 13], [3, .5, 6]], shift: [-60, -210], hour: 20, go: ['#soundbtn'], clip: [480, 500, 480, 300]},
   labels: {phase: 'phase1', cam: [[3, 6.5, 15.5], [4, 0, 4]], shift: [0, -40], hour: 14, go: ['#laball'], clip: [320, 130, 640, 400]},
+  stick: {phase: 'phase1', cam: [[3, 6.5, 15.5], [4, 0, 4]], shift: [-60, -170], hour: 14, stick: true, clip: [0, 400, 640, 400]},
   tour: {phase: 'phase1', tour: ['phase1', 'blue'], hour: 16.5, clip: [200, 250, 880, 550]},
   photo: {phase: 'phase1', cam: [[0, 4.6, 16], [7, 1, 4]], hour: 16.8, go: ['#photobtn'], wait: 4000, clip: [320, 100, 640, 400]},
   plan: {phase: 'phase1', cam: [[0, 4.6, 16], [7, 1, 4]], shift: [110, 140], hour: 14, go: ['#planbtn'], clip: RIGHT},
@@ -32,8 +33,7 @@ const SHOTS = {
   move: {phase: 'phase1', cam: [[4.4, 5, 13.5], [2.4, 0, 6.5]], shift: [0, -120], hour: 14, select: 'firepit', clip: [320, 400, 640, 400]},
   features: {phase: 'growth', cam: [[2.5, 6.5, 15], [4, 0, 3]], shift: [-120, 140], hour: 14, go: ['#featbtn', '#featlist details:nth-of-type(1) summary'], clip: LEFT},
   growth: {phase: 'growth', cam: [[2.5, 6.5, 15], [4, 0, 3]], hour: 16, bare: true, clip: [160, 100, 960, 600]},
-  popup: {phase: 'phase1', cam: [[0, 4.6, 16], [7, 1, 4]], hour: 16, bare: true, clip: [160, 100, 960, 600]},
-  hub: {phase: 'phase2', cam: [[-10, 3.2, -5.6], [-.5, 1.2, -2.8]], hour: 14, bare: true, clip: [160, 100, 960, 600]}
+  popup: {phase: 'phase1', cam: [[0, 4.6, 16], [7, 1, 4]], hour: 16, bare: true, clip: [160, 100, 960, 600]}
 };
 
 const server = http.createServer((q, r) => {
@@ -92,6 +92,7 @@ const server = http.createServer((q, r) => {
       const at = {clientX: (v.x + 1) / 2 * innerWidth, clientY: (1 - v.y) / 2 * innerHeight, bubbles: true, pointerId: 1, isPrimary: true, button: 0}, c = k.renderer.domElement;
       c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); c.dispatchEvent(new MouseEvent('click', at));
     }, s.select);
+    if (s.stick) await pg.addStyleTag({content: '#stick{display:block!important}'}).then(h => { s.style = h; });   // this window has a mouse, so it is not shown by itself
     if (s.bare) await pg.addStyleTag({content: 'body>:not(#view,#pano){visibility:hidden!important}body>:not(#view,#pano) *{visibility:hidden!important}'}).then(h => { s.style = h; });
     await settle(900);
     const [x, y, width, height] = s.clip, png = path.join(require('os').tmpdir(), `guide-${name}.png`);
