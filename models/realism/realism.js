@@ -2,7 +2,7 @@
 // green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
 import {getImage, getJson, getTexture, once} from '../../load.js?v=2';
-import {DAY, unlit} from './daylight.js?v=29';
+import {DAY, unlit} from './daylight.js?v=30';
 import {LIGHT, WEAK} from './detail.js?v=2';
 import {block, picture, random} from '../draw.js?v=1';
 

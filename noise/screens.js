@@ -2,7 +2,7 @@
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {SAUNAS} from '../models/popup/saunas.js?v=1';
-import {standingPlant} from '../models/realism/realism.js?v=41';
+import {standingPlant} from '../models/realism/realism.js?v=42';
 import {block, picture, random} from '../models/draw.js?v=1';
 
 // Other things that stand in the way of the road, besides the saunas. They have gaps under them too, so they block less than a wall

@@ -5,8 +5,8 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 import {again, getTexture} from '../../load.js?v=2';
 import {WEAK} from '../realism/detail.js?v=2';
-import {weather, standingPlant} from '../realism/realism.js?v=41';
-import {lamp} from '../realism/daylight.js?v=29';
+import {weather, standingPlant} from '../realism/realism.js?v=42';
+import {lamp} from '../realism/daylight.js?v=30';
 import {POPUP_MODELS} from './manifest.js?v=50';
 import {PEOPLE} from './people.js?v=35';
 

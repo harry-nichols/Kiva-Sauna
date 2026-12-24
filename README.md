@@ -120,7 +120,7 @@ of the file), not measurements. The seven loops are 5 minutes each, about 13.5 M
 ## What comes from other addresses
 
 three.js, the 3D map's loader and Firebase come from jsDelivr and Google. Their addresses, versions and hashes are in the import map in `index.html`, and browsers refuse a file that doesn't match its hash.
-After changing a version, run `node tools/check/outside.mjs`: it prints the new list. The fonts are in `fonts/`.
+After changing a version, run `node tools/check/outside.mjs`: it prints the new list. The policy at the top of `index.html` names every address the page may use, and the browser blocks the rest, so a new one has to go in there too. The fonts are in `fonts/`.
 
 ## Speed and slower devices
 `models/realism/detail.js` decides how much is drawn, and when:

@@ -6,6 +6,10 @@ import {LIGHT, wake} from './detail.js?v=2';
 
 const {degToRad, smoothstep, clamp, lerp} = THREE.MathUtils;
 
+// By day the lamps are dark, but they stay in every shader, or dusk would have to build them all again. This skips a dark lamp, or one out of reach,
+// at each pixel: the same picture, and about a tenth less work for a frame
+{ const C = THREE.ShaderChunk, add = 'RE_Direct( directLight'; C.lights_fragment_begin = C.lights_fragment_begin.replace(add, 'if ( directLight.visible ) ' + add); }
+
 /* ---- Where the sun is ----
    Spring equinox (20 March) at the site, in clock time (GMT): sunrise about 06:15, sunset about 18:20. */
 const LAT = degToRad(51.475), NOON = 12 + 2.65 / 15 + .125;   // solar noon: 2.65 degrees west, equation of time 7.5 minutes
