@@ -3,7 +3,7 @@
 import {spawnSync} from 'node:child_process';
 
 process.chdir(new URL('../../', import.meta.url).pathname);
-const failed = [`node tools/finance/check.mjs`, `node tools/plan/check.mjs`, `node tools/noise/check.mjs`, `node tools/check/tags.mjs ${process.argv[2] || 'origin/main'}`,
+const failed = [`node tools/finance/check.mjs`, `node tools/plan/check.mjs`, `node tools/noise/check.mjs`, `node tools/layout/check.mjs`, `node tools/check/tags.mjs ${process.argv[2] || 'origin/main'}`,
   `npx --yes eslint@10.17.0 -c tools/check/eslint.config.mjs .`].filter(command => {
   console.log(`\n> ${command}`); const [program, ...words] = command.split(' ');
   return spawnSync(program, words, {stdio: 'inherit'}).status !== 0;

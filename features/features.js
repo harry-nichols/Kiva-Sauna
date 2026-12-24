@@ -155,14 +155,14 @@ export function set(phase, id, on) {
 function flip(phase, id, on) { delete moved[phase][id]; if (wanted(phase, id) !== !!on) moved[phase][id] = !!on; }
 // Is any switch in the panel away from where it starts? An older save can hold switches that are no longer there, or that change nothing
 export const changed = phase => list(phase).some(g => g.items.some(({id}) => wanted(phase, id) !== starts(phase, id)));
-export function reset(phase, ids = Object.keys(moved[phase] || {})) { ids.forEach(id => { delete moved[phase][id]; }); tell(); }
+export function reset(phase, ids = Object.keys(moved[phase] || {})) { ids.forEach(id => { delete moved[phase][id]; }); counts = {}; tell(); }
 // Only the switches that were moved are saved, in alphabetical order, so the same choices always save as the same text
-export const get = () => { const d = {}; for (const p of PHASES) { const e = Object.entries(moved[p]).sort((a, b) => a[0] < b[0] ? -1 : 1); if (e.length) d[p] = Object.fromEntries(e); } return d; };
-export function load(d) {
-  const was = JSON.stringify(get()); moved = none();
-  for (const p of PHASES) for (const [id, on] of Object.entries(d?.[p] || {})) if (typeof on === 'boolean') moved[p][id] = on;
-  if (JSON.stringify(get()) !== was) tell();
+export function tidy(d) {
+  const out = {}; for (const p of PHASES) { const e = Object.entries(d?.[p] || {}).filter(([, on]) => typeof on === 'boolean').sort((a, b) => a[0] < b[0] ? -1 : 1); if (e.length) out[p] = Object.fromEntries(e); }
+  return out;
 }
+export const get = () => tidy(moved);
+export function load(d) { const was = JSON.stringify(get()); moved = {...none(), ...tidy(d)}; if (JSON.stringify(get()) !== was) tell(); }
 // The scene says where to find each phase's objects (a list of kinds, switched off or not), what a kind is called and how to put back an item that was deleted …
 export function connect(c) { layout = c.layout; kindName = c.name; restore = c.restore; told = ''; recount(); }
 // … and calls this after any change to them

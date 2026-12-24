@@ -1,5 +1,6 @@
 import {drawn} from './models/realism/detail.js?v=1';
 import {isTap} from './tap.js?v=1';
+import {read as stored, write as store, onOtherTab} from './store.js?v=1';
 
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
 //
@@ -48,14 +49,13 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
       ...(l.kind && Array.isArray(l.off) && l.off.length === 3 && l.off.every(num) ? {kind: String(l.kind), off: l.off.map(Number)} : {})}));
     return out;
   }
-  const plain = () => list.map(l => l.f
+  const plain = (l = list) => l.map(l => l.f
     ? {key: l.f.key, ...(l.text !== l.f.text && {text: l.text}), ...(l.h !== (l.f.h ?? 2) && {h: r2(l.h)}), ...(l.off && {off: l.off.map(r2)}), ...(l.gone && {gone: true})}
     : {text: l.text, x: r2(l.x), y: r2(l.y), z: r2(l.z), h: r2(l.h), ...(l.kind && {kind: l.kind, off: l.off.map(r2)})});
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({show, all, list: plain()})); } catch (e) {} dispatchEvent(new Event('kiva-change')); };
+  const save = () => { store(KEY, {show, all, list: plain()}); dispatchEvent(new Event('kiva-change')); };
   const load = () => {
-    let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-    if (d) { show = d.show !== false; all = d.all === true; }
-    return read(d && d.list);
+    const d = stored(KEY); if (d) { show = d.show !== false; all = d.all === true; }
+    return read(d?.list);
   };
 
   // ---- where a label points ----
@@ -265,9 +265,12 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   $('laball').addEventListener('click', () => { all = !all || !show; show = true; syncUi(); save(); });
   $('labback').addEventListener('click', () => { list.forEach(l => { l.gone = false; }); show = true; build(); save(); });
 
+  const put = a => { list = read(a); active = null; bar.hidden = true; build(); };
   list = load(); build(); requestAnimationFrame(place);
+  onOtherTab(KEY, d => { if (d && JSON.stringify(d.list) !== JSON.stringify(plain())) put(d.list); });
   return {
     get: () => plain(),
-    set: (a, keep) => { list = read(a); active = null; bar.hidden = true; if (!keep) show = true; build(); save(); }
+    tidy: a => plain(read(a)),   // any saved list, as get() would give it
+    set: (a, keep) => { if (!keep) show = true; put(a); save(); }
   };
 }

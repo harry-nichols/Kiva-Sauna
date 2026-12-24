@@ -2,6 +2,7 @@
 // Requests and pictures are kept in Firestore under rules in tools/cloud/firestore.rules, which let only Harry ask.
 // The pictures are made by tools/render/worker.py, which runs on a computer of Harry's: it can take a while, and longer if that computer is off.
 import {login} from '../login.js';
+import {read, write} from '../store.js?v=1';
 
 const $ = id => document.getElementById(id), KEEP = 24, PER_DAY = 20;   // the same numbers are in the rules
 const PHASE = {current: 'Today', phase1: 'Pop-up', growth: 'Growth', phase2: 'Vision'}, OPEN = ['waiting', 'working'], RULES = ['current', 'phase1', 'phase2'];   // RULES: the phases the rules take a request for
@@ -46,10 +47,9 @@ export function initGallery() {
 
   /* ---- Showing ---- */
   const SEEN = () => 'kiva-gallery-seen-' + login.user?.uid;
-  const known = () => { try { return JSON.parse(localStorage.getItem(SEEN())) || []; } catch (e) { return []; } };
   function draw() {
-    if (dlg.open) try { localStorage.setItem(SEEN(), JSON.stringify(list.filter(r => r.status === 'done').map(r => r.id))); } catch (e) {}
-    seen = known(); const fresh = list.filter(r => r.status === 'done' && !seen.includes(r.id)).length;
+    if (dlg.open) write(SEEN(), list.filter(r => r.status === 'done').map(r => r.id));
+    seen = read(SEEN()) || []; const fresh = list.filter(r => r.status === 'done' && !seen.includes(r.id)).length;
     $('gallerynew').hidden = !fresh; $('gallerynew').textContent = fresh;
     if (!dlg.open) return;
     const off = Date.now() - helper > 6e5, busy = list.some(r => OPEN.includes(r.status));
