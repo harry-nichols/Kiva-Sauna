@@ -1,9 +1,9 @@
 // Checks the sums behind the Finances panel: node tools/finance/check.mjs
-import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {DEFAULTS, EXTRAS} from '../../design.js';
 import {popupProfit, yearProfit, evenAt, marginOf, popup, popupCash, yearCash, normalYear, FULL_SETUP, FIRST, START, FIVE, SUN, discount, wage, payroll, staff, hours, times, WEEK} from '../../finance/model.js';
 import {WEAR, wearYear} from '../../finance/wear.js';
-import {ITEMS, GROUP_NAMES, barrels, find, setup, standard, already, carried, sum} from '../../finance/items.js?v=34';
+import {ITEMS, GROUP_NAMES, barrels, find, setup, standard, already, carried, sum} from '../../finance/items.js?v=35';
 import * as features from '../../features/features.js';
 
 const near = (a, b, d = .01) => assert.ok(Math.abs(a - b) <= d, `${a} is not ${b}`), add = rows => rows.reduce((t, r) => t + r[1], 0);
@@ -75,17 +75,15 @@ for (const f of [vision, growth]) for (const fill of [40, 50, 60, 80]) { const r
 
 // ---- What stands in each layout must be what features/features.js (PLACED) says each item is made of ----
 // When this fails, a layout has changed: look at finance/items.js, change the costs to suit, then update PLACED
-const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), layouts = {};
-const extras = JSON.parse(page.match(/^const EXTRAS=(.*);$/m)[1]), tally = kinds => { const n = {}; for (const k of kinds) n[k] = (n[k] || 0) + 1; return n; };
+const layouts = {}, tally = kinds => { const n = {}; for (const k of kinds) n[k] = (n[k] || 0) + 1; return n; };
 for (const [phase, items] of Object.entries(features.PLACED)) {
-  const row = page.match(new RegExp(`^ ${phase}:(\\[\\[.*?\\]\\]),?$`, 'm')); assert.ok(row, `can't find the ${phase} layout in index.html`);
-  layouts[phase] = JSON.parse(row[1]).map(o => o[0]);
-  const want = {}; for (const [id, has] of Object.entries(items)) if (!(phase === 'phase1' && id in extras)) for (const [k, v] of Object.entries(has)) want[k] = (want[k] || 0) + (Array.isArray(v) ? v[0] : v);
+  layouts[phase] = DEFAULTS[phase].map(o => o[0]);
+  const want = {}; for (const [id, has] of Object.entries(items)) if (!(phase === 'phase1' && id in EXTRAS)) for (const [k, v] of Object.entries(has)) want[k] = (want[k] || 0) + (Array.isArray(v) ? v[0] : v);
   assert.deepEqual(tally(layouts[phase].filter(k => !/^(person|car|bike$)/.test(k))), want, `the ${phase} layout no longer matches PLACED in features/features.js`);
   for (const {key} of ITEMS[phase]) assert.ok(features.GROUPS.some(g => key in g[1]), `${phase} ${key} is in no category in features/features.js`);
 }
-for (const [id, rows] of Object.entries(extras)) assert.deepEqual(tally(rows.map(o => o[0])), features.PLACED.phase1[id], `the extra ${id} no longer matches PLACED`);
-assert.deepEqual(Object.keys(extras).sort(), ITEMS.phase1.filter(i => i.extra).map(i => i.key).sort(), 'EXTRAS in index.html no longer matches the extras in finance/items.js');
+for (const [id, rows] of Object.entries(EXTRAS)) assert.deepEqual(tally(rows.map(o => o[0])), features.PLACED.phase1[id], `the extra ${id} no longer matches PLACED`);
+assert.deepEqual(Object.keys(EXTRAS).sort(), ITEMS.phase1.filter(i => i.extra).map(i => i.key).sort(), 'EXTRAS in design.js no longer matches the extras in finance/items.js');
 
 // ---- Switching things: the designs as they stand give the same sums with or without the Features list, and each switch moves the figures the right way ----
 features.connect({layout: p => layouts[p], name: k => k, restore() {}});

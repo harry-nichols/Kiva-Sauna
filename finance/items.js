@@ -1,4 +1,4 @@
-// What it costs to set each phase up, item by item. The quantities follow the layouts in index.html (DEFAULTS and CHIP);
+// What it costs to set each phase up, item by item. The quantities follow the layouts in design.js (DEFAULTS and CHIP);
 // tools/finance/check.mjs fails when an object is added to or taken out of a layout without a look at this list.
 // Each row: name, cost in pounds, how we get it, whether the cost starts from a listed price (false means a guess), a short key, and last what the phase
 // before has already paid for: {its key there: pounds}. The Pop-up has nothing before it, so there the last place holds MUST for what it can't open without,
@@ -15,7 +15,7 @@ const MUST = 'must', EXTRA = 'extra';
 
 // The Pop-up is costed as cheaply as it can sensibly be done (Harry, 22 Dec 2026): furniture free or second hand, no extra comforts,
 // everything built by volunteers and canvas for the changing areas. What keeps people safe is not cut.
-// Harry asked for an even more basic Pop-up (22 Dec 2026), so the extras are out unless they are switched on. Where each would stand is in EXTRAS in index.html.
+// Harry asked for an even more basic Pop-up (22 Dec 2026), so the extras are out unless they are switched on. Where each would stand is in EXTRAS in design.js.
 const POPUP = [
   ['Public and employers’ liability insurance, a year’s cover', 800, BUY, false, 'insurance', MUST],
   ['Council fee, if the four weekends need planning permission', 732, FEE, true, 'permission'],

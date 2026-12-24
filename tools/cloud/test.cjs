@@ -4,7 +4,8 @@
 // Harry's version and lost connections. Run them at once to save time.
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path'), {serve, stayHome} = require('../serve.cjs'), {emulator, google, wait, OWNER} = require('./emulator.cjs');
 const NM = path.resolve(process.env.NM || path.join(__dirname, '../node_modules')), repo = path.join(__dirname, '../..'), shots = process.argv[2], PART = +process.env.PART || 0;
-let redesign = null; // stands in for an update to the site that changes the layouts
+const design = path.join(repo, 'design.js'); let redesign = null; // stands in for an update to the site: it is given the layouts, and changes them
+const redesigned = () => { const all = structuredClone(require(design).DEFAULTS); redesign(all); return fs.readFileSync(design, 'utf8').replace(/(?<=DEFAULTS = )\{[^]*?\n\}/, () => JSON.stringify(all)); };
 let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : (JSON.stringify(got) || '').slice(0, 300)); if (!ok) bad++; };
 (async () => {
   let browser, srv, emu;
@@ -20,7 +21,7 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
     check('rules: only Harry can see when the helper was last on', await ask('site/helper') === 403 && await ask('site/helper', other.idToken) === 403 && await ask('site/helper', owner.idToken) === 404);
     const savedDoc = () => fetch(base + 'site/live').then(r => r.json()).then(d => d.fields && JSON.parse(d.fields.data.stringValue));
 
-    srv = await serve(repo, place => place === '/blank.html' ? 'x' : place === '/index.html' && redesign ? redesign(emu.answer(place)) : emu.answer(place)); const {url} = srv;
+    srv = await serve(repo, place => place === '/blank.html' ? 'x' : place === '/design.js' && redesign ? redesigned() : emu.answer(place)); const {url} = srv;
     browser = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
     async function device(viewport, seed, c) { // c: another tab in that browser
       c ||= await browser.newContext({viewport}); const pg = await c.newPage();
@@ -105,7 +106,7 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
     const list = (await savedDoc()).layouts.phase1.slice(0, 10), stampless = JSON.stringify({v: 2, phase: 'phase2', layouts: {phase2: list}, base: {phase2: 5}});
     const old = await device(DESK, {'sauna-site-layout-v5': stampless});
     const vision = () => old.pg.evaluate(() => kivaLayout.get().layouts.phase2?.length);
-    check('old edits still show', await vision() === 10, await vision());
+    check('old edits still show, and can be kept or swapped', await vision() === 10 && await old.shown('newer') && /Keep mine/.test(await old.text('newerNo')), [await vision(), await old.text('newerNo')]);
     await old.signIn(); check('old edits: asks before anything is replaced', await old.shown('cloudbar') && await vision() === 10);
     await old.click('cloudkeep'); await wait(1500); d = await savedDoc();
     check('old edits join the saved version', d.layouts.phase2?.length === 10 && d.layouts.phase1.length === start + 5, Object.keys(d.layouts));
@@ -143,7 +144,7 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
       check(who + ': and again later', JSON.stringify(await state()) === JSON.stringify(before) && !await dev.shown('cloudbar') && !await dev.shown('newer'), await state());
       if (signedIn) check('and says it is saved', /All changes saved/.test(await dev.text('cloudstate')), await dev.text('cloudstate'));
       // The site's own Pop-up changes: the firewood and the plunge tub move, the bike rack goes, a bin arrives
-      redesign = t => { const n = t.replace(/^ phase1:\[.*$/m, l => l.replace(/\["log_stack",[^\]]*\]/, '["log_stack",1,1,0]').replace(/\["plunge",[^\]]*\]/, '["plunge",6,3,0.5]').replace(/\["bikerack",[^\]]*\],/, '').replace(/^ phase1:\[/, ' phase1:[["bin",5,-20,0],')); if (n === t) throw new Error('design not changed'); return n; };
+      redesign = ({phase1: l}) => { const at = kind => { const i = l.findIndex(o => o[0] === kind); if (i < 0) throw new Error('No ' + kind + ' in the design'); return i; }; l[at('log_stack')] = ['log_stack', 1, 1, 0]; l[at('plunge')] = ['plunge', 6, 3, .5]; l.splice(at('bikerack'), 1); l.unshift(['bin', 5, -20, 0]); };
       await dev.open();
       check(who + ': a new design leaves the changes alone', JSON.stringify(await state()) === JSON.stringify(before) && await dev.shown('newer'), await state());
       if (shots) await dev.pg.screenshot({path: path.join(shots, `newer-layout-${signedIn ? 'phone' : 'desk'}.png`)});
@@ -160,7 +161,7 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
       // The site changes again. Visitors see that at once, around the changes in the saved version, although Harry hasn't taken the update yet
       if (signedIn) {
         const text = JSON.stringify(await savedDoc()), first = redesign, look = v => v.pg.evaluate(() => { const at = k => kivaDebug.objects.filter(o => o.userData.kind === k).map(o => [o.position.x, o.position.z]); return {logs: at('log_stack'), bins: at('bin'), hosts: at('person_host').length, edited: Object.keys(kivaLayout.get().layouts), money: kivaFinance.get().cost}; });
-        redesign = t => first(t).replace('["bin",5,-20,0]', '["bin",9,-20,0],["bin",12,-20,0]');
+        redesign = d => { first(d); d.phase1.splice(0, 1, ['bin', 9, -20, 0], ['bin', 12, -20, 0]); };
         const visitor = await device(PHONE); let v = await look(visitor);
         const right = v => String(v.logs) === '-4,8.5' && String(v.bins) === '9,-20,12,-20' && !v.hosts && !v.edited.length && v.money === 12.5;
         check('visitor sees the newest design with the saved changes in it', right(v) && !await visitor.shown('newer') && !await visitor.shown('cloudbar'), v);
@@ -176,24 +177,6 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
     await forget();
     const [out, inn] = await Promise.all([device(DESK), device(PHONE)]); await inn.signIn();
     await stays('signed out', out); await stays('signed in', inn, true);
-
-    // ---- Changes saved before 22 Dec 2026, which don't say what layout they were made from ----
-    await forget();
-    const past = JSON.parse(fs.readFileSync(path.join(repo, 'tools/layout/history.json'))), objs = rows => rows.map(([kind, x, z, r], i) => ({id: i + 1, kind, x, z, r, s: [1, 1, 1]}));
-    const was = (p, stamp) => { const v = past[p].find(v => v.stamp === stamp); return objs(v.rows.filter(r => !v.late.includes(r[0]))); };
-    const shift = (l, kind, x, z) => { Object.assign(l.find(o => o.kind === kind), {x, z}); return l; }, keep = (layouts, stamps) => ({'sauna-site-layout-v5': JSON.stringify({v: 2, phase: 'phase2', layouts, base: stamps})});
-    const V = -1159790602, G = 96828736, POP = 886629276; // Vision on 21 Dec, when five kinds had no model yet; Growth and Pop-up on 22 Dec
-    const [plain, real] = await Promise.all([
-      device(DESK, keep({phase1: shift(was('phase1', POP), 'log_stack', 8.75, 7.39).map(o => o.kind === 'log_stack' ? {...o, r: .248} : o), phase2: was('phase2', V)}, {phase1: 1383630117, phase2: V})),
-      device(PHONE, keep({phase1: shift(was('phase1', POP), 'firepit', -5, 12), growth: shift(was('growth', G), 'barrel_sauna', 12, 9), phase2: shift(was('phase2', V), 'firepit', -6, 14).filter(o => o.kind !== 'hottub')}, {phase1: 1, growth: G, phase2: V}))]);
-    const own = dev => dev.pg.evaluate(() => { const {layouts: l} = kivaLayout.get(), at = (p, k) => (l[p] || []).filter(o => o.kind === k).map(o => [o.x, o.z]); return {edited: Object.keys(l), n: Object.values(l).map(l => l.length), fires: [at('phase1', 'firepit'), at('phase2', 'firepit')], barrel: at('growth', 'barrel_sauna'), menus: at('phase2', 'menu_board').length, decks: at('phase2', 'deck').length, walls: at('phase2', 'earthwall').length}; });
-    await wait(1500); let o = await own(plain);
-    check('old save with nothing of its own left follows the site', !o.edited.length && !await plain.shown('newer'), o);
-    o = await own(real); check('old save with changes is left as it is', o.edited.length === 3 && o.fires[1][0]?.[0] === -6 && o.decks > 0 && await real.shown('newer') && /Add the updates/.test(await real.text('newerGo')), [o, await real.text('newerGo')]);
-    await real.click('newerGo'); await wait(300);
-    const right = o => o.edited.length === 3 && String(o.fires) === '-5,12,-6,14' && String(o.barrel[0]) === '12,9' && o.menus === 1 && o.decks === 0 && o.walls === 0;
-    o = await own(real); check('and its changes stay when the updates are added', right(o), o);
-    await real.open(); o = await own(real); check('and after a reload', right(o) && !await real.shown('newer'), o);
     }
     if (!PART || PART === 3) {
     // ---- Two tabs of one browser, a visitor who keeps up with Harry, signing out and in again, and a connection that comes and goes ----
@@ -211,7 +194,7 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
     check('visitor: something Harry added stays deleted, with nothing to ask', await guest.at('log_stack') === '-4,8.5' && !(await guest.at('bench')).includes('0,5') && await quiet(guest), await guest.at('bench'));
 
     await mac.click('cloudout'); await wait(1200); await mac.move('firepit', -5, 12); await mac.signIn(); check('something changed while signed out: asks', await mac.shown('cloudbar'));
-    await mac.click('cloudkeep'); await wait(1500); redesign = t => t.replace(/^ phase1:\[/m, ' phase1:[["bin",5,-20,0],');
+    await mac.click('cloudkeep'); await wait(1500); redesign = d => d.phase1.unshift(['bin', 5, -20, 0]);
     const late = await device(PHONE), places = async v => [await v.at('log_stack'), await v.at('firepit'), await v.at('bin')].join(' | ');
     check('a new design undoes nothing from before or after', await places(late) === '-4,8.5 | -5,12 | 5,-20', await places(late)); redesign = null;
 

@@ -1,16 +1,13 @@
-// Source of the Pop-up (phase1), Growth (growth) and Vision (phase2) default layouts and woodchip outlines in index.html, with a clash check.
+// Makes design.js: what stands in the Pop-up (phase1), Growth (growth) and the Vision (phase2), with the woodchip and its logs. It also checks for clashes.
 // Positions are written in shed-local metres (x along the shed toward its east end, z out from the shed centre toward the canopy)
-// and turned by the shed's angle (SHED in index.html) into site metres. Run: node tools/layout/make-layout.cjs  (npm ci in tools/ first to also check cars are on hard standing).
-// What differs from index.html it writes beside this file as defaults.txt, extras.txt, chip.txt and logs.txt, to paste into DEFAULTS, EXTRAS, CHIP and LOGS there.
+// and turned by the shed's angle (SHED in place.js) into site metres. Run: node tools/layout/make-layout.cjs  (npm ci in tools/ first to also check cars are on hard standing).
 // It prints any clash (objects overlapping each other, the shed, canopy posts, doors, trees, props, or lying outside the boundary or on ground that matters to
 // wildlife) that isn't in accepted.json, the list of those that have been looked at. --accept writes that list again.
-// tools/check/run.mjs runs it with --check: a new clash, or a difference from index.html, is then an error.
+// tools/check/run.mjs runs it with --check: a new clash, or a design.js that isn't what this script makes, is then an error, and nothing is written.
 const fs=require('fs'),path=require('path');const PI=Math.PI,H=PI/2;
 const R=path.join(__dirname,'..','..')+path.sep;
-// the shed's place, turn and size, the veranda and its posts, all from index.html
-const HTML=fs.readFileSync(R+'index.html','utf8'),num=(o,k)=>+HTML.match(new RegExp('const '+o+'=\\{[^}]*\\b'+k+':(-?[\\d.]+)'))[1];
-const SX=num('SHED','x'),SZ0=num('SHED','z'),HL=num('SHED','L')/2,VW=num('VERANDA','west'),VD=num('VERANDA','depth'),NP=num('VERANDA','posts');
-const A=num('SHED','turn')*PI/180,c=Math.cos(A),s=Math.sin(A);
+const {SHED,VERANDA,DOORWAY,TOILET,BOUNDARY}=require(R+'place.js'),{x:SX,z:SZ0}=SHED,{west:VW,depth:VD,posts:NP}=VERANDA,HL=SHED.L/2;
+const A=SHED.turn*PI/180,c=Math.cos(A),s=Math.sin(A);
 const W=(k,x,z,r=0)=>[k,+(SX+x*c+z*s).toFixed(2),+(SZ0-x*s+z*c).toFixed(2),+((r+A)%(2*PI)).toFixed(3)];
 const toLocal=(x,z)=>[(x-SX)*c-(z-SZ0)*s,(x-SX)*s+(z-SZ0)*c];
 // The 1.5 m wide gate path (site metres, from the LiDAR)
@@ -19,12 +16,12 @@ const GATE=[[-6.4,5.4],[-10,4.5],[-14,4],[-17.5,2.6],[-20.5,2.3],[-24.3,3.7],[-2
 // Inside the shed. Left as you walk in from the canopy (the west end): two curtained changing areas side by side.
 // Their boarded ends face the canopy and the curtains face along the shed, so nobody outside looks straight in through the wide doorway.
 // Kept clear: the way in from both doors, a check-in spot on the north wall opposite them, the kitchen (south-east) and the east gable door.
-// The room stops at the toilet's inner wall (TOILET in index.html), with the kitchen in front of it. The cosy corner (rug, low table, beanbags)
+// The room stops at the toilet's inner wall (TOILET in place.js), with the kitchen in front of it. The cosy corner (rug, low table, beanbags)
 // is on the north wall between check-in and the kitchen, which serves water and tea.
 // Everything inside is placed from the walls, so it follows the shed when SHED, DOORWAY or TOILET change after the tape survey:
 // N(d) and S(d) are d metres in from the north (graffiti) and south (canopy) walls, Wd(d) from the west gable, Ea(d) from the toilet's
 // inner wall, and J(d) is d metres east of the doorway's east jamb.
-const HW=num('SHED','W')/2,EW=HL-num('TOILET','depth')-.1,DR=num('DOORWAY','x')+num('DOORWAY','w')/2;
+const HW=SHED.W/2,EW=HL-TOILET.depth-.1,DR=DOORWAY.x+DOORWAY.w/2;
 const N=d=>-HW+d,S=d=>HW-d,Wd=d=>-HL+d,Ea=d=>EW-d,J=d=>DR+d;
 // Both phases: check-in opposite the doors and two changing areas on the left.
 const changing=k=>[W(k,Wd(1.15),1.31,H),W(k,Wd(1.15),-1.31,H)],desk=W('checkin_desk',-2.6,N(1.25));
@@ -265,8 +262,7 @@ const toPath=(x,z,way=GATE)=>Math.min(...way.slice(1).map(([c,e],i)=>{const [a,b
 // Harry, 21 Dec: nothing east of the old plunge tubs, it is bramble. Outside the toilet door only a 1.8 m strip is clear.
 const LIMIT=(x,z)=>z<-2.75?7.2:z<6?8.8:8.83+.0735*(z-7.08);
 // ---------- checks ----------
-const man=(()=>{const t=fs.readFileSync(R+'models/popup/manifest.js','utf8');return JSON.parse(t.slice(t.indexOf('[',t.indexOf('POPUP_MODELS')),t.lastIndexOf(']')+1))})();
-const SZ=Object.fromEntries(man.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
+const SZ=Object.fromEntries(require(R+'models/popup/manifest.js').POPUP_MODELS.map(m=>[m.key,[m.size[0],m.size[2],0,0]]));
 Object.assign(SZ,{barrel:[3,2.2,0,0],hottub:[2.2,2.2,0,0],shower:[1,1,0,0],shower_hot:[1,1,0,0],table:[1.8,1.5,0,0],firepit:[1,1,0,0],planter:[1.2,.5,0,0],tree:[.6,.6,0,0],person:[.6,.6,0,0],person_seated:[.65,.84,0,0]});
 for(const [k,s] of Object.entries({coffee_truck:[4.9,2],taco_trailer:[4.4,2.1],parasol:[.3,.3],menu_board:[.6,.6],bin:[.6,.6],checkin_desk:[1.6,.7],basic_desk:[1.5,.66],person_host:[.55,.57]}))SZ[k]=SZ[k]||[...s,0,0];SZ.parasol=[.1,.1,0,0];
 SZ.plant_pot=[.5,.5,0,0];SZ.pallet_sofa=[2.4,.96,0,0];SZ.banquette=[3,.66,0,0];SZ.armchair=[.78,.82,0,0];SZ.earthwall=[4,.5,0,0];SZ.earthcurve=[2,.5,0,0];SZ.changing_area=SZ.changing_area||[2.6,1.85,0,0];SZ.container=[6.06,2.44,0,0];SZ.changing_canvas=SZ.changing_canvas||[2.6,1.85,0,0];SZ.plunge=[1.89,1.23,0,.31];SZ.plunge_round=[1.89,2.44,0,.305];SZ.trailer=[5.7,2.26,0,0];
@@ -283,16 +279,14 @@ const sat=(P,Q)=>{for(const poly of[P,Q])for(let i=0;i<poly.length;i++){const a=
 const inPoly=(p,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const pl=JSON.parse(fs.readFileSync(R+'models/realism/planting.json'));
 const props=JSON.parse(fs.readFileSync(R+'models/site/layout.json')).items;
-const E=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const TOILET=\{depth:([\d.]+)/);return HL-m[1]-.1})();// face of the toilet's inner wall
-const shed=boxL(-HL,-2.75,HL,2.75),inner=boxL(.1-HL,-2.65,E,2.65),x0=-HL-VW+.15,posts=[[x0,2.87],...Array.from({length:NP},(_,i)=>[x0+i*(HL+.1-.15-x0)/(NP-1),2.6+VD])].map(([x,z])=>{const p=W('',x,z);return sq(p[1],p[2],.13,A)});
-// the open doorway (DOORWAY in index.html): keep its whole width clear outside, and the leaves folded back:
+const shed=boxL(-HL,-2.75,HL,2.75),inner=boxL(.1-HL,-2.65,EW,2.65),x0=-HL-VW+.15,posts=[[x0,2.87],...Array.from({length:NP},(_,i)=>[x0+i*(HL+.1-.15-x0)/(NP-1),2.6+VD])].map(([x,z])=>{const p=W('',x,z);return sq(p[1],p[2],.13,A)});
+// the open doorway (DOORWAY in place.js): keep its whole width clear outside, and the leaves folded back:
 // flat against the wall, or straight out where there is no wall left beside the opening
-const [L,Rt]=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const DOORWAY=\{x:([-\d.]+),w:([\d.]+)/);return[+m[1]-m[2]/2,+m[1]+m[2]/2]})();
-const doors=[boxL(L,2.75,Rt,4.5),L-(Rt-L)/4<-HL?boxL(L-.15,2.75,L-.01,2.8+(Rt-L)/4):boxL(L-(Rt-L)/4,2.75,L,2.95),boxL(Rt,2.75,Rt+(Rt-L)/4+.1,2.95)];
-const keepClear={'the way in':[[Math.max(L,-3.5),-0.5,Rt,2.65]],'the check-in spot':[[-4.2,-2.65,-1.4,-0.6]],'the kitchen':[[E-1.6,0.8,E,2.6],[E-1,-0.1,E,0.8]],'the shelves or pale door':[[E-.35,-2.6,E,-1.15],[E-1,-1.1,E,-0.1]]};
+const DL=DR-DOORWAY.w,leaf=DOORWAY.w/4;
+const doors=[boxL(DL,2.75,DR,4.5),DL-leaf<-HL?boxL(DL-.15,2.75,DL-.01,2.8+leaf):boxL(DL-leaf,2.75,DL,2.95),boxL(DR,2.75,DR+leaf+.1,2.95)];
+const keepClear={'the way in':[[Math.max(DL,-3.5),-0.5,DR,2.65]],'the check-in spot':[[-4.2,-2.65,-1.4,-0.6]],'the kitchen':[[EW-1.6,0.8,EW,2.6],[EW-1,-0.1,EW,0.8]],'the shelves or pale door':[[EW-.35,-2.6,EW,-1.15],[EW-1,-1.1,EW,-0.1]]};
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
-const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
 // Where building should stop for wildlife (wildlife/map.json)
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
 const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk','basic_desk']);// meant to be in the check-in spot and doorways
@@ -320,7 +314,7 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
   if(!PLAT.has(s2.k)&&!PPL.has(s2.k))doors.forEach(p=>{if(sat(s2.P,p))out.push(`blocks a door: ${tag(s2)}`)});
   for(const [x,z] of [...pl.trees,...(pl.young||[]),...(pl.belt||[])]){const r=PLAT.has(s2.k)?.5:1.0;if(sat(s2.P,sq(x,z,r)))out.push(`within ${r} m of a tree at ${x},${z}: ${tag(s2)}`)}
   for(const [m,x,z,r] of props){if(m!=='stairs'&&sat(s2.P,m==='container'?rect([m,x,z,r]):sq(x,z,m==='mural_wall'?3.7:m==='info_board'?.6:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
-  if(BOUND&&!s2.P.every(p=>inPoly(p,BOUND)))out.push(`outside the boundary: ${tag(s2)}`);
+  if(!s2.P.every(p=>inPoly(p,BOUNDARY)))out.push(`outside the boundary: ${tag(s2)}`);
   if(hard&&['car','van'].includes(s2.k)&&!s2.P.every(p=>hard(p[0],p[1])>.62))out.push(`not fully on hard standing: ${tag(s2)}`)}
  if(STOP)for(const s2 of solids)if(!/^person|^car$/.test(s2.k)&&[...s2.P,s2.o.slice(1,3)].some(p=>STOP(...p)))out.push(`on wildlife stop ground: ${tag(s2)}`);
  console.log(name,L.length,'objects');for(const m of out)clashes.add(`${name}: ${m}`)}
@@ -334,7 +328,7 @@ const wild=(L,chipL,clear,place,there=[])=>{let sd=4242;const rnd=()=>(sd=(sd*16
  const near=(x,z,l,d)=>l.some(q=>Math.hypot(q[0]-x,q[1]-z)<d),out=[];
  const tryAt=(kind,x,z)=>{const [lx,lz]=toLocal(x,z),q=sq(x,z,kind==='wild_hazel'?.7:.4);
   if(x>3&&/hazel/.test(kind))kind='wild_bush';   // nothing tall on the east side: it would hide the Old Sneed Park hillside
-  if(lx>LIMIT(lx,lz)-.4||near(x,z,way,1.5)||near(x,z,[...there,...out].map(o=>o.slice(1)),.95)||chips.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45))||keep.some(p=>inPoly([x,z],p))||solid.some(p=>sat(p,q))||(BOUND&&!inPoly([x,z],BOUND)))return false;
+  if(lx>LIMIT(lx,lz)-.4||near(x,z,way,1.5)||near(x,z,[...there,...out].map(o=>o.slice(1)),.95)||chips.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45))||keep.some(p=>inPoly([x,z],p))||solid.some(p=>sat(p,q))||!inPoly([x,z],BOUNDARY))return false;
   out.push([kind,+x.toFixed(2),+z.toFixed(2),+(rnd()*6.28).toFixed(2)]);return true};
  place(tryAt,rnd,pick,chips);
  // The car park steps, the way on from them round the end of the wall, and the sign, which a bush would grow over from either side of the wall. Taken out last, so the rest of the planting stays as it was
@@ -395,15 +389,30 @@ const lostG=offChip(wildG,[...around,...softG.slice(0,5)]).filter(o=>!setG.inclu
 console.log('Growth:',lostG.length,'plants made room,',againG.length,'planted again');
 p2.push(...set2,...again,...skirts);pG.push(...setG,...againG);
 // Square metres of woodchip a phase, not counting overlaps or the veranda's concrete, for finance/items.js; and metres of logs
-for(const k in chip){const ps=cw(chip[k]),slab=boxL(-HL-VW-.6,HW-.6,HL+.4,HW+VD+.45);let n=0,stop=0,wood=0;for(let x=-60;x<20;x+=.2)for(let z=-30;z<25;z+=.2)if(!inPoly([x,z],slab)&&ps.some(p=>inPoly([x,z],p))){n++;if(STOP&&STOP(x,z))stop++;if(BOUND&&!inPoly([x,z],BOUND))wood++}
+for(const k in chip){const ps=cw(chip[k]),slab=boxL(-HL-VW-.6,HW-.6,HL+.4,HW+VD+.45);let n=0,stop=0,wood=0;for(let x=-60;x<20;x+=.2)for(let z=-30;z<25;z+=.2)if(!inPoly([x,z],slab)&&ps.some(p=>inPoly([x,z],p))){n++;if(STOP&&STOP(x,z))stop++;if(!inPoly([x,z],BOUNDARY))wood++}
  console.log(k,'woodchip',Math.round(n*.04),'m²,',Math.round(stop*.04),'m² on wildlife stop ground,',wood,'cells outside the boundary; logs',Math.round((LOGS[k]||[]).reduce((t,l)=>t+l.slice(1).reduce((u,p,i)=>u+Math.hypot(p[0]-l[i][0],p[1]-l[i][1]),0),0)),'m')}
+// ---------- design.js: one thing, outline or log line a row, so that a change shows as the rows that changed ----------
+const all=o=>'{\n'+Object.entries(o).map(([k,l])=>` ${k}: [`+l.map(v=>'\n  '+JSON.stringify(v)).join()+(l.length?'\n ]':']')).join(',\n')+'\n}';
+const DESIGN=`// The site's own layouts, woodchip and logs, in site metres (x east, z south). Made by tools/layout/make-layout.cjs: change them there and run it again, not here.
+
+// What stands in each phase, as [kind, x, z, r], with r its turn in radians: current is the site today, phase1 the Pop-up (Phase 1), growth Phase 2 and
+// phase2 the Vision (Phase 3). The keys are older than the names and stay as they are, because people's saved layouts use them
+export const DEFAULTS = ${all({current:[],phase1:p1,growth:pG,phase2:p2})};
+
+// The Pop-up's optional extras, off until switched on, by their key in finance/items.js
+export const EXTRAS = ${all(EXTRAS)};
+
+// Outlines of the woodchip in each phase. They join up where they overlap
+export const CHIP = ${all({phase1:cw(chip.phase1),growth:cw(chip.growth),phase2:cw(chip.phase2)})};
+
+// Logs laid end to end along the edges of a path: one line of points a side
+export const LOGS = ${all(LOGS)};
+`,FILE=R+'design.js',CHECK=process.argv.includes('--check');
 let wrong=false;
-for(const [name,text] of [['defaults',' phase1:'+JSON.stringify(p1)+',\n growth:'+JSON.stringify(pG)+',\n phase2:'+JSON.stringify(p2)],['extras',JSON.stringify(EXTRAS)],
- ['chip',JSON.stringify({phase1:cw(chip.phase1),growth:cw(chip.growth),phase2:cw(chip.phase2)})],['logs',JSON.stringify(LOGS)]])if(!HTML.includes(text)){
- fs.writeFileSync(path.join(__dirname,name+'.txt'),text);console.log(`${name}.txt differs from ${name.toUpperCase()} in index.html`);wrong=true}
+if(!fs.existsSync(FILE)||fs.readFileSync(FILE,'utf8')!==DESIGN){if(CHECK)wrong=true;else fs.writeFileSync(FILE,DESIGN);console.log(CHECK?'design.js is not what this script makes':'design.js written: raise its ?v= in scene.js')}
 const LIST=path.join(__dirname,'accepted.json');if(process.argv.includes('--accept'))fs.writeFileSync(LIST,JSON.stringify([...clashes],null,1)+'\n');
 const accepted=JSON.parse(fs.readFileSync(LIST,'utf8'));for(const m of clashes)if(!accepted.includes(m)){console.log('new clash in',m);wrong=true}
 for(const m of accepted)if(!clashes.has(m))console.log('no longer there, so take it out of accepted.json:',m);
 console.log(clashes.size,'clashes');
 if(process.env.DUMP)fs.writeFileSync(process.env.DUMP,JSON.stringify(p2.filter(o=>SZ[o[0]]).map(o=>({k:o[0],p:rect(o).map(p=>toLocal(...p))}))));
-if(wrong&&process.argv.includes('--check'))process.exitCode=1;
+if(wrong&&CHECK)process.exitCode=1;

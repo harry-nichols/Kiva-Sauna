@@ -1,7 +1,7 @@
 """Plants a belt of trees and scrub just inside the site boundary, wherever there is woodland right behind it,
 so the cut edge of the 3D map is screened at walking height. The woodland comes from the EA LiDAR canopy, not from the map.
   python3 make-edge-belt.py     (after make-planting.py and place-gate.py)
-Run it again when BOUNDARY in index.html changes. The page itself clears plants from under whatever a layout puts there.
+Run it again when BOUNDARY in place.js changes. The page itself clears plants from under whatever a layout puts there.
 It only replaces these lists in planting.json:
 belt [x, z, height, sprite], beltUnder [x, z, height, sprite], thicket [x, z, height, cell, turn]."""
 import importlib, json

@@ -6,6 +6,7 @@ A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trus
 - **Phase 0 Current state / Phase 1 Pop-up / Phase 2 Growth / Phase 3 Vision** switch between four layouts. Every visit opens on the Pop-up. Growth is low investment on purpose: one horse box sauna that volunteers convert, two more that visit at weekends, and things that are given, lent or built by volunteers. In the code they are `current`, `phase1`, `growth` and `phase2`: the Vision keeps its older key because saved layouts use it.
 - **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser, or for everyone when Harry is signed in (`tools/cloud/README.md`); **Copy layout** exports all phases as text, with their labels and Features switches. `layouts.js` keeps what people changed apart from the site's own design, so a new design never undoes it.
 - Round the site stand Google's Photorealistic 3D Tiles (Cesium ion asset 2275207, with the token in `config.js`), cut away inside the boundary, where everything is our own model. They are shown live and never stored in this repo, and their credit must stay in view.
+- **In the code**, `index.html` is the page with its buttons, `scene.js` the 3D scene, `place.js` the place as it was measured (shed, boundary, road) and `design.js` the site's own layouts, which `tools/layout/make-layout.cjs` writes. Each panel and layer has a file or folder of its own. Nothing is built: the files here are the ones that run.
 
 Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.
 
@@ -87,7 +88,7 @@ A ring painted on the ground (`spots/`) opens a realistic 360° picture from tha
 
 Where touch is the main way of pointing (phones and tablets), a joystick at the bottom left moves the view over the site, or walks in Walk view. A small push is slow, a full push is fast. Fingers on the picture then only turn (one finger) and zoom (two). Computers keep the mouse and keys and show no joystick.
 
-`stick/stick.js` reads the thumb and stands the joystick clear of the dock and whatever is in `#bars`. `keyMove` in `index.html` moves the camera with it, the same way as the arrow keys. It must stay outside `#view`: it keeps its own touches to itself, or the camera would take that finger for one on the picture.
+`stick/stick.js` reads the thumb and stands the joystick clear of the dock and whatever is in `#bars`. `keyMove` in `scene.js` moves the camera with it, the same way as the arrow keys. It must stay outside `#view`: it keeps its own touches to itself, or the camera would take that finger for one on the picture.
 
 ## Time of day
 
@@ -145,7 +146,7 @@ What the layers need to know about a sauna (its door, flue, length when parked, 
 sauna model. Every copy of a kind shares its shapes and pictures. `make(n)` gives the nth copy, and a kind that should vary says how many `versions` it has.
 
 The Vision's entrance path (woodchip between logs, from the car park steps round the willow wall) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
-its outline to `CHIP` and its logs to `LOGS` in `index.html`. The paths and patches added to every phase on 22 Dec 2026 are under "More woodchip across the site"
+its outline to `CHIP` and its logs to `LOGS` in `design.js`. The paths and patches added to every phase on 22 Dec 2026 are under "More woodchip across the site"
 in the same script, which also prints each phase's square metres of woodchip and metres of logs for `finance/items.js` and `plan/packages.js`. The sign beside it is `wall_sign`; `tools/popup-models/make-signs.cjs` draws it and every other sign with the SAMA name from `logo.svg`.
 
 ## Transformation plan
@@ -173,7 +174,7 @@ The Pop-up's string lights are wound along the path in `models/popup/string-ligh
 In the Vision the Snug cabin is furnished too: its doors stand open, its windows are clear, and Look inside lifts its roof (materials named `*.roof`, made by `asRoof` in `tools/popup-models/eco.mjs`, which also stamps the indoor pieces into the cabin). It has a wood stove on a slate hearth, which needs the Trust's and an insurer's agreement.
 
 In the shed every flame is an LED candle or a lamp: nothing there burns. Positions are in `tools/layout/make-layout.cjs`, measured in from the walls
-(`N`, `S`, `Wd`, `Ea`, `J`), so after the shed is measured, change `SHED`, `DOORWAY` and `TOILET` in `index.html` and rerun the script.
+(`N`, `S`, `Wd`, `Ea`, `J`), so after the shed is measured, change `SHED`, `DOORWAY` and `TOILET` in `place.js` and run the script again.
 Lamps named `glow_in` stay half lit by day; their real light at night comes from `KIND` in `models/realism/daylight.js`.
 
 ## Existing site scenery
@@ -185,7 +186,7 @@ Sources are in `models/CREDITS.md`. `npm run scenery` in `tools/` rebuilds the m
 
 ## Interface
 
-The interface lives in `ui.css` (styles), `ui.js` (menus, and what moves on phones), `panels.js` (the panels beside the map) and `add.js` (the Add list). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.
+The interface lives in `ui.css` (styles), `ui.js` (menus, and what moves on phones), `panels.js` (the panels beside the map) and `add.js` (the Add list). `scene.js` finds its buttons by id, so keep the ids when changing the markup.
 A button whose script loads later starts out `disabled` and is switched on by that script.
 
 Buttons are grouped by what they are for, and a new one goes in the group it belongs to (each needs only an icon and a `span`, no position of its own):
@@ -290,7 +291,7 @@ Everything is in `photo/`:
 - `photo.css`: the button and dialog.
 
 Google's terms do not allow its 3D map to be stored or read by a machine, so the map must never be in the picture. The `hide` list in the
-`initPhoto` call in `index.html` takes out the map, the curtain shaped from it, and the overlays. Add any new overlay, or anything made from the map, to it.
+`initPhoto` call in `scene.js` takes out the map, the curtain shaped from it, and the overlays. Add any new overlay, or anything made from the map, to it.
 `node tools/photo/check.cjs <output folder> [desk|phone]` tests this with a pink stand-in for the map.
 AI results are artist's impressions and should be labelled as such.
 
@@ -307,19 +308,19 @@ In the Photo view box, **Make a realistic picture** sends the camera, layout and
 
 ## Labels
 
-Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Each shows as a faint dot whose label fades in when the mouse is near, or when it is tapped on a phone. **Every label at once** in Layers keeps them all up for presenting. Inside the shed, only labels in the room or in view through the doorway show, and labels keep clear of the buttons. With all labels up, labels without room stay as dots.
+Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `scene.js`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Each shows as a faint dot whose label fades in when the mouse is near, or when it is tapped on a phone. **Every label at once** in Layers keeps them all up for presenting. Inside the shed, only labels in the room or in view through the doorway show, and labels keep clear of the buttons. With all labels up, labels without room stay as dots.
 
 The **Features** list (`features/`) shows everything added in a phase, by category, with switches. It is built from the layouts and `finance/items.js`; `PLACED` and `GROUPS` in `features/features.js` say which objects belong to which item. Things switched off leave the map and the Finances, but stay in the saved layout. `node tools/finance/check.mjs` fails when the list and the layouts disagree.
 
-Visitors can add their own with **Add a label** in the menu, and tap any label to rename, move, raise, lower or delete it. Their changes are kept in the browser and included in Copy layout. The toilet door on the shed's east gable is set by `TOILET_DOOR` in `index.html`.
+Visitors can add their own with **Add a label** in the menu, and tap any label to rename, move, raise, lower or delete it. Their changes are kept in the browser and included in Copy layout. The toilet door on the shed's east gable is set by `TOILET_DOOR` in `place.js`.
 
 ## Tools and checks
 
 `tools/` holds the scripts that make the models, pictures, sounds and layouts, and the tests. The site itself needs none of them. Each says at the top what it does and how to run it.
 They take their packages from `tools/`: `npm ci` there for the Node scripts, `pip install -r tools/requirements.txt` for the Python ones. The versions are fixed, so a rebuild gives the same files.
 The scripts that open the site in a browser need [Playwright](https://playwright.dev) and its Chromium as well.
-The Python scripts read the shed, the boundary and the road from `index.html` through `tools/page.py`.
+The Python scripts read the shed, the boundary and the road from `place.js` through `tools/page.py`.
 
 - `node tools/check/run.mjs` runs the quick checks in a few seconds: the sums in Finances and the plan, the noise model, what is kept of saved layouts, clashes in the design, the `?v=` numbers, the hashes of outside files, and lint. GitHub runs it on every pull request.
-- `node tools/layout/make-layout.cjs` makes the layouts of the Pop-up, Growth and the Vision from the design in it, and lists what clashes. Clashes that somebody has looked at and accepted are in `accepted.json`; add new ones with `--accept`.
+- `node tools/layout/make-layout.cjs` makes `design.js`, the layouts of the Pop-up, Growth and the Vision, from the design in it, and lists what clashes. Clashes that somebody has looked at and accepted are in `accepted.json`; add new ones with `--accept`.
 - `npm run test-saving` in `tools/` tests signing in and saving on Firebase's own emulator, never on the live project.

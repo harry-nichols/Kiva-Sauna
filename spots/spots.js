@@ -6,7 +6,7 @@
 // spots/<spot>/<phase>.webp is the full picture and <phase>-small.webp shows until it arrives; tools/spots/pack.py makes both. North is in the
 // middle of every picture, and all the pictures of one spot are taken from exactly the same place. Nothing is downloaded until a ring is pressed.
 //
-// index.html asks `open` before drawing the model, which rests while a picture covers it, and sends phase changes through phase().
+// scene.js asks `open` before drawing the model, which rests while a picture covers it, and sends phase changes through phase().
 import {isTap} from '../tap.js?v=2';
 import {calm, forPicture, onEscape, tell} from '../panels.js?v=3';
 

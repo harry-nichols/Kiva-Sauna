@@ -3,7 +3,7 @@
 // If the map can't load, the details beside it still show.
 (() => {
   const $ = id => document.getElementById(id);
-  // The shed is SITE_LL in index.html; the way in is gate_portway in models/site/layout.json. Both checked against the British National Grid.
+  // The shed is SITE_LL in place.js; the way in is gate_portway in models/site/layout.json. Both checked against the British National Grid.
   const SHED = [-2.647514, 51.475169], GATE = [-2.648478, 51.475097], GRID = 'ST 55125 75333';
   // The postcode is the one Avon Wildlife Trust gives for the reserve (avonwildlifetrust.org.uk/node/378). Its houses are about 270 m north-east of the shed.
   const POSTCODE = 'BS9 1RQ';

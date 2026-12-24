@@ -1,6 +1,6 @@
 // The site's files are asked for with a number (ui.css?v=31), because browsers keep a file for 10 minutes and fetch it again when the number
 // goes up. This checks that everything asks for a file with the same number, since two would load it twice, and that every file that differs
-// from an earlier version of the code has a higher number than it had then.
+// from an earlier version of the code has a higher number than it had then. No number may go back, which can happen when two pieces of work meet.
 //   node tools/check/tags.mjs [the earlier version, such as origin/main]
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -26,8 +26,12 @@ function numbers(version) {
 const now = numbers(), bad = [];
 for (const [f, by] of Object.entries(now)) if (Object.keys(by).length > 1) bad.push(`${f} is asked for with different numbers: ${Object.entries(by).map(([n, who]) => `${n} in ${who.join(', ')}`).join('; ')}`);
 if (before) {
-  const then = numbers(before), top = by => Math.max(...Object.keys(by).map(Number));
-  for (const f of lines(git('diff', '--name-only', '--diff-filter=M', before))) if (then[f] && now[f] && !(top(now[f]) > top(then[f])) && !('none' in now[f])) bad.push(`${f} has changed, but its number is still ${top(now[f])} (${Object.values(now[f]).flat().join(', ')})`);
+  const then = numbers(before), top = by => Math.max(...Object.keys(by).map(Number)), changed = new Set(lines(git('diff', '--name-only', '--diff-filter=M', before)));
+  for (const f in now) if (then[f] && !('none' in now[f])) {
+    const is = top(now[f]), was = top(then[f]), who = Object.values(now[f]).flat().join(', ');
+    if (is < was) bad.push(`${f} is asked for with ${is}, but was at ${was} already (${who})`);
+    else if (is === was && changed.has(f)) bad.push(`${f} has changed, but its number is still ${is} (${who})`);
+  }
 }
 console.log(bad.length ? bad.join('\n') : `version numbers: ${Object.keys(now).length} files, all agree${before ? ', and every changed file has a higher one than in ' + before : ''}`);
 process.exit(bad.length ? 1 : 0);

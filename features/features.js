@@ -1,16 +1,16 @@
 // What has been added to the site in each phase, which of it is switched on, and how much of it is there.
-// The Features panel (panel.js), the 3D scene (index.html), the Finances and the transformation plan all read this one list,
+// The Features panel (panel.js), the 3D scene (scene.js), the Finances and the transformation plan all read this one list,
 // so they always agree. Nothing here touches the page, so tools/finance/check.mjs can test it.
 //
 // Ids are the keys in finance/items.js. Things that stand in a layout without a cost of their own have an id in PLACED or LOOSE.
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {ITEMS} from '../finance/items.js?v=34';
+import {ITEMS} from '../finance/items.js?v=35';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
-// the first until that has all of its own. tools/finance/check.mjs fails when this no longer matches the layouts in index.html.
+// the first until that has all of its own. tools/finance/check.mjs fails when this no longer matches the layouts in design.js.
 export const PLACED = {
   phase1: {
     sauna_blue: {sauna_blue: 1}, sauna_black: {sauna_black: 1}, plunge: {plunge: 2}, showers: {bucket_shower: 1}, fire: {firepit: 1, log_stack: 1},

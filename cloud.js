@@ -22,7 +22,6 @@ const named = list => Object.fromEntries(list.map(l => [l.key || text(l.kind ? [
 export async function initCloud() {
   if (!login.on) return;
   const {projectId, apiKey} = window.KIVA_CLOUD;
-  await window.kivaFinanceReady;
   const root = `${login.dataUrl}/v1/projects/${projectId}/databases/(default)/documents`, doc = `${root}/site/live`, key = `key=${encodeURIComponent(apiKey)}`;
 
   // ---- what is on screen, as one piece of text ----

@@ -1,7 +1,7 @@
 // The shed's open doorway and its inside, matched to Harry's photos 1000087756 and 1000087758 and the 15 s video (21 Dec):
 // two pairs of galvanised folding doors either side of a timber post, rough boarding, timber frames with big red gussets, five rooflights
 // on the north slope only, pale tamped concrete, and on the end wall a pigeonhole unit, a blue-grey door, a ply cupboard and the kitchen.
-// Proportions are read off the photos, not measured. Everything follows SHED and DOORWAY in index.html, so change those after the tape survey.
+// Proportions are read off the photos, not measured. Everything follows SHED and DOORWAY in place.js, so change those after the tape survey.
 // Shed-local metres: x along the shed (east positive), z towards the canopy, y up from the yard.
 import * as THREE from 'three';
 import {unlit, lamp} from '../realism/daylight.js?v=30';
@@ -123,7 +123,7 @@ export function openShed({SHED, DOORWAY, TOILET, P, shed, roofG, steel, cladding
   ROOFLIGHTS.forEach(f => [[above, clear, .035], [below, sky, -.045]].forEach(([geo, m, y]) => { const o = new THREE.Mesh(geo, m); o.position.set(f * L, y, 0); roofG.children[0].add(o); }));
 
   /* The toilet has its own room at the east end, entered only from outside (Harry, 21 Dec). The wall in the photos with the pale door
-     and the kitchen is taken to be this room's inner wall. Its depth is a guess: change TOILET in index.html after the tape survey. */
+     and the kitchen is taken to be this room's inner wall. Its depth is a guess: change TOILET in place.js after the tape survey. */
   const inner = new THREE.Shape([[-W / 2 + .03, P], [W / 2 - .03, P], [W / 2 - .03, eave], [0, eave + rise - .02], [-W / 2 + .03, eave]].map(p => new THREE.Vector2(...p)));
   const tx = L / 2 - TOILET.depth;
   put(tile(new THREE.ExtrudeGeometry(inner, {depth: .1, bevelEnabled: false})), wall, tx, 0, 0, -Math.PI / 2);

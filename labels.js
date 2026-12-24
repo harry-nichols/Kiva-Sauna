@@ -6,7 +6,7 @@ import {phone, covered, onEscape} from './panels.js?v=3';
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
 //
 // Two sorts of label:
-//  - Site labels come from the `features` list passed in by index.html. Each is either fixed to a spot
+//  - Site labels come from the `features` list passed in by scene.js. Each is either fixed to a spot
 //    ({key, text, x, z, y or up}) or tied to a kind of object ({key, text, kinds, up}). A tied label follows its object
 //    when it is moved and only shows in the phases that have one. `phases` limits a fixed label to some phases, `when` to times its test passes.
 //  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too, and goes when it is deleted.
