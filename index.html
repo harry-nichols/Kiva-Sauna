@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="where/where.css?v=2">
 <link rel="stylesheet" href="authors/authors.css?v=3">
 <link rel="stylesheet" href="gallery/gallery.css?v=4">
+<link rel="stylesheet" href="stick/stick.css?v=1">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -211,7 +212,7 @@
 <div id="attr"></div>
 <div id="cloudbar" class="glass" role="status" hidden><span>This device and your saved version are different.</span><button id="cloudtake" class="go">Use the saved version</button><button id="cloudkeep">Keep this device's</button></div>
 <div id="newer" class="glass" role="status" hidden><span></span><button id="newerGo" class="go"></button><button id="newerNo"></button></div>
-<div id="note" class="glass">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there. Zoom in to see white dots: they are labels, so point at one, or tap it on a phone.</div>
+<div id="note" class="glass"><span class="mouse">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there. Zoom in to see white dots: they are labels, so point at one, or tap it on a phone.</span><span class="touch">Slide the joystick to move. Drag with one finger to turn, pinch to zoom.</span></div>
 
 <dialog id="signin" aria-labelledby="signinT">
  <h2 id="signinT">Sign in</h2>
@@ -233,7 +234,7 @@
 <script src="ui.js?v=40"></script>
 <!-- Before the scene, so that a first visit opens on the authors page, then the guide, and not on the map: keep this order -->
 <script src="authors/authors.js?v=6"></script>
-<script src="guide/everything.js?v=1"></script>
+<script src="guide/everything.js?v=2"></script>
 <script src="guide/guide.js?v=13"></script>
 <script src="where/where.js?v=3"></script>
 <script src="config.js?v=4"></script>
@@ -247,7 +248,7 @@
 import * as THREE from 'three';
 import {getJson} from './load.js?v=1';
 import {isTap,watchPresses} from './tap.js?v=1';
-import {initLabels} from './labels.js?v=20';
+import {initLabels} from './labels.js?v=21';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -262,6 +263,7 @@ import {openShed} from './models/site/shed-inside.js?v=10';
 import {solarRoof} from './models/site/solar.js?v=1';
 import {registerScreens} from './noise/screens.js?v=30';
 import * as features from './features/features.js?v=24';
+import {createStick} from './stick/stick.js?v=1';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -492,8 +494,9 @@ function add(kind,o={}){
 /* ---- Controls ---- */
 const orbit=new OrbitControls(camera,renderer.domElement);
 orbit.target.set(0,0,5);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.49;orbit.maxDistance=420;orbit.minDistance=1;orbit.screenSpacePanning=false;orbit.zoomToCursor=true;
-// Mouse: left drag turns, right drag (or two fingers) pans, wheel zooms
+// Mouse: left drag turns, right drag pans, wheel zooms. Touch: one finger turns, two zoom and turn, and the joystick (stick/) moves
 orbit.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
+const stick=createStick();if(stick.on)orbit.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;
 const tc=new TransformControls(camera,renderer.domElement);
 tc.setSpace('local');tc.showY=false;tc.setTranslationSnap(.1);tc.setRotationSnap(THREE.MathUtils.degToRad(5));
 scene.add(tc.getHelper());watchPresses(view,tc);
@@ -548,17 +551,17 @@ $('inside').onclick=()=>{const open=!$('inside').classList.contains('on');$('ins
 // Placed buildings with a furnished inside (the Snug) keep their roof in materials named *.roof: the same button lifts those
 function liftRoofs(){const open=$('inside').classList.contains('on');objects.forEach(o=>{if(o.userData.kind==='snug')o.traverse(c=>{if(c.isMesh&&c.material.name.includes('.roof'))c.visible=!open})})}
 $('orbit').onclick=()=>setView('orbit');$('walk').onclick=()=>setView('walk');$('top').onclick=()=>setView('top');
-// Keyboard: W A S D or the arrow keys move, Q and E turn, R and F go up and down (in Orbit view). Hold Shift to go faster.
+// The joystick moves too. Keyboard: W A S D or the arrow keys move, Q and E turn, R and F go up and down (in Orbit view). Hold Shift to go faster.
 const keys=new Set();
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','r','f','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);if(k.startsWith('arrow'))e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 const kv=new THREE.Vector3(),kr=new THREE.Vector3(),kup=new THREE.Vector3(0,1,0);let lastT=performance.now();
-function keyMove(){const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;if(!keys.size)return;
- const f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0),r=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+function keyMove(){const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;stick.frame(dt);if(!keys.size&&!stick.x&&!stick.y)return;
+ const f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)+stick.y,r=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+stick.x;
  const turn=(keys.has('e')?1:0)-(keys.has('q')?1:0),lift=(keys.has('r')?1:0)-(keys.has('f')?1:0);
  const dist=camera.position.distanceTo(orbit.target),fast=keys.has('shift')?3:1;
- const sp=(walking?2.2:Math.max(4,dist*.6))*fast*dt;
+ const sp=(walking?2.2:Math.max(4,dist*(keys.size?.6:.35)))*fast*dt;// the joystick is slower: a phone shows less of the site at once
  kv.subVectors(orbit.target,camera.position);kv.y=0;kv.normalize();kr.crossVectors(kv,kup);
  const mv=kv.multiplyScalar(f*sp).add(kr.multiplyScalar(r*sp));
  if(walking){const x=camera.position.x+mv.x,z=camera.position.z+mv.z,y=THREE.MathUtils.lerp(camera.position.y,standY(x,z)+EYE,Math.min(1,dt*10)),dy=y-camera.position.y;camera.position.set(x,y,z);orbit.target.x+=mv.x;orbit.target.z+=mv.z;orbit.target.y+=dy}

@@ -1,0 +1,23 @@
+/* The joystick (stick.js), only where touch is the main way of pointing */
+#stick{display:none;position:fixed;z-index:3;left:calc(var(--sl) + var(--gap) + 4px);bottom:calc(var(--sb) + var(--gap));width:120px;height:120px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:light-dark(rgba(250,249,246,.62),rgba(24,26,28,.55))}
+#stick svg{position:absolute;inset:0;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#stick i{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:var(--on);box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .16s cubic-bezier(.3,.7,.2,1),background .15s;pointer-events:none}
+#stick.held i{background:var(--acc);transition:background .15s}
+#note .touch{display:none}
+@media(hover:none) and (pointer:coarse){
+ #stick{display:block}
+ #note .mouse{display:none}#note .touch{display:inline}
+}
+:is(.lib-open,.feat-open,.pano-open,.touring) #stick{display:none}
+@media(max-width:720px){
+ /* The panels are sheets along the bottom here */
+ :is(.noise-open,.finance-open,.wild-open,.plan-open) #stick{display:none}
+ /* The hint sits beside it */
+ @media(hover:none) and (pointer:coarse){#note{left:calc(var(--sl) + var(--gap) + 134px);right:calc(var(--sr) + var(--gap) + var(--bar) + 8px);text-align:left;width:auto;translate:none}}
+}
+/* A phone on its side: smaller, with Add and Features side by side above it as icons */
+@media(max-height:480px){#stick{width:98px;height:98px}#stick i{width:44px;height:44px}}
+@media(max-height:480px) and (min-width:721px) and (hover:none) and (pointer:coarse){
+ #build{flex-direction:row;align-items:center}
+ #build>button{width:46px;height:46px;padding:0}#build>button span{display:none}
+}
