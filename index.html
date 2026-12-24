@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The only addresses this page may use: the libraries (jsDelivr), signing in and saving (Google), the 3D map (Cesium, Google) and the map of Bristol (OpenFreeMap). The browser blocks anything that isn't here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';
+ script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; worker-src 'self' blob:;
+ style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org; frame-src https://kiva-sauna.firebaseapp.com;
+ connect-src 'self' data: blob: https://cdn.jsdelivr.net https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com
+  https://api.cesium.com https://assets.ion.cesium.com https://tile.googleapis.com https://tiles.openfreemap.org">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
