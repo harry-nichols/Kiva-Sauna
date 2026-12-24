@@ -12,7 +12,6 @@ body.touring>:not(#view):not(#tour):not(#attr){visibility:hidden!important}
 body.touring>:not(#view):not(#tour):not(#attr) *{visibility:hidden!important}
 
 #tour{position:fixed;inset:0;z-index:20;pointer-events:none}
-#tour[hidden]{display:none}
 #tourfade{position:absolute;inset:0;background:#0d0f10;opacity:0;transition:opacity .38s}
 #tourfade.up{opacity:1}
 #tour>svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
@@ -28,7 +27,6 @@ body.touring>:not(#view):not(#tour):not(#attr) *{visibility:hidden!important}
 #tourtext h2{font:400 27px/1.12 var(--serif)}
 #tourtext p{margin-top:6px;font-size:14.5px;line-height:1.48}
 #tourend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;pointer-events:auto}
-#tourend[hidden]{display:none}
 #tourend button{height:44px;padding:0 17px;background:var(--fill);font-weight:600}
 #tourend button:first-child{background:var(--acc);color:#fff}
 #tourbar{pointer-events:auto;border-radius:26px;padding:4px 6px 0;overflow:hidden}

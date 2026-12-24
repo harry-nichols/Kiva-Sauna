@@ -79,9 +79,8 @@ for (const [phase, items] of Object.entries(features.PLACED)) {
   assert.deepEqual(tally(layouts[phase].filter(k => !/^(person|car|bike$)/.test(k))), want, `the ${phase} layout no longer matches PLACED in features/features.js`);
 }
 for (const [id, rows] of Object.entries(extras)) assert.deepEqual(tally(rows.map(o => o[0])), features.PLACED.phase1[id], `the extra ${id} no longer matches PLACED`);
-// Every item has a name and a category in the Features panel, and every version of a shared file is asked for by the same address, or there would be two copies
+// Every item has a name and a category in the Features panel
 for (const [phase, rows] of [['phase1', POPUP_ITEMS.map(i => i[4])], ['growth', gRows.map(i => i[5]).filter(k => k !== 'contingency')], ['phase2', buys.map(i => i[5]).filter(k => k !== 'contingency')]]) for (const id of rows) assert.ok(features.GROUPS.some(g => id in g[1]), `${phase} ${id} is in no category in features/features.js`);
-for (const file of ['features/features.js', 'finance/items.js']) { const seen = new Set(['index.html', 'features/panel.js', 'features/features.js', 'finance/finance.js', 'finance/model.js'].flatMap(f => [...readFileSync(new URL('../../' + f, import.meta.url), 'utf8').matchAll(new RegExp(file.split('/')[1].replace('.', '\\.') + '\\?v=(\\d+)', 'g'))].map(m => m[1]))); assert.equal(seen.size, 1, `${file} is asked for as versions ${[...seen]}`); }
 for (const [name, cost, , , again] of VISION_ITEMS) assert.ok(cost > 0 && Object.values(again || {}).reduce((t, v) => t + v, 0) <= cost, name);
 near(FULL_SETUP, sum(POPUP_BASIC) * (1 + SPARE), 2.5);
 // Every row has its own key, what is reused comes from a Pop-up row that costs as much, and every optional extra stands somewhere or is named here

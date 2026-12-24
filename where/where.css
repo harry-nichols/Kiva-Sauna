@@ -3,7 +3,6 @@
 #where[open]{display:grid;grid-template-columns:minmax(0,1fr) 340px}
 #wheremap{position:relative;color-scheme:light;background:#eceae5}   /* the map is a light one in both themes */
 #wheremsg{color:#5a5d60;position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center}
-#wheremsg[hidden]{display:none}
 #wherezoom{position:absolute;z-index:2;top:14px;left:14px;display:flex;gap:2px;padding:4px;border-radius:999px}
 #wherezoom button{height:36px;padding:0 16px;font-size:13px;background:none}
 #wherezoom button.on{background:var(--on);color:var(--on-ink)}

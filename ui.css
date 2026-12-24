@@ -19,6 +19,7 @@
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}   /* whatever a rule for buttons or panels says, on every sheet */
 html,body{height:100%}
 body{margin:0;background:var(--solid);color:var(--ink);font:14px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 #view{position:fixed;inset:0}
@@ -62,7 +63,6 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 #quick{justify-self:end;display:flex;gap:2px;padding:4px;height:var(--bar);border-radius:999px}
 #quick>button.glass{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #quick:not(:has(>button:not([hidden]))){display:none}
-#quick>button[hidden],#dock>button[hidden]{display:none}
 
 /* Build: Add, and anything else that changes the layout, in a column. ui.js measures it into --buildtop, where the panels it opens start */
 #build{position:fixed;z-index:5;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -96,7 +96,6 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 #menu button{justify-content:flex-start;border-radius:12px;height:42px;font-size:14px;gap:11px}
 #menu button svg{opacity:.7}
 #menu :is(#wherebtn,#authorsbtn,#everybtn){height:auto;min-height:52px;text-align:left;line-height:1.25}:is(#wherebtn,#authorsbtn,#everybtn) small{display:block;margin-top:2px;font:400 12px/1.3 var(--sans);color:var(--mute)}
-#menu [hidden]{display:none}
 #cloudstate{margin:0;padding:10px 14px 6px;font-size:13px;color:var(--mute);max-width:240px}
 #cloudstate.bad{color:var(--danger)}
 #morebtn{position:relative}
@@ -163,7 +162,6 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 #info{font-size:12.5px;line-height:1.4;color:var(--mute);margin-top:3px;max-width:52ch;font-variant-numeric:tabular-nums}
 .selrow{display:flex;gap:8px;align-items:center}
 #onplants{font-size:12.5px;line-height:1.4;font-weight:600;margin-top:4px;color:light-dark(#b3370f,#ffa27a)}
-#onplants[hidden]{display:none}
 #sel .seg{background:var(--fill);border-radius:999px;padding:3px}
 #sel .seg button{height:36px}
 #sel .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -278,7 +276,6 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 .lab.sel{box-shadow:0 0 0 2px var(--acc),0 4px 14px -4px rgba(0,0,0,.35)}
 .lab-placing #view{cursor:crosshair}.lab-placing .lab.lit{pointer-events:none;opacity:.6}
 #labedit,#labhint{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);border-radius:24px;padding:10px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - var(--gap)*2)}
-#labedit[hidden],#labhint[hidden]{display:none}
 #labtext{flex:1 1 180px;height:40px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:500 15px var(--sans);padding:0 16px;min-width:120px}
 #labedit .acts{margin:0;align-items:center}
 #labedit button.on{padding:0 16px}
@@ -301,7 +298,7 @@ body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-ope
 
 /* offer of the site's newer layout, shown over a viewer's own saved one */
 #newer,#cloudbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:calc(100vw - var(--gap)*2);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;border-radius:24px;font-size:14px}
-#newer[hidden],#cloudbar[hidden],#cloudbar:not([hidden])~#newer{display:none}
+#cloudbar:not([hidden])~#newer{display:none}
 #newer:not([hidden])~#note,#cloudbar:not([hidden])~#note{display:none}   /* one message at a time in this spot */
 #newer .go,#cloudbar .go{background:var(--acc);color:#fff}
 

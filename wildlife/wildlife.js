@@ -1,6 +1,8 @@
 // Wildlife layer: a heatmap of how much each spot matters to wildlife, a map of where building should stop, numbered key areas, and a panel.
 // The map is made by tools/wildlife/make-map.py, which lists what it rests on. This site is public: never add badger setts, bat roosts,
 // nests or the places of rare species here, or in map.json.
+import {getJson} from '../load.js?v=1';
+
 const BASE = new URL('./', import.meta.url);
 // One hue, light (matters less) to dark (matters more). Scores run 0 to 100.
 const STEPS = [[0, '#efe3f5'], [25, '#d2b1e3'], [50, '#ae7bcb'], [65, '#8447ab'], [80, '#561c80']];
@@ -112,7 +114,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
 
   // ---- two sheets: one on our ground inside the boundary, one outside it, which lies on the 3D map when that is showing ----
   const inside = (x, z) => { let c = false; for (let i = 0, j = boundary.length - 1; i < boundary.length; j = i++) { const [a, b] = boundary[i], [d, e] = boundary[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
-  let outer = null, rayed = null;
+  let outer = null;
   function build() {
     const {x0, z0, step, nx, nz} = map, w = nx * step, d = nz * step, cx = x0 + w / 2 - step / 2, cz = z0 + d / 2 - step / 2;
     const c = document.createElement('canvas'); c.width = nx * PX; c.height = nz * PX;
@@ -227,7 +229,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     if (group) group.visible = on;
     if (!on) { job++; return; }
     if (!map) {
-      try { const r = await fetch(new URL('map.json?v=1', BASE)); if (!r.ok) throw new Error(r.status); map = await r.json(); }
+      try { map = await getJson(new URL('map.json?v=1', BASE)); }
       catch (e) { $('wsum').textContent = 'The wildlife map did not load. Close this and try again.'; return; }
       build(); drawHeat(); drawStops(); draw(); group.visible = on;
       show(view);

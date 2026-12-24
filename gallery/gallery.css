@@ -1,12 +1,9 @@
 /* The render gallery. Uses the colours and glass style from ui.css; the button is in the row at the top right (#quick there), which ui.js moves into the menu on phones. */
 #gallerybtn{position:relative}
-:is(#gallerybtn,#photorender,#photorendersay,#photoquick)[hidden]{display:none!important}
 #gallerynew{position:absolute;top:-4px;right:0;min-width:20px;padding:4px 6px;border-radius:99px;background:var(--acc);color:#fff;font:600 12px/1 var(--sans);text-align:center}
-#gallerynew[hidden]{display:none}
 #gallery{width:min(860px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
 #gallery .photohead{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
 #gallery .photohead button{height:40px;padding:0}
-#gallery [hidden]{display:none}
 #gallery .photonote{font-size:13px}
 #gallerylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
 #gallery .rcard{display:grid;grid-template-columns:1fr auto;gap:2px 8px;height:auto;padding:8px 8px 11px;border-radius:18px;text-align:left;align-items:baseline;white-space:normal}

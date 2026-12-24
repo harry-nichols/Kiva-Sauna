@@ -3,17 +3,15 @@
 :is(.pano-open,.touring,.lab-placing) #spots{display:none}
 /* The ring itself is in the scene. This is its name, which shows when it is pointed at, or from close by on a touch screen */
 .spot{position:absolute;left:0;top:0;height:28px;padding:0 12px;font:600 12px/1 var(--sans);background:light-dark(rgba(255,255,255,.92),rgba(30,32,34,.9));color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 14px -4px rgba(0,0,0,.35);opacity:0;transition:opacity .18s}
-.spot[hidden]{display:none}
 .spot:is(.lit,.near,:focus-visible){opacity:1}.spot.near{pointer-events:auto}
 
 #pano{position:fixed;inset:0;z-index:2;opacity:0;transition:opacity .38s;background:#2a3027}
-#pano.up{opacity:1}#pano[hidden]{display:none}
+#pano.up{opacity:1}
 #pano canvas{width:100%;height:100%;cursor:grab;outline-offset:-3px}#pano canvas.held{cursor:grabbing}
 #pano canvas:focus:not(:focus-visible){outline:none}
 #panoload{position:absolute;inset:0 0 auto;height:3px;background:var(--acc);transform-origin:0 0;opacity:0;transition:opacity .3s}#panoload.on{opacity:1}
 
 #panobar{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);display:flex;align-items:center;gap:14px;padding:5px 22px 5px 5px;border-radius:26px;max-width:calc(100vw - var(--gap)*2)}
-#panobar[hidden]{display:none}
 #panoback{flex:none;height:44px;padding:0 18px 0 13px;background:var(--acc);color:#fff;font:600 14px/1 var(--sans)}
 @media(hover:hover){#panoback:hover{background:var(--acc);filter:brightness(1.07)}}
 #panobar p{font-size:12.5px;line-height:1.35}#panobar b{display:block;font:600 14px/1.25 var(--sans)}#panobar span{color:var(--mute)}#panoback span{color:inherit;white-space:pre}#panoback i{font-style:normal}
