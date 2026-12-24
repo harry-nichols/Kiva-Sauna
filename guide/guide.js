@@ -53,10 +53,7 @@
   $('guideall').onclick = () => { dlg.close(); $('everybtn').click(); };
   new MutationObserver(() => show(at)).observe(tour, {attributes: true, attributeFilter: ['hidden']});
   dlg.addEventListener('close', () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} });
-  dlg.addEventListener('keydown', e => {
-    e.stopPropagation();   // keys here must not walk the camera about
-    if (e.key === 'ArrowRight') show(at + 1, true); else if (e.key === 'ArrowLeft') show(at - 1, true);
-  });
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(at + 1, true); else if (e.key === 'ArrowLeft') show(at - 1, true); });
   // A sideways swipe turns the page
   let from = null;
   dlg.addEventListener('touchstart', e => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive: true});

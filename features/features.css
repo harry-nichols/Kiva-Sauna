@@ -1,36 +1,16 @@
-/* Features button and panel. Uses the colours and glass style from ui.css. */
-#features{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:var(--buildtop,190px);width:328px;max-height:calc(100dvh - var(--buildtop,190px) - var(--sb) - var(--gap) - var(--foot,0px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px}
-.feat-head{position:sticky;top:0;z-index:1;background:var(--solid);padding:14px 2px 8px}
-#features h2{font:400 24px/1.1 var(--serif)}
-.feat-head .grab{display:none}
-#featsum{display:flex;flex-wrap:wrap;gap:2px 14px;padding:4px 10px 4px;font-size:12.5px;color:var(--mute)}
+/* What is in the Features panel. Its place, width and heading are in ui.css (.side), and so are the sections that fold (.cat) */
+#features{--tall:min(52dvh,520px)}   /* on phones half the screen, with no shade over the map, so each change can be seen as it is made */
+#featsum{display:flex;flex-wrap:wrap;gap:2px 14px;padding:4px 10px;font-size:12.5px;color:var(--mute)}
 #featsum b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .feat-none{padding:6px 10px 12px;font-size:13.5px;line-height:1.45;color:var(--mute)}
-.feat-cat{border-radius:14px}
-.feat-cat+.feat-cat{margin-top:2px}
-.feat-cat summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px 0 14px;border-radius:12px;cursor:pointer;font:600 14px/1.2 var(--sans);user-select:none;-webkit-user-select:none}
-.feat-cat summary::-webkit-details-marker{display:none}
-.feat-cat summary span{flex:1}
-.feat-cat summary i{font:500 11.5px/1 var(--sans);color:var(--mute);background:var(--fill);border-radius:999px;padding:5px 8px;font-variant-numeric:tabular-nums}
-.feat-cat summary::after{content:"";width:7px;height:7px;margin:0 4px 3px 2px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
-.feat-cat[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
-.feat-cat[open]{background:var(--fill);padding-bottom:4px;margin-bottom:4px}
-.feat-cat summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .feat-row{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 12px 6px 14px;border-radius:12px;cursor:pointer}
-@media(hover:hover){.feat-cat summary:hover,.feat-row:hover{background:var(--fill)}}
+@media(hover:hover){.feat-row:hover{background:var(--fill)}}
 .feat-name{flex:1;font:500 14px/1.25 var(--sans)}
 .feat-name small{display:block;margin-top:2px;font:400 12px/1.3 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
-.feat-row input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:40px;height:24px;margin:0;border-radius:999px;background:light-dark(#8b8d8f,#6b6e71);cursor:pointer;transition:background .16s}
+.feat-row input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:40px;height:24px;margin:0;border-radius:999px;background:#8b8d8f;background:light-dark(#8b8d8f,#6b6e71);cursor:pointer;transition:background .16s}
 .feat-row input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .16s}
 .feat-row input:checked{background:var(--on)}
 .feat-row input:checked::after{transform:translateX(16px);background:var(--on-ink)}
 .feat-row:has(input:not(:checked)) .feat-name{color:var(--mute)}
 #featreset{width:100%;margin-top:6px}
-.feat-open #note{visibility:hidden}
-@media(min-width:721px) and (max-width:1400px){.feat-open #sel{left:calc(50% + 171px);max-width:calc(100vw - 342px - var(--gap)*3)}}
-@media(max-width:720px){
- /* Half the screen, with no shade over the map, so each change can be seen as it is made */
- #features{z-index:7;left:0;right:0;top:auto;bottom:0;width:auto;max-height:none;height:min(52dvh,520px);border-radius:26px 26px 0 0;padding:0 14px calc(var(--sb) + 16px)}
- .feat-head{padding-top:10px}
- .feat-row{min-height:52px}.feat-name{font-size:15px}.feat-cat summary{min-height:52px;font-size:15.5px}
-}
+@media(max-width:720px),(max-height:500px){.feat-row{min-height:52px}.feat-name{font-size:15px}}

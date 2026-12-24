@@ -2,6 +2,7 @@
 // The estimate itself is in model.js; the starting levels are Defra's 2022 road noise map (defra-laeq16h.json).
 import {EAR, roadSources, arrivals, change, levelToday, screenLine} from './model.js?v=2';
 import {getJson} from '../load.js?v=1';
+import {sidePanel} from '../panels.js?v=1';
 
 const BASE = new URL('./', import.meta.url);
 // One warm hue, pale (quiet) to dark (loud), in 3 dB steps
@@ -37,14 +38,12 @@ const SCREENS = new Set([...STOPS.filter(s => s.run && !['hurdle', 'hedgerow'].i
 const WATER = {x: -5.9, z: 4.9, r: 1.92};
 
 export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, shedAngle, lidarParts, add, select, persist}) {
-  const $ = id => document.getElementById(id), btn = $('noisebtn');
+  const $ = id => document.getElementById(id);
   const cache = {};
   const SEATS = ['Canopy seating', shed.x + SEAT[0] * Math.cos(shedAngle) + SEAT[1] * Math.sin(shedAngle), shed.z - SEAT[0] * Math.sin(shedAngle) + SEAT[1] * Math.cos(shedAngle)]; // SEAT is along and out from the shed centre
   let grid = null, sources = null, mesh = null, tex = null, on = false, view = 'after', trial = null, water = null, stop = 0, hidden = [], first, job = 0, last = '';
 
-  const panel = document.createElement('section');
-  panel.id = 'noise'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Road noise');
-  panel.innerHTML = `<div class="nhead"><h2>Road noise</h2><button class="ghost icon" id="nx" aria-label="Close road noise"><svg><use href="#i-x"/></svg></button></div>
+  const {el: panel} = sidePanel({id: 'noise', title: 'Road noise', btn: $('noisebtn'), back: $('layersbtn'), change: show, html: `
    <input type="range" id="nstop" min="0" max="${STOPS.length - 1}" step="1" value="0" aria-label="Noise screen, from lowest to highest impact">
    <div class="nticks" aria-hidden="true"><span>Lowest impact</span><span>Highest impact</span></div>
    <h3 id="nname">Nothing added</h3>
@@ -58,8 +57,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
    <div class="nticks" aria-hidden="true"><span>under 51 dB</span><span>60</span><span>over 72 dB</span></div>
    <figure class="nmap"><svg id="nmap" viewBox="-1500 -1650 3000 3750" role="img" aria-label="Map of the Portway round the site"></svg>
     <figcaption><b>Where the road sound comes from</b><span id="nshare"></span><small>Darker road is louder there. North is up.</small></figcaption></figure>
-   <details><summary>How this is worked out</summary><p>Today's levels are Defra's 2022 road noise map: a daytime average (7am to 11pm), modelled on a 10 m grid at 4 m height, not measured here. It leaves out the railway. The change from screens adds up the whole Portway, from Hotwells to Avonmouth, with its real bends and heights and the hills in the way. It uses the UK road noise method and is an estimate, good to about 3 dB. Contains Defra and Environment Agency data under the Open Government Licence v3.0. Road route © OpenStreetMap contributors.</p></details>`;
-  document.body.append(panel);
+   <details><summary>How this is worked out</summary><p>Today's levels are Defra's 2022 road noise map: a daytime average (7am to 11pm), modelled on a 10 m grid at 4 m height, not measured here. It leaves out the railway. The change from screens adds up the whole Portway, from Hotwells to Avonmouth, with its real bends and heights and the hills in the way. It uses the UK road noise method and is an estimate, good to about 3 dB. Contains Defra and Environment Agency data under the Open Government Licence v3.0. Road route © OpenStreetMap contributors.</p></details>`});
   const body = panel.querySelector('tbody');
 
   const existing = () => [screenLine({x: shed.x, z: shed.z, r: shedAngle, L: shed.L, h: 3.3, tl: 22}), screenLine({x: shed.x, z: shed.z, r: shedAngle + Math.PI / 2, L: shed.W, h: 3.3, tl: 22})];
@@ -194,16 +192,14 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     }
     return g;
   }
-  // The layout's own saunas, or its own wall, step aside for the preview. Layers also keep them from being tapped.
-  const show = (o, v) => { o.visible = v; o.traverse(c => v ? c.layers.enable(0) : c.layers.disable(0)); };
 
-  // Everything on the slider is only a preview until it is kept
+  // Everything on the slider is only a preview until it is kept. The layout's own saunas, or its own wall, step aside for it.
   function setStop(i) {
     if (trial) { scene.remove(trial); trial = null; }
-    hidden.forEach(o => show(o, true)); hidden = []; stop = i; first = objects[0];
+    for (const o of hidden) o.visible = true; hidden = []; stop = i; first = objects[0];
     const s = STOPS[i];
     if (s.k && !(s.k === 'shield' && parked())) {
-      hidden = s.run ? built() : saunas(); if (hidden.length) select(null); hidden.forEach(o => show(o, false));
+      hidden = s.run ? built() : saunas(); if (hidden.length) select(null); for (const o of hidden) o.visible = false;
       trial = cache[[s.k, ...hidden.map(o => [o.userData.kind, o.position.x, o.position.z, o.rotation.y, o.scale.x])].join()] ??= build(s); scene.add(trial); view = 'after';
     }
     $('nstop').value = i; $('nstop').setAttribute('aria-valuetext', s.n); $('nstop').style.setProperty('--p', i / (STOPS.length - 1));
@@ -228,20 +224,15 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     $('nkeep').hidden = !trial && !water;
     panel.querySelectorAll('[data-v]').forEach(b => { const v = view === b.dataset.v; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
   }
-  async function toggle(v = !on) {
-    on = v; panel.hidden = !on; document.body.classList.toggle('noise-open', on);
-    btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
-    if (!on) { setStop(0); setWater(false); job++; if (mesh) mesh.visible = false; return; }
-    if (!grid) {
-      let route;
-      try { [grid, route] = await Promise.all(['defra-laeq16h.json', 'portway.json?v=1'].map(f => getJson(new URL(f, BASE)))); }
-      catch (e) { $('nsum').textContent = 'The noise map did not load. Close this and try again.'; return; }
-      sources = roadSources(route); buildMap(route); buildMesh();
-    }
-    mesh.visible = on; last = ''; check();
+  // What the map needs is fetched once, the first time the panel opens
+  let loading = null;
+  const load = () => loading ??= Promise.all(['defra-laeq16h.json', 'portway.json?v=1'].map(f => getJson(new URL(f, BASE)))).then(([levels, route]) => {
+    grid = levels; sources = roadSources(route); buildMap(route); buildMesh(); mesh.visible = on; check();
+  }).catch(e => { console.warn('The noise map did not load', e); loading = null; $('nsum').textContent = 'The noise map did not load. Close this and try again.'; });
+  function show(now) {
+    on = now; if (mesh) mesh.visible = on;
+    if (on) { load(); last = ''; check(); } else { setStop(0); setWater(false); job++; }
   }
-  btn.addEventListener('click', () => toggle());
-  $('nx').addEventListener('click', () => toggle(false));
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !grid) return;
     if (b.dataset.v) { view = b.dataset.v; sync(); check(); }

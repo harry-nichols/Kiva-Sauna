@@ -2,6 +2,7 @@
 import {NEEDS, LEVELS} from './permissions.js?v=6';
 import {STEPS, STAGES, WHO, DATES} from './packages.js?v=19';
 import {ORDER, plan, standard} from './sums.js?v=21';
+import {sidePanel} from '../panels.js?v=1';
 
 const $ = id => document.getElementById(id);
 const round = n => n >= 1000 ? Math.round(n / 50) * 50 : Math.round(n / 5) * 5;
@@ -22,13 +23,14 @@ const ASSUMED = [
 ];
 
 export function initPlan() {
-  const btn = $('planbtn'), panel = document.createElement('section');
-  panel.id = 'plan'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Transformation plan');
   let phase = ORDER[0], open = new Set();
   const share = (p, key) => window.kivaFeatures ? window.kivaFeatures.share(p, key) : +standard(p, key);
 
-  panel.innerHTML = `<div class="plan-head"><h2>Transformation plan</h2><button class="ghost icon" id="planx" aria-label="Close the plan"><svg><use href="#i-x"/></svg></button></div>
-    <div class="seg plan-steps" role="group" aria-label="Step">${ORDER.map(p => `<button data-step="${p}">To ${STEPS[p].name}</button>`).join('')}</div>
+  const {el: panel} = sidePanel({
+    id: 'plan', title: 'Transformation plan', btn: $('planbtn'), shift: true,
+    change: on => { if (on) { const p = mapPhase(); phase = ORDER.includes(p) ? p : ORDER[0]; draw(); } },
+    under: `<div class="seg plan-steps" role="group" aria-label="Step">${ORDER.map(p => `<button data-step="${p}">To ${STEPS[p].name}</button>`).join('')}</div>`,
+    html: `
     <div class="plan-sum" aria-live="polite"><div><b id="plancount"></b><span>projects</span></div><div><b id="planhours"></b><span>volunteer hours</span></div><div><b id="plancost"></b><span>to pay for</span></div></div>
     <div class="plan-body">
      <h3 id="plantitle"></h3><p class="plan-when" id="planwhen"></p><p class="plan-text" id="plantext"></p>
@@ -37,8 +39,8 @@ export function initPlan() {
      <details><summary>Dates that decide the rest</summary><dl id="plandates"></dl></details>
      <details><summary>What is assumed</summary><ul id="plannotes">${ASSUMED.map(t => `<li>${t}</li>`).join('')}</ul></details>
      <button id="plancopy">Copy this step as text</button><span id="plancopied" role="status"></span>
-    </div>`;
-  document.body.append(panel);
+    </div>`
+  });
   const q = s => panel.querySelector(s);
 
   const jobRow = j => `<li><b>${j.name}</b>${j.hours ? `<span>${j.hours} h</span>` : '<span></span>'}${j.parts ? `<ul>${j.parts.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
@@ -86,33 +88,15 @@ export function initPlan() {
   $('view').addEventListener('pointerdown', () => { fly++; });
 
   const mapPhase = () => document.querySelector('#phases button.on')?.dataset.p;
-  const OTHERS = [['finance', 'financebtn'], ['noise', 'noisebtn'], ['wild', 'wildbtn']];   // they share the same corner
-  function toggle(want) {
-    if (want) { for (const [id, b] of OTHERS) if ($(b)?.classList.contains('on') || ($(id) && !$(id).hidden && $(b)?.getAttribute('aria-pressed') === 'true')) $(b).click(); const p = mapPhase(); phase = ORDER.includes(p) ? p : ORDER[0]; draw(); }
-    panel.hidden = !want; document.body.classList.toggle('plan-open', want); btn.classList.toggle('on', want); btn.setAttribute('aria-pressed', want); centre();
-  }
-  // Centre the map in the space the panel leaves free, as Finances does
-  function centre() {
-    const c = window.kivaDebug?.camera; if (!c) return;
-    if (panel.hidden) { if (c.view?.enabled) c.clearViewOffset(); return; }
-    const w = innerWidth, h = innerHeight, r = panel.getBoundingClientRect(); if (!r.width) return;
-    if (r.width > w * .8) c.setViewOffset(w, h, 0, Math.round((h - r.top) / 2 - 50), w, h); else c.setViewOffset(w, h, Math.round((w - r.left) / 2), 0, w, h);
-  }
-  addEventListener('resize', () => { if (!panel.hidden) centre(); });
-  btn.addEventListener('click', () => toggle(panel.hidden));
-  for (const [, b] of OTHERS) $(b)?.addEventListener('click', () => { if (!panel.hidden) toggle(false); }, true);
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (b.id === 'planx') { toggle(false); btn.focus(); }
     // The map follows the panel, so the projects and the layout always match
-    if (d.step) { phase = d.step; open.clear(); draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`)?.click(); q('.plan-body').scrollTop = 0; }
+    if (d.step) { phase = d.step; open.clear(); draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`)?.click(); panel.scrollTop = q('.plan-body').scrollTop = 0; }
     if (d.see) { if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`)?.click(); if (!show(now.projects.find(p => p.id === d.see).see)) b.textContent = 'Not on the map now'; }
     if (d.copy) copy(text(now.projects.find(p => p.id === d.copy)) + '\n\n' + END, t => { b.textContent = t; });
     if (b.id === 'plancopy') copy([STEPS[phase].title.toUpperCase(), STEPS[phase].when, `${now.count} projects, ${now.hours} volunteer hours, about ${gbp(now.cost)}.`, ...Object.entries(STAGES).flatMap(([k, name]) => [`\n--- ${name} ---`, ...now.projects.filter(p => !p.off && p.stage === +k).map(p => '\n' + text(p))]), '\n' + END].join('\n'), t => { $('plancopied').textContent = t; });
   });
   panel.addEventListener('toggle', e => { const id = e.target.id?.replace(/^plan-/, ''); if (e.target.classList?.contains('plan-card') && e.target.isConnected) open[e.target.open ? 'add' : 'delete'](id); }, true);
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && ORDER.includes(p) && p !== phase) { phase = p; open.clear(); draw(); } });
   addEventListener('kiva-features', () => { if (!panel.hidden) draw(); });
-  btn.hidden = false;
 }

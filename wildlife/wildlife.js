@@ -2,6 +2,7 @@
 // The map is made by tools/wildlife/make-map.py, which lists what it rests on. This site is public: never add badger setts, bat roosts,
 // nests or the places of rare species here, or in map.json.
 import {getJson} from '../load.js?v=1';
+import {sidePanel, covered} from '../panels.js?v=1';
 
 const BASE = new URL('./', import.meta.url);
 // One hue, light (matters less) to dark (matters more). Scores run 0 to 100.
@@ -33,12 +34,10 @@ const NAMES = {barrel_sauna: 'Barrel sauna', compost_loo: 'Composting toilets', 
 const SKIP = /person|people|guest|host|^wild_|habitat|^car|^van|marker|tree|plant/;
 
 export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, heightAt, boundary, getTiles, isWalking}) {
-  const $ = id => document.getElementById(id), btn = $('wildbtn');
+  const $ = id => document.getElementById(id);
   let map = null, group = null, tex = null, on = false, lit = null, job = 0, view = 'heat';
 
-  const panel = document.createElement('section');
-  panel.id = 'wild'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Wildlife');
-  panel.innerHTML = `<div class="whead"><h2>Wildlife</h2><button class="ghost icon" id="wx" aria-label="Close wildlife"><svg><use href="#i-x"/></svg></button></div>
+  const {el: panel} = sidePanel({id: 'wild', title: 'Wildlife', btn: $('wildbtn'), back: $('layersbtn'), change, html: `
    <p id="wsum" aria-live="polite">Loading the wildlife map…</p>
    <div class="seg" id="wview" role="group" aria-label="Map shows"><button data-v="heat" class="on" aria-pressed="true">Where it matters</button><button data-v="stop" aria-pressed="false">Where to stop</button></div>
    <div id="wheat"><div class="wscale" aria-hidden="true">${STEPS.map(([, c]) => `<i style="background:${c}"></i>`).join('')}</div>
@@ -61,8 +60,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
    <details><summary>How this is worked out</summary><p>Land near the newt pond scores by the distances in government planning advice: within 50 m, then 50 to 250 m, which covers our whole site. Scrub, bramble and edges score for slow worms, as the Trust’s surveys describe. Priority habitats come from Natural England. How many points each earns, and where the stop line falls, is our reading of that evidence and not an ecologist’s. A solid outline follows a published map. A dashed one is ours.</p>
     <p>Ask the Trust and an ecologist before anything is cleared, dug or lit. Great crested newts, slow worms, bats, badgers and nesting birds are protected by law, and work that could harm newts needs a licence.</p>
     <p>Evidence: Avon Wildlife Trust’s <a href="https://www.avonwildlifetrust.org.uk/node/378" target="_blank" rel="noopener">reserve page</a> and <a href="https://www.avonwildlifetrust.org.uk/blog/neill-and-kay/slow-worm-surveys-our-volunteers-ground" target="_blank" rel="noopener">slow worm surveys</a>; <a href="https://records.nbnatlas.org/" target="_blank" rel="noopener">NBN Atlas</a>, <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF</a>, <a href="https://www.inaturalist.org/observations/161800830" target="_blank" rel="noopener">iNaturalist</a> and iRecord, read on 22 December 2026; Natural England’s great crested newt licence returns; <a href="https://www.gov.uk/guidance/great-crested-newts-advice-for-making-planning-decisions" target="_blank" rel="noopener">GOV.UK newt advice</a>; <a href="https://group.rspb.org.uk/bristol/local-wild-places/bennetts-patch-whites-paddock/" target="_blank" rel="noopener">RSPB Bristol</a>; the Woodland Trust’s <a href="https://www.woodlandtrust.org.uk/media/46712/4089-bishops-knoll.pdf" target="_blank" rel="noopener">Bishops Knoll plan</a>; the West of England’s <a href="https://naturerecoverywest.co.uk/files/Local%20Nature%20Recovery%20Toolkit_Priority%20Species.pdf" target="_blank" rel="noopener">nature recovery toolkit</a>.</p>
-    <p>Maps: Natural England Priority Habitats Inventory, © Natural England, contains Ordnance Survey data © Crown copyright and database right 2026. Environment Agency LiDAR. Both under the Open Government Licence v3.0. Pond © OpenStreetMap contributors.</p></details>`;
-  document.body.append(panel);
+    <p>Maps: Natural England Priority Habitats Inventory, © Natural England, contains Ordnance Survey data © Crown copyright and database right 2026. Environment Agency LiDAR. Both under the Open Government Licence v3.0. Pond © OpenStreetMap contributors.</p></details>`});
 
   const pins = document.createElement('div'); pins.id = 'wpins'; pins.hidden = true;
   pins.innerHTML = AREAS.map((a, i) => `<button data-a="${a.k}" aria-label="${a.n}" title="${a.n}"><span class="wnum">${i + 1}</span></button>`).join('');
@@ -162,12 +160,10 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   // ---- pins ----
   const v = new THREE.Vector3();
   const screen = k => { v.copy(spots[k]).project(camera); return {x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, ok: v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1}; };
-  const HIDE = '.brand, #phases, .tools, #libtoggle, #quick > button, #wild, #lib, #sel, #labedit';
-  let boxes = [], looked = -1e9;
+  let following = false;
   function follow(now = 0) {
-    if (!on) return;
-    requestAnimationFrame(follow); if (!spots.pond) return;
-    if (now - looked > 250) { looked = now; boxes = [...document.querySelectorAll(HIDE)].map(n => n.getBoundingClientRect()).filter(b => b.width); }
+    following = on; if (!on) return;
+    requestAnimationFrame(follow); const boxes = covered(now);
     for (const {k} of AREAS) {
       const s = screen(k), under = boxes.some(b => s.x > b.left - 12 && s.x < b.right + 12 && s.y > b.top - 12 && s.y < b.bottom + 12);
       const e = pinOf[k]; e.style.visibility = s.ok && !under ? '' : 'hidden'; e.style.transform = `translate(${s.x}px,${s.y}px)`;
@@ -181,7 +177,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     draw();
     if (!lit) return;
     panel.querySelector(`[data-a=${k}]`).scrollIntoView({block: 'nearest'});
-    if (slide && !isWalking() && spots[k] && (looked = -1e9, pinOf[k].style.visibility === 'hidden')) {
+    if (slide && !isWalking() && spots[k] && pinOf[k].style.visibility === 'hidden') {
       const d = v.copy(spots[k]).sub(orbit.target).setY(0); camera.position.add(d); orbit.target.add(d);
     }
   }
@@ -222,27 +218,18 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     draw(); last = null; check();
   }
 
-  async function toggle(want = !on) {
-    if (want) for (const [p, b] of [['noise', 'noisebtn'], ['finance', 'financebtn']]) if ($(p) && !$(p).hidden) $(b).click(); // they share the same corner
-    on = want; panel.hidden = pins.hidden = !on; document.body.classList.toggle('wild-open', on);
-    btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
-    if (group) group.visible = on;
-    if (!on) { job++; return; }
-    if (!map) {
-      try { map = await getJson(new URL('map.json?v=1', BASE)); }
-      catch (e) { $('wsum').textContent = 'The wildlife map did not load. Close this and try again.'; return; }
-      build(); drawHeat(); drawStops(); draw(); group.visible = on;
-      show(view);
-    }
-    if (!on) return;
-    runs = 1; lastTiles = getTiles(); placePins(); drape(); follow(); panel.dataset.ready = '1';
+  // The map is fetched once, the first time the panel opens
+  let loading = null;
+  const load = () => loading ??= getJson(new URL('map.json?v=1', BASE)).then(m => { map = m; build(); group.visible = on; drawHeat(); drawStops(); show(view); if (on) start(); })
+    .catch(e => { console.warn('The wildlife map did not load', e); loading = null; $('wsum').textContent = 'The wildlife map did not load. Close this and try again.'; });
+  function start() { runs = 1; lastTiles = getTiles(); placePins(); drape(); if (!following) follow(); panel.dataset.ready = '1'; }
+  function change(now) {
+    on = now; pins.hidden = !on; if (group) group.visible = on;
+    if (!on) job++; else if (map) start(); else load();
   }
-  btn.addEventListener('click', () => toggle());
-  for (const id of ['noisebtn', 'financebtn']) $(id).addEventListener('click', () => { if (on) toggle(false); }, true);
   panel.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'wx') { toggle(false); $('layersbtn').focus(); } else if (b.dataset.v) { if (map) show(b.dataset.v); } else if (map) open(b.dataset.a);
+    const b = e.target.closest('button'); if (!b || !map) return;
+    if (b.dataset.v) show(b.dataset.v); else if (b.dataset.a) open(b.dataset.a);
   });
   pins.addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.a, false); });
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); $('layersbtn').focus(); } });
 }

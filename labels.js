@@ -1,6 +1,7 @@
 import {drawn} from './models/realism/detail.js?v=1';
-import {isTap} from './tap.js?v=1';
+import {isTap, shows} from './tap.js?v=2';
 import {read as stored, write as store, onOtherTab} from './store.js?v=1';
+import {phone, covered, onEscape} from './panels.js?v=1';
 
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
 //
@@ -11,9 +12,10 @@ import {read as stored, write as store, onOtherTab} from './store.js?v=1';
 //  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too.
 // Each feature shows a faint dot once the camera is near it, so that a view of the whole site is clear of them. Its label fades in when the mouse comes near, or when the dot is tapped on a touch screen;
 // "Show all labels" in the menu keeps them all up, for presenting.
-// `seen(point)` can hide a label, such as one behind a wall. Labels also keep clear of the buttons and panels.
+// `seen(point)` can hide a label, such as one behind a wall. Labels also keep clear of the buttons and panels. `deselect()` lets go of the selected object:
+// it is either an object or a label that is open for changes.
 // Both can be renamed, moved, raised, lowered and deleted. Changes are kept in this browser and travel with Copy layout.
-export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features, seen = () => true}) {
+export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features, seen = () => true, deselect}) {
   const KEY = 'sauna-site-labels-v1';
   const SHOWS = 26, GONE = 40; // metres from the camera: dots are at their clearest within the first and gone by the second
   const NEAR = 1.5; // metres: how close an object must be to where a viewer's label last saw it
@@ -22,7 +24,6 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   const layer = document.createElement('div'); layer.id = 'labels';
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg'); layer.append(svg); document.body.append(layer);
-  const phone = matchMedia('(max-width:720px)');
 
   let list = [], show = true, all = false, active = null, near = null, placing = null; // placing: 'new' or a label to move
   const els = new Map();
@@ -109,23 +110,15 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   }
   const a = new THREE.Vector3(), b = new THREE.Vector3();
   const rank = l => l === active ? -3 : l === near ? -2 : l.f ? list.indexOf(l) : -1; // the one being edited, then the viewer's own, then site labels in list order
-  // Where the buttons and open panels are, looked up a few times a second
-  const CONTROLS = '.brand, #phases, #plans > button, header > #quick, #build > button, #dock, #noise, #finance, #plan, #wild, #lib, #features, #sel, #labedit, #note, #attr, #newer, #cloudbar, #stick';
-  let controls = [], looked = -1e9;
-  function lookAtControls(now) {
-    if (now - looked < 250) return; looked = now;
-    controls = [...document.querySelectorAll(CONTROLS)].filter(n => !n.checkVisibility || n.checkVisibility({opacityProperty: true, visibilityProperty: true}))
-      .map(n => n.getBoundingClientRect()).filter(c => c.width && c.height);
-  }
   let nudged = false, placedAt = -1e9, frame = -1;
   function place(now = 0) {
     requestAnimationFrame(place);
     // Nothing to move unless the picture or the pointer did
     if (!show || (frame === drawn.count && !nudged && now - placedAt < 250)) return;
     frame = drawn.count; nudged = false; placedAt = now;
-    const w = innerWidth, h = innerHeight, small = phone.matches, top = small ? 146 : 96, foot = small ? 84 : 12;
-    const taken = [];
-    lookAtControls(now); hover();
+    const w = innerWidth, h = innerHeight, small = phone.matches, top = small && h > 500 ? 146 : 96, foot = small ? 84 : 12;
+    const taken = [], controls = covered(now);
+    hover();
     [...els.keys()].sort((p, q) => rank(p) - rank(q)).forEach(l => {
       const e = els.get(l);
       let ok = spot(l, v) && (l === active || seen(v));
@@ -140,10 +133,10 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
       e.ok = ok; if (!ok) { e.on = false; return; }
       e.dot.style.setProperty('--near', strength.toFixed(2));
       let bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
-      // keep a readable stalk however far away the camera is, and a short one while labels come and go with the pointer
+      // keep a readable stalk however far away the camera is, and a short one while labels come and go with the pointer. The one being edited shows its real height
       const len = Math.hypot(bx - ax, by - ay);
       if (len < 26) { bx = ax; by = ay - 26; }
-      else if (!all && len > 60) { bx = ax + (bx - ax) * 60 / len; by = ay + (by - ay) * 60 / len; }
+      else if (!all && l !== active && len > 60) { bx = ax + (bx - ax) * 60 / len; by = ay + (by - ay) * 60 / len; }
       // a label near the camera would fly off the screen: keep the pill in view
       const pw = (e.w ||= e.pill.offsetWidth), ph = 26;
       bx = Math.min(w - pw / 2 - 8, Math.max(pw / 2 + 8, bx)); by = Math.min(h - foot, Math.max(top, by));
@@ -173,7 +166,9 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
 
   // ---- which label the pointer is near ----
   const REACH = 60, TAP = 24; // pixels from the dot: mouse, finger
-  let mouse = null, tapped = null, tapTimer = 0;
+  let mouse = null, tapped = null, tapTimer = 0, over = null;
+  // The label at a point. The picture has the pointer even there (ui.css), so that the wheel and a drag work on a label as anywhere
+  const labelAt = (x, y) => { for (const [l, e] of els) if (e.on && Math.abs(x - e.bx) < e.w / 2 && y > e.by - 26 && y < e.by) return l; return null; };
   const nearest = (x, y, reach) => {
     let best = null, d = reach;
     els.forEach((e, l) => { if (!e.ok) return; const q = Math.hypot(e.ax - x, e.ay - y); if (q < d) { d = q; best = l; } });
@@ -182,6 +177,8 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   // Distance from the pointer to a label's line, so it stays up on the way from the dot to the label
   const toLine = (e, x, y) => { const dx = e.bx - e.ax, dy = e.by - e.ay, t = Math.min(1, Math.max(0, ((x - e.ax) * dx + (y - e.ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(e.ax + dx * t - x, e.ay + dy * t - y); };
   function hover() {
+    const was = over; over = mouse && !placing ? labelAt(mouse.x, mouse.y) : null;
+    if (over !== was) { els.get(was)?.pill.classList.remove('over'); els.get(over)?.pill.classList.add('over'); document.body.classList.toggle('lab-over', !!over); }
     if (tapped && !els.has(tapped)) tapped = null;
     if (!mouse) { near = tapped; return; }
     const {x, y} = mouse, e = near && els.get(near), n = nearest(x, y, REACH);
@@ -194,8 +191,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
     nudged = true;
-    const over = e.target instanceof Element && e.target.closest('#view, #labels');
-    mouse = over && !e.buttons ? {x: e.clientX, y: e.clientY} : null; tapped = null; // not while turning the view or over the controls
+    mouse = host.contains(e.target) && !e.buttons ? {x: e.clientX, y: e.clientY} : null; tapped = null; // not while turning the view or over the controls
   });
   document.documentElement.addEventListener('pointerleave', () => { mouse = null; });
   const remeasure = () => els.forEach(e => { e.w = 0; });
@@ -207,7 +203,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   function pick(ev) {
     const r = canvas.getBoundingClientRect(); ptr.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects(scene.children, true).find(i => i.object.isMesh && i.object.visible && !isHelper(i.object) && i.object.material && !i.object.material.isShaderMaterial);
+    const hit = ray.intersectObjects(scene.children, true).find(i => i.object.isMesh && shows(i.object) && !isHelper(i.object) && i.object.material && !i.object.material.isShaderMaterial);
     if (!hit) return null;
     let o = hit.object; while (o && !objects.includes(o)) o = o.parent;
     return {p: hit.point, o};
@@ -223,6 +219,7 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
     if (!isTap(e)) return;
     // e.labelTap tells the scene script this tap is ours. The event itself must carry on, or the camera control never sees the release.
     if (!placing) {
+      const l = show && labelAt(e.clientX, e.clientY); if (l) { e.labelTap = e.onLabel = true; return edit(l); }
       if (e.pointerType !== 'touch' || !show) return;
       const n = nearest(e.clientX, e.clientY, TAP);
       mouse = null; tapped = n.l; clearTimeout(tapTimer);
@@ -237,22 +234,22 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
   }, true);
   function setPlacing(t) {
     placing = t; document.body.classList.toggle('lab-placing', !!t);
-    $('labhint').hidden = !t; if (t) { show = true; closeEdit(false); }
+    $('labhint').hidden = !t; if (t) { show = true; closeEdit(); }
   }
 
   // ---- edit bar ----
   const bar = $('labedit'), input = $('labtext');
-  function edit(l, focus) { active = l; bar.hidden = false; input.value = l.text; if (focus) { input.focus(); input.select(); } }
-  function closeEdit(keep) { if (active && !active.text.trim()) active.text = active.f ? active.f.text : 'Label'; active = null; bar.hidden = true; if (keep !== false) { build(); save(); } }
+  function edit(l, focus) { if (active !== l) closeEdit(); deselect(); active = l; bar.hidden = false; input.value = l.text; if (focus) { input.focus(); input.select(); } }
+  function closeEdit() { if (!active) return; if (!active.text.trim()) active.text = active.f ? active.f.text : 'Label'; active = null; bar.hidden = true; build(); save(); }
   input.addEventListener('input', () => { if (!active) return; active.text = input.value.slice(0, 60); const e = els.get(active); if (e) { write(e.pill, active); e.w = 0; } save(); });
-  input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') closeEdit(); });
-  $('labdone').addEventListener('click', () => closeEdit());
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') closeEdit(); });
+  $('labdone').addEventListener('click', closeEdit);
   $('labmove').addEventListener('click', () => { if (active) setPlacing(active); });
-  $('labdel').addEventListener('click', () => { if (!active) return; if (active.f) active.gone = true; else list.splice(list.indexOf(active), 1); active = null; bar.hidden = true; build(); save(); });
+  $('labdel').addEventListener('click', () => { if (!active) return; if (active.f) active.gone = true; else list = list.filter(l => l !== active); active = null; bar.hidden = true; build(); save(); });
   $('labup').addEventListener('click', () => { if (active) { active.h = Math.min(30, active.h + .5); save(); } });
   $('labdown').addEventListener('click', () => { if (active) { active.h = Math.max(.3, active.h - .5); save(); } });
   $('labcancel').addEventListener('click', () => setPlacing(null));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && placing) setPlacing(null); });
+  onEscape(() => placing ? (setPlacing(null), true) : active && (closeEdit(), true), true);
 
   // ---- menu and Layers ----
   function syncUi() {
@@ -261,16 +258,17 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
     $('labback').style.display = list.some(l => l.gone) ? '' : 'none';
   }
   $('labadd').addEventListener('click', () => { setPlacing('new'); syncUi(); save(); });
-  $('labtoggle').addEventListener('click', () => { show = !show; if (!show) closeEdit(false); syncUi(); save(); });
+  $('labtoggle').addEventListener('click', () => { show = !show; if (!show) closeEdit(); syncUi(); save(); });
   $('laball').addEventListener('click', () => { all = !all || !show; show = true; syncUi(); save(); });
   $('labback').addEventListener('click', () => { list.forEach(l => { l.gone = false; }); show = true; build(); save(); });
 
-  const put = a => { list = read(a); active = null; bar.hidden = true; build(); };
+  const put = a => { setPlacing(null); list = read(a); active = null; bar.hidden = true; build(); };
   list = load(); build(); requestAnimationFrame(place);
   onOtherTab(KEY, d => { if (d && JSON.stringify(d.list) !== JSON.stringify(plain())) put(d.list); });
   return {
     get: () => plain(),
     tidy: a => plain(read(a)),   // any saved list, as get() would give it
-    set: (a, keep) => { if (!keep) show = true; put(a); save(); }
+    set: (a, keep) => { if (!keep) show = true; put(a); save(); },
+    close: closeEdit
   };
 }

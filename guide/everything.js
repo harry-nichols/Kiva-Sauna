@@ -80,5 +80,4 @@
 
   $('everyx').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // the dimmed area around it
-  dlg.addEventListener('keydown', e => e.stopPropagation());   // keys here must not walk the camera about
 })();

@@ -1,9 +1,6 @@
-/* Transformation plan button and panel. Uses the colours and glass style from ui.css and sits where Finances does. */
-#planbtn.on{background:var(--on)}
-#plan{position:fixed;z-index:3;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);width:400px;max-height:calc(100dvh - var(--st) - var(--sb) - var(--foot,0px) - var(--bar) - var(--gap)*2 - 10px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;background:light-dark(rgba(250,249,246,.94),rgba(22,24,26,.93))}
-.plan-head{display:flex;align-items:center;gap:8px;padding:12px 8px 6px 18px;flex:none}
-#plan h2{font:400 24px/1.1 var(--serif);flex:1}
-#plan .plan-steps{flex:none;margin:0 14px 12px;background:var(--fill);border-radius:999px;padding:3px}
+/* What is in the Transformation plan panel. Its place, width and heading are in ui.css (.side) */
+#plan{--pad:0px;--tall:56dvh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.plan-steps{margin:6px 6px 4px;background:var(--fill);border-radius:999px;padding:3px}
 .plan-steps button{flex:1;height:36px;padding:0 8px}
 .plan-sum{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:0 18px 12px;border-bottom:1px solid var(--line)}
 .plan-sum b{display:block;font:600 25px/1.15 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -49,16 +46,10 @@
 #plannotes{margin:0 0 10px;padding-left:16px}#plannotes li+li{margin-top:6px}
 #plan a{color:inherit;text-underline-offset:2px}
 #plancopy{margin-top:8px}#plancopied{font-size:12.5px;margin-left:10px}
-/* Up to this width the panel would run into the bottom bar, so it stops above it */
-@media(max-width:1499px){.plan-open{--foot:calc(var(--bar) + 10px)}}
-.plan-open #note{visibility:hidden}
-@media(max-width:720px){
- .plan-open{--foot:0px}
- #plan{left:calc(var(--sl) + var(--gap));width:auto;top:auto;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-height:56dvh}
- .plan-head{padding:4px 4px 2px 14px}#plan h2{font-size:21px}#plan .icon{width:44px;height:44px}
- #plan .plan-steps{margin:0 10px 8px}.plan-steps button{height:40px;font-size:12.5px;padding:0 4px}
+@media(max-width:720px),(max-height:500px){
+ .plan-steps{margin:2px 6px 4px}.plan-steps button{height:40px;font-size:12.5px;padding:0 4px}
  .plan-sum{padding:0 14px 8px}.plan-sum b{font-size:20px}
  .plan-body{padding:12px 14px 16px}
  .plan-acts button,#plancopy{height:44px}
- body:has(#sel[style*="block"]) #plan{display:none}
 }
+@media(max-height:500px){#plan{display:block;overflow:auto}}   /* too low for the figures to stay in view while the rest scrolls */

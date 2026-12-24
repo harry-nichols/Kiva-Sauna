@@ -11,7 +11,7 @@ const TURN = 2 * Math.PI, ONE = [1, 1, 1];
 const num = (v, or) => Number.isFinite(+v) ? +v : or, to = (n, places) => +n.toFixed(places);
 export function thing(o) {
   const [kind, x, z, r, s] = Array.isArray(o) ? o : [o?.kind, o?.x, o?.z, o?.r, o?.s]; if (typeof kind !== 'string') return null;
-  const turn = num(r, 0), size = Array.isArray(s) && s.length === 3 ? s.map(n => to(num(n, 1), 3)) : ONE;
+  const turn = num(r, 0), size = Array.isArray(s) && s.length === 3 ? s.map(n => to(Math.max(.2, Math.abs(num(n, 1))), 3)) : ONE;   // nothing flat or inside out
   return {kind, x: to(num(x, 0), 2), z: to(num(z, 0), 2), r: to(Math.abs(turn) > 3.142 ? turn - TURN * Math.round(turn / TURN) : turn, 3), ...(size.some(n => n !== 1) && {s: size})};
 }
 const row = ({kind, x, z, r, s}) => s ? [kind, x, z, r, s] : [kind, x, z, r];
@@ -124,6 +124,12 @@ export function initLayouts({design: rows, known, newer, screen, save, offer, hi
   // The hired saunas were plain trailers at first: the first two are the Blue and the Black Sauna
   const named = l => { const two = l.some(o => /^sauna_/.test(o.kind)) ? [] : l.filter(o => o.kind === 'trailer').slice(0, 2); return l.map(o => two.includes(o) ? {...o, kind: ['sauna_blue', 'sauna_black'][two.indexOf(o)]} : o); };
 
+  // An update before 22 Dec 2026, 20:40 could leave the site's new check-in desk beside the old one they had moved. Theirs is the one that stays
+  function oneDesk(l) {
+    const desks = l.filter(o => /^(basic|checkin)_desk$/.test(o.kind)), at = design.phase1.list.find(o => o.kind === 'basic_desk'); if (desks.length < 2 || !at) return l;
+    const theirs = desks.findLast(o => !same({...at, kind: o.kind}, o)) || desks[0]; return l.flatMap(o => o === theirs ? {...o, kind: at.kind} : desks.includes(o) ? [] : o);
+  }
+
   // To keep or share: every phase that isn't as designed
   function copy() {
     note(); const all = {};
@@ -133,9 +139,10 @@ export function initLayouts({design: rows, known, newer, screen, save, offer, hi
 
   return {
     copy, list: now, site: k => site(k).list, design: k => design[k].list, isMine: k => !!mine[k],
-    // The start of a visit: what this browser kept, or nothing. Throws, with nothing changed, when that isn't a layout
-    open(d) {
+    // The start of a visit: what this browser kept, or nothing. Throws, with nothing changed, when that isn't a layout. desks: see oneDesk
+    open(d, desks) {
       const got = d ? read(d) : {}; if (d && !d.base) for (const k in got) got[k].list = named(got[k].list);
+      if (desks && got.phase1) got.phase1.list = oneDesk(got.phase1.list);
       mine = got; checked = !d || !!d.checked; const k = screen.phase(); screen.show(k, now(k)); settle();
     },
     // After every change on screen

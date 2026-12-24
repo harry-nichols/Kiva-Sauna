@@ -102,6 +102,5 @@
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch (err) { b.textContent = 'Couldn’t copy'; }
     setTimeout(() => { b.textContent = 'Copy'; }, 1600);
   });
-  dlg.addEventListener('keydown', e => e.stopPropagation());   // keys here must not walk the camera about
   dlg.addEventListener('close', () => { opened++; map?.remove(); map = null; });   // hands the graphics card back to the 3D scene
 })();

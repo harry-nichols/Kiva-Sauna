@@ -4,6 +4,7 @@
 // index.html calls frame() before drawing. While it returns true the tour owns the camera; when paused it hands the camera back to
 // OrbitControls, so anyone can look around and then carry on from where the tour was.
 import {TOURS} from './stops.js?v=27';
+import {centre} from '../panels.js?v=1';
 
 const RAMP = 1.6;     // seconds the hover takes to get up to speed, and to settle
 const OVERLAP = 1.3;  // seconds of hover blended into the end of each glide, so the camera never stops dead
@@ -194,7 +195,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
     if (!run) return; clearTimeout(cutTimer); awake(false);
     if (run.stops.length && !run.paused) handOver();
     if (run.map) map.show(true);
-    run = null; orbit.enabled = true; frameUp(0, false); show(false); root.classList.add('off'); root.hidden = true; fadeEl.classList.remove('up'); document.body.classList.remove('touring');
+    run = null; orbit.enabled = true; frameUp(0, false); show(false); root.classList.add('off'); root.hidden = true; fadeEl.classList.remove('up'); document.body.classList.remove('touring'); centre();   // a wide panel that was open is back
     (opener?.isConnected && opener !== document.body ? opener : $('tourbtn')).focus?.({preventScroll: true});
   }
 

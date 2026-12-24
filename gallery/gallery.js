@@ -85,7 +85,7 @@ export function initGallery() {
     catch (err) { console.warn(err); $('galleryabout').textContent = 'It could not be deleted. Try again shortly.'; }
   };
   $('galleryback').onclick = () => { show(false); draw(); };
-  $('galleryx').onclick = () => dlg.close(); dlg.addEventListener('keydown', e => e.stopPropagation());
+  $('galleryx').onclick = () => dlg.close();
   function openGallery() { show(false); if (!dlg.open) dlg.showModal(); draw(); refresh().catch(e => { console.warn(e); say('The gallery could not be loaded. Check your connection and try again.'); }); }
   $('gallerybtn').onclick = openGallery;
 

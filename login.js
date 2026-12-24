@@ -71,6 +71,5 @@ function signIn() {
 }
 if (login.on) {
   $('signinx').onclick = () => $('signin').close();
-  $('signin').addEventListener('keydown', e => e.stopPropagation()); // keys here must not walk the camera about
   if (was) load().catch(e => console.warn('Could not check the login', e));
 }
