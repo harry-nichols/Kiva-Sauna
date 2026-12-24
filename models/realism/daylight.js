@@ -6,10 +6,6 @@ import {LIGHT, wake} from './detail.js?v=2';
 
 const {degToRad, smoothstep, clamp, lerp} = THREE.MathUtils;
 
-// Every lit surface works through all the lamp lights at every pixel. Skip the ones that are off or out of reach: same picture, far less work by day.
-{ const C = THREE.ShaderChunk, [a, b] = [C.lights_fragment_begin.indexOf('NUM_POINT_LIGHTS'), C.lights_fragment_begin.indexOf('NUM_SPOT_LIGHTS')];
-  if (a > 0 && b > a) C.lights_fragment_begin = C.lights_fragment_begin.slice(0, a) + C.lights_fragment_begin.slice(a, b).replace('RE_Direct( directLight', 'if ( directLight.visible ) RE_Direct( directLight') + C.lights_fragment_begin.slice(b); }
-
 /* ---- Where the sun is ----
    Spring equinox (20 March) at the site, in clock time (GMT): sunrise about 06:15, sunset about 18:20. */
 const LAT = degToRad(51.475), NOON = 12 + 2.65 / 15 + .125;   // solar noon: 2.65 degrees west, equation of time 7.5 minutes

@@ -4,14 +4,11 @@
 // Proportions are read off the photos, not measured. Everything follows SHED and DOORWAY in index.html, so change those after the tape survey.
 // Shed-local metres: x along the shed (east positive), z towards the canopy, y up from the yard.
 import * as THREE from 'three';
-import {unlit, lamp} from '../realism/daylight.js?v=28';
+import {unlit, lamp} from '../realism/daylight.js?v=29';
+import {block, picture, random} from '../draw.js?v=1';
 
-let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-function canvas(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
-const boardTexture = () => canvas(1024, 1024, (g, w, h) => {   // 2.4 m square of rough-sawn boards
+const R = random(11);
+const boardTexture = () => picture(1024, 1024, (g, w, h) => {   // 2.4 m square of rough-sawn boards
   const n = 16, b = w / n;
   for (let i = 0; i < n; i++) {
     const v = R(); g.fillStyle = `rgb(${150 + v * 42},${108 + v * 34},${66 + v * 24})`; g.fillRect(i * b, 0, b, h);
@@ -20,7 +17,7 @@ const boardTexture = () => canvas(1024, 1024, (g, w, h) => {   // 2.4 m square o
     g.fillStyle = 'rgba(28,16,8,.85)'; g.fillRect(i * b, 0, 3, h);
   }
 });
-const concreteTexture = () => canvas(1024, 1024, (g, w, h) => {
+const concreteTexture = () => picture(1024, 1024, (g, w, h) => {
   g.fillStyle = '#d6cebf'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 260; i++) { const x = R() * w, y = R() * h, r = 20 + R() * 110, k = g.createRadialGradient(x, y, 0, x, y, r); const c = R() < .5 ? '205,201,190' : '112,106,96'; k.addColorStop(0, `rgba(${c},.22)`); k.addColorStop(1, `rgba(${c},0)`); g.fillStyle = k; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(70,64,56,${R() * .3})`; g.fillRect(R() * w, R() * h, 4 + R() * 46, 1 + R() * 2.5); }   // tamping ridges
@@ -30,13 +27,16 @@ const concreteTexture = () => canvas(1024, 1024, (g, w, h) => {
 // Rooflight centres along the shed, as a share of its length from the middle; read from the video, so check on site
 const ROOFLIGHTS = [-.36, -.17, .07, .18, .325];
 
-export function openShed({SHED, DOORWAY, TOILET, P, shed, southWall, doors, roofG, rise}) {
-  const {L, W, eave} = SHED, H = eave - P, x0 = DOORWAY.x - DOORWAY.w / 2, x1 = DOORWAY.x + DOORWAY.w / 2, top = P + DOORWAY.h;
+// steel is the doors' material and cladding the boards of the outside walls (dressShed in realism.js)
+export function openShed({SHED, DOORWAY, TOILET, P, shed, roofG, steel, cladding}) {
+  const {L, W, eave, rise} = SHED, H = eave - P, x0 = DOORWAY.x - DOORWAY.w / 2, x1 = DOORWAY.x + DOORWAY.w / 2, top = P + DOORWAY.h;
   const std = o => new THREE.MeshStandardMaterial({roughness: .9, ...o});
   const boards = boardTexture(), wall = std({map: boards}), beamM = std({color: 0xb98a55}), red = std({color: 0xb51f1a, roughness: .7}), ply = std({color: 0x8d5230, roughness: .65});
   const galv = std({color: 0x8e979b, roughness: .5, metalness: .45}), pale = std({color: 0xd9dbd6, roughness: .6}), dark = std({color: 0x24272a, roughness: .6});
   const lifts = [];   // parts that lift away with the roof and front wall in the Inside view
-  const part = (w, h, d, m, x, y, z, front) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; shed.add(b); if (front) lifts.push(b); return b; };
+  const part = (w, h, d, m, x, y, z, front) => { const b = block(w, h, d, m, x, y, z); shed.add(b); if (front) lifts.push(b); return b; };
+  const put = (geo, m, x, y, z, turn = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = turn; o.castShadow = o.receiveShadow = true; shed.add(o); return o; };
+  const tile = geo => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.4, uv.getY(i) / 2.4); return geo; };   // from metres to the 2.4 m square of the boards
 
   /* The canopy-side wall, inside and out, is three pieces round the doorway */
   const around = (yb, yt) => [[-L / 2, x0, yb, yt], [x1, L / 2, yb, yt], [x0, x1, Math.max(top, yb), yt]];
@@ -48,26 +48,25 @@ export function openShed({SHED, DOORWAY, TOILET, P, shed, southWall, doors, roof
     } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(tex, 2)); g.computeVertexNormals(); return g;
   };
-  southWall.geometry.dispose(); southWall.position.set(0, 0, W / 2); southWall.rotation.set(0, 0, 0);
-  southWall.geometry = panels(around(0, eave), (x, y, q, step) => { const u = (x + L / 2) / step - q; return [q % 2 ? 1 - u : u, y / eave]; });
-  const metric = (x, y) => [x / 2.4, y / 2.4];
-  shed.children.filter(o => o.name === 'inner wall').forEach(o => {
-    if (o.position.z > W / 4) { o.geometry.dispose(); o.geometry = panels(around(P, eave), metric, true); o.position.set(0, 0, W / 2 - .03); o.rotation.set(0, 0, 0); lifts.push(o); }
-    else { const w = Math.abs(o.position.x) > 1 ? W : L; o.geometry.dispose(); o.geometry = new THREE.PlaneGeometry(w, H); const uv = o.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2.4, uv.getY(i) * H / 2.4); }
-    o.material = wall; o.castShadow = o.receiveShadow = true;
+  lifts.push(put(panels(around(0, eave), (x, y, q, step) => { const u = (x + L / 2) / step - q; return [q % 2 ? 1 - u : u, y / eave]; }), cladding, 0, 0, W / 2),
+    put(tile(panels(around(P, eave), (x, y) => [x, y], true)), wall, 0, 0, W / 2 - .03));
+  // the other three walls and the gables above two of them, seen from inside
+  const inside = (w, x, z, turn) => { const g = new THREE.PlaneGeometry(w, H), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * H); put(tile(g), wall, x, P + H / 2, z, turn); };
+  inside(L, 0, -W / 2 + .03, 0);
+  [-1, 1].forEach(e => {
+    inside(W, e * (L / 2 - .03), 0, -e * Math.PI / 2);
+    lifts.push(put(tile(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(0, rise)]))), wall, e * (L / 2 - .03), eave, 0, -e * Math.PI / 2));
   });
-  // gable triangles, seen from inside
-  [-1, 1].forEach(e => { const g = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(0, rise)])), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.4, uv.getY(i) / 2.4); const m = new THREE.Mesh(g, wall); m.position.set(e * (L / 2 - .03), eave, 0); m.rotation.y = -e * Math.PI / 2; m.castShadow = m.receiveShadow = true; shed.add(m); lifts.push(m); });
   // door jambs and head, covering the wall's cut edges
   [x0, x1].forEach(x => part(.09, DOORWAY.h, .16, galv, x, P + DOORWAY.h / 2, W / 2 - .02, true));
   part(DOORWAY.w + .09, .1, .16, galv, DOORWAY.x, top + .05, W / 2 - .02, true);
 
   /* Four steel leaves in two folding pairs, padlocked to a fixed timber post when shut. The doorway runs up to the west gable,
      so the west pair has no wall to fold against and stands straight out; the east pair lies flat on the wall. */
-  const steel = doors[0].material, leaf = DOORWAY.w / 4, leafH = DOORWAY.h - .03; doors.forEach(d => d.removeFromParent());
+  const leaf = DOORWAY.w / 4, leafH = DOORWAY.h - .03;
   const leafAt = (x, z, turn) => {
     const g = new THREE.Group(); g.position.set(x, P + DOORWAY.h / 2, z); g.rotation.y = turn; shed.add(g); lifts.push(g);
-    const b = (w, h, d, m, bx, by, bz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(bx, by, bz); o.castShadow = o.receiveShadow = true; g.add(o); };
+    const b = (...box) => g.add(block(...box));
     b(leaf, leafH, .02, steel, 0, 0, 0);
     [-leaf / 2 + .03, 0, leaf / 2 - .03].forEach(u => b(.06, leafH, .05, galv, u, 0, .035));                               // the framed inner face
     [0, 1, 2, 3, 4].forEach(k => b(leaf, .06, .045, galv, 0, -leafH / 2 + .03 + k * (leafH - .06) / 4, .034));
@@ -118,24 +117,17 @@ export function openShed({SHED, DOORWAY, TOILET, P, shed, southWall, doors, roof
   part(.62, .84, .03, pale, (frames[2] + frames[3]) / 2 - .5, P + 1.72, N + .1); part(.54, .76, .034, dark, (frames[2] + frames[3]) / 2 - .5, P + 1.72, N + .102);
 
   /* Rooflights: five on the north slope only. From below they are the brightest thing in the room. */
-  const sheet = canvas(256, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 205 + 40 * Math.cos(x / w * 12 * Math.PI * 2); g.fillStyle = `rgb(${v},${v + 6},${v + 6})`; g.fillRect(x, 0, 1, h); } });
-  const sky = unlit(new THREE.MeshBasicMaterial({map: sheet, side: THREE.DoubleSide}));
-  roofG.children.forEach(g => { const lights = g.children.slice(1).filter(o => o.isMesh && o.geometry.type === 'PlaneGeometry');
-    if (!lights.length) return;
-    if (g.position.z > 0) return lights.forEach(l => l.removeFromParent());
-    const top0 = lights[0], len = top0.geometry.parameters.height; lights.slice(1).forEach(l => l.removeFromParent());
-    ROOFLIGHTS.map(f => f * L).forEach((x, i) => {
-      const l = i ? top0.clone() : top0; l.position.x = x; g.add(l);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(.95, len * .82), sky); m.rotation.x = Math.PI / 2; m.position.set(x, -.045, l.position.z); g.add(m);
-    });
-  });
+  const sheet = picture(256, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 205 + 40 * Math.cos(x / w * 12 * Math.PI * 2); g.fillStyle = `rgb(${v},${v + 6},${v + 6})`; g.fillRect(x, 0, 1, h); } });
+  const sky = unlit(new THREE.MeshBasicMaterial({map: sheet, side: THREE.DoubleSide})), clear = std({color: 0xc9d2cf, roughness: .3, transparent: true, opacity: .8, side: THREE.DoubleSide});
+  const len = (raf + .35) * .6, above = new THREE.PlaneGeometry(.9, len).rotateX(-Math.PI / 2), below = new THREE.PlaneGeometry(.95, len * .82).rotateX(Math.PI / 2);
+  ROOFLIGHTS.forEach(f => [[above, clear, .035], [below, sky, -.045]].forEach(([geo, m, y]) => { const o = new THREE.Mesh(geo, m); o.position.set(f * L, y, 0); roofG.children[0].add(o); }));
 
   /* The toilet has its own room at the east end, entered only from outside (Harry, 21 Dec). The wall in the photos with the pale door
      and the kitchen is taken to be this room's inner wall. Its depth is a guess: change TOILET in index.html after the tape survey. */
   const inner = new THREE.Shape([[-W / 2 + .03, P], [W / 2 - .03, P], [W / 2 - .03, eave], [0, eave + rise - .02], [-W / 2 + .03, eave]].map(p => new THREE.Vector2(...p)));
-  const wallG = new THREE.ExtrudeGeometry(inner, {depth: .1, bevelEnabled: false}), wuv = wallG.attributes.uv; for (let i = 0; i < wuv.count; i++) wuv.setXY(i, wuv.getX(i) / 2.4, wuv.getY(i) / 2.4);
-  const tw = new THREE.Mesh(wallG, wall); tw.rotation.y = -Math.PI / 2; tw.position.x = L / 2 - TOILET.depth; tw.castShadow = tw.receiveShadow = true; tw.name = 'Toilet inner wall'; shed.add(tw);
-  const tx = L / 2 - TOILET.depth, side = TOILET.from, white = std({color: 0xeceae4, roughness: .3});
+  const tx = L / 2 - TOILET.depth;
+  put(tile(new THREE.ExtrudeGeometry(inner, {depth: .1, bevelEnabled: false})), wall, tx, 0, 0, -Math.PI / 2);
+  const side = TOILET.from, white = std({color: 0xeceae4, roughness: .3});
   part(TOILET.depth - .05, H - .1, .08, wall, tx + TOILET.depth / 2, P + (H - .1) / 2, side);
   part(.2, .36, .42, white, tx + .1, P + .62, side + .55); part(.44, .4, .36, white, tx + .4, P + .2, side + .55); part(.46, .04, .38, white, tx + .41, P + .42, side + .55);
   part(.34, .14, .44, white, tx + .18, P + .8, W / 2 - .5);

@@ -263,7 +263,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
   document.addEventListener('visibilitychange', () => { if (run && !document.hidden) awake(true); });
-  // How long each tour takes, for the chooser. Glides are about 5 seconds each
+  // How long each tour takes, for the chooser: 7 seconds to glide to a stop, then the time to read about it
   document.querySelectorAll('#tourpick [data-mins]').forEach(n => { const t = TOURS[n.dataset.mins], s = t.stops.reduce((a, d) => a + 7 + Math.max(7, 2.6 + (d.title + ' ' + d.text).split(/\s+/).length / 3.1), 0); n.textContent = `${t.blurb} About ${Math.round(s / 60)} minutes.`; });
   $('tourbtn').hidden = false;
   return {frame, step, start, finish, get state() { return run && {i: run.i, key: run.stops[run.i]?.key, n: run.stops.length, t: run.t, gliding: !!run.g, D: run.g?.D, T: run.stops[run.i]?.T, paused: !!run.paused, ended: !!run.ended, hold: run.hold}; }, get path() { return run?.g; }};

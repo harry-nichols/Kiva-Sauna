@@ -284,7 +284,7 @@ export function initFinance() {
     drawSetup(r.items, `${there ? `About ${gbp(there)} of this is already there from ${G ? 'the Pop-up' : 'Growth'}. ` : ''}Anything switched off in Features isn’t counted.`);
     drawWear(r);
     const flow = yearCash(r), every = flow.length > 9 ? 5 : 1;
-    drawCash(flow, (worst, last) => r.payback === null ? `Each year costs more than it brings in, so the balance never recovers from the ${gbp(r.open)} of set-up.`
+    drawCash(flow, () => r.payback === null ? `Each year costs more than it brings in, so the balance never recovers from the ${gbp(r.open)} of set-up.`
       : `The ${gbp(r.open)} of set-up is paid back in <b>${about(r.payback)}</b>, before any grant or sponsor. After that the profit goes to the Trust, so the balance that stays is the fund for later replacements. Each year pays for the repairs and replacements that fall in it.`,
       (s, i) => !i ? 'Set-up' : i === 1 && every === 1 || i > 1 && i % every === 0 || every === 1 ? String(i) : '');
     figure('cash', r.payback === null ? 'Never paid back' : `Paid back in ${span(r.payback)}`, r.payback === null);

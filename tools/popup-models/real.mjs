@@ -110,7 +110,7 @@ function projectUV(g, grain, off) {
   g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
 }
 
-export function chamferBox([w, h, d], c, seg) {
+function chamferBox([w, h, d], c, seg) {
   c = Math.min(c, w * .3, h * .3, d * .3);
   const dims = [w, h, d], L = dims.indexOf(Math.max(...dims)), A = (L + 1) % 3, B = (L + 2) % 3;
   const a = dims[A] / 2, b = dims[B] / 2, l = dims[L] / 2, n = Math.max(1, Math.round(dims[L] / seg));

@@ -5,11 +5,10 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 import {again, getTexture} from '../../load.js?v=2';
 import {WEAK} from '../realism/detail.js?v=2';
-import {weather, standingPlant} from '../realism/realism.js?v=40';
-import {lamp} from '../realism/daylight.js?v=28';
-import {POPUP_MODELS as KIT} from './manifest.js?v=49';
-import {PEOPLE} from './people.js?v=34';
-export const POPUP_MODELS = [...KIT, ...PEOPLE];
+import {weather, standingPlant} from '../realism/realism.js?v=41';
+import {lamp} from '../realism/daylight.js?v=29';
+import {POPUP_MODELS} from './manifest.js?v=50';
+import {PEOPLE} from './people.js?v=35';
 
 const BASE = new URL('./', import.meta.url), V = '?v=43'; // raise with the ?v= on this file in index.html
 
@@ -35,35 +34,32 @@ function skin(m, THREE) {
   m.map = get(k.tex + '-col', true); m.normalMap = get(k.tex + '-nrm', false); m.normalScale.setScalar(k.bump); m.needsUpdate = true;
 }
 
-// Adds every model to LIB (replacing the simple box versions that share a key) and loads the GLBs.
-// Objects placed before a GLB arrives show the old shape, or a faint box, and swap over when it loads.
+// Adds every model to LIB and loads the GLBs. An object placed before its GLB is here is a faint box of its size until it arrives
 export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const ghost = new THREE.MeshStandardMaterial({color: 0xb58a5c, transparent: true, opacity: .35});
+  const faint = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({color: 0xb58a5c, transparent: true, opacity: .35})); faint.userData.placeholder = true;
   // Each file is loaded and kept once: on slower phones the full and the lighter people are the same files
   const models = {}, model = file => models[file] ??= again(() => loader.loadAsync(new URL(file + V, BASE).href)).then(({scene}) => {
     scene.traverse(o => { if (!o.isMesh) return; const m = o.material; o.castShadow = o.receiveShadow = true; skin(m, THREE);
       if (!m.name.startsWith('glow')) weather(m); else if (!m.userData.lamp) lamp(m, m.name.startsWith('glow_in') ? .45 : .06); });   // glow_in... are lamps indoors, half lit by day
     return scene;
   }).catch(err => { delete models[file]; throw err; });
-  for (const m of POPUP_MODELS) {
+  for (const m of [...POPUP_MODELS, ...PEOPLE]) {
     // Some items (people, cars) have several models or paint colours. make(n) takes them in turn, so a phase looks the same every time it is shown
-    const old = LIB[m.key], files = m.files ?? [m.file], tmpl = files.map(() => null), waiting = files.map(() => []), paints = [];
+    const files = m.files ?? [m.key + '.glb'], tmpl = files.map(() => null), waiting = files.map(() => []), paints = [];
     const dress = (o, n) => {
-      if (!m.variants) return o;
-      const i = n % m.variants.length;
+      if (!m.paint) return o;
+      const i = n % m.paint.length;
       o.traverse(c => { if (c.isMesh && c.material.name === 'paint') {
-        if (!paints[i]) { paints[i] = c.material.clone(); paints[i].color.set(m.variants[i].color); if (paints[i].vertexColors) paints[i].color.multiplyScalar(1.3); paints[i].userData.weathered = false; weather(paints[i]); }
+        if (!paints[i]) { paints[i] = c.material.clone(); paints[i].color.set(m.paint[i]); if (paints[i].vertexColors) paints[i].color.multiplyScalar(1.3); paints[i].userData.weathered = false; weather(paints[i]); }
         c.material = paints[i];
       } });
       return o;
     };
-    let shape = null;   // what stands in for the model until it is here, the same one for every copy
-    const standIn = () => { if (old) return old.make(); const b = new THREE.Mesh(new THREE.BoxGeometry(...m.size), ghost); b.position.y = m.size[1] / 2; return b; };
-    LIB[m.key] = {n: m.n, s: m.s, spec: m.spec, glb: true, make(n = 0) {
+    LIB[m.key] = {n: m.n, s: m.s, glb: true, make(n = 0) {
       const g = new THREE.Group(), f = n % files.length;
       if (tmpl[f]) g.add(dress(tmpl[f].clone(true), n));
-      else { load(f); const b = (shape ??= standIn()).clone(); b.userData.placeholder = true; g.add(b); waiting[f].push([g, n]); }
+      else { load(f); const b = faint.clone(); b.scale.set(...m.size); b.position.y = m.size[1] / 2; g.add(b); waiting[f].push([g, n]); }
       return g;
     }};
     // Each file is fetched the first time a copy of it is placed, so a phase only downloads what stands in it. After a failure the next copy placed asks again

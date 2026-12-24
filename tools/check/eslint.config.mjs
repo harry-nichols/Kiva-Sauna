@@ -7,7 +7,7 @@ const BROWSER = names(`Blob CSS ClipboardItem CustomEvent Element Event File Ima
 const rules = Object.fromEntries(`no-undef no-unreachable no-dupe-keys no-dupe-else-if no-duplicate-case no-redeclare no-self-assign no-const-assign
  no-func-assign no-import-assign no-useless-assignment no-constant-condition no-constant-binary-expression no-unsafe-optional-chaining
  no-loss-of-precision use-isnan valid-typeof`.split(/\s+/).map(r => [r, 'error']));
-rules['no-unused-vars'] = ['error', {args: 'none', caughtErrors: 'none'}]; rules['prefer-const'] = ['error', {destructuring: 'all'}];
+rules['no-unused-vars'] = ['error', {args: 'after-used', caughtErrors: 'none'}]; rules['prefer-const'] = ['error', {destructuring: 'all'}];
 // The scripts written straight into a page, each with blanks for everything before it, so that line and column numbers are the page's own
 const inPage = {meta: {name: 'in-page'}, postprocess: lists => lists.flat(), preprocess: t => [...t.matchAll(/(?<=<script type="module">)[^]*?(?=<\/script>)/g)]
   .map((m, i) => ({text: t.slice(0, m.index).replace(/./g, ' ') + m[0], filename: i + '.mjs'}))};

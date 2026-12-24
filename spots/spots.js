@@ -173,8 +173,8 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
       say('This picture didn’t load. Check the connection, then press the phase again.'); pano.classList.add('up');
     }
   }
-  // The other phases one at a time, so that switching doesn't wait
-  async function fetchRest() { const s = spot; for (const k of s.phases) { if (spot !== s) return; await file(url(k, true)).catch(() => {}); } for (const k of s.phases) { if (spot !== s) return; await file(url(k)).catch(() => {}); } }
+  // The other phases one at a time, so that switching doesn't wait. Phones fetch only the small pictures ahead: the full ones are 12 MB, and each comes when its phase is chosen
+  async function fetchRest() { const s = spot; for (const small of light ? [true] : [true, false]) for (const k of s.phases) { if (spot !== s) return; await file(url(k, small)).catch(() => {}); } }
 
   // ---- in and out ----
   function enter(s, b) {

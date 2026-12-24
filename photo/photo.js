@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 
 const LONG = 2048;   // the picture's longer side, in pixels
 const RATIOS = [[21, 9], [16, 9], [3, 2], [4, 3], [5, 4], [1, 1], [4, 5], [3, 4], [2, 3], [9, 16]];   // shapes image AIs usually offer
-export const nearestRatio = aspect => RATIOS.reduce((a, b) => Math.abs(Math.log(b[0] / b[1] / aspect)) < Math.abs(Math.log(a[0] / a[1] / aspect)) ? b : a);
+const nearestRatio = aspect => RATIOS.reduce((a, b) => Math.abs(Math.log(b[0] / b[1] / aspect)) < Math.abs(Math.log(a[0] / a[1] / aspect)) ? b : a);
 
 /* ---- The prompt ---- */
 // How to name each kind of object, as it looks and not what it is for: [one, several]. A plain string is something you would not count, and null is left out.
@@ -53,7 +53,7 @@ const WORDS = {
   gabion: 'a stone gabion wall', reclaimed: 'a wall of reclaimed boards', fence2: 'a timber fence', fence3: 'a timber fence', trickle: 'a water trough with a spout',
 };
 
-export function thingsIn(kinds, nameOf = k => k) {
+function thingsIn(kinds, nameOf = k => k) {
   const n = new Map();
   kinds.forEach(k => { if (k.startsWith('person')) k = 'person'; const name = nameOf(k).split(',')[0], w = k in WORDS ? WORDS[k] : [name, name + 's']; if (!w) return;
     const key = Array.isArray(w) ? w[1] : w; const e = n.get(key) ?? {w, c: 0}; e.c++; n.set(key, e); });
@@ -82,7 +82,7 @@ const PLACE = {
 // view: {height above the ground in metres, down: degrees below level, lens: full-frame focal length in mm}; kinds: what can be seen.
 // The first result from Gemini (21 Dec 2026) kept the layout well but looked rendered: flat light, everything equally sharp, stiff people and
 // uniform surfaces. So the prompt treats the picture as a guide to layout only, and asks for the things a real camera and a real place add.
-export function writePrompt({phase, hours, ratio, view, kinds = [], things, shed, inside, cutaway}) {
+function writePrompt({phase, hours, ratio, view, kinds = [], things, shed, inside, cutaway}) {
   const drone = view.down > 75 || view.height > 6, has = re => kinds.some(k => re.test(k)), stoves = kinds.some(isSauna) || has(/^(hottub_wood|snug)$/);
   const shot = view.down > 75 ? 'taken by a drone looking straight down' : drone ? `taken by a drone about ${Math.round(view.height)} metres up`
     : inside ? 'taken indoors at eye level' : view.height > 2.6 ? 'taken from a slightly raised spot' : 'taken at eye level';

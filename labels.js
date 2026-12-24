@@ -11,7 +11,7 @@ import {phone, covered, onEscape} from './panels.js?v=3';
 //    when it is moved and only shows in the phases that have one. `phases` limits a fixed label to some phases, `when` to times its test passes.
 //  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too, and goes when it is deleted.
 // Each feature shows a faint dot once the camera is near it, so that a view of the whole site is clear of them. Its label fades in when the mouse comes near, or when the dot is tapped on a touch screen;
-// "Show all labels" in the menu keeps them all up, for presenting.
+// "Every label at once" in Layers keeps them all up, for presenting.
 // `others()` lists what stands in the phases that aren't on screen. `seen(point)` can hide a label, such as one behind a wall. Labels also keep clear of the buttons and panels. `deselect()` lets go of the selected object:
 // it is either an object or a label that is open for changes.
 // Both can be renamed, moved, raised, lowered and deleted. Changes are kept in this browser and travel with Copy layout.

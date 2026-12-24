@@ -2,10 +2,11 @@
 // green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
 import {getImage, getJson, getTexture, once} from '../../load.js?v=2';
-import {DAY, unlit} from './daylight.js?v=28';
+import {DAY, unlit} from './daylight.js?v=29';
 import {LIGHT, WEAK} from './detail.js?v=2';
+import {block, picture, random} from '../draw.js?v=1';
 
-const url = f => new URL(f + '?v=30', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
+const url = f => new URL(f + '?v=31', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones and slower computers (LIGHT, in detail.js) get half-size ground textures, fewer texture reads and less undergrowth
 export {LIGHT};
 const SMALL = new Set(['trees.webp', 'plants.webp', 'thicket.webp', 'young.webp']);   // half-size copies (tools/realism/make-small.py) for WEAK devices
@@ -124,45 +125,42 @@ export function showMural(on) {
 }
 
 /* ---- Shed: Harry's photos of the real walls, a corrugated roof and the open timber canopy ---- */
-export function dressShed({SHED, VERANDA, shed, southWall, walls, gables, doors, roofG, plinth}) {
+// All of the outside but the front wall, which models/site/shed-inside.js cuts the doorway into, with its doors, the rooflights and the inside
+export function dressShed({SHED, VERANDA, P, shed}) {
   const {L, W, eave, rise} = SHED, std = o => new THREE.MeshStandardMaterial({roughness: .9, ...o});
   const north = tex('shed-north.webp'), west = tex('shed-west.webp');
   // a graffiti-free stretch of the north wall dresses the two walls we have no square-on photo of
-  const boards = (len, mirror) => { const t = north.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set((mirror ? -1 : 1) * .15, 1); t.offset.set(mirror ? .505 : .355, 0); return std({map: t}); };
-  const strip = (len, h, mat, n) => { // several short panels, alternately mirrored, so the boards run on without a seam
-    const g = new THREE.PlaneGeometry(len, h, n, 1).toNonIndexed(), uv = g.attributes.uv;
-    for (let q = 0; q < n; q++) for (let k = 0; k < 6; k++) { const i = q * 6 + k, u = uv.getX(i) * n - q; uv.setX(i, q % 2 ? 1 - u : u); }
-    return new THREE.Mesh(g, mat);
-  };
-  const put = (m, x, y, z, r) => { m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; shed.add(m); return m; };
-  walls.forEach(w => w.removeFromParent());
+  const boards = () => { const t = north.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(.15, 1); t.offset.set(.355, 0); return std({map: t}); };
+  const put = (geo, mat, x, y, z, turn) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = turn; m.castShadow = m.receiveShadow = true; shed.add(m); return m; };
+  const part = (w, h, d, m, x, y, z, parent = shed) => { const b = block(w, h, d, m, x, y, z); parent.add(b); return b; };
+  const outline = points => new THREE.ShapeGeometry(new THREE.Shape(points.map(p => new THREE.Vector2(...p))));
+  const plinth = part(L - .05, P, W - .05, std({color: 0x3a342d}), 0, P / 2, 0);
   const northWall = std({map: north}), westWall = std({map: west});
   mural.walls = [{mat: northWall, today: north, file: 'mural-north.webp'}, {mat: westWall, today: west, file: 'mural-west.webp'}];
-  put(new THREE.Mesh(new THREE.PlaneGeometry(L, eave), northWall), 0, eave / 2, -W / 2, Math.PI);
+  put(new THREE.PlaneGeometry(L, eave), northWall, 0, eave / 2, -W / 2, Math.PI);
   // west gable, one piece up to the ridge, trimmed to the roof line
-  const shape = new THREE.Shape([[-W / 2, 0], [W / 2, 0], [W / 2, eave], [0, eave + rise], [-W / 2, eave]].map(p => new THREE.Vector2(...p)));
-  const wg = new THREE.ShapeGeometry(shape), wu = wg.attributes.uv, wp = wg.attributes.position;
+  const wg = outline([[-W / 2, 0], [W / 2, 0], [W / 2, eave], [0, eave + rise], [-W / 2, eave]]), wu = wg.attributes.uv, wp = wg.attributes.position;
   for (let i = 0; i < wu.count; i++) wu.setXY(i, wp.getX(i) / W + .5, Math.min(.94, wp.getY(i) / eave * .81));
-  put(new THREE.Mesh(wg, westWall), -L / 2, 0, 0, -Math.PI / 2);
-  put(strip(W, eave, boards(), 3), L / 2, eave / 2, 0, Math.PI / 2);
-  southWall.geometry.dispose(); southWall.geometry = strip(L, eave, null, 7).geometry; southWall.material = boards(); southWall.position.y = eave / 2;
-  gables.forEach((g, i) => { const m = boards(); m.map.repeat.set(.05, .1); m.map.offset.set(.38, .55); g.material = m; g.visible = i === 1; if (i === 0) g.scale.setScalar(0); });
-  plinth.material = std({color: 0x3a342d});
-  // galvanised steel sliding doors
-  const steel = steelTexture();
-  doors.forEach(d => d.material = std({map: steel, roughness: .55, metalness: .35, color: 0xb9c1c6}));
-  // fibre-cement sheets, 146 mm corrugations, mossy towards the gutter
-  const sheet = new THREE.MeshStandardMaterial({map: roofTexture(), roughness: .85, side: THREE.DoubleSide});
-  roofG.children.forEach(s => {
-    const old = s.children[0], {width, height} = old.geometry.parameters, waves = Math.round(width / .146), g = new THREE.PlaneGeometry(width, height, waves * (LIGHT ? 4 : 8), 1);
-    const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) / width + .5) * waves * Math.PI * 2) * .027);
-    g.computeVertexNormals(); old.geometry.dispose(); old.geometry = g; old.material = sheet;
-    s.children.slice(1).forEach(l => { l.position.y = .035; l.material.color.set(0xc9d2cf); l.material.opacity = .8; });
-  });
-  const dark = std({color: 0x33383a, roughness: .5}), part = (w, h, d, m, x, y, z, parent = shed) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; parent.add(b); return b; };
+  put(wg, westWall, -L / 2, 0, 0, -Math.PI / 2);
+  // east wall: three panels, the middle one mirrored, so the boards run on without a seam, and the gable above it
+  const eg = new THREE.PlaneGeometry(W, eave, 3, 1).toNonIndexed(), eu = eg.attributes.uv;
+  for (let q = 0; q < 3; q++) for (let k = 0; k < 6; k++) { const i = q * 6 + k, u = eu.getX(i) * 3 - q; eu.setX(i, q % 2 ? 1 - u : u); }
+  put(eg, boards(), L / 2, eave / 2, 0, Math.PI / 2);
+  const gable = put(outline([[-W / 2, 0], [W / 2, 0], [0, rise]]), boards(), L / 2, eave, 0, Math.PI / 2);
+  gable.material.map.repeat.set(.05, .1); gable.material.map.offset.set(.38, .55);
+  // galvanised steel for the sliding doors
+  const steel = std({map: steelTexture(), roughness: .55, metalness: .35, color: 0xb9c1c6});
+  // the roof's two slopes: fibre-cement sheets, 146 mm corrugations, mossy towards the gutter
+  const sheet = std({map: roofTexture(), roughness: .85, side: THREE.DoubleSide}), slope = Math.atan2(rise, W / 2), width = L + .4, waves = Math.round(width / .146);
+  const sheets = new THREE.PlaneGeometry(width, Math.hypot(rise, W / 2) + .35, waves * (LIGHT ? 4 : 8), 1).rotateX(-Math.PI / 2), sp = sheets.attributes.position;
+  for (let i = 0; i < sp.count; i++) sp.setY(i, Math.sin((sp.getX(i) / width + .5) * waves * Math.PI * 2) * .027);
+  sheets.computeVertexNormals();
+  const roofG = new THREE.Group(); shed.add(roofG);
+  [-1, 1].forEach(sd => { const g = new THREE.Group(), m = new THREE.Mesh(sheets, sheet); m.castShadow = m.receiveShadow = true; g.position.set(0, eave + rise / 2, sd * W / 4); g.rotation.x = sd * slope; roofG.add(g.add(m)); });
+  const dark = std({color: 0x33383a, roughness: .5});
   part(L + .4, .1, .12, dark, 0, eave - .02, -W / 2 - .13);      // gutter
   const barge = Math.hypot(rise, W / 2) + .3;
-  [-1, 1].forEach(e => [-1, 1].forEach(sd => { const b = part(.05, .2, barge, dark, e * (L / 2 + .17), eave + rise / 2, sd * W / 4, roofG); b.rotation.x = sd * Math.atan2(rise, W / 2); }));
+  [-1, 1].forEach(e => [-1, 1].forEach(sd => { const b = part(.05, .2, barge, dark, e * (L / 2 + .17), eave + rise / 2, sd * W / 4, roofG); b.rotation.x = sd * slope; }));
   // Veranda: it runs on past the west end (photos 1000087747 and 1000087751) and stops flush with the toilet end. Paired posts with a rusty
   // bracket, a top and bottom rail with two short struts to each bay, joists, ply underside and a felt roof. A second rail and a post against
   // the shed's corner line close the west end.
@@ -179,16 +177,13 @@ export function dressShed({SHED, VERANDA, shed, southWall, walls, gables, doors,
   part(V + .1, .018, D + .1, std({color: 0xa27a50}), xm, 2.585, z0 + D / 2, G);
   part(V + .16, .07, D + .16, std({color: 0x2c2e2f}), xm, 2.63, z0 + D / 2 + .03, G);
   shed.parent.add(G);
-  const inner = shed.children.filter(o => o.name === 'inner wall');
-  inner.forEach(o => { const len = o.geometry.parameters.width, h = o.geometry.parameters.height; o.geometry.dispose(); o.geometry = strip(len, h, null, Math.max(2, Math.round(len / 2))).geometry; o.material = boards(); o.material.map.repeat.y = .6; o.material.map.offset.y = .36; o.material.color.setRGB(2.1, 1.6, 1.12); });
-  return G.children.filter(o => o.position.y > 2.48);   // canopy roof and joists lift away with the shed roof in the inside view
+  return {plinth, roofG, steel, cladding: boards(), lifts: [roofG, gable, ...G.children.filter(o => o.position.y > 2.48)]};   // the canopy's roof and joists lift away with the shed's roof in the inside view
 }
-function canvas(w, h, draw, rx = 1, ry = 1) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(rx, ry); return t; }
-let seed = 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const R = random(7);
 const blotch = (g, w, h, n, c, r, a) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h, q = r * (.3 + R()), k = g.createRadialGradient(x, y, 0, x, y, q); k.addColorStop(0, `rgba(${c},${a * R()})`); k.addColorStop(1, `rgba(${c},0)`); g.fillStyle = k; g.fillRect(x - q, y - q, 2 * q, 2 * q); } };
-const steelTexture = () => canvas(512, 512, (g, w, h) => { g.fillStyle = '#9aa2a6'; g.fillRect(0, 0, w, h); blotch(g, w, h, 160, '210,218,222', 60, .25); blotch(g, w, h, 120, '70,78,82', 70, .22); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(60,64,66,${R() * .1})`; g.fillRect(R() * w, 0, 1 + R() * 3, h * R()); } g.fillStyle = '#4b5154'; g.fillRect(w / 2 - 2, 0, 4, h); g.fillRect(0, 0, 5, h); g.fillRect(w - 5, 0, 5, h); g.fillRect(0, h * .62, w, 3); });
-const roofTexture = () => canvas(1024, 512, (g, w, h) => { g.fillStyle = '#74777a'; g.fillRect(0, 0, w, h); blotch(g, w, h, 300, '150,152,150', 50, .3); blotch(g, w, h, 260, '50,52,54', 60, .3); blotch(g, w, h, 170, '112,116,58', 34, .55); g.fillStyle = 'rgba(20,20,22,.6)'; g.fillRect(0, h * .5, w, 3); });
-const timberTexture = () => canvas(256, 256, (g, w, h) => { g.fillStyle = '#7d6b58'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${R() < .6 ? '44,34,26' : '178,160,138'},${R() * .16})`; g.fillRect(R() * w, 0, 1 + R() * 4, h); } blotch(g, w, h, 20, '60,72,40', 40, .25); });
+const steelTexture = () => picture(512, 512, (g, w, h) => { g.fillStyle = '#9aa2a6'; g.fillRect(0, 0, w, h); blotch(g, w, h, 160, '210,218,222', 60, .25); blotch(g, w, h, 120, '70,78,82', 70, .22); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(60,64,66,${R() * .1})`; g.fillRect(R() * w, 0, 1 + R() * 3, h * R()); } g.fillStyle = '#4b5154'; g.fillRect(w / 2 - 2, 0, 4, h); g.fillRect(0, 0, 5, h); g.fillRect(w - 5, 0, 5, h); g.fillRect(0, h * .62, w, 3); });
+const roofTexture = () => picture(1024, 512, (g, w, h) => { g.fillStyle = '#74777a'; g.fillRect(0, 0, w, h); blotch(g, w, h, 300, '150,152,150', 50, .3); blotch(g, w, h, 260, '50,52,54', 60, .3); blotch(g, w, h, 170, '112,116,58', 34, .55); g.fillStyle = 'rgba(20,20,22,.6)'; g.fillRect(0, h * .5, w, 3); });
+const timberTexture = () => picture(256, 256, (g, w, h) => { g.fillStyle = '#7d6b58'; g.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${R() < .6 ? '44,34,26' : '178,160,138'},${R() * .16})`; g.fillRect(R() * w, 0, 1 + R() * 4, h); } blotch(g, w, h, 20, '60,72,40', 40, .25); });
 
 /* ---- Tarmac for the Portway bands ---- */
 export function roadMaterial(m, tint) {
@@ -390,7 +385,7 @@ const WILD = {
 let wildMat;
 export function wildClump(kind, n) {
   const W = WILD[kind], cols = 4, rows = 3, P = [], U = [], C = [], I = [];
-  let sd = 977 + 131 * n + kind.length * 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const rnd = random(977 + 131 * n + kind.length * 17);
   const plant = (x, z, h, w, cell, t) => {
     const turn = rnd() * 3.14, cu = cell % cols, cv = Math.floor(cell / cols);
     for (let k = 0; k < (LIGHT ? 2 : 3); k++) {

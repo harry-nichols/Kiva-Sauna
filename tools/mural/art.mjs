@@ -1,7 +1,8 @@
 // The mural's artwork as one SVG, 250 px to the metre (14 m x 2.77 m). Left is the toilet end, as seen from the food yard.
 // Original drawing. Boards run from y 0 to 484; the wider planks under them run to 692.
 let s = 11; const R = (a = 0, b = 1) => { s = s * 16807 % 2147483647; return a + (b - a) * s / 2147483647; };
-export const W = 3500, H = 692, BOARD = 484;
+export const W = 3500, H = 692;
+const BOARD = 484;
 const at = (x, y, k, inner, flip, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${flip ? -k : k} ${k})">${inner}</g>`;
 const p = (d, f, o = '') => `<path d="${d}" fill="${f}" ${o}/>`;
 const line = (d, c, w, o = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
