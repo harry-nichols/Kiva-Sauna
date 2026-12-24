@@ -284,16 +284,16 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=60';
+import {registerPopupModels} from './models/popup/library.js?v=61';
 import {fitSupports,dropSupports} from './models/popup/supports.js?v=4';
-import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=41';
-import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=29';
+import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=42';
+import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=30';
 import {picture,random} from './models/draw.js?v=1';
 import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,drawn,joinParts,WEAK,LIGHT} from './models/realism/detail.js?v=2';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {openShed} from './models/site/shed-inside.js?v=12';
+import {openShed} from './models/site/shed-inside.js?v=13';
 import {solarRoof} from './models/site/solar.js?v=2';
-import {registerScreens} from './noise/screens.js?v=33';
+import {registerScreens} from './noise/screens.js?v=34';
 import * as features from './features/features.js?v=26';
 import {createStick} from './stick/stick.js?v=2';
 {
@@ -942,7 +942,7 @@ import('./spots/spots.js?v=9').then(m=>{spots=window.kivaSpots=m.initSpots({THRE
 
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
 let effects=null;
-import('./effects/effects.js?v=3').then(m=>{effects=window.kivaEffects=m.initEffects({scene,camera,objects});const b=$('motionbtn'),K='kiva.motion';b.disabled=false;let v=null;try{v=localStorage.getItem(K)}catch(e){}
+import('./effects/effects.js?v=4').then(m=>{effects=window.kivaEffects=m.initEffects({scene,camera,objects});const b=$('motionbtn'),K='kiva.motion';b.disabled=false;let v=null;try{v=localStorage.getItem(K)}catch(e){}
  const set=on=>{effects.set(on);b.classList.toggle('on',on)};set(v?v==='1':!calm.matches);
  b.onclick=()=>{set(!effects.on);try{localStorage.setItem(K,effects.on?'1':'0')}catch(e){}}}).catch(e=>console.warn('Smoke and water did not load',e));
 
