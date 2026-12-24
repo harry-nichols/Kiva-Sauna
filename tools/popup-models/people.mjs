@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import {MeshoptSimplifier} from 'meshoptimizer';
-import {OUT, THREE} from './kit.mjs';
+import {OUT, THREE, writeList} from './kit.mjs';
 import {RealModel, lathe, seeded} from './real.mjs';
 
 const V3 = THREE.Vector3, Q = THREE.Quaternion, S = .1;   // the data is in decimetres
@@ -154,7 +154,7 @@ function coat(P, o, J) {
   return out;
 }
 // a towel or fleece wrapped round the body between two heights (fractions of ankle..chin)
-function wrap(P, o, J) {
+function wrap(P, o) {
   const M = 32, pts = []; for (let i = 0; i < NV; i++) if (domBone[i] && !isArm(domBone[i])) pts.push(i);
   let R = []; const C = [], n = 10, ys = []; for (let j = 0; j <= n; j++) { const y = o.y0 + (o.y1 - o.y0) * j / n, near = pts.filter(i => Math.abs(P[i * 3 + 1] - y) < .3).map(i => [P[i * 3], P[i * 3 + 2]]); ys.push(y); C.push(near.reduce((s, p) => s + p[1], 0) / near.length); R.push(Array.from(outline(near, [0, C[j]], M))); }
   for (let j = n - 1; j >= 0; j--) R[j] = R[j].map((v, k) => Math.max(v, R[j + 1][k] * .95)); R = smoothRows(R, 2);
@@ -168,7 +168,7 @@ function beanie(P, o, J) {
   const at0 = y => { const near = ids.filter(i => Math.abs(P[i * 3 + 1] - y) < .22).map(i => [P[i * 3], P[i * 3 + 2]]), xs = near.map(p => p[1]); rz = (Math.min(...xs) + Math.max(...xs)) / 2; return outline(near, [0, rz], M); };
   const tilt = (z, y) => y - .3 * (z < rz ? (rz - z) / .9 : 0);   // lower at the back
   for (let j = 0; j <= N; j++) { const f = j / N, y = y0 + (top + .27 - y0) * f, r = at0(Math.min(y, y0 + (top - y0) * .45)), k = f > .35 ? Math.sqrt(Math.max(0, 1 - ((f - .35) / .65) ** 2)) : 1, z0 = rz; rows.push(Array.from(r, (v, q) => { const a = q / M * 2 * Math.PI, d = (Math.min(v, 1.0) + .13 + .012 * (q % 2)) * Math.max(k, .02), z = z0 + d * Math.sin(a); return new V3(d * Math.cos(a), tilt(z, y) , z); })); }
-  const c = rgb(o.color), brim = rows.slice(0, 1).concat([rows[0].map((p, q) => new V3(p.x * 1.07, p.y + .03, rz + (p.z - rz) * 1.07)), rows[2].map(p => new V3(p.x * 1.07, p.y - .02, rz + (p.z - rz) * 1.07)), rows[2]]);
+  const c = rgb(o.color), brim = rows.slice(0, 1).concat([rows[0].map(p => new V3(p.x * 1.07, p.y + .03, rz + (p.z - rz) * 1.07)), rows[2].map(p => new V3(p.x * 1.07, p.y - .02, rz + (p.z - rz) * 1.07)), rows[2]]);
   const w = n => isHead(n), out = [[tube(rows, (v, u, j, k) => mul(c, k % 2 ? .82 : 1.02), [false, true]), w], [tube(brim, (v, u, j, k) => mul(rgb(o.brim ?? o.color), k % 2 ? .78 : .95)), w]];
   if (o.bobble) { const p = new V3(0, top + .46, rows.at(-1)[0].z), b = []; for (let j = 0; j <= 6; j++) { const t = j / 6 * Math.PI; b.push(Array.from({length: 12}, (_, k) => new V3(p.x + .27 * Math.sin(t) * Math.cos(k / 6 * Math.PI), p.y - .27 * Math.cos(t), p.z + .27 * Math.sin(t) * Math.sin(k / 6 * Math.PI)))); } out.push([tube(b, (v, u, j, k) => mul(rgb(o.bobble), .75 + .3 * ((j + k) % 2))), w]); }
   return out;
@@ -237,7 +237,7 @@ export async function person(o) {
   if (o.hair) put('hair', proxyPart(P, 'hair_' + o.hair), {map: ([u, v]) => [u, .25 + v * .75], ratio: o.hairRatio ?? .55, err: .01});
   put('hair', proxyPart(P, 'eyebrows_' + brow.id), {map: ([u, v]) => [u / 3, v * .25]});
   // clothes
-  if (o.coat) cloth(coat(P, o.coat, J)); if (o.towel) { const chin = J('neck01____head').y, knee = J('lowerleg01.L____head').y; cloth(wrap(P, {y0: knee + .3, y1: fem ? chin - 1.05 : J('spine05____head').y + .4, ...o.towel}, J)); }
+  if (o.coat) cloth(coat(P, o.coat, J)); if (o.towel) { const chin = J('neck01____head').y, knee = J('lowerleg01.L____head').y; cloth(wrap(P, {y0: knee + .3, y1: fem ? chin - 1.05 : J('spine05____head').y + .4, ...o.towel})); }
   if (o.beanie) cloth(beanie(P, o.beanie, J)); if (o.scarf) cloth(scarf(P, o.scarf, J));
   // stand on the ground, then any mug
   let y = Infinity; for (const v of minY) if (v < y) y = v; const dy = -y + (o.lift ?? 0), dz = o.seated ? -.1 - K.H['upperleg01.L'].z * S : 0; if (o.seated) console.log('  hip joint', (K.H['upperleg01.L'].y * S + dy).toFixed(2));
@@ -260,7 +260,7 @@ const stand = relaxed(), step = relaxed(.14);
 const sit = (lean, thigh, shin) => ({spine03: {rot: [lean, 0, 0]}, head: {rot: [-lean * .4, 10, 0]}, 'upperleg01.L': {aim: [.16, thigh, 1], to: 'lowerleg01.L____head'}, 'upperleg01.R': {aim: [-.16, thigh, 1], to: 'lowerleg01.R____head'}, 'lowerleg01.L': {aim: [.02, -1, shin], to: 'foot.L____head'}, 'lowerleg01.R': {aim: [-.02, -1, shin + .1], to: 'foot.R____head'},
   'upperarm01.L': {aim: [.2, -1, .42], to: 'lowerarm01.L____head'}, 'lowerarm01.L': {aim: [-.22, -.28, 1], to: 'wrist.L____head'}, 'upperarm01.R': {aim: [-.2, -1, .42], to: 'lowerarm01.R____head'}, 'lowerarm01.R': {aim: [.22, -.28, 1], to: 'wrist.R____head'}});
 const dry = (color, trim, x = {}) => ({color, trim, len: .66, ease: .42, flare: .22, hood: true, collar: .6, ...x}), puffer = (color, x = {}) => ({color, len: .1, ease: .42, quilt: true, collar: .8, ...x}), wool = (color, x = {}) => ({color, len: .4, ease: .24, collar: .5, folds: .6, ...x});
-export const CAST = [
+const CAST = [
   {key: 'person_a', smile: 0.5, sex: 'female', age: 34, race: {caucasian: 1}, weight: .45, height: .52, skin: 'young_caucasian_female', eyes: 'blue', hair: 'long01', shoes: 'shoes04', pose: {...stand, ...mug}, grip: {R: 48}, mug: 'R', coat: dry(0x24344a, 0xb9576a)},
   {key: 'person_b', smile: 0.3, sex: 'male', age: 42, race: {african: 1}, weight: .52, muscle: .6, height: .55, skin: 'middleage_african_male', shoes: 'shoes01', pose: step, coat: puffer(0x6b3a22), beanie: {color: 0x2f3b34}},
   {key: 'person_c', sex: 'female', age: 66, race: {caucasian: 1}, weight: .62, height: .4, skin: 'old_caucasian_female', hair: 'short01', hairColor: 0xcfcac2, shoes: 'shoes04', pose: walk, coat: wool(0x5d2430), scarf: {color: 0xc9b48a}},
@@ -274,14 +274,22 @@ export const CAST = [
   {key: 'person_sit_c', smile: 0.3, seated: true, sex: 'male', age: 70, race: {asian: .9, caucasian: .1}, weight: .5, height: .4, skin: 'old_asian_male', shoes: 'shoes04', pose: sit(3, -.05, .02), coat: wool(0x39424a), beanie: {color: 0xb58a3a}, scarf: {color: 0x7a2f2a}},
   {key: 'person_host', smile: 0.8, sex: 'female', age: 31, race: {caucasian: .7, african: .3}, weight: .5, height: .55, skin: 'young_african_female', hair: 'elvs_reverse_french_braid_bun', hairColor: 0x2a1c15, shoes: 'shoes01', pose: {...stand, 'upperarm01.L': {aim: [.24, -1, .3], to: 'lowerarm01.L____head'}, 'lowerarm01.L': {aim: [-.1, -.1, 1], to: 'wrist.L____head'}, 'upperarm01.R': {aim: [-.24, -1, .3], to: 'lowerarm01.R____head'}, 'lowerarm01.R': {aim: [.1, -.1, 1], to: 'wrist.R____head'}, head: {rot: [6, 0, 0]}}, coat: wool(0x3f5a4a, {len: .05, ease: .2})},
 ];
-// The library treats each group as one item and hands out the next person each time one is placed
+// The library treats each group as one item and hands out the next person each time one is placed. All of them face +Z
 const GROUPS = [
-  {key: 'person', n: 'Person', s: 'mixed adults', pick: k => /^person_[a-h]$/.test(k), facing: 'Faces +Z. Origin: ground, between the feet.', spec: 'Eight different adults standing or walking in winter coats, dry robes and a bathrobe, 1.65 to 1.8 m tall'},
-  {key: 'person_seated', n: 'Person, seated', s: 'mixed adults', pick: k => /_sit_/.test(k), facing: 'Faces +Z. Origin: ground, centre of the seat. Suits seats 0.4 to 0.45 m high.', spec: 'Three different adults sitting, one with a mug'},
-  {key: 'person_host', n: 'Host', s: '1.7 m', pick: k => k === 'person_host', facing: 'Faces +Z with hands forward, to stand behind the check-in desk. Origin: ground, between the feet.', spec: 'Host for the check-in desk'},
+  // eight adults standing or walking in winter coats, dry robes and a bathrobe, 1.65 to 1.8 m tall. Origin: ground, between the feet
+  {key: 'person', n: 'Person', s: 'mixed adults', pick: k => /^person_[a-h]$/.test(k)},
+  // three adults sitting, one with a mug. Origin: ground, centre of the seat, for seats 0.4 to 0.45 m high
+  {key: 'person_seated', n: 'Person, seated', s: 'mixed adults', pick: k => /_sit_/.test(k)},
+  // for behind the check-in desk, hands forward
+  {key: 'person_host', n: 'Host', s: '1.7 m', pick: k => k === 'person_host'},
 ];
-if (process.argv[1].endsWith('people.mjs')) {
-  const only = process.argv[2]?.split(','), size = {}, info = {};
-  for (const o of CAST) { if (only && !only.includes(o.key)) continue; const m = await person(o), b = m.bounds().getSize(new V3()); size[o.key] = b.toArray().map(v => +v.toFixed(2)); info[o.key] = {tris: m.stats(), kb: +((await m.write(`${OUT}/${o.key}.glb`)) / 1024).toFixed(1)}; console.log(o.key, size[o.key].join(' x '), info[o.key].tris, 'tris', info[o.key].kb, 'KB'); }
-  if (!only) fs.writeFileSync(`${OUT}/people.js`, '// Generated by tools/popup-models/people.mjs. Do not edit by hand.\nexport const PEOPLE = ' + JSON.stringify(GROUPS.map(({pick, ...g}) => { const ks = CAST.map(c => c.key).filter(pick); return {...g, files: ks.map(k => k + '.glb'), size: [0, 1, 2].map(i => Math.max(...ks.map(k => size[k][i]))), replaces: g.key === 'person' ? 'person' : null, tris: Math.max(...ks.map(k => info[k].tris)), kb: +ks.reduce((s, k) => s + info[k].kb, 0).toFixed(1)}; }), null, 1) + ';\n');
+const only = process.argv[2]?.split(','), size = {};
+for (const o of CAST) if (!only || only.includes(o.key)) {
+  const m = await person(o); size[o.key] = m.bounds().getSize(new V3()).toArray().map(v => +v.toFixed(2));
+  const bytes = await m.write(`${OUT}/${o.key}.glb`);
+  console.log(`${o.key}: ${size[o.key].join(' x ')} m, ${m.stats()} tris, ${(bytes / 1024).toFixed(1)} KB`);
 }
+if (!only) writeList('people.js', 'PEOPLE', 'people.mjs', GROUPS.map(({key, n, s, pick}) => {
+  const ks = CAST.map(c => c.key).filter(pick);
+  return {key, n, s, size: [0, 1, 2].map(i => Math.max(...ks.map(k => size[k][i]))), files: ks.map(k => k + '.glb')};
+}));

@@ -253,7 +253,7 @@ const soft2=[foot,byTub(9.4),gatePad,gateChip,meadowChip,ribbon([[-8.2,-11.9],[-
 // marked with single logs, a gap after each so that small animals and water get through.
 const edge=(line,half,keep)=>[1,-1].map(k=>WILLOW.steps(beyond(line,k*(half+.1)).filter(([x,z])=>keep(x,z,k)),1.2)).filter(l=>l.length>1);
 LOGS.phase1=edge(yardLine,YARD_HALF,(x,z)=>z>-10.7&&z<-6.9);
-LOGS.growth=[...LOGS.phase1,...edge(yardLine,YARD_HALF,(x,z,k)=>z>-4.4&&z<1.6)];
+LOGS.growth=[...LOGS.phase1,...edge(yardLine,YARD_HALF,(x,z)=>z>-4.4&&z<1.6)];
 const spaced=(line,a,b)=>[1,-1].flatMap(k=>WILLOW.steps(beyond(line,k*.95),1.2).slice(k>0?a:a+1,b)).reduce((l,p,i,q)=>i%2||!q[i+1]||Math.hypot(q[i+1][0]-p[0],q[i+1][1]-p[1])>1.3?l:[...l,[p,q[i+1]]],[]);
 LOGS.phase2.push(...spaced(WILLOW.curve(gateIn),1,-3),...spaced(meadowWay,1,-2));
 for(const k in LOGS)LOGS[k]=LOGS[k].map(l=>l.map(p=>p.map(v=>+(+v).toFixed(2))));

@@ -6,7 +6,7 @@
 // To add one, give the object's kind a line in FX: [kind of puff, how many, x, y, z, spread] in the model's own metres.
 // Flue tops were measured from the models, so change them if a model's flue moves.
 import * as THREE from 'three';
-import {DAY} from '../models/realism/daylight.js?v=28';
+import {DAY} from '../models/realism/daylight.js?v=29';
 import {onDetail, wake} from '../models/realism/detail.js?v=2';
 import {SAUNAS} from '../models/popup/saunas.js?v=1';
 

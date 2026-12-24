@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {Document, NodeIO} from '@gltf-transform/core';
-import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {ALL_EXTENSIONS, KHRMaterialsEmissiveStrength, EXTTextureWebP} from '@gltf-transform/extensions';
 import {dedup, weld, quantize, meshopt, prune} from '@gltf-transform/functions';
 import {MeshoptEncoder} from 'meshoptimizer';
 import fs from 'node:fs';
@@ -101,6 +101,9 @@ export class Model {
     return fs.statSync(file).size;
   }
 }
-import {KHRMaterialsEmissiveStrength, EXTTextureWebP} from '@gltf-transform/extensions';
 
 export const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(42);
+
+// The lists of models that the page reads, one line a model: the key, the name and note for the Add list, and the size [x, y, z] in metres when
+// it isn't turned. The file is the key with .glb, unless there are files: then each copy placed takes the next one. paint holds the colours that take turns
+export const writeList = (file, name, by, rows) => fs.writeFileSync(`${OUT}/${file}`, `// Written by tools/popup-models/${by}: don't edit it by hand. What the fields mean is in kit.mjs there\nexport const ${name} = [\n${rows.map(r => ' ' + JSON.stringify(r)).join(',\n')}\n];\n`);

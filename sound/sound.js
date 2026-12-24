@@ -20,7 +20,7 @@ const power = db => 10 ** (db / 10), decibels = p => p > 0 ? 10 * Math.log10(p) 
 
 // Levels in dB at the camera, and which side each sound is on. No audio here, so it can be tested on its own.
 // levels and sources are the road's (noise/road.js), and screens the walls in place now; roofOn is false while the shed is opened up with the Inside button.
-export function listen({camera, objects, hours, shed, shedAngle, heightAt, levels, sources, screens, roofOn}) {
+function listen({camera, objects, hours, shed, shedAngle, heightAt, levels, sources, screens, roofOn}) {
   const {x, y, z} = camera.position, e = camera.matrixWorld.elements, cos = Math.cos(shedAngle), sin = Math.sin(shedAngle);
   const ground = heightAt(x, z), floor = heightAt(shed.x, shed.z);
   const indoors = (px, py, pz) => { const u = px - shed.x, v = pz - shed.z; return Math.abs(u * cos - v * sin) < shed.L / 2 && Math.abs(u * sin + v * cos) < shed.W / 2 && py < floor + 3.6; };

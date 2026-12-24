@@ -7,7 +7,7 @@ import {getImage} from '../load.js?v=2';
 const KIND = [null, {n: 'shrubs or bramble', c: [240, 176, 48]}, {n: 'trees', c: [214, 64, 46]}, {n: 'big trees', c: [138, 24, 60]}];
 // People, things hung overhead or on walls, and planting don't take up ground
 const SKIP = /^person|festoon|bunting|lamp|string|wall_|^rug|^wild_|^tree|hanging|parasol|label/;
-export const LEAST = 1;   // square metres of overlap worth mentioning: the survey is no finer
+const LEAST = 1;   // square metres of overlap worth mentioning: the survey is no finer
 
 // An object's footprint in its own frame, leaving out parts more than 1.5 m up. The next call uses the same box again
 const box = new THREE.Box3(), part = new THREE.Box3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4();

@@ -3,7 +3,7 @@
 // nests or the places of rare species here, or in map.json.
 import {getJson, once} from '../load.js?v=2';
 import {sidePanel, covered} from '../panels.js?v=3';
-import {foot} from '../claim/claim.js?v=3';
+import {foot} from '../claim/claim.js?v=4';
 
 const BASE = new URL('./', import.meta.url);
 // One hue, light (matters less) to dark (matters more). Scores run 0 to 100.

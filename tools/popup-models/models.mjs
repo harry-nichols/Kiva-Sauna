@@ -10,8 +10,7 @@ import {ecoModels} from './eco.mjs';
 import {interiorModels} from './interior.mjs';
 import {communityModels} from './community.mjs';
 import {RealModel} from './real.mjs';
-import {Model, OUT, THREE, rand} from './kit.mjs';
-import fs from 'node:fs';
+import {Model, OUT, THREE, rand, writeList} from './kit.mjs';
 import {pathToFileURL} from 'node:url';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -107,15 +106,15 @@ const FACING = {
  "van": "Long side along X, bonnet +X. Origin: ground, centre."
 };
 const R = [], ONLY = process.argv[2]?.split(',');
+// The page's list gets the name, the size and the colours. What a model is based on (spec) and which way it faces, with its origin (facing),
+// are for whoever places it: they stay in these scripts and are printed here
 async function save(m, meta) {
   if (ONLY && !ONLY.includes(meta.into ?? m.name)) return;
   if (m.real) m.bake({skip: [...m.parts.keys()].filter(k => /^(pane|sky|glow|water|face)|\.flat$/.test(k))});
-  const b = m.bounds(), s = b.getSize(new THREE.Vector3());
-  const bytes = await m.write(`${OUT}/${m.name}.glb`);
-  if (meta.into) { // another shape for an item that is already in the list
-    const r = R.find(x => x.key === meta.into); r.files ??= [r.file]; r.files.push(`${m.name}.glb`); r.kb = +(r.kb + bytes / 1024).toFixed(1);
-  } else R.push({key: m.name, file: `${m.name}.glb`, n: meta.n, s: meta.s, size: [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)], spec: meta.spec, facing: meta.facing ?? FACING[m.name], replaces: meta.replaces || null, variants: meta.variants ? meta.variants.map(([n, c]) => ({n, color: '#' + c.toString(16).padStart(6, '0')})) : undefined, tris: m.stats(), kb: +(bytes / 1024).toFixed(1)});
-  console.log(m.name, s.toArray().map(v => v.toFixed(2)).join(' x '), m.stats(), 'tris', (bytes / 1024).toFixed(1), 'KB');
+  const size = m.bounds().getSize(new THREE.Vector3()).toArray().map(v => +v.toFixed(2)), bytes = await m.write(`${OUT}/${m.name}.glb`);
+  if (meta.into) { const r = R.find(x => x.key === meta.into); (r.files ??= [r.key + '.glb']).push(m.name + '.glb'); }   // another shape for an item that is already in the list
+  else R.push({key: m.name, n: meta.n, s: meta.s, size, paint: meta.variants?.map(([, c]) => '#' + c.toString(16).padStart(6, '0'))});
+  console.log(`${m.name}: ${size.join(' x ')} m, ${m.stats()} tris, ${(bytes / 1024).toFixed(1)} KB.`, meta.spec ?? '', meta.facing ?? FACING[m.name] ?? '');
 }
 
 /* ---------- wheels ---------- */
@@ -205,10 +204,10 @@ function wheel(m, x, y, z, r, w, rimMat = 'steel') {
   // free-standing timber steps to the rear door
   {
     const sz = .25, sw = .8;
-    [[.18, .52], [.36, .34], [.54, .16]].forEach(([y, dx], i) => m.box('oak', [.28, .04, sw], [xr - dx - .02, y, sz]));
+    [[.18, .52], [.36, .34], [.54, .16]].forEach(([y, dx]) => m.box('oak', [.28, .04, sw], [xr - dx - .02, y, sz]));
     [-1, 1].forEach(s => m.extrude('oak2', (() => { const p = new THREE.Shape(); p.moveTo(-.65, 0); p.lineTo(0, 0); p.lineTo(0, .54); p.lineTo(-.16, .54); p.lineTo(-.65, .14); p.lineTo(-.65, 0); return p; })(), .04, [xr - .02, 0, sz + s * (sw / 2 - .02)]));
   }
-  await save(m, {n: 'Sauna horsebox trailer', s: '4.3 × 2.1 m', spec: 'Ifor Williams HB506 double horsebox: 4.30 m overall, 2.13 m wide, twin axle, 165R13C tyres', replaces: 'trailer'});
+  await save(m, {n: 'Sauna horsebox trailer', s: '4.3 × 2.1 m', spec: 'Ifor Williams HB506 double horsebox: 4.30 m overall, 2.13 m wide, twin axle, 165R13C tyres'});
 }
 
 /* ---------- 1b. The two hired Wildwood saunas ---------- */
@@ -275,7 +274,7 @@ function stepBox(m, w, x, z, ry = 0) {
   const m = real('plunge');
   tub(m, 1.83, .61, .61);
   stepBox(m, .6, 0, .61 / 2 + .31);
-  await save(m, {n: 'Plunge tub, oval + steps', s: '1.8 × 0.6 m tub', spec: 'Tarter WT226 galvanised oval stock tank, 2 x 2 x 6 ft (1.83 x 0.61 x 0.61 m, 170 US gal / 640 L), with a 2-tread timber step', replaces: 'plunge'});
+  await save(m, {n: 'Plunge tub, oval + steps', s: '1.8 × 0.6 m tub', spec: 'Tarter WT226 galvanised oval stock tank, 2 x 2 x 6 ft (1.83 x 0.61 x 0.61 m, 170 US gal / 640 L), with a 2-tread timber step'});
 }
 {
   const m = real('plunge_round');
@@ -293,7 +292,7 @@ function stepBox(m, w, x, z, ry = 0) {
   for (let x = -S / 2 + .05; x <= S / 2; x += .4) m.box('timber2', [.047, .1, S - .02], [Math.min(x, S / 2 - .03), top - .028 - .05, 0]);
   m.box('timber2', [S, .1, .022], [0, top - .078, S / 2 - .011]); m.box('timber2', [S, .1, .022], [0, top - .078, -S / 2 + .011]);
   for (const x of [-1.2, 0, 1.2]) for (const z of [-1.2, 0, 1.2]) m.box('black', [.2, .022, .2], [x, .011, z]);
-  await save(m, {n: 'Decking platform', s: '3 × 3 m', spec: '144 x 28 mm grooved softwood boards, 47 x 100 mm joists at 400 mm centres, 150 mm high on pads', replaces: 'deck'});
+  await save(m, {n: 'Decking platform', s: '3 × 3 m', spec: '144 x 28 mm grooved softwood boards, 47 x 100 mm joists at 400 mm centres, 150 mm high on pads'});
 }
 {
   const m = real('boardwalk');
@@ -313,7 +312,7 @@ function stepBox(m, w, x, z, ry = 0) {
     m.box('oak', [.1, .07, .36], [x, .355, 0]); m.box('oak', [.1, .06, .34], [x, .08, 0]);
   });
   m.box('oak', [1.36, .07, .06], [0, .1, 0]);
-  await save(m, {n: 'Bench', s: '1.8 m', spec: 'Rustic timber bench, 1.8 x 0.38 m, seat 0.45 m high', replaces: 'bench'});
+  await save(m, {n: 'Bench', s: '1.8 m', spec: 'Rustic timber bench, 1.8 x 0.38 m, seat 0.45 m high'});
 }
 // Classic Adirondack chair: 0.76 m wide, 0.94 m deep, 0.95 m high, seat 0.36 m at the front. Faces +Z.
 {
@@ -340,7 +339,7 @@ function stepBox(m, w, x, z, ry = 0) {
   // back cross rails
   m.box('oak2', [.6, .05, .02], [0, .55, zF - .72], [-22, 0, 0]);
   m.box('oak2', [.48, .05, .02], [0, .34, zF - .64], [-22, 0, 0]);
-  await save(m, {n: 'Adirondack chair', s: '0.76 × 0.94 m', spec: 'Classic Adirondack chair, 0.76 W x 0.94 D x 0.95 H m, seat 0.36 m at the front', replaces: 'chair'});
+  await save(m, {n: 'Adirondack chair', s: '0.76 × 0.94 m', spec: 'Classic Adirondack chair, 0.76 W x 0.94 D x 0.95 H m, seat 0.36 m at the front'});
 }
 // Low coffee table like the render: 1.0 x 0.55 m, 0.42 m high, with a slatted lower shelf.
 {
@@ -394,7 +393,7 @@ function stepBox(m, w, x, z, ry = 0) {
   m.box('stain2', [1.24, .84, .04], [0, 1.35, .05]);
   m.add('face', new THREE.PlaneGeometry(1.2, .8), [0, 1.35, .0705]);
   m.box('oak', [1.34, .05, .1], [0, 1.795, .05]);
-  await save(m, {n: 'Entrance sign', s: '1.2 × 0.8 m board', spec: '1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the SAMA logo and name.', replaces: 'sign'});
+  await save(m, {n: 'Entrance sign', s: '1.2 × 0.8 m board', spec: '1.2 x 0.8 m painted board on two 90 mm posts, 1.85 m high, with the SAMA logo and name.'});
 }
 {
   const m = real('signpost');
@@ -445,7 +444,7 @@ function booths(m, n) {
 }
 {
   const m = real('changing'); booths(m, 1);
-  await save(m, {n: 'Changing booth', s: '1.0 × 0.9 m', spec: 'Open-topped timber booth, 1.0 x 0.9 x 2.0 m, bench, hooks and linen curtain', replaces: 'changing'});
+  await save(m, {n: 'Changing booth', s: '1.0 × 0.9 m', spec: 'Open-topped timber booth, 1.0 x 0.9 x 2.0 m, bench, hooks and linen curtain'});
 }
 {
   const m = real('changing3'); booths(m, 3);
@@ -604,7 +603,7 @@ function booths(m, n) {
   m.box('oak', [.48, .035, 1.5], [xf - .27, cy - .62, 0]); [-1, 1].forEach(s => m.box('oak', [.46, .035, .3], [xf - .27, cy - .22, s * .72]));
   for (const x of [-1, 1]) { const s = new THREE.Shape(); s.moveTo(-.85, 0); s.lineTo(.85, 0); s.lineTo(.85, .42); for (let i = 0; i <= 10; i++) { const z = .85 - 1.7 * i / 10; s.lineTo(z, cy - Math.sqrt((r + .02) ** 2 - z * z)); } s.closePath(); m.extrude('stain', s, .09, [x, 0, 0], [0, 90, 0]); }
   m.cyl('steel', .06, .06, .75, [-.95, cy + r + .3, .35], [0, 0, 0], 16); m.cyl('black', .02, .13, .06, [-.95, cy + r + .73, .35], [0, 0, 0], 18); m.cyl('black', .1, .13, .06, [-.95, cy + r - .02, .35], [0, 0, 0], 18);
-  await save(m, {n: 'Barrel sauna', s: '3 × 2.1 m', spec: 'Typical 3 m barrel sauna, 2.05 m across and 2.2 m to the top, with a glass door and small porch', replaces: 'barrel'});
+  await save(m, {n: 'Barrel sauna', s: '3 × 2.1 m', spec: 'Typical 3 m barrel sauna, 2.05 m across and 2.2 m to the top, with a glass door and small porch'});
 }
 {
   const m = real('hottub'), S = 2.2, H = .9;
@@ -617,7 +616,7 @@ function booths(m, n) {
   m.add('water', new THREE.PlaneGeometry(1.67, 1.67), [0, H - .12, 0], [-90, 0, 0]);
   for (const [x, z] of [[.55, .8], [-.55, .8], [.55, -.8], [-.55, -.8]]) m.cyl('steel', .03, .03, .01, [x, H - .09, z], [90, 0, 0], 12);
   stepBox(m, .7, 0, S / 2 + .3);
-  await save(m, {n: 'Hot tub, square + steps', s: '2.2 × 2.2 m', spec: 'Typical timber-clad square hot tub, 2.2 x 2.2 x 0.9 m, about 6 seats, with a 2-tread step', replaces: 'hottub'});
+  await save(m, {n: 'Hot tub, square + steps', s: '2.2 × 2.2 m', spec: 'Typical timber-clad square hot tub, 2.2 x 2.2 x 0.9 m, about 6 seats, with a 2-tread step'});
 }
 for (const hot of [false, true]) {
   const m = real(hot ? 'shower_hot' : 'shower');
@@ -633,7 +632,7 @@ for (const hot of [false, true]) {
     for (const [x, x2] of [[.22, .03], [.32, .06]]) { m.rod('copper', .008, [x, 1.47, -.42], [x, 1.08, -.42], 7); m.rod('copper', .008, [x, 1.08, -.42], [x2, 1.05, -.42], 7); }
     m.cyl('redtap', .032, .032, .035, [.13, 1.05, -.425], [90, 0, 0], 14);
   }
-  await save(m, hot ? {n: 'Hot outdoor shower', s: '1 × 1 m', spec: 'Timber screened outdoor shower with its own water heater, 1 x 1 m tray, 2.15 m high, rain head and hooks'} : {n: 'Cold outdoor shower', s: '1 × 1 m', spec: 'Timber screened cold outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks', replaces: 'shower'});
+  await save(m, hot ? {n: 'Hot outdoor shower', s: '1 × 1 m', spec: 'Timber screened outdoor shower with its own water heater, 1 x 1 m tray, 2.15 m high, rain head and hooks'} : {n: 'Cold outdoor shower', s: '1 × 1 m', spec: 'Timber screened cold outdoor shower, 1 x 1 m tray, 2.15 m high, rain head and hooks'});
 }
 {
   const m = real('firepit');
@@ -642,14 +641,14 @@ for (const hot of [false, true]) {
   for (let i = 0; i < 3; i++) { const a = i * 2.094 + .4; m.rod('rust', .016, [.3 * Math.cos(a), .19, .3 * Math.sin(a)], [.4 * Math.cos(a), 0, .4 * Math.sin(a)], 8); }
   m.cyl('ash', .35, .3, .05, [0, .225, 0], [0, 0, 0], 24); m.cyl('ember', .2, .24, .012, [0, .256, 0], [0, 0, 0], 14);
   for (let i = 0; i < 5; i++) { const a = i * 1.257, c = Math.cos(a), s = Math.sin(a); m.rod('bark', .038 + .008 * (i % 3), [.31 * c, .27, .31 * s], [-.04 * c, .46, -.04 * s], 9); }
-  await save(m, {n: 'Fire pit', s: '1 m across', spec: 'Steel fire bowl, about 1.05 m across and 0.39 m high, on three legs', replaces: 'firepit'});
+  await save(m, {n: 'Fire pit', s: '1 m across', spec: 'Steel fire bowl, about 1.05 m across and 0.39 m high, on three legs'});
 }
 {
   const m = real('table'), L = 1.8;
   for (let i = 0; i < 5; i++) m.box(shade('oak', i), [L, .038, .14], [0, .73, -.29 + i * .145]);
   for (const s of [1, -1]) for (let i = 0; i < 2; i++) m.box(shade('oak', i + 1), [L, .038, .14], [0, .45, s * (.61 + i * .145)]);
   for (const x of [-.62, .62]) { m.box('oak2', [.045, .09, .7], [x, .665, 0]); m.box('oak2', [.045, .09, 1.5], [x, .385, 0]); for (const s of [1, -1]) m.beam('oak2', .045, .095, [x + .045, .69, s * .26], [x + .045, .02, s * .62]); m.beam('oak2', .045, .07, [x, .36, 0], [x * .28, .7, 0]); }
-  await save(m, {n: 'Picnic table', s: '1.8 × 1.5 m', spec: 'A-frame picnic table, 1.8 x 1.5 m, top 0.75 m high, seats 6', replaces: 'table'});
+  await save(m, {n: 'Picnic table', s: '1.8 × 1.5 m', spec: 'A-frame picnic table, 1.8 x 1.5 m, top 0.75 m high, seats 6'});
 }
 {
   const m = real('planter'), L = 1.2, D = .5, H = .5;
@@ -658,7 +657,7 @@ for (const hot of [false, true]) {
   for (const x of [-1, 1]) for (const z of [-1, 1]) m.boxB('timber2', [.06, H - .02, .06], [x * (L / 2 - .05), 0, z * (D / 2 - .05)]);
   for (const s of [1, -1]) { m.box('timber', [L, .025, .07], [0, H - .012, s * (D / 2 - .035)]); m.box('timber', [.07, .025, D - .14], [s * (L / 2 - .035), H - .012, 0]); }
   m.box('soil', [L - .12, .04, D - .12], [0, H - .07, 0]);
-  await save(m, {n: 'Planter', s: '1.2 × 0.5 m', spec: 'Timber planter, 1.2 x 0.5 x 0.5 m', replaces: 'planter'});
+  await save(m, {n: 'Planter', s: '1.2 × 0.5 m', spec: 'Timber planter, 1.2 x 0.5 x 0.5 m'});
 }
 
 /* ---------- 8d. Check-in desk and food area ---------- */
@@ -829,7 +828,7 @@ for (const c of CARS) {
   m.box('plateW', [.02, .11, .52], [nose + .012, c.belt[0][1] - .17, 0]); m.box('plateY', [.02, .11, .52], [-nose - .012, c.tail - .22, 0]); m.rod('black', .007, [c.top[4][0] - .3, c.top[5][1] - .01, 0], [c.top[4][0] - .5, c.top[5][1] + .1, 0], 6);
   mirrors(m, c.mirror[0], c.mirror[1], W / 2 - .045);
   [[fx, 1], [fx, -1], [rx, 1], [rx, -1]].forEach(([x, k]) => tyre(m, x, k * (W / 2 - .115), wr, .205));
-  await save(m, c.key === 'car' ? {n: 'Car', s: 'about 4.3 × 1.8 m', spec: 'Four shapes in turn: ' + CARS.map(x => x.spec).join('; '), replaces: 'car', variants: VARIANTS_CAR} : {into: 'car'});
+  await save(m, c.key === 'car' ? {n: 'Car', s: 'about 4.3 × 1.8 m', spec: 'Four shapes in turn: ' + CARS.map(x => x.spec).join('; '), variants: VARIANTS_CAR} : {into: 'car'});
 }
 // Medium panel van: Ford Transit Custom L1H1: about 4.97 x 1.99 x 1.97 m, wheelbase 2.93 m, 215/65 R16.
 {
@@ -851,12 +850,10 @@ for (const c of CARS) {
   mirrors(m, 1.65, 1.35, .98);
   [-1, 1].forEach(k => m.box('black', [2.6, .03, .05], [-1.0, 1.985, k * .7]));
   [[fx, 1], [fx, -1], [rx, 1], [rx, -1]].forEach(([x, k]) => tyre(m, x, k * (W / 2 - .12), wr, .215));
-  await save(m, {n: 'Van (Transit Custom size)', s: '5.0 × 2.0 m', spec: 'Ford Transit Custom L1H1: about 4.97 L x 1.99 W (excl. mirrors) x 1.97 H m, wheelbase 2.93 m', replaces: 'van', variants: VARIANTS_VAN});
+  await save(m, {n: 'Van (Transit Custom size)', s: '5.0 × 2.0 m', spec: 'Ford Transit Custom L1H1: about 4.97 L x 1.99 W (excl. mirrors) x 1.97 H m, wheelbase 2.93 m', variants: VARIANTS_VAN});
 }
 
-const LIST = `${OUT}/manifest.js`, before = ONLY ? (await import(pathToFileURL(LIST).href)).POPUP_MODELS : [];
+const before = ONLY ? (await import(pathToFileURL(`${OUT}/manifest.js`).href)).POPUP_MODELS : [];
 for (const key of ONLY ?? []) if (!R.some(r => r.key === key)) throw new Error(`There is no model called ${key}`);
 const rows = [...before.map(r => R.find(x => x.key === r.key) ?? r), ...R.filter(x => !before.some(r => r.key === x.key))];
-fs.writeFileSync(LIST, '// Generated by tools/popup-models/models.mjs. Do not edit by hand.\n' +
-  '// size = [x, y, z] in metres at rotation 0; tris and kb are for checking phone cost.\n' +
-  'export const POPUP_MODELS = ' + JSON.stringify(rows, null, 1) + ';\n');
+writeList('manifest.js', 'POPUP_MODELS', 'models.mjs', rows);

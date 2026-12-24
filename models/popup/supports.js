@@ -17,8 +17,8 @@ const KINDS = {
 const RISE = .21, GOING = .28, TREAD = .045, RAIL_FROM = .6;   // steepest riser, depth of a step, and the height that needs handrails
 const SINK = .3;                                               // how far posts go into the ground
 
-/* ---- What is needed, as plain numbers: also handy for checking a layout ---- */
-export function planSupports(ground, kind = 'barrel_sauna') {   // ground(x, z) = height of the ground in the barrel's own metres
+/* ---- What is needed, as plain numbers ---- */
+function planSupports(ground, kind = 'barrel_sauna') {   // ground(x, z) = height of the ground in the barrel's own metres
   const {top: PORCH, edge: EDGE, wide: WIDE, posts: fixed, blocks = []} = KINDS[kind];
   const posts = !fixed ? [] : POSTS.flatMap(x => [-SIDE, SIDE].map(z => ({x, z, drop: -ground(x, z)})));
   const stacks = blocks.map(([x, z, l, w]) => ({x, z, l, w, drop: -ground(x, z), low: Math.max(...[-1, 1].flatMap(i => [-1, 1].map(j => -ground(x + i * l / 2, z + j * w / 2))))})).filter(b => b.drop > .05);

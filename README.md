@@ -137,8 +137,8 @@ Add `?detail=0` to `?detail=3` to the address to try a level.
 
 The Add library loads real-size GLB models from `models/popup/`: about 100 of them and 12 MB in all, meshopt-compressed for phones. Each is
 fetched the first time one is placed, so a phase downloads only what stands in it.
-Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and origin are in
-`models/popup/manifest.js`. To change a model, edit its script in `tools/popup-models/` (`models.mjs` starts them all), then run
+Sizes and sources are in `models/CREDITS.md`, and the page reads each model's name and size from `models/popup/manifest.js`. What a model is based on (`spec`), which way it faces
+and where its origin is (`facing`) are in its script in `tools/popup-models/` (`models.mjs` starts them all). To change a model, edit its script, then run
 `npm run models` in `tools/`, or `npm run models -- barrel,sign` for some of them. `npm run people` makes the people and `npm run textures` the signs and prints.
 
 What the layers need to know about a sauna (its door, flue, length when parked, and how much noise it blocks) is one line in `models/popup/saunas.js`, so add one for a new
