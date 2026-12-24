@@ -108,7 +108,7 @@ const server = http.createServer((q, r) => {
     fs.unlinkSync(png); console.log(name, Math.round(fs.statSync(path.join(OUT, name + '.webp')).size / 1024) + ' KB');
     if (s.pano) { await pg.evaluate(() => window.kivaSpots.leave()); await settle(1200); }
     if (s.tour) await pg.evaluate(() => window.kivaTour.finish());
-    if (s.select) await pg.evaluate(() => { const c = window.kivaDebug.renderer.domElement, at = {clientX: 640, clientY: 5, bubbles: true}; c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); });
+    if (s.select) await pg.evaluate(() => { const c = window.kivaDebug.renderer.domElement, at = {clientX: 640, clientY: 5, bubbles: true, isPrimary: true}; c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); });
     for (const b of [...s.go || []].reverse()) if (!/summary|timebtn|photobtn/.test(b)) await press(b);
     await pg.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); });
   }

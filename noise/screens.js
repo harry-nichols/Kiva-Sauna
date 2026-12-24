@@ -1,7 +1,7 @@
 // Noise screens for the Add library: timber, logs, willow, earth, straw and rubble, at real sizes in metres.
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {standingPlant} from '../models/realism/realism.js?v=37';
+import {standingPlant} from '../models/realism/realism.js?v=38';
 
 // Elements that also stand in the way of the road. Trailers, big barrels and booths have gaps under them, so they block less.
 const ALREADY = {
@@ -221,6 +221,7 @@ export function registerScreens(LIB, THREE) {
       const g = new THREE.Group(); g.add(box(4, .05, .8, once('soil', () => mat({color: 0x4a3a28})))); addPlants(g, [[-1.5, 0, 0, 2], [.5, 0, .15, 2.1]]); addPlants(g, [[-.5, 0, -.1, 1.9], [1.5, 0, 0, 2]]); return g; }}
   };
   Object.assign(LIB, add);
+  for (const [k, s] of Object.entries(ALREADY)) if (LIB[k]) LIB[k].screen = s;
 
   // Timber end for the soil-packed willow wall: reclaimed boards across the end, held by a post at each corner, so the soil can't fall
   // out. The top board is cut to the curve of the heaped earth. Faces +X, with its back at the end of a length
@@ -245,5 +246,4 @@ export function registerScreens(LIB, THREE) {
       if (!open && mine[d]) { mine[d].removeFromParent(); delete mine[d]; }
     }
   }};
-  for (const [k, s] of Object.entries(ALREADY)) if (LIB[k]) LIB[k].screen = s;
 }

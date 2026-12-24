@@ -24,6 +24,7 @@ export async function initCloud() {
   const labels = () => window.kivaLabels.get().filter(l => !l.key || l.key === 'toilet' || Object.keys(l).length > 1);
   const PLAIN = {labels: '[{"key":"toilet"}]', finance: '{}'};
   let last = read(LAST) || {};  // what this device last had in common with the saved version: {time, all, labels, finance}, and `sent`, marks of saves not confirmed since
+  if (window.kivaLayout.unread) last = {labels: last.labels, finance: last.finance};   // its own layout is lost, so ask rather than save an empty one over the saved version
   const finance = () => window.kivaFinance ? window.kivaFinance.get() : JSON.parse(last.finance || PLAIN.finance);
   const bundle = () => JSON.stringify({v: 2, ...window.kivaLayout.get(), labels: labels(), finance: finance()});
   const remember = (time, all = bundle()) => { const d = JSON.parse(all); last = {time, all, labels: JSON.stringify(d.labels), finance: JSON.stringify(d.finance)}; write(LAST, last); };

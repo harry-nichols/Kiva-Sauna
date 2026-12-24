@@ -126,6 +126,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await old.signIn(); check('old edits: asks before anything is replaced', await old.shown('cloudbar') && await vision() === 10);
     await old.click('cloudkeep'); await wait(1500); d = await savedDoc();
     check('old edits join the saved version', d.layouts.phase2?.length === 10 && d.layouts.phase1.length === start + 5, Object.keys(d.layouts));
+
+    // The owner's browser holds a layout that can no longer be read: what is left of it must not replace the saved version
+    const torn = await device(DESK), text = JSON.stringify(d); await torn.signIn(); await torn.pg.goto(url + 'blank');
+    await torn.pg.evaluate(() => { const k = 'sauna-site-layout-v5'; localStorage.setItem(k, localStorage.getItem(k).slice(0, 40)); });
+    await torn.open(); await torn.add(); await wait(2200);
+    check('unreadable layout: asks, and saves nothing by itself', await torn.shown('cloudbar') && JSON.stringify(await savedDoc()) === text);
+    await torn.click('cloudtake'); await wait(800); check('and the saved version brings it back', await torn.n() === start + 5 && !await torn.shown('cloudbar'), await torn.n());
     }
     if (PART !== 1) {
     // ---- What Harry and visitors change is still there after a reload, also when the site's own design is updated in between ----

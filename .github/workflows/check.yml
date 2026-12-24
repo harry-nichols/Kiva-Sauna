@@ -1,0 +1,18 @@
+# Runs the checks (tools/check/run.mjs) on every pull request, and again on main after a merge. It can only read the code.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2   # this version and the one before it, to compare their ?v= numbers
+          persist-credentials: false
+      - run: node tools/check/run.mjs HEAD^1

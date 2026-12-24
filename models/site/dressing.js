@@ -3,6 +3,7 @@
 // Each model is loaded once and drawn as one InstancedMesh per part, so a few hundred plants stay light on a phone.
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {again, getJson} from '../../load.js?v=1';
 import {LIGHT} from '../realism/detail.js?v=1';
 
 const BASE = new URL('./', import.meta.url);
@@ -18,7 +19,7 @@ const SINK = new Set(['boulder_01', 'rock_07']);
 const LEVEL = {container: -2.25, stairs: 0};   // the stairs are built at their own heights
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await fetch(new URL('layout.json?v=14', BASE)).then(r => r.json());
+  const layout = await getJson(new URL('layout.json?v=14', BASE));
   const byModel = new Map();
   // Phones and tablets draw half of the infill scrub and bramble, and only trees and props cast shadows
   const light = LIGHT;
@@ -44,7 +45,7 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
   const box = new THREE.Box3(), lift = new THREE.Matrix4();
   const M = new THREE.Matrix4(), P = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
 
-  await Promise.all([...byModel].map(([name, tiles]) => loader.loadAsync(new URL(name + '.glb', BASE).href).then(gltf => {
+  await Promise.all([...byModel].map(([name, tiles]) => again(() => loader.loadAsync(new URL(name + '.glb', BASE).href)).then(gltf => {
     gltf.scene.updateMatrixWorld(true);
     const shadow = !NO_SHADOW.has(name) && !(light && name === 'birch_a');
     gltf.scene.traverse(o => {

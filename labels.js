@@ -1,4 +1,5 @@
 import {drawn} from './models/realism/detail.js?v=1';
+import {isTap} from './tap.js?v=1';
 
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
 //
@@ -218,10 +219,8 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
     // your own .glb models aren't saved with the layout, so a label on one stays where it is
     if (o && o.userData.kind !== 'custom') { l.kind = o.userData.kind; l.off = offset(o, p); l.o = o; l.x = o.position.x; l.y = o.position.y; l.z = o.position.z; }
   }
-  let down = null;
-  host.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; }, true);
   host.addEventListener('pointerup', e => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    if (!isTap(e)) return;
     // e.labelTap tells the scene script this tap is ours. The event itself must carry on, or the camera control never sees the release.
     if (!placing) {
       if (e.pointerType !== 'touch' || !show) return;

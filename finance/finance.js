@@ -2,7 +2,7 @@
 import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, popupProfit, yearProfit, evenAt, marginOf, vision, growth, yearCash, times} from './model.js?v=53';
 import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=33';
 import {GRANTS} from '../plan/permissions.js?v=6';
-import * as features from '../features/features.js?v=23';
+import * as features from '../features/features.js?v=24';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision

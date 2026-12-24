@@ -1,6 +1,5 @@
 /* Road noise panel. Uses the colours and glass style from ui.css. */
 #noise{position:fixed;z-index:3;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);width:312px;max-height:calc(100dvh - var(--st) - var(--sb) - var(--bar) - var(--gap)*2 - 10px - var(--foot));overflow:auto;border-radius:24px;padding:14px 16px 14px;overscroll-behavior:contain}
-#noise[hidden],#nkeep[hidden],#nfacts[hidden]{display:none}
 .nhead{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
 #noise h2{font:400 24px/1.1 var(--serif)}
 #nsum{font-size:13.5px;line-height:1.45;margin:4px 0 10px}
