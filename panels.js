@@ -2,15 +2,17 @@
 // each side, and one altogether where two would leave no room for the picture. On a phone held upright they are sheets along the bottom: their places
 // and widths are in ui.css (.side). An open panel has the focus, so that the arrow keys scroll it, and closing it gives the focus back to its button.
 //
-// This is also where the page says what counts as a phone, which keys are for the camera, and what Escape closes.
+// This is also where the page says what counts as a phone, who asked for less movement, which keys are for the camera, and what Escape closes, and where a
+// script leaves a message.
 
 // A narrow screen, or a low one, which is a phone on its side. The style sheets and ui.js have the same words
 export const phone = matchMedia('(max-width:720px), (max-height:500px)');
+export const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const roomForTwo = matchMedia('(min-width:1100px) and (min-height:501px)');
 const open = [];   // the open panels, newest last
 
 // Makes a panel with its heading. body has the class <id>-open while it shows. beside and under: what else its heading holds. back: what gets the focus
-// when it closes. shift: it is wide, so the middle of the view moves to the middle of what it leaves free. change(on): called once it has opened or closed
+// when it closes. shift: the middle of the view moves to the middle of what it leaves free. change(on): called once it has opened or closed
 export function sidePanel({id, title, beside = '', under = '', html, btn, back = btn, left = false, shift = false, change}) {
   const el = document.createElement('section');
   el.id = id; el.className = 'side glass' + (left ? ' left' : ''); el.hidden = true; el.tabIndex = -1; el.setAttribute('aria-label', title);
@@ -35,7 +37,7 @@ export function sidePanel({id, title, beside = '', under = '', html, btn, back =
 // A window made narrower keeps only the newest
 roomForTwo.addEventListener('change', () => { while (!roomForTwo.matches && open.length > 1) open[0].toggle(false); });
 
-// The middle of the view goes to the middle of what a wide panel leaves free: beside it, or above it where it is a sheet
+// The middle of the view goes to the middle of what such a panel leaves free: beside it, or above it where it is a sheet
 export function centre() {
   const camera = window.kivaDebug?.camera, el = open.find(p => p.shift)?.el; if (!camera) return;
   if (!el) { if (camera.view?.enabled) camera.clearViewOffset(); return; }
@@ -58,6 +60,13 @@ addEventListener('keydown', e => {
   const own = open.find(p => p.el.contains(e.target));
   if (own) own.toggle(false); else if (!closers.some(close => close())) open.at(-1)?.toggle(false);
 });
+
+// Says something in the bars along the bottom for a few seconds, for a button that has no window or panel of its own to say it in
+let saying = 0;
+export function tell(text) {
+  const el = document.getElementById('told'); el.textContent = text; el.hidden = false;
+  clearTimeout(saying); saying = setTimeout(() => { el.hidden = true; }, 8000);
+}
 
 // Where buttons, panels and bars stand over the picture now, looked up a few times a second, so that labels and pins can keep clear of them
 let boxes = [], looked = -1e9;

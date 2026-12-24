@@ -2,7 +2,7 @@
 import {NEEDS, LEVELS} from './permissions.js?v=6';
 import {STEPS, STAGES, WHO, DATES} from './packages.js?v=19';
 import {ORDER, plan, standard} from './sums.js?v=21';
-import {sidePanel} from '../panels.js?v=1';
+import {calm, sidePanel} from '../panels.js?v=2';
 
 const $ = id => document.getElementById(id);
 const round = n => n >= 1000 ? Math.round(n / 50) * 50 : Math.round(n / 5) * 5;
@@ -70,7 +70,7 @@ export function initPlan() {
   const text = p => [`${p.n}. ${p.name.toUpperCase()} (${span(p.bar)})`, p.goal, `Good for: ${who(p)}.`, `Volunteer time: about ${p.hours} hours in all.${p.cost ? ` Materials: about ${gbp(p.cost)}.` : ''}`, p.first && `Comes after: ${p.first}.`,
     p.list.map(j => [`- ${j.name}${j.hours ? `, ${j.hours} h` : ''}${j.cost ? `, ${gbp(j.cost)}` : ''}`, ...(j.parts || []).map(t => `    ${t}`), j.need && `    ${j.need}`].filter(Boolean).join('\n')).join('\n'), p.care && `Take care: ${p.care}`].filter(Boolean).join('\n');
   const END = 'All figures are estimates, and nothing is agreed yet with Avon Wildlife Trust or the council.';
-  const copy = (t, done) => navigator.clipboard.writeText(t).then(() => done('Copied'), () => done('Couldn’t copy here'));
+  const copy = async (t, done) => { try { await navigator.clipboard.writeText(t); done('Copied'); } catch (e) { done('Couldn’t copy here'); } };   // some in-app browsers have no clipboard
 
   // Glide to a project's place, keeping the direction the map is seen from unless the place needs its own
   let fly = 0;
@@ -81,7 +81,7 @@ export function initPlan() {
     if (!$('orbit').classList.contains('on')) $('orbit').click();
     const V = k.camera.position.constructor, to = new V(at[0], k.heightAt(at[0], at[1]) + 1, at[1]), dir = k.camera.position.clone().sub(k.orbit.target); dir.y = 0;
     const end = see.from ? new V(see.from[0], k.heightAt(see.from[0], see.from[1]) + 6, see.from[1]) : to.clone().add(dir.normalize().multiplyScalar(12)).add(new V(0, 10, 0));
-    const p0 = k.camera.position.clone(), t0 = k.orbit.target.clone(), start = performance.now(), mine = ++fly, long = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1100;
+    const p0 = k.camera.position.clone(), t0 = k.orbit.target.clone(), start = performance.now(), mine = ++fly, long = calm.matches ? 1 : 1100;
     const step = t => { if (mine !== fly) return; const u = Math.min(1, (t - start) / long), e = u * u * (3 - 2 * u); k.camera.position.lerpVectors(p0, end, e); k.orbit.target.lerpVectors(t0, to, e); if (u < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step); return true;
   }

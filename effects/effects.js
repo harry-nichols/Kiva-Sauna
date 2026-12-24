@@ -2,19 +2,20 @@
 // (plus a few lines in the water's own shader) and next to no work on the processor.
 // The page only redraws when asked (models/realism/detail.js), so this asks for up to 24 frames a second while something here is in view and near.
 // Slower devices get fewer puffs, then only fire and water, then none. After two minutes untouched it all stands still, to spare batteries.
-// Smoke leaves the flues of the saunas, hot tub and Snug, steam lifts off the hot tub, and the fire pits burn.
+// Smoke leaves the flues of the saunas (models/popup/saunas.js), hot tub and Snug, steam lifts off the hot tub, and the fire pits burn.
 // To add one, give the object's kind a line in FX: [kind of puff, how many, x, y, z, spread] in the model's own metres.
-// Flue tops were measured from the models, so change them here if a model's flue moves.
+// Flue tops were measured from the models, so change them if a model's flue moves.
 import * as THREE from 'three';
-import {DAY} from '../models/realism/daylight.js?v=27';
-import {onDetail, wake} from '../models/realism/detail.js?v=1';
+import {DAY} from '../models/realism/daylight.js?v=28';
+import {onDetail, wake} from '../models/realism/detail.js?v=2';
+import {SAUNAS} from '../models/popup/saunas.js?v=1';
 
 const SMOKE = 0, STEAM = 1, FLAME = 2;
 const FX = {
-  barrel_sauna: [[SMOKE, 12, 1.7, 3.6, -.42, .04]], sauna_blue: [[SMOKE, 12, .86, 3.3, .05, .04]], sauna_black: [[SMOKE, 12, .12, 2.95, -.42, .04]],
   hottub_wood: [[SMOKE, 9, 1.2, 2.68, 0, .04], [STEAM, 12, -.17, .95, 0, .7]], snug: [[SMOKE, 10, 2.3, 3.95, -.9, .04]],
   firepit: [[FLAME, 16, 0, .3, 0, .15], [SMOKE, 8, 0, .95, 0, .08]],
 };
+for (const k in SAUNAS) FX[k] = [[SMOKE, 12, ...SAUNAS[k].flue, .04]];
 const WATER = /^plunge|^hottub/, FAR = 75, RIPPLES = 40, IDLE = 120000;   // metres from the viewer at which the puffs and the ripples have faded out; ms
 const LEVELS = [{share: 1, kinds: [SMOKE, STEAM, FLAME], fps: 24}, {share: .5, kinds: [SMOKE, STEAM, FLAME], fps: 24}, {share: .5, kinds: [FLAME], fps: 15}, {share: 0, kinds: [], fps: 0}];
 
@@ -69,11 +70,11 @@ export function initEffects({scene, camera, objects}) {
     m.customProgramCacheKey = () => 'ripple' + key.call(m); m.needsUpdate = true;
   }
 
-  let on = false, seen = NaN, due = 0, level = LEVELS[0], spots = [], was = 0, next = 0, touched = performance.now();
+  let on = false, seen = NaN, due = 0, level = LEVELS[0], spots = [], was = 0, next = 0, touched = performance.now(), behind = false;
   for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove']) addEventListener(e, () => { touched = performance.now(); }, {capture: true, passive: true});
-  // Changes when something that smokes, steams or holds water is added, moved, hidden or finishes loading
+  // Changes when something that smokes, steams or holds water is added, moved, resized, hidden or finishes loading
   const stamp = () => { let h = 0, n = 0; for (const o of objects) { const k = o.userData.kind; if (!FX[k] && !WATER.test(k) || !o.visible) continue;
-    n++; h = (h * 31 + o.position.x * 7.1 + o.position.y * 3.7 + o.position.z * 13.3 + o.rotation.y * 5.9 + o.children.length + (o.children[0]?.userData.placeholder ? 1 : 0) + n) % 1e6; } return h + n * 1e6; };
+    n++; h = (h * 31 + o.position.x * 7.1 + o.position.y * 3.7 + o.position.z * 13.3 + o.rotation.y * 5.9 + o.scale.x * 9.7 + o.scale.y * 2.3 + o.scale.z * 4.1 + o.children.length + (o.children[0]?.userData.placeholder ? 1 : 0) + n) % 1e6; } return h + n * 1e6; };
   const v = new THREE.Vector3();
   function rebuild() {
     const from = [], puff = []; spots = [];
@@ -103,9 +104,9 @@ export function initEffects({scene, camera, objects}) {
     // Call on every tick, drawn or not. `busy` means the page is moving by itself (a tour), so nobody needs to touch it
     frame(busy, now = performance.now()) {
       if (!on) return;
-      if (now >= due) { due = now + 250; const s = stamp(); if (s !== seen) { seen = s; rebuild(); wake(); } }
+      if (now >= due) { due = now + 250; behind = !!document.querySelector('dialog[open]'); const s = stamp(); if (s !== seen) { seen = s; rebuild(); wake(); } }
       const dt = Math.min(.25, (now - was) / 1000); was = now;
-      if (!level.fps || !busy && now - touched > IDLE) return;
+      if (!level.fps || behind || !busy && now - touched > IDLE) return;   // behind an open window nobody sees it
       uTime.value = (uTime.value + dt) % 3600;
       if (now >= next && inView()) { next = Math.max(next + 1000 / level.fps, now); wake(); }
     },

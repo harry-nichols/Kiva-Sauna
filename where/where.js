@@ -79,11 +79,12 @@
     try {
       await load();
       if (turn !== opened || !dlg.open) return;
-      map = new maplibregl.Map({container: box, style: STYLE, bounds: AROUND, fitBoundsOptions: {padding: 10},
+      map = new maplibregl.Map({container: box, style: STYLE,
         minZoom: 7, maxZoom: 18, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: {compact: false}});
       map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
       map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'bottom-right');
       map.addControl(new maplibregl.ScaleControl({maxWidth: 110}), 'bottom-left');
+      view(views.find(b => b.classList.contains('on')).dataset.w, true);   // "Close up" may have been pressed while the map was on its way
       const near = () => box.classList.toggle('near', map.getZoom() > 14);
       map.on('zoom', near); near();
       map.once('load', () => { msg.hidden = true; });

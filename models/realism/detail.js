@@ -61,7 +61,7 @@ export function createPacer() {
    picking, moving and Photo view work on the real objects. */
 export function createDrawer({renderer, scene, camera, sun, roots, skip}) {
   const group = new THREE.Group(); group.name = 'Drawn together'; group.visible = false; group.matrixAutoUpdate = false; scene.add(group);
-  let hidden = [], partsWere = NaN, shadowsWere = NaN, looked = -1e9, seen = -1, sunAt = new THREE.Vector3(NaN);
+  const sunAt = new THREE.Vector3(NaN); let hidden = [], groups = new Map(), partsWere = NaN, shadowsWere = NaN, looked = -1e9, seen = -1;
   renderer.shadowMap.autoUpdate = false;
   const F = new Float32Array(1), I = new Int32Array(F.buffer), mix = (h, x) => { F[0] = x; return Math.imul(h ^ I[0], 16777619) ^ h >>> 13; };
   const place = (h, m) => { const e = m.matrixWorld.elements; for (const i of [0, 2, 5, 8, 10, 12, 13, 14]) h = mix(h, e[i]); return h; };
@@ -74,19 +74,24 @@ export function createDrawer({renderer, scene, camera, sun, roots, skip}) {
     if (shadows !== shadowsWere) { shadowsWere = shadows; renderer.shadowMap.needsUpdate = true; wake(); }
     if (parts !== partsWere) { partsWere = parts; gather(list); wake(); }
   }
+  // Only the groups that something moved in, came to or went from are touched, so that a drag stays quick
   function gather(list) {
-    group.children.forEach(m => m.dispose()); group.clear(); hidden = [];
-    const sets = new Map();
+    const sets = new Map(), were = groups; groups = new Map(); hidden = [];
     for (const o of list) {
       const m = o.material;
       if (o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(m) || m.transparent || o.customDepthMaterial || o.renderOrder || o.layers.mask !== 1 || o.matrixWorld.determinant() <= 0) continue;
       const k = o.geometry.id + '|' + m.id + '|' + +o.castShadow + +o.receiveShadow; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(o);
     }
-    for (const set of sets.values()) {
+    for (const [k, set] of sets) {
       if (set.length < 3) continue;
-      const [a] = set, im = new THREE.InstancedMesh(a.geometry, a.material, set.length); im.castShadow = a.castShadow; im.receiveShadow = a.receiveShadow; im.raycast = () => {};
-      set.forEach((o, i) => im.setMatrixAt(i, o.matrixWorld)); im.computeBoundingSphere(); group.add(im); hidden.push(...set);
+      const [a] = set; let im = were.get(k);
+      if (im?.count === set.length) were.delete(k);
+      else { im = new THREE.InstancedMesh(a.geometry, a.material, set.length); im.castShadow = a.castShadow; im.receiveShadow = a.receiveShadow; im.raycast = () => {}; group.add(im); }
+      const at = im.instanceMatrix, now = new Float32Array(at.array.length); set.forEach((o, i) => o.matrixWorld.toArray(now, i * 16));
+      if (now.some((x, i) => x !== at.array[i])) { at.array.set(now); at.needsUpdate = true; im.computeBoundingSphere(); }
+      groups.set(k, im); hidden.push(...set);
     }
+    for (const im of were.values()) { im.removeFromParent(); im.dispose(); }
   }
   return {
     // Call on every tick. `now` checks the whole scene at once, for something being dragged

@@ -4,6 +4,8 @@
 //
 // Google's terms do not allow its 3D map to be stored or read by a machine, so the picture must never contain it. `hide`
 // lists the map and everything made from it, along with the overlays, and our own scenery (`show`) stands in behind the model.
+import {isSauna} from '../models/popup/saunas.js?v=1';
+
 const $ = id => document.getElementById(id);
 
 const LONG = 2048;   // the picture's longer side, in pixels
@@ -11,8 +13,8 @@ const RATIOS = [[21, 9], [16, 9], [3, 2], [4, 3], [5, 4], [1, 1], [4, 5], [3, 4]
 export const nearestRatio = aspect => RATIOS.reduce((a, b) => Math.abs(Math.log(b[0] / b[1] / aspect)) < Math.abs(Math.log(a[0] / a[1] / aspect)) ? b : a);
 
 /* ---- The prompt ---- */
-// How to name each kind of object: [one, several]. A plain string is something you would not count.
-// Kinds that are missing use their name in the Add library.
+// How to name each kind of object, as it looks and not what it is for: [one, several]. A plain string is something you would not count, and null is left out.
+// Kinds that are missing use their name in the Add list, up to its first comma, with an s for several.
 const WORDS = {
   sauna_blue: ['blue sauna converted from a horsebox trailer', 'blue saunas converted from horsebox trailers'],
   sauna_black: ['black sauna converted from a horsebox trailer', 'black saunas converted from horsebox trailers'],
@@ -22,21 +24,28 @@ const WORDS = {
   plunge_round: ['round galvanised metal plunge tub', 'round galvanised metal plunge tubs'],
   hottub: ['square hot tub', 'square hot tubs'],
   shower: ['timber-screened cold outdoor shower', 'timber-screened cold outdoor showers'], shower_hot: ['timber-screened hot outdoor shower with a small wall heater', 'timber-screened hot outdoor showers'], bucket_shower: ['wooden bucket shower with a pull cord, hung between two timber posts', 'wooden bucket showers with pull cords, hung between timber posts'],
-  firepit: ['fire pit', 'fire pits'], woodstore: ['log store', 'log stores'], log_stack: ['plain stack of cut logs', 'plain stacks of cut logs'],
+  woodstore: ['log store', 'log stores'], log_stack: ['plain stack of cut logs', 'plain stacks of cut logs'],
   chair: ['wooden Adirondack chair', 'wooden Adirondack chairs'], bench: ['wooden bench', 'wooden benches'],
-  table: ['picnic table', 'picnic tables'], lowtable: ['low table', 'low tables'], beanbag: ['bean bag', 'bean bags'], parasol: ['parasol', 'parasols'],
   person: ['person', 'people'], car: ['parked car', 'parked cars'], van: ['parked van', 'parked vans'],
-  coffee_truck: ['coffee truck', 'coffee trucks'], taco_trailer: ['taco trailer', 'taco trailers'],
-  bikerack: ['bike rack', 'bike racks'], bike: ['bicycle', 'bicycles'], bin: ['bin', 'bins'],
-  basic_desk: ['plain desk made from scrap timber', 'plain desks made from scrap timber'], checkin_desk: ['check-in desk', 'check-in desks'], changing_canvas: ['changing area screened with canvas sheets', 'changing areas screened with canvas sheets'], changing_area: ['curtained changing area', 'curtained changing areas'],
-  sign: ['sign', 'signs'], signpost: ['sign', 'signs'], wall_sign: ['cream sign with a green leaf logo and an arrow, on the woven willow wall', 'cream signs with a green leaf logo and an arrow'], menu_board: ['menu board', 'menu boards'], infoboard: ['information board', 'information boards'],
-  planter: ['planter', 'planters'], tree: ['young birch tree', 'young birch trees'], rug: null,   // asking for rugs by number made Gemini lay an extra one outside
+  bin: ['bin', 'bins'],
+  basic_desk: ['plain desk made from scrap timber', 'plain desks made from scrap timber'], changing_canvas: ['changing area screened with canvas sheets', 'changing areas screened with canvas sheets'], changing_area: ['curtained changing area', 'curtained changing areas'],
+  sign: ['sign', 'signs'], signpost: ['sign', 'signs'], wall_sign: ['cream sign with a green leaf logo and an arrow, on the woven willow wall', 'cream signs with a green leaf logo and an arrow'], infoboard: ['information board', 'information boards'],
+  tree: ['young birch tree', 'young birch trees'], rug: null, rug_kilim: null, rug_berber: null,   // asking for rugs by number made Gemini lay an extra one outside
   barrel_sauna: ['wooden barrel sauna', 'wooden barrel saunas'], hottub_wood: ['wood-fired hot tub', 'wood-fired hot tubs'], snug: ['small timber cabin', 'small timber cabins'],
   log_bench: ['log bench', 'log benches'], log_seat: ['group of log seats', 'groups of log seats'], habitat_pile: ['log pile for wildlife', 'log piles for wildlife'],
   changing3: ['row of three changing booths', 'rows of three changing booths'], compost_loo: ['timber composting toilet block', 'timber composting toilet blocks'],
   eco_stall_taco: ['timber coffee and taco stand', 'timber coffee and taco stands'],
   earthcurve: 'a curved, planted wall of woven willow', wild_meadow: 'patches of tall meadow grass', wild_sedge: 'clumps of sedge and fern',
-  wild_dogwood: 'dogwood shrubs with red stems', wild_hazel: 'coppiced hazel',
+  wild_dogwood: 'dogwood shrubs with red stems', wild_hazel: 'coppiced hazel', wild_bush: 'wild bushes',
+  reserve_log: ['cut log to sit on', 'cut logs to sit on'], pallet_sofa: ['sofa made from pallets, with cushions', 'sofas made from pallets, with cushions'], armchair: ['easy chair with a sheepskin', 'easy chairs with sheepskins'],
+  banquette: ['long cushioned bench against the wall', 'long cushioned benches against the wall'], shoe_bench: ['boot bench', 'boot benches'], cafe_set: ['café table with three chairs', 'café tables with three chairs each'], floor_cushion: ['pile of floor cushions', 'piles of floor cushions'],
+  tea_table: ['trestle table with a tea urn and mugs', 'trestle tables with tea urns and mugs'], crate_shelf: ['set of shelves made from apple crates', 'sets of shelves made from apple crates'], lockers: ['oak unit of cubby holes with baskets and robes', 'oak units of cubby holes with baskets and robes'],
+  lantern_set: ['group of three lanterns', 'groups of three lanterns'], wall_art: ['row of three framed botanical prints', 'rows of three framed botanical prints'], plant_pot: ['large house plant in a basket', 'large house plants in baskets'], blanket_basket: ['basket of blankets', 'baskets of blankets'],
+  hooded_light: ['slim post with a small hooded lamp', 'slim posts with small hooded lamps'], welcome_board: ['folding chalkboard', 'folding chalkboards'], reserve_board: ['roofed notice board with a painted map', 'roofed notice boards with painted maps'], bunting: 'strings of bunting',
+  volunteer_base: ['open-fronted timber tool store', 'open-fronted timber tool stores'], plant_stall: ['stepped stall of potted wildflowers', 'stepped stalls of potted wildflowers'], discovery_wall: ['timber display panel about wildlife', 'timber display panels about wildlife'],
+  willow_arch: ['arch woven from willow', 'arches woven from willow'], woven_screen: ['screen woven from willow', 'screens woven from willow'], peg_rail: ['rail of forked branches for coats', 'rails of forked branches for coats'], dead_hedge: ['low barrier of cut branches stacked between stakes', 'low barriers of cut branches stacked between stakes'],
+  bug_hotel: ['timber frame filled with logs, bricks and twigs for insects', 'timber frames filled with logs, bricks and twigs for insects'], slowworm_bank: ['low grassy mound of logs and rubble', 'low grassy mounds of logs and rubble'], hedgehog_home: ['low timber box covered with leaves and twigs', 'low timber boxes covered with leaves and twigs'],
+  bird_box: ['bird box on a pole', 'bird boxes on poles'], bat_box: ['pair of bat boxes on a tall pole', 'pairs of bat boxes on tall poles'], trail_post: ['short oak post', 'short oak posts'],
   festoon: 'strings of warm festoon bulbs', festoon_bay: 'strings of warm festoon bulbs', wall_canvas: 'plain, undyed cotton canvas hung in four sheets that hide the back wall of the shed, with no writing on them', festoon_post: 'strings of tiny warm bulbs wound round the timber posts and front rail of the veranda like Christmas lights', festoon_rail: 'strings of tiny warm bulbs wound round the timber posts and front rail of the veranda like Christmas lights', lights: 'strings of warm festoon bulbs',
   deck: 'timber decking', boardwalk: 'a timber boardwalk', marker: null,
   earthwall: 'a planted wall of woven willow', willowchip: 'a woven willow wall', willowwall: 'a woven willow wall', hurdle: 'woven willow hurdles',
@@ -46,7 +55,7 @@ const WORDS = {
 
 export function thingsIn(kinds, nameOf = k => k) {
   const n = new Map();
-  kinds.forEach(k => { if (k.startsWith('person')) k = 'person'; const w = k in WORDS ? WORDS[k] : [nameOf(k), nameOf(k)]; if (!w) return;
+  kinds.forEach(k => { if (k.startsWith('person')) k = 'person'; const name = nameOf(k).split(',')[0], w = k in WORDS ? WORDS[k] : [name, name + 's']; if (!w) return;
     const key = Array.isArray(w) ? w[1] : w; const e = n.get(key) ?? {w, c: 0}; e.c++; n.set(key, e); });
   return [...n.values()].map(({w, c}) => Array.isArray(w) ? `${c} ${w[c > 1 ? 1 : 0]}` : w);
 }
@@ -74,7 +83,7 @@ const PLACE = {
 // The first result from Gemini (21 Dec 2026) kept the layout well but looked rendered: flat light, everything equally sharp, stiff people and
 // uniform surfaces. So the prompt treats the picture as a guide to layout only, and asks for the things a real camera and a real place add.
 export function writePrompt({phase, hours, ratio, view, kinds = [], things, shed, inside, cutaway}) {
-  const drone = view.down > 75 || view.height > 6, has = re => kinds.some(k => re.test(k)), stoves = has(/sauna|trailer$|hottub_wood|snug/);
+  const drone = view.down > 75 || view.height > 6, has = re => kinds.some(k => re.test(k)), stoves = kinds.some(isSauna) || has(/^(hottub_wood|snug)$/);
   const shot = view.down > 75 ? 'taken by a drone looking straight down' : drone ? `taken by a drone about ${Math.round(view.height)} metres up`
     : inside ? 'taken indoors at eye level' : view.height > 2.6 ? 'taken from a slightly raised spot' : 'taken at eye level';
   return [
@@ -179,9 +188,10 @@ export function initPhoto({THREE, scene, camera, renderer, objects, LIB, day, fo
   const canShare = (() => { try { return matchMedia('(pointer: coarse)').matches && navigator.canShare({files: [new File(['x'], 'x.jpg', {type: 'image/jpeg'})], text: 'x'}); } catch (e) { return false; } })();
   let url = '', name = '', jpg = null, png = null, edited = false;
   const save = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
-  const tried = p => p.then(() => true, e => { console.info('Could not copy', e); return false; });
-  const copyPrompt = async () => tried(navigator.clipboard.writeText($('phototext').value));
-  const copyPicture = async withPrompt => tried(navigator.clipboard.write([new ClipboardItem({'image/png': png, ...(withPrompt ? {'text/plain': new Blob([$('phototext').value], {type: 'text/plain'})} : {})})]));
+  // Some in-app browsers have no clipboard at all, so the asking itself can fail
+  const tried = async ask => { try { await ask(); return true; } catch (e) { console.info('Could not copy', e); return false; } };
+  const copyPrompt = () => tried(() => navigator.clipboard.writeText($('phototext').value));
+  const copyPicture = withPrompt => tried(() => navigator.clipboard.write([new ClipboardItem({'image/png': png, ...(withPrompt ? {'text/plain': new Blob([$('phototext').value], {type: 'text/plain'})} : {})})]));
   const EXTRA = 'Best results: also add one real photo of the site, after this picture. Then send.';
   const BY_HAND = 'The prompt could not be copied. Select it below and copy it.', showPrompt = () => { dlg.querySelector('details').open = true; };
   // Without a picture on the clipboard or a share sheet: the picture as a file, the prompt to paste

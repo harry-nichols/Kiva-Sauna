@@ -1,26 +1,29 @@
 // What already grows on the ground: existing trees and shrubs from the laser survey and Harry's photo (tools/realism/make-young-trees.py writes
 // models/realism/claim.png, 0.5 m a pixel over the same rectangle as terrain.json). Nothing the design plants is in it.
 // It says when a placed object stands on something that already grows there, and colours the ground while an object is dragged or when switched on in Layers.
-import {getImage, getJson} from '../load.js?v=1';
+import * as THREE from 'three';
+import {getImage} from '../load.js?v=2';
 
 const KIND = [null, {n: 'shrubs or bramble', c: [240, 176, 48]}, {n: 'trees', c: [214, 64, 46]}, {n: 'big trees', c: [138, 24, 60]}];
 // People, things hung overhead or on walls, and planting don't take up ground
 const SKIP = /^person|festoon|bunting|lamp|string|wall_|^rug|^wild_|^tree|hanging|parasol|label/;
 export const LEAST = 1;   // square metres of overlap worth mentioning: the survey is no finer
 
-export async function initClaim({THREE, scene, objects, heightAt, inside, wake}) {
-  const [im, t] = await Promise.all([getImage(new URL('../models/realism/claim.png?v=1', import.meta.url).href), getJson(new URL('../terrain.json', import.meta.url))]);
+// An object's footprint in its own frame, leaving out parts more than 1.5 m up. The next call uses the same box again
+const box = new THREE.Box3(), part = new THREE.Box3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4();
+export function foot(o) {
+  o.updateWorldMatrix(true, true); inv.copy(o.matrixWorld).invert(); box.makeEmpty();
+  o.traverse(m => { if (!m.isMesh) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); part.copy(m.geometry.boundingBox).applyMatrix4(M.multiplyMatrices(inv, m.matrixWorld)); if (part.min.y * o.scale.y < 1.5) box.union(part); });
+  return box;
+}
+
+export async function initClaim({scene, objects, terrain: t, heightAt, inside, wake}) {
+  const im = await getImage(new URL('../models/realism/claim.png?v=1', import.meta.url).href);
   const c = document.createElement('canvas'), W = c.width = im.width, H = c.height = im.height, g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0);
   const px = g.getImageData(0, 0, W, H), x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2, S = t.w / W, grid = Uint8Array.from({length: W * H}, (_, i) => Math.round(px.data[i * 4] / 80));
   const at = (x, z) => { const i = Math.floor((x - x0) / S), j = Math.floor((z - z0) / S); return i < 0 || j < 0 || i >= W || j >= H ? 0 : grid[j * W + i]; };
 
-  const box = new THREE.Box3(), part = new THREE.Box3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4(), v = new THREE.Vector3();
-  // An object's footprint in its own frame, leaving out parts more than 1.5 m up
-  function foot(o) {
-    o.updateWorldMatrix(true, true); inv.copy(o.matrixWorld).invert(); box.makeEmpty();
-    o.traverse(m => { if (!m.isMesh || !m.geometry) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); part.copy(m.geometry.boundingBox).applyMatrix4(M.multiplyMatrices(inv, m.matrixWorld)); if (part.min.y * o.scale.y < 1.5) box.union(part); });
-    return box;
-  }
+  const v = new THREE.Vector3();
   // Square metres of each kind of growth under an object, turned as it stands
   function under(o) {
     const out = [0, 0, 0, 0]; if (SKIP.test(o.userData.kind) || foot(o).isEmpty()) return out;
@@ -49,6 +52,6 @@ export async function initClaim({THREE, scene, objects, heightAt, inside, wake})
     mesh.name = 'Existing growth'; mesh.renderOrder = 5; mesh.raycast = () => {}; scene.add(mesh);
   }
   const draw = () => { if ((on || dragging) && !mesh) build(); if (mesh) mesh.visible = on || dragging; wake(300); };
-  return {at, foot, under, note, show(v) { on = v; draw(); }, drag(v) { dragging = v; draw(); }, get on() { return on; },
+  return {at, under, note, show(v) { on = v; draw(); }, drag(v) { dragging = v; draw(); }, get on() { return on; },
     list: () => objects.map(o => [o, under(o)]).filter(([, u]) => u[1] + u[2] + u[3] >= LEAST)};
 }

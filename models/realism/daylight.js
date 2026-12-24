@@ -2,7 +2,7 @@
 // change colour with the sun's height, and lamps, festoons and windows come on by themselves around sunset.
 import {POST, RAIL, spaced} from '../popup/string-lights.js?v=1';
 import * as THREE from 'three';
-import {LIGHT, wake} from './detail.js?v=1';
+import {LIGHT, wake} from './detail.js?v=2';
 
 const {degToRad, smoothstep, clamp, lerp} = THREE.MathUtils;
 

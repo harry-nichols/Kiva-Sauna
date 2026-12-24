@@ -178,10 +178,11 @@ body{--left:0px;--aside:0px}
 #own input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 #scrim{display:none}
 
-/* The bars: questions about saved versions, the label being placed or edited, and the selected object. They stand in one column above the dock and between
+/* The bars: a message, questions about saved versions, the label being placed or edited, and the selected object. They stand in one column above the dock and between
    the side panels, so none covers another. Where one doesn't fit in a row it takes the whole width, with its buttons beneath */
 #bars{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap) + var(--left));right:calc(var(--sr) + var(--gap) + var(--aside));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;container:bars/inline-size}
 #bars>*{max-width:100%;border-radius:24px;pointer-events:auto}
+#told{padding:11px 18px;font-size:13.5px;font-weight:500;line-height:1.4;text-align:center}
 :is(#cloudbar,#newer){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;font-size:14px}
 :is(#cloudbar,#newer) .go{background:var(--acc);color:#fff}
 #cloudbar:not([hidden])~#newer{display:none}   /* one question at a time */
