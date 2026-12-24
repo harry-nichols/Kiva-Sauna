@@ -82,6 +82,12 @@ A ring painted on the ground (`spots/`) opens a realistic 360° picture from tha
 - `phases` in `SPOTS` lists the phases whose picture may be seen. The ring shows only in those, and the other phase buttons lead back to the model. A picture goes in only once Harry has approved it.
 - Another spot is one more line in `SPOTS`, with its own pictures.
 
+## Joystick on phones
+
+Where touch is the main way of pointing (phones and tablets), a joystick at the bottom left moves the view over the site, or walks in Walk view. A small push is slow, a full push is fast. Fingers on the picture then only turn (one finger) and zoom (two). Computers keep the mouse and keys and show no joystick.
+
+`stick/stick.js` reads the thumb and stands the joystick clear of whatever is along the bottom edge (add new bottom panels to its `under` list). `keyMove` in `index.html` moves the camera with it, the same way as the arrow keys. It must stay outside `#view`: it keeps its own touches to itself, or the camera would take that finger for one on the picture.
+
 ## Time of day
 
 The clock button in the bottom bar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
