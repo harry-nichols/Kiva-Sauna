@@ -1,8 +1,7 @@
-"""Heights and ground masks for the stills, from the site's own data: terrain.json, ground-a/b.png (LiDAR) and the
-woodchip outlines in index.html. Site metres: x = east, z = south."""
+"""Heights and ground masks for the stills, from the site's own data: terrain.json, ground-a/b.png (LiDAR), and the shed,
+veranda, woodchip outlines and road that export.cjs put in site.json. Site metres: x = east, z = south."""
 import json
 import os
-import re
 
 import numpy as np
 from PIL import Image
@@ -17,20 +16,15 @@ def smooth(a, b, x):
 
 
 class Site:
-    def __init__(self, phase):
-        self.t = t = json.load(open(f'{REPO}/terrain.json')); self.html = html = open(f'{REPO}/index.html').read()
+    def __init__(self, phase, export):
+        self.t = t = json.load(open(f'{REPO}/terrain.json')); place = json.load(open(f'{export}/site.json')); S, V = place['shed'], place['veranda']
         self.h = np.array(t['h'], np.float32).reshape(t['nz'], t['nx']) - t['base']
         self.x0, self.z0 = t['ox'] - t['w'] / 2, t['oz'] - t['d'] / 2
-        num = lambda name, key: float(re.search(rf'const {name}=\{{[^}}]*?\b{key}:(-?[\d.]+)', html).group(1))
-        S = {k: num('SHED', k) for k in ('L', 'W', 'x', 'z', 'turn')}; V = {k: num('VERANDA', k) for k in ('west', 'depth')}
         self.c, self.s = np.cos(np.radians(S['turn'])), np.sin(np.radians(S['turn'])); self.shed = S
         west, front = -S['L'] / 2 - V['west'] - .6, S['W'] / 2 + V['depth'] + .45
         self.veranda = [self.local(*p) for p in ((west, S['W'] / 2 - .6), (S['L'] / 2 + .4, S['W'] / 2 - .6), (S['L'] / 2 + .4, front), (west, front))]
         self.house = [self.local(*p) for p in ((-S['L'] / 2 - .1, -S['W'] / 2 - .1), (S['L'] / 2 + .1, -S['W'] / 2 - .1), (S['L'] / 2 + .1, S['W'] / 2), (-S['L'] / 2 - .1, S['W'] / 2))]
-        chips = json.loads(re.search(r'const CHIP=(\{.*?\});', html).group(1)).get(phase) or []
-        self.chips = [chips] if chips and isinstance(chips[0][0], (int, float)) else chips
-        self.road = json.loads(re.search(r'const PORTWAY=(\[\[.*?\]\]);', html).group(1))
-        self.phase = phase
+        self.chips, self.road, self.thin, self.phase = place['chip'], place['road'], place['thin'], phase
 
     def local(self, x, z):
         """Shed-local metres to site metres."""

@@ -1,4 +1,4 @@
 bpy==5.2.6
-pillow
+pillow==13.0.0
 google-cloud-firestore==2.34.3
 nodejs-wheel-binaries==24.19.0

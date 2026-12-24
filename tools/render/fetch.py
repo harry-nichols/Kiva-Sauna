@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 def curl(u,o=None):
     if o:
         if os.path.exists(o) and os.path.getsize(o)>0: return
-        os.makedirs(os.path.dirname(o),exist_ok=True); subprocess.run(['curl','-sf','--retry','3','-o',o,u],check=True)
+        os.makedirs(os.path.dirname(o),exist_ok=True); subprocess.run(['curl','-sf','--retry','3','-o',o+'.part',u],check=True); os.replace(o+'.part',o)   # a download that stops halfway is fetched again next time
     else: return subprocess.run(['curl','-sf',u],capture_output=True,check=True).stdout
 def get(a):
     n,res=a.split(':');f=json.loads(curl(f'https://api.polyhaven.com/files/{n}'));R=os.path.join(sys.argv[1],'ph','')

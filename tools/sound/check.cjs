@@ -1,11 +1,7 @@
 // Presses Sound in a real browser and prints the level of each sound (dB at the camera) and what comes out of the speakers, from several places.
 // Run: node tools/sound/check.cjs [phone]     needs Playwright, and three and 3d-tiles-renderer in MODULES (default /tmp/ui/node_modules)
-const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const {chromium} = require('playwright'), path = require('path'), {serve, stayHome} = require('../serve.cjs');
 const root = path.join(__dirname, '../..'), nm = process.env.MODULES || '/tmp/ui/node_modules', phone = process.argv[2] === 'phone', out = process.env.OUT || '/tmp';
-const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg'};
-const server = http.createServer((q, s) => fs.readFile(path.join(root, q.url.split('?')[0] === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])), (e, d) => {
-  s.writeHead(e ? 404 : 200, {'content-type': types[path.extname(q.url.split('?')[0])] || 'text/html', 'content-length': e ? 0 : d.length}); s.end(e ? '' : d);
-})).listen(0);
 // [name, phase, camera, looking at, hour, extra step]
 const SPOTS = [
   ['Start view', 'phase1', [-45, 40, 55], [0, 0, 5]], ['Zoomed right out', 'phase1', [-200, 180, 220], [0, 0, 5]], ['Half zoomed in', 'phase1', [-14, 12, 22], [2, 0, 6]],
@@ -14,14 +10,14 @@ const SPOTS = [
   ['Fire at night', 'phase1', [4, 2.2, 10], [2, 1, 7], 21], ['Fire, Vision', 'phase2', [4, 2.2, 10], [2, 1, 7]]
 ];
 (async () => {
-  const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
+  const site = await serve(root), b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
   const c = await b.newContext(phone ? {viewport: {width: 360, height: 780}, hasTouch: true, isMobile: true, deviceScaleFactor: 2} : {viewport: {width: 1280, height: 800}});
   const p = await c.newPage(), errors = [], asked = [];
   p.on('pageerror', e => errors.push(e.message)); p.on('request', r => r.url().includes('.mp3') && asked.push(r.url()));
-  await p.route('https://cdn.jsdelivr.net/npm/**', r => { const f = path.join(nm, r.request().url().replace('https://cdn.jsdelivr.net/npm/', '').replace(/^(three|3d-tiles-renderer)@[\d.]+/, '$1')); fs.existsSync(f) ? r.fulfill({path: f, contentType: 'text/javascript'}) : r.abort(); });
+  await stayHome(p, nm, site.url);
   // Listen in on the final output
   await p.addInitScript(() => { const make = AudioContext.prototype.createDynamicsCompressor; AudioContext.prototype.createDynamicsCompressor = function () { const n = make.call(this); this.tap = this.createAnalyser(); this.tap.fftSize = 32768; n.connect(this.tap); window.ear = this.tap; return n; }; });
-  await p.goto(`http://localhost:${server.address().port}`);
+  await p.goto(site.url);
   await p.waitForSelector('#soundbtn:not([hidden])', {timeout: 60000}); await p.waitForTimeout(3000);
   await p.evaluate(() => kivaDebug.renderer.setAnimationLoop(null)); // the drawing loop is slow here and not needed
   console.log('sound files asked for before the button is pressed:', asked.length);

@@ -3,11 +3,10 @@
 //   NM=/tmp/ui/node_modules node tools/guide/pictures.cjs [names]      (needs Playwright, and Python with Pillow for the WebP files)
 // Then raise PICS in guide/guide.js and guide/everything.js, so browsers fetch the new ones.
 //
-// The page is served without config.js. That leaves out the Cesium token, so Google's 3D map can never be in a picture (its terms don't allow
-// it to be stored), and the sign-in, so nobody's account can be either.
-const {chromium} = require('playwright'), {execFileSync} = require('child_process'), http = require('http'), fs = require('fs'), path = require('path');
+// serve.cjs leaves the site's settings empty. So there is no Cesium token, and Google's 3D map can never be in a picture (its terms don't allow it to be
+// stored), and no sign-in, so nobody's account can be either.
+const {chromium} = require('playwright'), {execFileSync} = require('child_process'), fs = require('fs'), path = require('path'), {serve, stayHome} = require('../serve.cjs');
 const ROOT = path.join(__dirname, '../..'), OUT = path.join(ROOT, 'guide/pics'), NM = process.env.NM || '/tmp/ui/node_modules', only = process.argv.slice(2);
-const MIME = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.jpg': 'image/jpeg', '.webp': 'image/webp'};
 const RIGHT = [640, 62, 640, 400], LEFT = [0, 62, 640, 400];   // the parts of a 1280 x 800 window that are kept: left, top, width, height
 
 // Young trees stand west of the yard (x below 1, z from 13): a camera there sees only leaves.
@@ -36,19 +35,12 @@ const SHOTS = {
   popup: {phase: 'phase1', cam: [[0, 4.6, 16], [7, 1, 4]], hour: 16, bare: true, clip: [160, 100, 960, 600]}
 };
 
-const server = http.createServer((q, r) => {
-  let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-  if (p === '/config.js') { r.writeHead(200, {'content-type': MIME['.js']}); return r.end(''); }
-  fs.readFile(path.join(ROOT, p), (e, d) => { r.writeHead(e ? 404 : 200, {'content-type': MIME[path.extname(p)] || 'application/octet-stream'}); r.end(d); });
-}).listen(0, async () => {
+(async () => {
+  const server = await serve(ROOT);
   const browser = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
   const pg = await browser.newPage({viewport: {width: 1280, height: 800}, deviceScaleFactor: +process.env.DPR || 1.5, colorScheme: 'light', reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write']});
   pg.on('pageerror', e => console.log('page error:', e.message));
-  await pg.route('**/*', rt => {
-    const u = rt.request().url(), m = u.match(/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.*)$/), f = m && path.join(NM, m[1], m[2]);
-    if (f && fs.existsSync(f)) return rt.fulfill({path: f, contentType: MIME['.js'], headers: {'access-control-allow-origin': '*'}});
-    return u.startsWith('http://localhost') || /fonts\.(googleapis|gstatic)/.test(u) ? rt.continue() : rt.abort();
-  });
+  await stayHome(pg, NM, server.url);
   // Drawing is slow without a graphics card, so frames are only let through when a picture needs them
   await pg.addInitScript(() => {
     const real = requestAnimationFrame.bind(window); let held = [], open = true;
@@ -57,7 +49,7 @@ const server = http.createServer((q, r) => {
     window.frames = async n => { for (let i = 0; i < n; i++) { const now = held; held = []; await new Promise(real); now.forEach(fn => fn(performance.now())); } };
   });
   await pg.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>.spot{display:none!important}*{transition:none!important}</style>')));   // a 360° spot's name shows only when pointed at, and nothing is caught half faded
-  await pg.goto(`http://localhost:${server.address().port}/`);
+  await pg.goto(server.url);
   await pg.waitForFunction(() => window.kivaDebug && !document.getElementById('photobtn').hidden && !document.getElementById('tourbtn').hidden, null, {timeout: 120000, polling: 500});
   await pg.waitForTimeout(10000); await pg.evaluate(() => { document.getElementById('note').classList.add('gone'); window.hold(); });
   const settle = async (ms = 700) => { await pg.evaluate(() => window.frames(2)); await pg.waitForTimeout(ms); await pg.evaluate(() => window.frames(3)); };
@@ -114,4 +106,4 @@ const server = http.createServer((q, r) => {
     await pg.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); });
   }
   await browser.close(); server.close();
-});
+})();

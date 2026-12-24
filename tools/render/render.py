@@ -30,7 +30,7 @@ rng = np.random.default_rng(42)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene; root = scene.collection
-site = Site(args.phase); masks = site.masks(W); say('masks')
+site = Site(args.phase, EXP); masks = site.masks(W); say('masks')
 B = lambda x, z, y: Vector((x, -z, y))                      # site metres to Blender (z up)
 if ASK:                                                      # the website's camera is already in site metres
     (cx, cy, cz), (tx, ty, tz) = ASK['camera']['from'], ASK['camera']['to']; rw, rh = ASK['ratio']
@@ -253,7 +253,7 @@ multi = [P.birch(f'multi{k}', np.random.default_rng(30 + k), [grey, limbs, young
 oaks = [P.broadleaf(f'oak{k}', np.random.default_rng(40 + k), [grey, limbs, ashleaf], h=10., leaves=34000) for k in range(4)]; ivied = [P.broadleaf(f'ivied{k}', np.random.default_rng(50 + k), [grey, limbs, ivy, ashleaf], h=10., ivy=12000, leaves=24000) for k in range(3)]
 trees = birches + poles + multi + oaks + ivied; group = {0: (0, 5), 1: (0, 5), 2: (11, 14), 3: (11, 14), 4: (14, 18), 5: (18, 21), 9: (5, 11)}
 rows = [(x, z, h, k) for x, z, h, k, *_ in plan['trees']]
-reserve = [(8, -14), (30, -9), (30, 29), (9, 29), (6, 10)] if args.phase == 'phase2' else None   # RESERVE_VIEW in index.html: the Vision thins the birch here to show the Old Sneed Park hillside
+reserve = site.thin   # the Vision thins the birch here to show the Old Sneed Park hillside
 if reserve: rows = [r for r in rows if signed(np.array(r[0]), np.array(r[1]), reserve) < 0 or int(abs(r[0] * 7.3 + r[1] * 3.1)) % 12 == 0]
 for x, z, h, k in [r for r in rows if not reserve or signed(np.array(r[0]), np.array(r[1]), reserve) < 0]:   # the thin stems LiDAR can't pick out between the crowns
     for _ in range(4):

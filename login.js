@@ -11,7 +11,7 @@
 // Import it with exactly this address everywhere (no ?v=), or the page ends up with two logins.
 // Firebase itself is only downloaded when someone signs in, or has signed in on this device before.
 import {read, write} from './store.js?v=1';
-const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', KEY = 'sauna-site-login-v1';
+const KEY = 'sauna-site-login-v1';
 const cfg = window.KIVA_CLOUD || {}, $ = id => document.getElementById(id);
 
 let sdk = null, lite = null; const heard = new Set();
@@ -24,7 +24,7 @@ export const login = {
   // A page just opened takes a moment to find out who is signed in, so wait for that
   token: async () => { const {auth} = await load(); await auth.authStateReady(); if (!auth.currentUser) throw Object.assign(new Error('Signed out'), {code: 'auth/signed-out'}); return auth.currentUser.getIdToken(); },
   db: () => lite ||= (async () => {
-    const [{app}, fs] = await Promise.all([load(), import(SDK + 'firebase-firestore-lite.js')]), db = fs.getFirestore(app);
+    const [{app}, fs] = await Promise.all([load(), import('firebase/firestore/lite')]), db = fs.getFirestore(app);
     if (cfg.emulator) { const u = new URL(cfg.emulator.data); fs.connectFirestoreEmulator(db, u.hostname, +u.port); }
     return {db, fs};
   })().catch(e => { lite = null; throw e; })
@@ -39,7 +39,7 @@ async function isOwner(u) {
 }
 function load() {
   return sdk ||= (async () => {
-    const [{initializeApp}, m] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]);
+    const [{initializeApp}, m] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
     const app = initializeApp({apiKey: cfg.apiKey, projectId: cfg.projectId, authDomain: cfg.authDomain || cfg.projectId + '.firebaseapp.com'}), auth = m.getAuth(app);
     if (cfg.emulator) m.connectAuthEmulator(auth, cfg.emulator.auth, {disableWarnings: true});
     m.onAuthStateChanged(auth, async u => {

@@ -13,7 +13,7 @@ Pick a work folder outside the repo, say `~/stills`, then:
 
 1. `python -m venv v && v/bin/pip install bpy==5.2.6 pillow` (Python 3.13)
 2. `python fetch.py ~/stills` downloads the sky and ground textures (about 120 MB)
-3. `MODULES=<node_modules> node export.cjs ../.. ~/stills/exp/phase1 phase1`, and again for `phase2`. Repeat after a layout change
+3. `MODULES=<node_modules> node export.cjs ../.. ~/stills/exp/phase1 phase1`, and again for `phase2`. Repeat after a layout change. The folder holds playwright, three and 3d-tiles-renderer
 4. Optional: `v/bin/python board_photo.py <photo 9b606372> ~/stills/board.png` puts the real information board in the picture
 5. `v/bin/python render.py --work ~/stills --phase phase1 --view veranda --width 800 --samples 12 --out test.png` for a quick look,
    then `--width 2400 --samples 40` for the finished one (72 looks the same and takes much longer)
@@ -26,12 +26,13 @@ Pick a work folder outside the repo, say `~/stills`, then:
 
 `worker.py` makes the pictures Harry asks for on the site, and nobody else's. To run it on a Mac with an Apple chip:
 
-1. In the Firebase console: **Project settings > Service accounts > Generate new private key**. The file opens the whole project, so keep it on the Mac and out of this repo.
-2. `curl -fsSLO https://raw.githubusercontent.com/harry-nichols/Sama-Sauna/main/tools/render/setup-mac.sh && KIVA_OWNER=<Google address> bash setup-mac.sh ~/Downloads/<key file>.json`, with the address Harry signs in to the site with. It is used once, to look up Harry's user ID, and isn't kept.
+1. In the Google Cloud console, project `kiva-sauna`: **IAM > Service accounts > Create**, with the one role **Cloud Datastore User**, then **Keys > Add key > JSON**. The helper needs nothing more. A key from the Firebase console works too, but it opens the whole project. Keep either on the Mac and out of this repo.
+2. `curl -fsSLO https://raw.githubusercontent.com/harry-nichols/Sama-Sauna/main/tools/render/setup-mac.sh && KIVA_OWNER=<user ID> bash setup-mac.sh ~/Downloads/<key file>.json`, with Harry's **User UID** from **Authentication > Users** in the Firebase console. The key file is moved out of Downloads.
 
-It then starts by itself at login and uses the live site's newest models and layouts. Its own scripts change only when the script is fetched and run again, as plain `bash setup-mac.sh`. It wakes nothing: a sleeping Mac makes its pictures when it is opened again.
+It then starts by itself at login and uses the live site's newest models and layouts. Its own scripts are a copy in `~/KivaRenders/helper`, which changes only when the script is fetched and run again, as plain `bash setup-mac.sh`. It wakes nothing: a sleeping Mac makes its pictures when it is opened again.
+A finished picture waits in `~/KivaRenders/work/done` until it is in the gallery, so a lost connection costs nothing.
 `~/KivaRenders/helper.log` says what it is doing, `~/KivaRenders/work/last.log` holds Blender's own words, and `bash setup-mac.sh stop` ends it.
-On another computer, install `requirements.txt` and the npm packages named in the script, run `fetch.py`, then `worker.py --work <folder> --key <key file> --owner <user ID>`.
+On another computer, install `requirements.txt` and the npm packages named in the script, run `fetch.py`, then `worker.py --site <copy of the repo> --work <folder> --key <key file> --owner <user ID>`.
 
 A request (`ask` in `gallery/gallery.js`, checked by `check()` in `worker.py`) is the camera in site metres, its field of view, the picture's shape, the hour and the
 layout. `render.py --request` uses it in place of `views.json`, with the sun where `daylight.js` puts it. The sky photo is always the same afternoon one, dimmed and tinted.
@@ -41,7 +42,7 @@ layout. `render.py --request` uses it in place of `views.json`, with the sun whe
 - `views.json`: camera spots, in the shed's own metres
 - `render.py`: light (sun, sky, lamps), planting density and how the website's materials are adjusted
 - `nodes.py`: ground, timber, fire, smoke and plant colours
-- `ground.py`: heights and ground types, read from `terrain.json`, `models/realism/ground-*.png` and the woodchip outlines in `index.html`
+- `ground.py`: heights and ground types, read from `terrain.json`, `models/realism/ground-*.png` and the woodchip outlines that `export.cjs` takes from the page
 
 ## Swapping in the real place
 
