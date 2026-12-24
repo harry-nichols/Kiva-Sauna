@@ -4,7 +4,7 @@ A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trus
 
 - Open `index.html` (served by GitHub Pages) on a phone or laptop.
 - **Phase 0 Current state / Phase 1 Pop-up / Phase 2 Growth / Phase 3 Vision** switch between four layouts. Every visit opens on the Pop-up. Growth is low investment on purpose: one horse box sauna that volunteers convert, two more that visit at weekends, and things that are given, lent or built by volunteers. In the code they are `current`, `phase1`, `growth` and `phase2`: the Vision keeps its older key because saved layouts use it.
-- **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser, or for everyone when Harry is signed in (`tools/cloud/README.md`); **Copy layout** exports all phases as text.
+- **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser, or for everyone when Harry is signed in (`tools/cloud/README.md`); **Copy layout** exports all phases as text, with their labels and Features switches. `layouts.js` keeps what people changed apart from the site's own design, so a new design never undoes it.
 - **3D map** shows Google Photorealistic 3D Tiles (via Cesium ion asset 2275207), cut to the site boundary. Paste your own Cesium ion token; it is kept only in your browser. The tiles are shown live and are never stored in this repo.
 
 Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.

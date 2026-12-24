@@ -241,14 +241,16 @@
 <!-- Before the first module: browsers from before 2025 ignore an import map that comes later, and the scene never starts -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
 <script type="module">import('./plan/plan.js?v=22').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=57').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
-<script type="module">import('./features/panel.js?v=24').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=58').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./features/panel.js?v=25').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="module">
 import * as THREE from 'three';
 import {getJson} from './load.js?v=1';
 import {isTap,watchPresses} from './tap.js?v=1';
-import {initLabels} from './labels.js?v=21';
+import {onOtherTab} from './store.js?v=1';
+import {initLayouts,thing} from './layouts.js?v=1';
+import {initLabels} from './labels.js?v=22';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -262,7 +264,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {openShed} from './models/site/shed-inside.js?v=10';
 import {solarRoof} from './models/site/solar.js?v=1';
 import {registerScreens} from './noise/screens.js?v=30';
-import * as features from './features/features.js?v=24';
+import * as features from './features/features.js?v=25';
 import {createStick} from './stick/stick.js?v=1';
 {
 const $=id=>document.getElementById(id);
@@ -470,7 +472,7 @@ Object.setPrototypeOf(LIB,null);// a layout can name anything: only what is on t
 $('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
  '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
-const objects=[];let uid=1;
+const objects=[];
 // Things switched off in the Features list wait here, out of the scene but still part of the layout. `seq` keeps everything in the order it was added.
 const aside=[];let seq=0;
 // Objects sit on whatever is under them: the ground, a deck or boardwalk, or the shed floor
@@ -484,7 +486,7 @@ const settle=o=>{o.position.y=groundY(o);fit(o)};
 function settleAll(){objects.filter(o=>PLATFORMS.has(o.userData.kind)).forEach(settle);objects.filter(o=>!PLATFORMS.has(o.userData.kind)).forEach(settle)}
 function add(kind,o={}){
  const def=LIB[kind];if(!def)return;
- const g=def.make();g.userData={kind,id:o.id||uid++,seq:seq++};uid=Math.max(uid,g.userData.id+1);
+ const g=def.make();g.userData={kind,seq:seq++};
  g.position.set(o.x??0,0,o.z??14);g.position.y=heightAt(g.position.x,g.position.z);
  // Only the turn about the upright axis is saved. In three.js's usual order that reads back mirrored past a quarter turn; with Y first it is right all the way round
  g.rotation.reorder('YXZ');g.rotation.y=o.r??0;if(o.s)g.scale.set(...o.s);
@@ -511,10 +513,9 @@ const mode=m=>{tc.setMode(m);tc.showY=m!=='translate';if(m==='rotate'){tc.showX=
 $('mMove').onclick=()=>mode('translate');$('mRot').onclick=()=>mode('rotate');$('mScale').onclick=()=>mode('scale');
 $('rot45').onclick=()=>{if(sel){sel.rotation.y+=Math.PI/4;fit(sel);info();persist()}};
 $('del').onclick=()=>{if(!sel)return;
- // The last piece of an optional extra: deleting it is the same as switching the extra off
- const all=placed(),id=sel.userData.extra||features.owners(phase,all.map(o=>o.userData.kind))[all.indexOf(sel)];
- if(id in(extrasIn[phase]||{})&&all.filter((o,i)=>(o.userData.extra||features.owners(phase,all.map(o=>o.userData.kind))[i])===id).length===1)return features.set(phase,id,false);
- scene.remove(sel);objects.splice(objects.indexOf(sel),1);select(null);persist()};
+ // With the last piece of an optional extra its switch goes off too, or it would come straight back
+ const all=placed(),ids=features.owners(phase,all.map(o=>o.userData.kind)),of=o=>o.userData.extra||ids[all.indexOf(o)],id=of(sel),last=id in(extrasIn[phase]||{})&&all.filter(o=>of(o)===id).length===1;
+ scene.remove(sel);objects.splice(objects.indexOf(sel),1);select(null);if(last)features.reset(phase,[id]);persist()};
 $('dup').onclick=()=>{if(!sel||!LIB[sel.userData.kind])return;const n=add(sel.userData.kind,{x:sel.position.x+1.5,z:sel.position.z+1.5,r:sel.rotation.y,s:sel.scale.toArray()});select(n);persist()};
 $('lib').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
  const t=orbit.target;const o=add(b.dataset.k,{x:+t.x.toFixed(1),z:+t.z.toFixed(1)});select(o);mode('translate');persist();$('lib').classList.remove('open')});
@@ -581,8 +582,7 @@ function stayNear(){const now=performance.now(),k=1-Math.exp(-6*Math.min(.1,(now
   camera.position.x+=dx;camera.position.z+=dz;orbit.target.x+=dx;orbit.target.z+=dz}
  if(!walking){const out=camera.position.distanceTo(orbit.target);if(out>FAR)camera.position.sub(orbit.target).multiplyScalar((out-(out-FAR)*k)/out).add(orbit.target)}}
 
-/* ---- Phases and save / load ---- */
-const KEY='sauna-site-layout-v5',OLD='sauna-site-layout-v1',BEFORE=['sauna-site-layout-v4','sauna-site-layout-v3','sauna-site-layout-v2'],BACKUP='sauna-site-layout-backup';
+/* ---- The phases: what stands where is worked out in layouts.js, and this part puts it on screen ---- */
 const DEFAULTS={
  current:[],
  // Four stages: today, phase1 (Phase 1, Pop-up), growth (Phase 2) and phase2 (Phase 3, Vision). The keys are older than the names and stay as they are,
@@ -593,37 +593,19 @@ const DEFAULTS={
 };
 // The Pop-up's optional extras, off until switched on: objects by their key in finance/items.js, as [kind,x,z,r]
 const EXTRAS={"chairs":[["chair",-1.97,4.25,1.847],["chair",0.44,3.57,-1.295]],"tea":[["tea_table",4.76,-1.16,-1.295]],"lowtable":[["lowtable",2.88,-3.78,0.276]],"signpost":[["signpost",8.51,1.07,1.847]],"woven":[["willow_arch",-25.86,4.27,1.921],["woven_screen",3.71,2.28,1.847],["peg_rail",7.16,-0.39,0.276]],"wildlife":[["dead_hedge",-12.89,1.47,0.896],["dead_hedge",-11.06,-2.53,1.576],["hedgehog_home",-13.27,-0.25,2.876],["bird_box",-10.33,-4.19,2.676]]};
-Object.setPrototypeOf(DEFAULTS,null);// the same for the names of the phases
-// What a saved or pasted layout may bring in: things with a kind, and the rows of the layout they started from. Anything else in it is left out
-const things=l=>Array.isArray(l)?l.filter(o=>typeof o?.kind==='string'):null,startRows=l=>Array.isArray(l)&&l.every(Array.isArray)?l:null;
-let phase='phase1';const layouts={};
+let phase='phase1';
 // An optional extra standing where EXTRAS puts it isn't part of the saved layout: its switch says it is there (see mind)
 const placed=()=>[...objects,...aside].filter(o=>LIB[o.userData.kind]).sort((a,b)=>a.userData.seq-b.userData.seq);
-const row=o=>({id:o.userData.id,kind:o.userData.kind,x:+o.position.x.toFixed(2),z:+o.position.z.toFixed(2),r:+o.rotation.y.toFixed(3),s:o.scale.toArray().map(n=>+n.toFixed(3))});
+const row=o=>thing({kind:o.userData.kind,x:o.position.x,z:o.position.z,r:o.rotation.y,s:o.scale.toArray()});
 const snap=()=>placed().filter(o=>!o.userData.extra).map(row);
-const dump=()=>JSON.stringify({v:2,phase,layouts:{...layouts,[phase]:snap()},from:inOrder({[phase]:rows(phase),...from}),labels:window.kivaLabels?.get()});
-// Only phases the viewer has changed are saved. An untouched phase always follows the site's current layout, so updating
-// the layouts here never overwrites someone's own arrangement and needs no change of storage key.
-// The site's layout is DEFAULTS, unless cloud.js has fetched the version Harry saved: then a visitor sees that one (`published`).
-let published={};const ONE=[1,1,1];
-const siteLayout=k=>published[k]?published[k].map(({kind,x,z,r=0,s})=>({kind,x,z,r,s})):DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r}));
-// Objects the page has no model for can't be shown, so their absence isn't a change
-const known=l=>l.filter(o=>LIB[o.kind]);
-const untouched=(k,list)=>{if(!(k in DEFAULTS)||!Array.isArray(list))return false;const d=known(siteLayout(k));list=known(list);return list.length===d.length&&list.every((o,i)=>{const {kind,x,z,r}=d[i],t=d[i].s||ONE,s=Array.isArray(o.s)?o.s:ONE;
- return o.kind===kind&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02&&Math.abs((+o.r||0)-r)<.005&&s.every((n,j)=>Math.abs(n-t[j])<.002)})};
-// Each saved phase remembers which site layout it was made from, so we can say when the site has a newer one
-const stamp=k=>{let h=0;for(const c of JSON.stringify(published[k]??DEFAULTS[k]))h=(h*31+c.charCodeAt(0))|0;return h},base={};
-// … and what that layout was, as rows of [kind,x,z,r,size], so a newer one can be brought in around the viewer's own changes
-const from={},rows=k=>siteLayout(k).map(({kind,x,z,r,s})=>s&&s.some(n=>n!==1)?[kind,x,z,r,s]:[kind,x,z,r]);
-// In a fixed order, so the same layouts always save as the same text (cloud.js compares it)
-const inOrder=o=>Object.fromEntries(Object.keys(DEFAULTS).filter(k=>k in o).map(k=>[k,o[k]]));
-const saving=()=>{const layouts=edited(),f=inOrder(from);return{layouts,base:inOrder(base),...(Object.keys(f).length?{from:f}:{})}};
-function persist(){mind();clearPlants();layouts[phase]=snap();features.recount();const mine=saving();
- try{localStorage.setItem(KEY,JSON.stringify({v:2,phase,...mine}))}catch(e){}dispatchEvent(new Event('kiva-change'))}
-function edited(){const mine={};for(const k in DEFAULTS)if(layouts[k]&&!untouched(k,layouts[k])){mine[k]=layouts[k];base[k]??=stamp(k);if(base[k]===stamp(k))from[k]??=rows(k)}else{delete base[k];delete from[k]}return mine}
-function show(list){select(null);[...objects.splice(0),...aside.splice(0)].forEach(o=>scene.remove(o));
- for(const o of list||[])try{add(o.kind,{id:+o.id||0,x:+o.x||0,z:+o.z||0,r:+o.r||0,s:Array.isArray(o.s)&&o.s.length===3?o.s.map(Number):null})}catch(e){console.warn('Could not place',o,e)}
+function show(k,list){phase=k;document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
+ select(null);[...objects.splice(0),...aside.splice(0)].forEach(o=>scene.remove(o));
+ for(const o of list)try{add(o.kind,o)}catch(e){console.warn('Could not place',o,e)}
  features.recount();sortOut();settleAll();dressPhase()}
+const KEY='sauna-site-layout-v5',plans=initLayouts({design:DEFAULTS,known:kind=>!!LIB[kind],newer:features.asNow,screen:{phase:()=>phase,list:snap,show},offer,
+ save(text){try{localStorage.setItem(KEY,text)}catch(e){}dispatchEvent(new Event('kiva-change'))},history:()=>getJson('./tools/layout/history.json?v=3'),wait:!!window.KIVA_CLOUD?.projectId});
+const setPhase=plans.go;
+function persist(){mind();clearPlants();features.recount();plans.changed()}// after every change on screen
 function dressPhase(){buildChip();clearPlants();showMural(!!features.DRAWN[phase]?.includes('mural')&&features.isOn(phase,'mural'));inShed.setPhase(phase,!!features.DRAWN[phase]?.includes('floor')&&features.isOn(phase,'floor'));solar.show(features.DRAWN[phase]?.includes('solar')&&features.isOn(phase,'solar'));liftRoofs()}
 /* ---- The Features list (features/): put switched-off things aside, bring switched-on ones back, and add the extras that are on ---- */
 const extrasIn={phase1:EXTRAS};// which phases have optional extras
@@ -637,10 +619,10 @@ function mind(){const real=placed().filter(o=>!o.userData.extra),ids=features.ow
  const EX=extrasIn[phase]||{};for(const k in EX){const own=placed().filter(o=>o.userData.extra===k);if(!own.length)continue;
   const same=own.length===EX[k].length&&!ids.includes(k)&&own.every(({position:p,rotation:r,scale:s,userData:{home:h}})=>Math.abs(p.x-h[0])<.02&&Math.abs(p.z-h[1])<.02&&Math.abs(r.y-h[2])<.005&&s.toArray().every(n=>Math.abs(n-1)<.002));
   if(!same)own.forEach(o=>{delete o.userData.extra})}}
-features.connect({name:k=>LIB[k]?.n||k,layout:k=>(k===phase&&placed().length?snap():layouts[k]??siteLayout(k)).map(o=>o.kind),
+features.connect({name:k=>LIB[k]?.n||k,layout:k=>(k===phase&&placed().length?snap():plans.list(k)).map(o=>o.kind),
  // Everything an item had was deleted by hand: put back what the site's design has
- restore(k,id){if(k!==phase)return;const pick=l=>{const ids=features.owners(k,l.map(o=>o.kind));return l.filter((o,i)=>ids[i]===id)},own=pick(siteLayout(k));
-  (own.length?own:pick(DEFAULTS[k].map(([kind,x,z,r=0])=>({kind,x,z,r})))).forEach(o=>add(o.kind,o));settleAll();persist()}});
+ restore(k,id){if(k!==phase)return;const pick=l=>{const ids=features.owners(k,l.map(o=>o.kind));return l.filter((o,i)=>ids[i]===id)},own=pick(plans.site(k));
+  (own.length?own:pick(plans.design(k))).forEach(o=>add(o.kind,o));settleAll();persist()}});
 let sorting=false;addEventListener('kiva-features',()=>{if(sorting)return;sorting=true;try{if(sortOut())settleAll();dressPhase()}finally{sorting=false}});
 /* ---- Woodchip ground for the pop-up phases, the veranda floor, and clearing: no grass or undergrowth pokes through woodchip or pop-up objects ---- */
 // Woodchip outlines per phase, in site metres (x east, z south): one outline, or a list of outlines that join up where they overlap.
@@ -728,116 +710,47 @@ function clearPlants(){buildStones();closeWalls(objects);if(!plantGroup)return;c
    const gone=onBare(x,z)||verge.some(p=>Math.hypot(x-p[0],z-p[1])<1.1)||(im.material.userData.woodEdge&&Math.hypot(x+15.77,z+22.15)<6)||(w>.4&&[[w,0],[-w,0],[0,w],[0,-w]].some(([a,b])=>onBare(x+a,z+b)))||boxes.some(b=>x>b[0]-w&&x<b[1]+w&&z>b[2]-w&&z<b[3]+w);
    if(gone)im.setMatrixAt(i,pZero);else{pM.fromArray(home,i*16);if(phase==='phase2'&&im.material.userData.woodEdge&&inPoly(x,z,RESERVE_VIEW))pM.elements[5]*=.4;im.setMatrixAt(i,pM)}}
   im.instanceMatrix.needsUpdate=true})}
-const fromDefault=siteLayout;
-function setPhase(k){if(!(k in DEFAULTS))return;if(k!==phase)layouts[phase]=snap();phase=k;show(layouts[k]??fromDefault(k));
- document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));persist()}
 let spots=null;// 360° photo spots, loaded further down: while a picture is showing, the picture changes phase first
 $('phases').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const k=b.dataset.p;
  if(spots?.open)return spots.phase(k,()=>setPhase(k));if(k!==phase)setPhase(k)});
 dispatchEvent(new Event('kiva-features'));
-// `own`: a copy the viewer asked for. It says which layout it was made from, or that is worked out later; without either, everything in an old copy
-// would count as the viewer's own change to today's layout, and no update would ever reach it
-function restore(txt,own=true){const d=JSON.parse(txt);if(d&&Array.isArray(d.labels))window.kivaLabels?.set(d.labels);
- if(d&&d.v===2&&d.layouts){for(const k in DEFAULTS){const l=things(d.layouts[k]),f=startRows(d.from?.[k]);if(!l)continue;layouts[k]=l;if(own){base[k]=0;if(f)from[k]=f;else delete from[k]}}const p=d.phase in DEFAULTS?d.phase:phase;phase=p;show(layouts[p]??fromDefault(p));document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));persist();return}
- if(!d||!Array.isArray(d.objects))throw new Error('Not a layout');show(d.objects);persist()}
+/* ---- Copy layout, Load layout, and the earlier layout that can be swapped back ---- */
+const BACKUP='sauna-site-layout-backup',kept=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+// The switches in the Features list go with a layout, because they say what is standing. In a saved version that was kept as the earlier layout they are with the numbers
+const dump=()=>JSON.stringify({...plans.copy(),labels:window.kivaLabels?.get(),features:features.get()});
+function restore(txt,all){const d=JSON.parse(txt);plans.load(d,all);if(Array.isArray(d.labels))window.kivaLabels?.set(d.labels);
+ const on=d.features||(d.finance&&(d.finance.features||{}));if(on)features.load(on)}
+function keepBackup(txt){try{localStorage.setItem(BACKUP,txt);$('earlier').style.display=''}catch(e){}}
 const dlg=$('dlg');
 $('save').onclick=async()=>{const t=dump();$('dlgT').textContent='Copy layout';$('dlgTxt').value=t;$('dlgGo').style.display='none';$('file').style.display='none';
  try{await navigator.clipboard.writeText(t);$('dlgP').textContent='All four phases are copied to your clipboard. Paste them into a note or email to keep or share them.'}catch(e){$('dlgP').textContent='Select all the text below and copy it to keep these layouts.'}
  dlg.showModal()};
 $('load').onclick=()=>{$('dlgT').textContent='Load layout';$('dlgP').textContent='Paste layouts you copied earlier, or pick a saved .json file.';$('dlgTxt').value='';$('dlgGo').style.display='';$('file').style.display='';dlg.showModal()};
 $('dlgX').onclick=()=>dlg.close();
-$('dlgGo').onclick=()=>{try{restore($('dlgTxt').value);dlg.close()}catch(e){$('dlgP').textContent='That text is not a layout from this page.'}};
+$('dlgGo').onclick=()=>{try{const now=dump();restore($('dlgTxt').value);keepBackup(now);dlg.close()}catch(e){$('dlgP').textContent='That text is not a layout from this page.'}};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('dlgTxt').value=t})};
 $('glb').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);
- new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});o.userData={kind:'custom',id:uid++};o.rotation.reorder('YXZ');o.position.set(orbit.target.x,0,orbit.target.z);scene.add(o);objects.push(o);select(o)})};
+ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});o.userData={kind:'custom'};o.rotation.reorder('YXZ');o.position.set(orbit.target.x,0,orbit.target.z);scene.add(o);objects.push(o);select(o)})};
 
-// Start where the viewer left off, or with the sample phases
-let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
-// A layout saved before the last layout update is kept as a backup (never replaced by a later one) and can be swapped back from the menu
-try{if(!saved&&!localStorage.getItem(BACKUP)){const k=BEFORE.find(k=>localStorage.getItem(k));if(k)localStorage.setItem(BACKUP,localStorage.getItem(k))}
- if(localStorage.getItem(BACKUP))$('earlier').style.display=''}catch(e){}
-$('earlier').onclick=()=>{try{const txt=localStorage.getItem(BACKUP);if(!txt)return;const now=dump();for(const k in layouts)delete layouts[k];restore(txt);localStorage.setItem(BACKUP,now);
- $('earlier').lastChild.textContent='Swap back to the other layout';$('menu').hidePopover?.()}catch(e){console.warn('Could not restore the earlier layout',e)}};
-// Saved layouts from before the hired saunas were modelled hold plain trailers: turn the first two into the Blue and Black Saunas where they stand
-function newSaunas(txt){const d=JSON.parse(txt);if(d.base||!d.layouts)return txt;
- for(const l of Object.values(d.layouts))if(Array.isArray(l)&&!l.some(o=>/^sauna_/.test(o.kind)))l.filter(o=>o.kind==='trailer').slice(0,2).forEach((o,i)=>{o.kind=['sauna_blue','sauna_black'][i]});
- return JSON.stringify(d)}
-// A phase the viewer changed keeps their version. If the site's own layout has moved on since, offer it; theirs then goes to the backup.
-function keepBackup(txt){try{const b=localStorage.getItem(BACKUP);if(b&&!localStorage.getItem(BACKUP+'-older'))localStorage.setItem(BACKUP+'-older',b);localStorage.setItem(BACKUP,txt);$('earlier').style.display=''}catch(e){}}
-const same=(a,b)=>a.kind===b.kind&&Math.abs(a.x-b.x)<.02&&Math.abs(a.z-b.z)<.02&&Math.abs(a.r-b.r)<.005&&a.s.every((n,i)=>Math.abs(n-b.s[i])<.002);
-// The site's current layout with the viewer's own changes on top: what they moved, turned or resized stays where they put it, what they deleted
-// stays deleted and what they added stays. Everything they left alone follows the site. Their changes are the difference from `from`, the layout they started with.
-const merged=k=>around(layouts[k],from[k],rows(k),k);
-// Moves that Harry then asked us to work out afresh: 22 Dec 2026, 15:44, the taco stall, dragged just before "this is all looking a bit cramped too"
-// and 16:08, the log store and a bush, moved in the older layout to where the third sauna now stands. The log store is now in the gap next to that spot
-const REDONE=[['eco_stall_taco',-.35,-8.22],['woodstore',9.77,13.55],['wild_bush',10.10,14.63]];
-function around(list,start,site,k){const read=([kind,x,z,r=0,s])=>({kind,x,z,r,s:s||ONE}),was=start.map(read),now=site.map(read);
- const mine=list.map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE,...(REDONE.some(([k,x,z])=>o.kind===k&&Math.abs(o.x-x)<.02&&Math.abs(o.z-z)<.02)?(({x,z,r})=>({x,z,r}))(was.filter(w=>w.kind===o.kind).sort((p,q)=>Math.hypot(p.x-o.x,p.z-o.z)-Math.hypot(q.x-o.x,q.z-o.z))[0]||o):{})}));
- // Which object in one list is which in the other: first those that haven't moved, then the nearest of the same kind
- const pair=(a,b)=>{const m=new Map(),used=new Set(),put=(o,q)=>{if(!m.has(o)&&!used.has(q)){m.set(o,q);used.add(q)}};
-  a.forEach(o=>{const q=b.find(q=>!used.has(q)&&same(o,q));if(q)put(o,q)});
-  a.filter(o=>!m.has(o)).flatMap(o=>b.filter(q=>!used.has(q)&&q.kind===o.kind).map(q=>[Math.hypot(o.x-q.x,o.z-q.z),o,q])).sort((x,y)=>x[0]-y[0]).forEach(([,o,q])=>put(o,q));return m};
- // A thing the site has since swapped for another kind (the Pop-up's check-in desk for the basic one) is still that thing: features.js knows which
- const newer=o=>features.asNow(k,o.kind),own=pair(was,mine),next=pair(was,now);
- was.filter(w=>!next.has(w)&&newer(w)!==w.kind).forEach(w=>{const n=now.find(n=>n.kind===newer(w)&&![...next.values()].includes(n));if(n)next.set(w,n)});
- const old=new Map([...next].map(([w,n])=>[n,w])),ofSite=new Set(own.values());let id=Math.max(0,...mine.map(o=>+o.id||0));
- // Something new on the site that it has only one of, when they already have one of their own: theirs is the one that stays
- for(const n of now)if(!old.has(n)&&now.filter(q=>q.kind===n.kind).length===1){const m=mine.find(m=>!ofSite.has(m)&&newer(m)===n.kind);if(m){const w={...n,gone:true};old.set(n,w);own.set(w,m);ofSite.add(m)}}
- const out=now.flatMap(n=>{const w=old.get(n),m=own.get(w);return w&&!m?[]:m&&(w.gone||Math.hypot(w.x-m.x,w.z-m.z)>=.02||!same({...w,kind:m.kind},m))?[{...m,kind:n.kind}]:[{...n,id:++id}]});
- was.forEach(w=>{const m=own.get(w);if(m&&!next.has(w)&&!same(w,m))out.push(m)});// moved by them, since dropped by the site
- return out.concat(mine.filter(m=>!ofSite.has(m)&&!out.some(o=>same(o,m))))}
-// Changes saved before 22 Dec 2026 only have a stamp of the layout they started from. Find that layout among those the site has had
-// (tools/layout/history.cjs), or else the one most like the saved layout, if at least half of it is the same.
-let past=null;
-const getPast=then=>{if(past===null){past=0;getJson('./tools/layout/history.json?v=3').catch(()=>({})).then(h=>{past=h;then()})}};
-// How many of a list's objects stand just where some rows have them
-const inPlace=(list,l)=>{const left=list.map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE}));let n=0;for(const [kind,x,z,r=0,s] of l){const i=left.findIndex(o=>same(o,{kind,x,z,r,s:s||ONE}));if(i>=0){left.splice(i,1);n++}}return n};
-// Bringing back an earlier copy used to mark it as made from the newest layout, so everything the site had since moved looked like the viewer's own change. If a list
-// is far from the layout it says it started from, and far nearer to one the site had before, that one is where it started. Returns its rows, or null while history.json loads.
-function trueStart(k,list,f,then){if(!Array.isArray(f)||list.length-inPlace(list,f)<=12)return f;if(!past){getPast(then);return null}
- let best=inPlace(list,f)+10,v=f;for(const c of past[k]||[]){const n=inPlace(list,c.rows);if(n>best){best=n;v=c.rows}}return v}
-function startedFrom(k){const mine=layouts[k].map(o=>({...o,r:+o.r||0,s:Array.isArray(o.s)?o.s:ONE})),all=past[k]||[];let v=all.find(v=>v.stamp===base[k]);
- if(!v){let best=.5;for(const c of all){const left=[...mine];let n=0;for(const [kind,x,z,r] of c.rows){const i=left.findIndex(o=>same(o,{kind,x,z,r,s:ONE}));if(i>=0){left.splice(i,1);n++}}
-  const like=2*n/(c.rows.length+mine.length);if(like>best){best=like;v=c}}}
- // Kinds the page had no model for yet were never on screen, so they weren't deleted
- if(v)from[k]=v.rows.filter(([kind])=>!v.late.includes(kind)||mine.some(o=>o.kind===kind))}
-function offerLatest(){for(const k in from){if(!layouts[k])continue;const f=trueStart(k,layouts[k],from[k],offerLatest);if(!f)return;if(f!==from[k]){from[k]=f;base[k]=0}}
- const behind=()=>Object.keys(base).filter(k=>base[k]!==stamp(k)&&(k===phase||layouts[k])),bar=$('newer');let old=behind();bar.hidden=true;if(!old.length)return;
- layouts[phase]=snap();
- if(old.some(k=>!from[k])){if(!past){getPast(offerLatest);return}
-  old.filter(k=>!from[k]).forEach(startedFrom)}
- // Nothing of their own is left once the update is in: just show the site's layout
- const none=old.filter(k=>base[k]&&from[k]&&untouched(k,merged(k)));
- if(none.length){none.forEach(k=>{delete layouts[k];delete base[k];delete from[k]});if(none.includes(phase))show(siteLayout(phase));persist();old=behind();if(!old.length)return}
- bar.hidden=false;const keeps=old.every(k=>from[k]);// otherwise it can only be swapped for the new layout
+$('earlier').onclick=()=>{const says=$('earlier').lastChild;try{const now=dump();restore(kept(BACKUP),true);keepBackup(now);says.textContent='Swap back to the other layout';$('menu').hidePopover?.()}
+ catch(e){console.warn('Could not restore the earlier layout',e);says.textContent='The earlier layout can’t be read'}};
+// A phase the viewer changed keeps their version. If the site's own layout has moved on since, this offers it; theirs then goes to the backup
+function offer(update){const bar=$('newer');bar.hidden=!update;if(!update)return;const {keeps,go,no}=update;
  bar.firstChild.textContent=keeps?'The site’s layout has been updated. Your own changes stay either way.':'You are seeing your own saved version. The site has a newer layout, which would replace it.';
  $('newerGo').textContent=keeps?'Add the updates around my changes':'Replace mine with the new layout';$('newerNo').textContent=keeps?'Leave it as it is':'Keep mine';
- $('newerGo').onclick=()=>{keepBackup(dump());
-  const now=phase;layouts[now]=snap();old.forEach(k=>{const l=from[k]&&layouts[k]?merged(k):null;delete layouts[k];delete base[k];delete from[k];if(l)layouts[k]=l});show(layouts[now]??fromDefault(now));persist();bar.hidden=true};
- $('newerNo').onclick=()=>{old.forEach(k=>{base[k]=stamp(k)});persist();bar.hidden=true}}
-// Before 22 Dec 2026, 20:40 an update could leave a second check-in desk beside a desk the viewer had moved. Once per browser: keep one basic desk, theirs if they moved it
-function oneDesk(d){const K='sauna-site-one-desk',l=d.layouts?.phase1;try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}
- if(!Array.isArray(l))return;const desks=l.filter(o=>/^(basic|checkin)_desk$/.test(o.kind)),at=DEFAULTS.phase1.find(o=>o[0]==='basic_desk');if(desks.length<2||!at)return;
- const keep=desks.filter(o=>Math.hypot(o.x-at[1],o.z-at[2])>.02).pop()||desks[0];keep.kind='basic_desk';d.layouts.phase1=l.filter(o=>o===keep||!desks.includes(o))}
-// Every visit opens on the Pop-up, whichever phase was showing last time
-let unread=false;// true when this browser's copy could not be read: cloud.js then asks before it saves anything over the saved version
-try{if(saved){const d=JSON.parse(saved),mine={};d.phase='phase1';for(const k in DEFAULTS){const l=things(d.layouts?.[k]),f=startRows(d.from?.[k]);if(!l)continue;mine[k]=l;base[k]=d.base?.[k]??0;if(f)from[k]=f}
- d.layouts=mine;oneDesk(d);restore(newSaunas(JSON.stringify(d)),false);offerLatest()}else{let old=null;try{old=localStorage.getItem(OLD)}catch(e){}
- if(old){layouts.phase1=JSON.parse(old).objects;}setPhase('phase1')}}
-catch(e){console.warn('The saved layout could not be read. It is kept as the earlier layout',e);unread=true;if(saved)keepBackup(saved);for(const o of[layouts,base,from])for(const k in o)delete o[k];setPhase('phase1')}
+ $('newerGo').onclick=()=>{keepBackup(dump());go()};$('newerNo').onclick=no}
+
+// Start where the viewer left off. Every visit opens on the Pop-up, whichever phase was showing last time
+const mine=kept(KEY);let unread=false;// true when it could not be read: cloud.js then brings the saved version in instead of saving over it
+// The names layouts were kept under on the first two days (21 Dec 2026): the first was one list for the Pop-up, the others are offered as the earlier layout
+const oldest=mine?null:kept('sauna-site-layout-v1'),older=mine||kept(BACKUP)?null:['v4','v3','v2'].map(v=>kept('sauna-site-layout-'+v)).find(Boolean);
+if(older)keepBackup(older);if(kept(BACKUP))$('earlier').style.display='';
+try{plans.open(mine?JSON.parse(mine):oldest?{layouts:{phase1:JSON.parse(oldest).objects}}:null)}
+catch(e){console.warn('The saved layout could not be read. It is kept as the earlier layout',e);if(mine){unread=true;keepBackup(mine)}plans.open()}
+onOtherTab(KEY,d=>{if(d)plans.other(d)});
 
 // What cloud.js needs to save layouts and bring them back
-window.kivaLayout={
- get(){layouts[phase]=snap();return saving()},
- // Swap in a set of edited phases; the others go back to the site's layout
- set({layouts:l={},base:b={},from:f={}}={}){for(const o of[layouts,base,from])for(const k in o)delete o[k];
-  for(const k in DEFAULTS){const t=things(l[k]),q=startRows(f[k]);if(!t)continue;layouts[k]=t;base[k]=b[k]??0;if(q)from[k]=q}show(layouts[phase]??siteLayout(phase));persist();offerLatest()},
- // Say what the site's own layout is. The viewer's edited phases stay as they are; the rest follow it
- // Phases saved before the latest update to DEFAULTS (`b` and `f` are their base and from) get that update too, around the saved changes
- publish:function publish(l,b={},f={}){layouts[phase]=snap();const mine=edited(),was=JSON.stringify(siteLayout(phase));for(const k in layouts)if(!mine[k])delete layouts[k];
-  published={};for(const k in DEFAULTS){const t=things(l?.[k]),q=startRows(f[k]);if(!t)continue;const s=trueStart(k,t,q,()=>publish(l,b,f)),now=s&&(b[k]!==stamp(k)||s!==q)?around(t,s,DEFAULTS[k],k):t;if(!untouched(k,now))published[k]=now}
-  if(!mine[phase]&&JSON.stringify(siteLayout(phase))!==was)show(siteLayout(phase));persist();offerLatest()},
- dump,backup:keepBackup,unread};
+window.kivaLayout={...plans,dump,backup:keepBackup,unread};
 
 /* ---- Photoreal 3D map: Google Photorealistic 3D Tiles via Cesium ion (same set-up as the NextMove app) ---- */
 const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
@@ -1035,7 +948,7 @@ cutaway.push(...joinParts(site,cutaway,[plinth,southWall,floorMeshes()].flat(),m
   {key:'railway',text:'Railway',x:28,z:-10,up:.2,h:3}
  ]})}
 
-import('./cloud.js?v=4').then(m=>m.initCloud()).catch(e=>console.warn('Saving to the site did not load',e));
+import('./cloud.js?v=5').then(m=>m.initCloud()).catch(e=>console.warn('Saving to the site did not load',e));
 
 // For checking the scene from the browser console
 window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
@@ -1058,7 +971,7 @@ window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get til
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
 import('./photo/photo.js?v=21').then(m=>m.initPhoto({getLayout:()=>objects.filter(o=>LIB[o.userData.kind]).map(row),THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
  isCutaway:()=>!roofG.visible,insideShed:()=>{const v=shed.worldToLocal(camera.position.clone());return roofG.visible&&Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave},
- hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife'),scene.getObjectByName('Existing growth'),scene.getObjectByName('360° spots')],show:()=>[plainOutside]})).then(()=>import('./gallery/gallery.js?v=5')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
+ hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife'),scene.getObjectByName('Existing growth'),scene.getObjectByName('360° spots')],show:()=>[plainOutside]})).then(()=>import('./gallery/gallery.js?v=6')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
@@ -1066,7 +979,7 @@ import('./tour/tour.js?v=27').then(m=>{tour=window.kivaTour=m.initTour({map:{sho
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- 360° photo spots (spots/): a ring on the ground that opens a realistic picture from there, one for each phase ---- */
-import('./spots/spots.js?v=5').then(m=>{spots=window.kivaSpots=m.initSpots({THREE,scene,camera,drawn,wake,light:LIGHT,select,getPhase:()=>phase,heightAt:(x,z)=>heightAt(x,z),isEdited:k=>!!saving().layouts[k]})}).catch(e=>console.warn('The 360° pictures did not load',e));
+import('./spots/spots.js?v=5').then(m=>{spots=window.kivaSpots=m.initSpots({THREE,scene,camera,drawn,wake,light:LIGHT,select,getPhase:()=>phase,heightAt:(x,z)=>heightAt(x,z),isEdited:plans.isMine})}).catch(e=>console.warn('The 360° pictures did not load',e));
 
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
 let effects=null;

@@ -2,7 +2,8 @@
 import {START, DAYS, TEN, FIVE, RATE, FULL_TIME, ORGANISING, WOOD, PER_KG, discount, popup, popupItems, popupCash, popupProfit, yearProfit, evenAt, marginOf, vision, growth, yearCash, times} from './model.js?v=53';
 import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} from './items.js?v=33';
 import {GRANTS} from '../plan/permissions.js?v=6';
-import * as features from '../features/features.js?v=24';
+import * as features from '../features/features.js?v=25';
+import {read as stored, write as store, onOtherTab} from '../store.js?v=1';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -75,23 +76,21 @@ export function initFinance() {
   const year = change => yearIn(phase, change);
   // Only sliders that were moved are saved, so the others follow the starting figures when those are updated. Switches moved in the Features list are saved here too
   const KEY = 'sauna-site-finance-v1';
-  const get = () => {
-    const d = {}, f = Object.fromEntries(Object.entries(features.get()).filter(([, v]) => Object.keys(v || {}).length));
-    for (const k in START) if (run[k] !== START[k]) d[k] = run[k];
-    if (Object.keys(f).length) d.features = f;
-    return d;
-  };
-  function set(d) {
-    const num = (v, or, min, max) => typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : or;
-    for (const [k, , min, max] of [...RUN, ...PRICE]) run[k] = num(d?.[k], START[k], min, max);
+  function tidy(d) {   // any saved version, as get() would give it
+    const out = {};
+    for (const [k, , min, max] of [...RUN, ...PRICE]) { const v = d?.[k]; if (typeof v === 'number' && isFinite(v) && Math.min(max, Math.max(min, v)) !== START[k]) out[k] = Math.min(max, Math.max(min, v)); }
     // `people` in older saves was the Vision's paid staff. All the hours are paid now, so it is ignored
     // Older saves kept items left out of the Pop-up in `setup`. Their other choices, and their ways of hiring the saunas, are gone
     const pop = {...d?.features?.phase1};
     for (const i of POPUP_ITEMS) if (d?.setup?.[i[4]] === 'skip' && !i[7]) pop[i[4]] = false;
-    features.load({...d?.features, phase1: pop});
+    const on = features.tidy({...d?.features, phase1: pop}); if (Object.keys(on).length) out.features = on;
+    return out;
   }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(get())); } catch (e) {} dispatchEvent(new Event('kiva-change')); };
-  try { set(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+  const get = () => tidy({...run, features: features.get()});
+  function set(d) { const {features: on, ...moved} = tidy(d); Object.assign(run, START, moved); features.load(on); }
+  let held = '';   // what this browser holds, so that only a real change is saved
+  const save = () => { const now = JSON.stringify(get()); if (now === held) return; held = now; store(KEY, get()); dispatchEvent(new Event('kiva-change')); };
+  set(stored(KEY)); held = JSON.stringify(get());
 
   panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
      <div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="growth">Growth</button><button data-fp="phase2">Vision</button></div>
@@ -404,5 +403,6 @@ export function initFinance() {
   const summary = p => { if (p in YEARS) { const r = yearIn(p); return {setup: r.open, trust: r.trust, left: r.left, payback: r.payback}; }
     if (p !== 'phase1') return null;
     const {r, setup} = pop(); return {setup: setup.spend, trust: r.trust, before: r.budget}; };
-  window.kivaFinance = {get, summary, gbp, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
+  onOtherTab(KEY, d => { held = JSON.stringify(d); set(d); if (!panel.hidden) draw(); });
+  window.kivaFinance = {get, tidy, summary, gbp, set: d => { set(d); if (!panel.hidden) draw(); save(); }};
 }

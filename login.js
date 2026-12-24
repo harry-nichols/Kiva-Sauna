@@ -10,13 +10,12 @@
 //
 // Import it with exactly this address everywhere (no ?v=), or the page ends up with two logins.
 // Firebase itself is only downloaded when someone signs in, or has signed in on this device before.
+import {read, write} from './store.js?v=1';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/', KEY = 'sauna-site-login-v1';
 const cfg = window.KIVA_CLOUD || {}, $ = id => document.getElementById(id);
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
-const write = v => { try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch (e) {} };
 
 let sdk = null, lite = null; const heard = new Set();
-const was = read(); // who was signed in last time: taken as true until Firebase answers, so a slow start doesn't look like a sign-out
+const was = read(KEY); // who was signed in last time: taken as true until Firebase answers, so a slow start doesn't look like a sign-out
 export const login = {
   on: !!(cfg.projectId && cfg.apiKey), user: was && {uid: was.uid, name: was.name}, owner: !!was?.owner,
   dataUrl: cfg.emulator ? cfg.emulator.data : 'https://firestore.googleapis.com',
@@ -48,7 +47,7 @@ function load() {
       if (u) try { owner = await isOwner(u); } catch (e) { owner = login.user?.uid === u.uid && login.owner; }
       if (auth.currentUser !== u) return; // changed again while asking
       login.user = u && {uid: u.uid, name: u.displayName || u.email || 'You'}; login.owner = owner;
-      write(u && {...login.user, owner}); if (u && $('signin').open) $('signin').close();
+      write(KEY, u && {...login.user, owner}); if (u && $('signin').open) $('signin').close();
       heard.forEach(fn => { try { fn(login); } catch (e) { console.error(e); } });
     });
     return {app, auth, m};

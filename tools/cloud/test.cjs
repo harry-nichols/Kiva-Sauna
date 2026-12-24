@@ -1,10 +1,11 @@
 // Tests saving with Firebase's own emulator and the real rules. Nothing here touches the live project.
 // Needs Java, playwright, and firebase-tools (14 for Java 21; newer ones need Java 25), firebase@13.5.1, three@0.187.0 and 3d-tiles-renderer@0.5.5 installed in one folder:
 //   NM=/tmp/kiva-test/node_modules node tools/cloud/test.cjs [folder for screenshots]
-// It has two parts, about a minute each. PART=1 is signing in and sharing, PART=2 is changes surviving a reload; run both at once to save time.
+// It has three parts, about a minute each: PART=1 is signing in and sharing, PART=2 is changes surviving a reload, PART=3 is two tabs, keeping up with
+// Harry's version and lost connections. Run them at once to save time.
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), {spawn} = require('child_process');
 const NM = process.env.NM, repo = path.join(__dirname, '../..'), shots = process.argv[2];
-const PART = +process.env.PART || 0, port = n => n + PART * 20; // PART=1 and PART=2 can run at the same time
+const PART = +process.env.PART || 0, port = n => n + PART * 20; // so that the parts can run at the same time
 const P = 'demo-kiva', AUTH = `http://127.0.0.1:${port(9099)}`, DATA = `http://127.0.0.1:${port(8085)}`, MAIL = 'owner@example.com';
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'};
 let redesign = null; // stands in for an update to the site that changes the layouts
@@ -41,8 +42,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     });
     await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/`;
     browser = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
-    async function device(viewport, seed) {
-      const c = await browser.newContext({viewport}), pg = await c.newPage();
+    async function device(viewport, seed, c) { // c: another tab in that browser
+      c ||= await browser.newContext({viewport}); const pg = await c.newPage();
       pg.on('pageerror', e => check('no page error', false, e.message));
       await pg.addInitScript(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 1500); }); // the picture isn't what is being tested
       await pg.route(/gstatic\.com\/firebasejs/, rt => rt.fulfill({path: path.join(NM, 'firebase', rt.request().url().split('/').pop()), contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}}));
@@ -53,6 +54,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       return {pg, open, c,
         n: () => pg.evaluate(() => kivaDebug.objects.length),
         add: () => pg.evaluate(() => document.querySelector('#lib button[data-k=bench]').click()),
+        phase: p => pg.evaluate(p => document.querySelector(`#phases [data-p=${p}]`).click(), p),
+        at: kind => pg.evaluate(k => kivaDebug.objects.filter(o => o.userData.kind === k).map(o => [o.position.x, o.position.z]).join(' '), kind),
+        move: (kind, x, z) => pg.evaluate(([kind, x, z]) => { const o = kivaDebug.objects.find(o => o.userData.kind === kind); o.position.x = x; o.position.z = z; kivaDebug.persist(); }, [kind, x, z]),
         signIn: async (mail = MAIL) => { // the same account Google's own window would hand back; the window itself can't be tested here
           await pg.evaluate(() => document.getElementById('cloudin').click()); await pg.waitForSelector('#signingo:enabled');
           if (shots) await pg.screenshot({path: path.join(shots, `sign-in-${viewport.width}.png`)});
@@ -61,10 +65,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         shown: id => pg.evaluate(i => !document.getElementById(i).hidden && getComputedStyle(document.getElementById(i)).display !== 'none', id),
         click: id => pg.evaluate(i => document.getElementById(i).click(), id)};
     }
-    const DESK = {width: 1280, height: 800}, PHONE = {width: 390, height: 780};
+    const DESK = {width: 1280, height: 800}, PHONE = {width: 390, height: 780}, forget = () => fetch(base + 'site/live', {method: 'DELETE', headers: {authorization: 'Bearer owner'}});
 
     let d;
-    if (PART !== 2) {
+    if (!PART || PART === 1) {
     const mac = await device(DESK), start = await mac.n();
     check('nothing saved yet: site layout shows', start > 20, start);
     await mac.add(); await wait(1600);
@@ -130,16 +134,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     // The owner's browser holds a layout that can no longer be read: what is left of it must not replace the saved version
     const torn = await device(DESK), text = JSON.stringify(d); await torn.signIn(); await torn.pg.goto(url + 'blank');
     await torn.pg.evaluate(() => { const k = 'sauna-site-layout-v5'; localStorage.setItem(k, localStorage.getItem(k).slice(0, 40)); });
-    await torn.open(); await torn.add(); await wait(2200);
-    check('unreadable layout: asks, and saves nothing by itself', await torn.shown('cloudbar') && JSON.stringify(await savedDoc()) === text);
-    await torn.click('cloudtake'); await wait(800); check('and the saved version brings it back', await torn.n() === start + 5 && !await torn.shown('cloudbar'), await torn.n());
+    await torn.open(); await wait(1500);
+    check('unreadable layout: the saved version brings it back', await torn.n() === start + 5 && !await torn.shown('cloudbar') && await torn.shown('earlier'), await torn.n());
+    check('and it saves nothing by itself', JSON.stringify(await savedDoc()) === text);
     }
-    if (PART !== 1) {
+    if (!PART || PART === 2) {
     // ---- What Harry and visitors change is still there after a reload, also when the site's own design is updated in between ----
     const stays = async (who, dev, signedIn) => {
       const state = () => dev.pg.evaluate(() => { const {layouts} = kivaLayout.get(), at = (p, k) => (layouts[p] || []).filter(o => o.kind === k).map(o => [o.x, o.z, o.r]); return {logs: at('phase1', 'log_stack'), hosts: at('phase1', 'person_host').length, tables: at('growth', 'table').length, vision: at('phase2', 'hottub_wood'), money: kivaFinance.get()}; });
-      const phase = p => dev.pg.evaluate(p => document.querySelector(`#phases [data-p=${p}]`).click(), p);
-      const move = (kind, x, z) => dev.pg.evaluate(([kind, x, z]) => { const o = kivaDebug.objects.find(o => o.userData.kind === kind); o.position.x = x; o.position.z = z; kivaDebug.persist(); }, [kind, x, z]);
+      const {phase, move} = dev;
       // Turned the way the rotate ring does it, all the way round. What counts is the way each object faces on screen, not the saved number
       const TURN = ['sauna_black', 'sauna_blue', 'bucket_shower', 'firepit', 'reserve_log', 'sign', 'reserve_board', 'festoon_post', 'festoon_rail', 'wall_canvas', 'car', 'bike'];
       const facing = v => v.pg.evaluate(async ([kinds, spots]) => { document.querySelector('#phases [data-p=phase1]').click(); return kinds.map((k, i) => { const [x, z] = spots[i], o = kivaDebug.objects.filter(o => o.userData.kind === k).sort((a, b) => Math.hypot(a.position.x - x, a.position.z - z) - Math.hypot(b.position.x - x, b.position.z - z))[0]; o.updateMatrixWorld(true); const e = o.matrixWorld.elements; return (Math.round(Math.atan2(e[8], e[10]) * 180 / Math.PI) + 360) % 360; }).join(); }, [TURN, spots]);
@@ -166,7 +169,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       check(who + ': a new design leaves the changes alone', JSON.stringify(await state()) === JSON.stringify(before) && await dev.shown('newer'), await state());
       if (shots) await dev.pg.screenshot({path: path.join(shots, `newer-layout-${signedIn ? 'phone' : 'desk'}.png`)});
       await dev.click('newerGo'); await wait(200);
-      const now = await dev.pg.evaluate(() => { const l = kivaLayout.get().layouts.phase1 || [], n = k => l.filter(o => o.kind === k); return {bins: n('bin').length, racks: n('bikerack').length, tub: n('plunge')[0]?.x, twice: l.length - new Set(l.map(o => o.id)).size}; });
+      const now = await dev.pg.evaluate(() => { const l = kivaLayout.get().layouts.phase1 || [], n = k => l.filter(o => o.kind === k); return {bins: n('bin').length, racks: n('bikerack').length, tub: n('plunge')[0]?.x, twice: l.length - new Set(l.map(o => JSON.stringify(o))).size}; });
       check(who + ': taking the new design keeps what was changed', JSON.stringify(await state()) === JSON.stringify(before), await state());
       await turnsKept('after a design update');
       check(who + ': and brings in the rest', now.bins === 1 && now.racks === 0 && now.tub === 6 && now.twice === 0, now);
@@ -191,11 +194,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       }
       redesign = null;
     };
-    await fetch(base + 'site/live', {method: 'DELETE', headers: {authorization: 'Bearer owner'}});
+    await forget();
     const [out, inn] = await Promise.all([device(DESK), device(PHONE)]); await inn.signIn();
     await stays('signed out', out); await stays('signed in', inn, true);
 
     // ---- Changes saved before 22 Dec 2026, which don't say what layout they were made from ----
+    await forget();
     const past = JSON.parse(fs.readFileSync(path.join(repo, 'tools/layout/history.json'))), objs = rows => rows.map(([kind, x, z, r], i) => ({id: i + 1, kind, x, z, r, s: [1, 1, 1]}));
     const was = (p, stamp) => { const v = past[p].find(v => v.stamp === stamp); return objs(v.rows.filter(r => !v.late.includes(r[0]))); };
     const shift = (l, kind, x, z) => { Object.assign(l.find(o => o.kind === kind), {x, z}); return l; }, keep = (layouts, stamps) => ({'sauna-site-layout-v5': JSON.stringify({v: 2, phase: 'phase2', layouts, base: stamps})});
@@ -211,6 +215,32 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const right = o => o.edited.length === 3 && String(o.fires) === '-5,12,-6,14' && String(o.barrel[0]) === '12,9' && o.menus === 1 && o.decks === 0 && o.walls === 0;
     o = await own(real); check('and its changes stay when the updates are added', right(o), o);
     await real.open(); o = await own(real); check('and after a reload', right(o) && !await real.shown('newer'), o);
+    }
+    if (!PART || PART === 3) {
+    // ---- Two tabs of one browser, a visitor who keeps up with Harry, signing out and in again, and a connection that comes and goes ----
+    await forget();
+    const [mac, guest] = await Promise.all([device(DESK), device(PHONE)]); await mac.signIn(); const tab = await device(DESK, null, mac.c), n = await mac.n(), fire = await mac.at('firepit'), quiet = async v => !await v.shown('cloudbar') && !await v.shown('newer');
+    await mac.add(); await wait(400); check('two tabs: what changes in one shows in the other', await tab.n() === n + 1, await tab.n());
+    await tab.phase('growth'); await tab.phase('phase1'); await tab.move('log_stack', -4, 8.5); await wait(2200); d = await savedDoc();
+    check('two tabs: both changes are saved, and neither asks', d?.layouts.phase1.length === n + 1 && await mac.at('log_stack') === '-4,8.5' && await quiet(mac) && await quiet(tab) && /All changes saved/.test(await mac.text('cloudstate')), [d?.layouts.phase1.length, await mac.at('log_stack')]);
+    await tab.pg.close();
+
+    const set = (v, slider, value, item) => v.pg.evaluate(([k, value, item]) => { const e = document.getElementById('fin-' + k); e.value = value; e.dispatchEvent(new Event('input', {bubbles: true})); kivaFeatures.set('phase1', item, false); }, [slider, value, item]);
+    await guest.open(); await set(guest, 'fill', 75, 'bughotel'); await guest.pg.evaluate(() => { kivaDebug.select(kivaDebug.objects.filter(o => o.userData.kind === 'bench').pop()); document.getElementById('del').click(); });
+    await set(mac, 'cost', 12.5, 'canvas'); await wait(2200); await guest.open(); let m = await guest.pg.evaluate(() => kivaFinance.get());
+    check('visitor: own slider and switch stay, and Harry’s later ones arrive', m.fill === 75 && m.cost === 12.5 && m.features.phase1.bughotel === false && m.features.phase1.canvas === false, m);
+    check('visitor: something Harry added stays deleted, with nothing to ask', await guest.at('log_stack') === '-4,8.5' && !(await guest.at('bench')).includes('0,5') && await quiet(guest), await guest.at('bench'));
+
+    await mac.click('cloudout'); await wait(1200); await mac.move('firepit', -5, 12); await mac.signIn(); check('something changed while signed out: asks', await mac.shown('cloudbar'));
+    await mac.click('cloudkeep'); await wait(1500); redesign = t => t.replace(/^ phase1:\[/m, ' phase1:[["bin",5,-20,0],');
+    const late = await device(PHONE), places = async v => [await v.at('log_stack'), await v.at('firepit'), await v.at('bin')].join(' | ');
+    check('a new design undoes nothing from before or after', await places(late) === '-4,8.5 | -5,12 | 5,-20', await places(late)); redesign = null;
+
+    await late.pg.route(/documents\/site\/live/, rt => rt.abort()); await late.open(); check('no connection: the site’s own layout shows', await late.at('firepit') === fire && await quiet(late), await late.at('firepit'));
+    await late.pg.unroute(/documents\/site\/live/); await late.pg.evaluate(() => dispatchEvent(new Event('online'))); await wait(1000); const shown = await late.n();
+    check('back online: Harry’s version, without a reload', await late.at('firepit') === '-5,12', await late.at('firepit'));
+    d = await savedDoc(); d.layouts.phase1.push(null, 5, {kind: 7}, {kind: 'constructor', x: 0, z: 0}); d.layouts.constructor = []; await put('site/live', owner.idToken, {data: {stringValue: JSON.stringify(d)}});
+    await late.open(); check('rows that are no things are left out', await late.n() === shown && await late.at('firepit') === '-5,12', await late.n());
     }
   } catch (e) { console.error(e); bad++; }
   finally { await browser?.close(); srv?.close(); try { process.kill(-emu.pid, 'SIGINT'); } catch (e) {} }

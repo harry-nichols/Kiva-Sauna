@@ -18,14 +18,17 @@ When `firestore.rules` changes, step 4 has to be done again by hand.
 
 ## How saving behaves
 
-- One document, `site/live`, holds the phases that differ from `DEFAULTS`, plus changed labels and moved finance sliders. A phase Harry has not
-  touched follows the code. For a phase Harry has edited, a newer layout in the code is offered to Harry in the bar at the bottom. Taking it brings in the updates around what Harry
-  moved, added or deleted (`merged` in index.html), and never undoes those changes. Changes saved before 22 Dec 2026
-  don't say which layout they started from, so it is looked up in `tools/layout/history.json`. Visitors get the update at once, around Harry's saved changes.
+- One document, `site/live`, holds the phases that differ from `DEFAULTS`, each with the layout it started from, plus changed labels, moved finance
+  sliders and Features switches. A phase Harry has not touched follows the code. For a phase Harry has edited, a newer layout in the code is offered to
+  Harry in the bar at the bottom. Taking it brings in the updates around what Harry moved, added or deleted (`around` in `layouts.js`), and never undoes
+  those changes. Changes saved before 22 Dec 2026 don't say which layout they started from, so it is looked up in `tools/layout/history.json`.
+  Visitors get the update at once, around Harry's saved changes.
 - A device saves only over the version it last saw. If another device saved in between, it asks which to keep, and the other goes to "Restore my earlier layout".
-- Visitors' own changes stay in their browser, signed in or not. Models loaded from a `.glb` file are not saved.
+  Two tabs of one browser don't ask: each shows what the other changes.
+- Visitors' own changes stay in their browser, signed in or not. A phase, label, slider or switch they changed stays as they have it, and all the others
+  keep following Harry's version. Models loaded from a `.glb` file are not saved.
 
 ## Test
 
 `test.cjs` runs the real page against Firebase's emulator with these rules, playing Harry's laptop and phone, a visitor and an older browser.
-Google's own sign-in window is the one part it can't cover.
+Google's own sign-in window is the one part it can't cover. `node tools/layout/check.mjs` tests the layout half in a second, without a browser.
