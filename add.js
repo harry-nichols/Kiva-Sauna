@@ -1,5 +1,5 @@
 // The Add list: everything in the library by section, with a search, and your own model from a file. index.html puts what is chosen on the map.
-import {sidePanel, phone} from './panels.js?v=2';
+import {sidePanel, phone} from './panels.js?v=3';
 
 // Every kind has its place here, in the order it is listed. One that is missing shows under Other
 const SECTIONS = {

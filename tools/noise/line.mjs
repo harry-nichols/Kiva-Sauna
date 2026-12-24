@@ -31,7 +31,7 @@ if (arg?.startsWith('[')) {
 const mean = list => ['0', '1'].map(i => list.reduce((a, p) => a + p[i], 0) / list.length);
 const doors = items.filter(o => isSauna(o[0])).map(([k, x, z, r]) => ({west: local(x, z)[0] < 0, at: [x + SAUNAS[k].door * Math.cos(r), z - SAUNAS[k].door * Math.sin(r)]}));
 const tubs = items.filter(o => /^plunge/.test(o[0]) && Math.hypot(...local(o[1], o[2])) < 9).map(o => [o[1], o[2]]), fire = items.filter(o => o[0] === 'firepit').map(o => [o[1], o[2]]);
-const spots = {'Canopy seating': [Object.values(seating(SHED, A))], 'Plunge tubs': tubs, 'Saunas, west end': doors.filter(d => d.west).map(d => d.at), 'Saunas, other': doors.filter(d => !d.west).map(d => d.at), 'Fire pit': fire, 'Food tables': items.filter(o => o[0] === 'table').map(o => [o[1], o[2]])};
+const spots = {'Veranda seating': [Object.values(seating(SHED, A))], 'Plunge tubs': tubs, 'Saunas, west end': doors.filter(d => d.west).map(d => d.at), 'Saunas, other': doors.filter(d => !d.west).map(d => d.at), 'Fire pit': fire, 'Food tables': items.filter(o => o[0] === 'table').map(o => [o[1], o[2]])};
 for (const [name, list] of Object.entries(spots)) {
   if (!list.length) continue;
   const [x, z] = mean(list), before = levelToday(grid, x, z), d = change({x, z, y: heightAt(x, z) + EAR}, sources, walls.map(w => w.line), shedWalls(SHED, A));

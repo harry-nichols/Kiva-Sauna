@@ -1,9 +1,10 @@
 // Road noise layer: a heatmap over the ground, and a panel comparing today with the screens in the current layout.
 // The estimate itself is in model.js; the starting levels are Defra's 2022 road noise map (defra-laeq16h.json).
-import {EAR, arrivals, change, levelToday, screenLine, seating, shedWalls, hurdlePrice} from './model.js?v=3';
-import {road} from './road.js?v=1';
+import {EAR, arrivals, change, levelToday, screenLine, seating, shedWalls, hurdlePrice} from './model.js?v=54';
+import {road} from './road.js?v=2';
 import {SAUNAS, isSauna} from '../models/popup/saunas.js?v=1';
-import {sidePanel} from '../panels.js?v=2';
+import {sidePanel} from '../panels.js?v=3';
+import {gbp} from '../finance/words.js?v=1';
 
 // One warm hue, pale (quiet) to dark (loud), in 3 dB steps
 const STEPS = [[0, '#fff3d6'], [51, '#fee3ae'], [54, '#fcc982'], [57, '#f8a75c'], [60, '#ec8040'], [63, '#d6592e'], [66, '#b43823'], [69, '#8a1f1d'], [72, '#5c1018']];
@@ -14,7 +15,7 @@ const AREA = {x0: -104, x1: 44, z0: -108, z1: 64, step: 2};
 const WRAP = [[[-9, -3], [-12.5, 11]], [[-10.4, 9], [-8.5, 21], [12, 24.5]]];
 const BANK = [[[-17, -15], [-20.5, 8]], [[-15, 17], [-13, 30], [14, 34]]];
 const WHOLE = 40;   // metres: a wall in the layout that is at least this long is the line the others are tried on. WRAP is 47 m, and Growth's own wall only 12
-const LOW = 'Usually not needed, but check reserve rules', gbp = n => '£' + (Math.round(n / 100) * 100).toLocaleString('en-GB'), fill = m => `${Math.round(m * .8)} m³`;
+const LOW = 'Usually not needed, but check reserve rules', fill = m => `${Math.round(m * .8)} m³`;
 const STOPS = [
   {n: 'Nothing added'},
   {k: 'hurdle', n: 'Woven willow hurdles', run: WRAP, cost: m => `About ${gbp(hurdlePrice(m) / 2)}`, plan: LOW, wild: 'Neutral. Hides the road, but sound goes straight through.'},
@@ -31,7 +32,7 @@ const STOPS = [
   {k: 'earthwall', n: 'Double willow wall, packed with soil', run: WRAP, cost: m => `About ${gbp(hurdlePrice(m))} in hurdles, plus posts and ${fill(m)} of soil`, plan: LOW, wild: 'Very good for insects and ferns. Heavy, so it needs strong posts tied across.'},
   {k: 'fence3', n: 'New timber fence, 3 m', run: WRAP, cost: () => 'Get a quote, well above the 2 m price', plan: 'Needs permission', wild: 'Neutral. The most out of place on a reserve.'}
 ];
-// The layout's saunas, parked nose to tail along a line west of the canopy
+// The layout's saunas, parked nose to tail along a line west of the veranda
 const SHIELD = {x: -8.9, z: -3.2, dx: -.243, dz: .97, max: 3};
 // Solid walls and banks. The slider swaps them for one another, so a wall built into the layout is never counted beside the one being tried
 const SOIL = new Set(['earthwall', 'earthcurve']); // the double willow wall, straight or in curved lengths
@@ -41,7 +42,7 @@ const WATER = {x: -5.9, z: 4.9, r: 1.92};
 // add, remove and settle are the page's own ways of placing an object, taking it away and standing it on the ground
 export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, shedAngle, lidarParts, add, remove, settle, select, persist}) {
   const $ = id => document.getElementById(id);
-  const cache = {}, seat = seating(shed, shedAngle), SEATS = ['Canopy seating', seat.x, seat.z], existing = shedWalls(shed, shedAngle);
+  const cache = {}, seat = seating(shed, shedAngle), SEATS = ['Veranda seating', seat.x, seat.z], existing = shedWalls(shed, shedAngle);
   // What is being tried and isn't part of the layout: a wall and the water, with what stands aside for them in `hidden`
   const trying = new THREE.Group(); trying.name = 'Being tried'; scene.add(trying);
   let grid = null, sources = null, mesh = null, tex = null, on = false, view = 'after', trial = null, water = null, stop = 0, hidden = [], first, job = 0, last = '';
@@ -89,7 +90,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map: tex, transparent: true, opacity: .72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, toneMapped: false, fog: false}));
     mesh.name = 'Road noise'; mesh.renderOrder = 1; scene.add(mesh); lidarParts.push(mesh);
   }
-  // The small map: the real road, coloured by how much of the sound at the canopy seating comes from each length of it
+  // The small map: the real road, coloured by how much of the sound at the veranda seating comes from each length of it
   let stretches = [];
   function buildMap(route) {
     const NS = 'http://www.w3.org/2000/svg', el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -106,7 +107,7 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     arrivals({x, z, y: heightAt(x, z) + EAR}, sources, view === 'after' ? list : [], existing, (i, a, b) => { part[i] = b; sum += b; if (Math.hypot(sources[i].x - x, sources[i].z - z) < 250) near += b; });
     const per = part.map((p, i) => p / sources[i].len), top = Math.max(...per);
     stretches.forEach((c, i) => { const q = 10 * Math.log10(per[i] / top); c.setAttribute('fill', STEPS[Math.max(1, 8 - Math.floor(-q / 4))][1]); });
-    $('nshare').textContent = `About ${Math.round(near / sum * 100)}% of what reaches the canopy seating comes from within 250 m, where the road curves round the site.`;
+    $('nshare').textContent = `About ${Math.round(near / sum * 100)}% of what reaches the veranda seating comes from within 250 m, where the road curves round the site.`;
   }
   const rgb = STEPS.map(([, c]) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
   const colour = db => { let k = 0; while (k < STEPS.length - 1 && db >= STEPS[k + 1][0]) k++; return rgb[k]; };
@@ -138,8 +139,8 @@ export async function initNoise({THREE, scene, LIB, objects, heightAt, shed, she
     body.innerHTML = vals.map(([n, a, b]) => `<tr><th scope="row">${n}</th><td>${Math.round(a)} dB</td><td>${Math.round(b)} dB</td></tr>`).join('');
     const d = Math.round(vals[0][1] - vals[0][2]);
     $('nsum').textContent = !list.length ? 'Nothing here screens the road yet. Move the slider to try something.'
-      : d < 1 ? `${stop ? 'Takes' : 'What is already here takes'} less than 1 dB off at the canopy seating: no real difference.`
-      : `${stop ? 'Takes' : 'What is already here takes'} about ${d} dB off at the canopy seating: ${words(d)}.${['logwall', 'reclaimed', 'gabion', 'strawwall', 'willowwall', 'fence2', 'earthwall'].includes(STOPS[stop].k) ? ' All the solid 2 m walls score about the same.' : ''}`;
+      : d < 1 ? `${stop ? 'Takes' : 'What is already here takes'} less than 1 dB off at the veranda seating: no real difference.`
+      : `${stop ? 'Takes' : 'What is already here takes'} about ${d} dB off at the veranda seating: ${words(d)}.${['logwall', 'reclaimed', 'gabion', 'strawwall', 'willowwall', 'fence2', 'earthwall'].includes(STOPS[stop].k) ? ' All the solid 2 m walls score about the same.' : ''}`;
     describe(); panel.dataset.spots = vals.map(([n, a, b]) => `${n} ${(b - a).toFixed(1)}`).join(', ');
     panel.dataset.db = (vals[0][1] - vals[0][2]).toFixed(2); panel.dataset.ready = ''; paintMap(list); paint(list);
   }

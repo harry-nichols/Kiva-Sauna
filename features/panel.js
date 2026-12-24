@@ -1,29 +1,27 @@
 // The Features button and its panel: everything added since the site as it is today, by category, each with a switch.
 // What is on the list, and which of it is on, comes from features.js. The figures at the top come from the Finances.
-import * as features from './features.js?v=25';
-import {sidePanel} from '../panels.js?v=2';
+import * as features from './features.js?v=26';
+import {gbp} from '../finance/words.js?v=1';
+import {mapPhase, sidePanel} from '../panels.js?v=3';
 const $ = id => document.getElementById(id);
 const FROM = {buy: 'to buy', make: 'built by us', free: 'free or donated'};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const pounds = n => '£' + Math.round(n).toLocaleString('en-GB');
 
 export function initFeatures() {
   const {el: panel} = sidePanel({
     id: 'features', title: 'Features', btn: $('featbtn'), left: true, change: draw,
     under: '<p id="featsum" aria-live="polite"></p>', html: '<div id="featlist"></div><button id="featreset" class="ghost" hidden>Put every switch back</button>'
   });
-  const phase = () => document.querySelector('#phases button.on')?.dataset.p, open = new Set(), listEl = $('featlist');
+  const open = new Set(), listEl = $('featlist');
 
   function money(p) {
-    const f = window.kivaFinance; if (!f) return '';
-    const s = f.summary(p), g = f.gbp;
-    if (!s) return '';
-    if ('before' in s) return `<span><b>${pounds(s.setup)}</b> to set up</span><span><b>${g(s.trust)}</b> to the Trust</span><span><b>${g(Math.abs(s.before))}</b> ${s.before < 0 ? 'short' : 'over'} before set-up</span>`;
-    return `<span><b>${g(s.setup)}</b> to set up</span><span><b>${g(s.trust)}</b> a year to the Trust</span><span><b>${g(Math.abs(s.left))}</b> a year ${s.left < 0 ? 'short' : 'profit'}</span>`;
+    const s = window.kivaFinance?.summary(p), run = s && 'before' in s; if (!s) return '';
+    return [`<b>${gbp(s.setup)}</b> to set up`, `<b>${gbp(s.trust)}</b> ${run ? '' : 'a year '}to the Trust`,
+      run ? `<b>${gbp(Math.abs(s.before))}</b> ${s.before < 0 ? 'short' : 'over'} before set-up` : `<b>${gbp(Math.abs(s.left))}</b> a year ${s.left < 0 ? 'short' : 'profit'}`].map(t => `<span>${t}</span>`).join('');
   }
   function draw() {
     if (panel.hidden) return;
-    const p = phase(), focus = document.activeElement?.closest?.('#features [data-id]')?.dataset.id, at = panel.scrollTop, groups = features.list(p);
+    const p = mapPhase(), focus = document.activeElement?.closest?.('#features [data-id]')?.dataset.id, at = panel.scrollTop, groups = features.list(p);
     $('featreset').hidden = !features.changed(p); listEl.replaceChildren();
     if (!groups.length) { $('featsum').innerHTML = ''; listEl.append(el('p', 'feat-none', 'This is the site as it is today, so nothing has been added. Choose another phase to see what it adds.')); return; }
     $('featsum').innerHTML = money(p);
@@ -34,7 +32,7 @@ export function initFeatures() {
       for (const i of items) {
         const row = el('label', 'feat-row'), text = el('span', 'feat-name', i.name), box = el('input'), bits = [];
         if (i.count > 1) bits.push(`${i.count} placed`);
-        if (i.cost) bits.push(pounds(i.cost)); else if (i.own) bits.push('no price yet'); else if (p === 'phase1' && /^(sauna|plunge)/.test(i.id)) bits.push('comes with the hire');
+        if (i.cost) bits.push(gbp(i.cost)); else if (i.own) bits.push('no price yet'); else if (p === 'phase1' && /^(sauna|plunge)/.test(i.id)) bits.push('comes with the hire');
         if (i.from) bits.push(FROM[i.from]);
         if (!i.on && i.extra) bits.push('optional extra');
         if (!i.on && i.must) bits.push('needed to open');
@@ -48,7 +46,7 @@ export function initFeatures() {
     panel.scrollTop = at; if (focus) listEl.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus({preventScroll: true});
   }
   let due = 0; const later = () => { cancelAnimationFrame(due); due = requestAnimationFrame(draw); };
-  $('featreset').addEventListener('click', () => { features.reset(phase()); panel.querySelector('.shut').focus(); });
-  listEl.addEventListener('change', e => { const id = e.target.dataset.id; if (id) features.set(phase(), id, e.target.checked); });
-  $('phases').addEventListener('click', later); addEventListener('kiva-features', later); addEventListener('kiva-change', later);
+  $('featreset').addEventListener('click', () => { features.reset(mapPhase()); panel.querySelector('.shut').focus(); });
+  listEl.addEventListener('change', e => { const id = e.target.dataset.id; if (id) features.set(mapPhase(), id, e.target.checked); });
+  addEventListener('kiva-features', later); addEventListener('kiva-change', later);
 }

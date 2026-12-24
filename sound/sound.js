@@ -1,10 +1,10 @@
 // Site sound: the Portway, birds (owls after dark), people, the fire, the saunas and the music, heard from where the camera is.
 // Each sound is a 5-minute loop (made by tools/sound/make-loops.py, sources in CREDITS.md). Their levels are worked out in dB at the
 // camera, so what covers the road here is roughly what would cover it on site. Zooming in brings the camera nearer, so it does the mixing.
-import {change, levelToday, seating, shedWalls} from '../noise/model.js?v=3';
-import {road} from '../noise/road.js?v=1';
+import {change, levelToday, seating, shedWalls} from '../noise/model.js?v=54';
+import {road} from '../noise/road.js?v=2';
 import {isSauna} from '../models/popup/saunas.js?v=1';
-import {tell} from '../panels.js?v=2';
+import {tell} from '../panels.js?v=3';
 
 const BASE = new URL('./', import.meta.url);
 // Estimated levels in dB, 1 m from each source (the birds: anywhere outdoors). The road comes from the noise layer.
