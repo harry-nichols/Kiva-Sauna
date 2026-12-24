@@ -10,11 +10,11 @@ is the open, grassy ground between the bushes in the 2021 and 2024 Environment A
 ground returns, with nothing over 0.6 m above them. The last stretch, from the tarmac to the gate, is the way in and has no
 line of its own.
 It also marks the wide grass track from the gate to the field, TRACK in tools/realism/make-ground-masks.py."""
-import importlib.util
-import json, os
+import importlib, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); OUT = ROOT + '/models/realism'
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'realism')); masks = importlib.import_module('make-ground-masks')
+OUT, x0, z0 = masks.OUT, masks.X0, masks.Z0
 # [x east, z south] in site metres, from the veranda's outer west corner to the edge of the tarmac
 PATH = [(-6.4, 5.4), (-10, 4.5), (-14, 4.0), (-17.5, 2.6), (-20.5, 2.3), (-24.3, 3.7), (-29.5, 5.6), (-33, 8.2), (-39, 12.2), (-46, 13.3), (-50.2, 11.8)]
 WIDTH = 1.5                                                      # from Harry, 21 Dec 2026. The LiDAR shows 2 to 3 m between bushes
@@ -58,8 +58,6 @@ for x, z, h in SCRUB:
     p['gap'].append([x, z, round(float(min(h, 2 * room + .2)), 1), int(rng.integers(3))])   # as wide as they are tall, so kept off the path
 json.dump(p, open(OUT + '/planting.json', 'w'), separators=(',', ':'))
 
-sp = importlib.util.spec_from_file_location('m', ROOT + '/tools/realism/make-ground-masks.py'); masks = importlib.util.module_from_spec(sp); sp.loader.exec_module(masks)
-t = json.load(open(ROOT + '/terrain.json')); x0, z0 = t['ox'] - t['w'] / 2, t['oz'] - t['d'] / 2
 im = Image.open(OUT + '/ground-a.png'); K = 8
 
 
@@ -79,7 +77,7 @@ off_hard = np.clip(1 - a[..., 0] / 255 * 2.5, 0, 1)              # the blue chan
 mark = 255 * (edge * .5 + middle * .5) * off_hard
 a[..., 2] = np.maximum(a[..., 2], mark)
 # the grass track: short grass about 4 m wide, with two faint wheel lines 1.8 m apart
-gx, gz = np.meshgrid(x0 + (np.arange(im.width) + .5) / 2, z0 + (np.arange(im.height) + .5) / 2); far = masks.off_line(masks.TRACK, gx, gz)
+far = masks.off_line(masks.TRACK, masks.X, masks.Z)
 grass = np.clip((2.4 - far) / .6, 0, 1); off_hard = np.clip(1 - a[..., 0] / 255 * 2.5, 0, 1)
 a[..., 1] = np.minimum(a[..., 1], 255 * (1 - grass))
 a[..., 2] = np.maximum(a[..., 2], 255 * (.42 * grass + .2 * np.exp(-((far - .9) / .35) ** 2)) * off_hard)

@@ -20,13 +20,14 @@ Where the cover and edges are is measured from LiDAR. How many points each one e
 covers the yard itself. Many of the records are CC BY-NC, so they are described and linked in the panel, never copied into this repo.
 Never add badger setts, bat roosts, nests or rare species' places to the map, because this site is public.
 Needs numpy, pillow, shapely and pyproj."""
-import json, sys
+import json, os, sys
 import numpy as np, shapely
 from PIL import Image, ImageFilter
 from pyproj import Transformer
 from shapely import geometry as g
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from page import E0, N0
 
-E0, N0 = 355125.4, 175333.1                       # shed centre, British National Grid
 X0, Z0, NX, NZ, STEP = -170, -110, 130, 109, 2     # the grid: metres east and south of the shed
 RAIL = [(-31, -112), (-12, -76), (16, -30), (45, 21), (65, 52), (88, 82)]   # read off the LiDAR ground in ground-a.png
 

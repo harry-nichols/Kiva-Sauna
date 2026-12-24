@@ -61,7 +61,7 @@ export class RealModel extends Model {
   bake({rays = 48, reach = 1.1, floor = .3, skip = []} = {}) {
     const solids = []; for (const [k, l] of this.parts) if (!skip.includes(k)) solids.push(...l.map(g => { const c = new THREE.BufferGeometry(); c.setAttribute('position', g.attributes.position.clone()); return c; }));
     const gr = new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2).toNonIndexed(); const gp = new THREE.BufferGeometry(); gp.setAttribute('position', gr.attributes.position); solids.push(gp);
-    const bvh = new MeshBVH(mergeGeometries(solids)), memo = new Map(), rnd = seeded(99), dirs = [];
+    const bvh = new MeshBVH(mergeGeometries(solids)), memo = new Map(), dirs = [];
     for (let i = 0; i < rays; i++) { const r = Math.sqrt((i + .5) / rays), a = i * 2.39996; dirs.push([r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)]); }
     const ray = new THREE.Ray(), n = new V3(), t = new V3(), b = new V3(), p = new V3();
     for (const [k, l] of this.parts) { if (skip.includes(k)) continue; for (const g of l) {
@@ -104,7 +104,7 @@ function projectUV(g, grain, off) {
   for (let i = 0; i < P.count; i += 3) {
     n.set(0, 0, 0); for (let k = 0; k < 3; k++) n.add(v.fromBufferAttribute(N, i + k));
     const a = {x: Math.abs(n.x), y: Math.abs(n.y), z: Math.abs(n.z)}, m = a.x >= a.y && a.x >= a.z ? 'x' : a.y >= a.z ? 'y' : 'z';
-    let axes = ['x', 'y', 'z'].filter(k => k !== m); if (axes[1] === ax) axes.reverse();
+    const axes = ['x', 'y', 'z'].filter(k => k !== m); if (axes[1] === ax) axes.reverse();
     for (let k = 0; k < 3; k++) { v.fromBufferAttribute(P, i + k).sub(mn); U.set(fold([v[axes[0]] + (s[axes[0]] > 2 ? 0 : off[0]), v[axes[1]] + (s[axes[1]] > 2 ? 0 : off[1])]), (i + k) * 2); }
   }
   g.setAttribute('uv', new THREE.BufferAttribute(U, 2));

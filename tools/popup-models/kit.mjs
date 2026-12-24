@@ -8,6 +8,9 @@ import {MeshoptEncoder} from 'meshoptimizer';
 import fs from 'node:fs';
 
 export {THREE};
+// Where the models go
+export const OUT = process.env.OUT || new URL('../../models/popup', import.meta.url).pathname;
+fs.mkdirSync(OUT, {recursive: true});
 const D2R = Math.PI / 180;
 
 export class Model {
@@ -18,7 +21,7 @@ export class Model {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(...pos),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0] * D2R, rot[1] * D2R, rot[2] * D2R)),
       new THREE.Vector3(...scl));
-    let g = geo.index ? geo.toNonIndexed() : geo;
+    const g = geo.index ? geo.toNonIndexed() : geo;
     g.applyMatrix4(m);
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
@@ -81,7 +84,7 @@ export class Model {
         prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(g.attributes.uv.array)).setBuffer(buf));
       }
       if (o.map) {
-        if (!texCache.has(o.map)) texCache.set(o.map, doc.createTexture(o.map).setImage(fs.readFileSync(o.map)).setMimeType(o.map.endsWith('.png') ? 'image/png' : o.map.endsWith('.webp') ? 'image/webp' : 'image/jpeg'));
+        if (!texCache.has(o.map)) texCache.set(o.map, doc.createTexture(o.map).setImage(fs.readFileSync(new URL(o.map, import.meta.url))).setMimeType(o.map.endsWith('.png') ? 'image/png' : o.map.endsWith('.webp') ? 'image/webp' : 'image/jpeg'));
         if (o.map.endsWith('.webp')) doc.createExtension(EXTTextureWebP).setRequired(true);
         mat.setBaseColorTexture(texCache.get(o.map));
         prim.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(g.attributes.uv.array).map((v, i) => i % 2 ? 1 - v : v)).setBuffer(buf));
@@ -100,11 +103,4 @@ export class Model {
 }
 import {KHRMaterialsEmissiveStrength, EXTTextureWebP} from '@gltf-transform/extensions';
 
-// shared helpers
 export const rand = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(42);
-export function roundedRect(w, h, r) {
-  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
-  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
-  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
-}

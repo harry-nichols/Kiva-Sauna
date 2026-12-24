@@ -5,7 +5,6 @@ import {dedup, meshopt} from '@gltf-transform/functions';
 import {MeshoptEncoder} from 'meshoptimizer';
 import fs from 'node:fs';
 
-
 const here = new URL('./', import.meta.url);
 const lin = h => [16, 8, 0].map(s => { const c = (h >> s & 255) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 

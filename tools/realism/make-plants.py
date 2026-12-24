@@ -10,7 +10,6 @@ SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'models', 'realism')
 from treekit import SS, finish, rng, tree
 
-
 BIRCH = dict(leaf=(114, 136, 60), leaves=2600, clump=.011, size=.85, h=1, rad=.011, bark=(184, 175, 156), branch=(112, 94, 82), twig=(88, 70, 63), marks=1, wob=[.03, .1, .13, .15, .15], up=[.02, .06, -.03, -.14, -.22],
              kids=[44, 7, 5, 3], ang=[36, 36, 34, 30], len=[.3, .46, .5, .6], r=[.3, .45, .55, .7], **{'from': [.14, .2, .1, .1]})
 SAPL = dict(leaf=(94, 122, 60), leaves=2400, clump=.012, size=.95, h=1, rad=.009, bark=(112, 100, 84), branch=(98, 86, 72), twig=(98, 84, 73), wob=[.05, .09, .12, .12, .12], up=[.03, .1, .07, .03, 0],
@@ -22,17 +21,6 @@ cv2.imwrite(OUT + '/trees.webp', np.concatenate([c[..., [2, 1, 0, 3]] for c in c
 
 
 # ---- undergrowth ----
-def cut(asset, boxes):
-    d = cv2.imread(f'{SRC}/{asset}_d.jpg')[..., ::-1]; a = cv2.imread(f'{SRC}/{asset}_a.png', 0)
-    d = cv2.resize(d, (1024, 1024)); a = cv2.resize(a, (1024, 1024)); r = []
-    n, lab, st, _ = cv2.connectedComponentsWithStats((a > 128).astype('uint8'))
-    for x, y in boxes:
-        i = lab[y, x]
-        if not i: print('no part at', asset, x, y); continue
-        X, Y, w, h = st[i][:4]; r.append(np.dstack([d[Y:Y + h, X:X + w], (lab[Y:Y + h, X:X + w] == i) * 255]).astype('uint8'))
-    return r
-
-
 def paste(rgb, al, s, x, y, size, rot, tint, sq=1.):
     h, w = s.shape[:2]; k = size / max(h, w); R = int(size) + 2
     M = cv2.getRotationMatrix2D((w / 2, h / 2), rot, k); M[:, 2] += [R - w / 2, R - h / 2]; M[1] *= sq; M[1, 2] += R * (1 - sq)

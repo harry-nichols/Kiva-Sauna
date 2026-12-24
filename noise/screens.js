@@ -2,7 +2,7 @@
 // "screen" is what the noise estimate reads: L length, h height, tl the most the screen can block (dB) once leaks are allowed for.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {SAUNAS} from '../models/popup/saunas.js?v=1';
-import {standingPlant} from '../models/realism/realism.js?v=39';
+import {standingPlant} from '../models/realism/realism.js?v=40';
 
 // Other things that stand in the way of the road, besides the saunas. They have gaps under them too, so they block less than a wall
 const ALREADY = {van: {L: 5, h: 1.9, tl: 7}, changing: {L: 1, h: 2, tl: 8}, changing3: {L: 3, h: 2, tl: 8}, woodstore: {L: 1.7, h: 1.6, tl: 10}};
@@ -123,14 +123,15 @@ export function registerScreens(LIB, THREE) {
     return g;
   };
 
-  // Grassed bank with a rounded top and sloping ends
+  // Grassed bank: a rounded top 8 m long that slopes down on every side. The half-round ends close the gap where two of them meet at a bend
   const bund = () => {
-    const L = 8, W = 8, H = 2, nx = 24, nz = 20, geo = new THREE.PlaneGeometry(L, W, nx, nz); geo.rotateX(-Math.PI / 2);
+    const L = 8, W = 8, H = 2, geo = new THREE.PlaneGeometry(L + W, W, 40, 20); geo.rotateX(-Math.PI / 2);
     const p = geo.attributes.position, col = [];
     for (let i = 0; i < p.count; i++) {
-      const z = Math.abs(p.getZ(i)), t = Math.min(1, Math.max(0, (W / 2 - z) / (W / 2 - .5))), y = H * (t * t * (3 - 2 * t) * .35 + t * .65);
-      const edge = z > W / 2 - .01 || Math.abs(p.getX(i)) > L / 2 - .01 && t < .15;
-      p.setY(i, edge ? -.8 : y); // the foot goes below ground so the bank meets a slope
+      const x = p.getX(i), z = p.getZ(i), a = Math.max(0, Math.abs(x) - L / 2) / W * Math.PI, end = W / 2 * Math.sin(a), side = z * Math.cos(a);
+      const t = Math.min(1, Math.max(0, (W / 2 - Math.hypot(end, side)) / (W / 2 - .5))), foot = Math.abs(z) > W / 2 - .01 || a > Math.PI / 2 - .01;
+      // The foot goes below ground so the bank meets a slope
+      p.setXYZ(i, a ? Math.sign(x) * (L / 2 + end) : x, foot ? -.8 : H * (t * t * (3 - 2 * t) * .35 + t * .65), side);
       const v = .82 + rnd() * .3; col.push(.085 * v, .105 * v, .035 * v);
     }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
@@ -160,7 +161,7 @@ export function registerScreens(LIB, THREE) {
       const g = new THREE.Group(); g.add(box(4, 2, .3, once('weaveM', () => mat({map: weave()}))));
       for (const x of [-1.95, 1.95]) g.add(box(.1, 2.05, .34, timber(), x));
       addPlants(g, [[-1.3, 1.5, .1, .9], [0, 1.5, -.1, .8], [1.3, 1.5, .1, .9]]); return g; }},
-    bund: {n: 'Planted earth bank', s: '8 × 8 m, 2 m high', spec: 'Native scrub and wildflower on a soil bank', screen: {L: 8, h: 1.9, tl: 40}, make: bund},
+    bund: {n: 'Planted earth bank', s: '16 × 8 m, 2 m high', spec: 'Native scrub and wildflower on a soil bank', screen: {L: 8, h: 1.9, tl: 40}, make: bund},
     strawwall: {n: 'Straw bale wall', s: '4.5 × 2 m', spec: 'Temporary, strapped and kept away from stoves', screen: {L: 4.5, h: 2, tl: 25}, make() {
       const g = new THREE.Group(), m = once('strawM', () => mat({map: straw()}));
       for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { const w = i === 4 && r % 2 ? .43 : .88, x = -2.25 + (r % 2 ? .45 : 0) + i * .9 + w / 2; if (x + w / 2 <= 2.27) g.add(box(w, .48, .46, m, x, r * .5, 0)); if (r % 2 && !i) g.add(box(.43, .48, .46, m, -2.03, r * .5, 0)); }

@@ -1,4 +1,4 @@
-// The stops of the two guided tours, in the order they are visited. tour.js flies them.
+// The stops of the three guided tours, in the order they are visited. tour.js flies them.
 //
 // To add a stop, add a line. A stop whose objects aren't in the layout is skipped, so it is safe to list things that may come and go.
 //   label   the pill on the thing itself. title and text: what fades in below. The stop lasts long enough to read them.

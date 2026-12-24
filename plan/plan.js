@@ -22,7 +22,7 @@ const ASSUMED = [
 ];
 
 export function initPlan() {
-  let phase = 'phase1', open = new Set();
+  const open = new Set(); let phase = 'phase1';
 
   const {el: panel} = sidePanel({
     id: 'plan', title: 'Transformation plan', btn: $('planbtn'), shift: true,

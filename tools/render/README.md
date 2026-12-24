@@ -1,6 +1,6 @@
 # Photoreal stills
 
-Renders the Pop-up (`phase1`) and the Vision (`phase2`) from fixed viewpoints with Blender's Cycles. It needs no graphics card:
+Renders the Pop-up (`phase1`), Growth (`growth`) and the Vision (`phase2`) from fixed viewpoints with Blender's Cycles. It needs no graphics card:
 four processor cores take about 10 minutes for a 2400 px picture. Everything here is free.
 
 The layout, shed, saunas, furniture and people come from the website's own scene. The trees, bramble, grass, leaves and
@@ -13,7 +13,7 @@ Pick a work folder outside the repo, say `~/stills`, then:
 
 1. `python -m venv v && v/bin/pip install bpy==5.2.6 pillow` (Python 3.13)
 2. `python fetch.py ~/stills` downloads the sky and ground textures (about 120 MB)
-3. `MODULES=<node_modules> node export.cjs ../.. ~/stills/exp/phase1 phase1`, and again for `phase2`. Repeat after a layout change. The folder holds playwright, three and 3d-tiles-renderer
+3. `MODULES=<node_modules> node export.cjs ../.. ~/stills/exp/phase1 phase1`, and again for `growth` and `phase2`. Repeat after a layout change. The folder holds playwright, three and 3d-tiles-renderer
 4. Optional: `v/bin/python board_photo.py <photo 9b606372> ~/stills/board.png` puts the real information board in the picture
 5. `v/bin/python render.py --work ~/stills --phase phase1 --view veranda --width 800 --samples 12 --out test.png` for a quick look,
    then `--width 2400 --samples 40` for the finished one (72 looks the same and takes much longer)

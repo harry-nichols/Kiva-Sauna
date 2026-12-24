@@ -1,0 +1,32 @@
+{
+  "name": "sama-tools",
+  "private": true,
+  "scripts": {
+    "check": "node check/run.mjs",
+    "test-saving": "npm install --no-save --ignore-scripts firebase@13.5.1 firebase-tools@14.27.0 && node cloud/test.cjs",
+    "models": "node popup-models/models.mjs",
+    "people": "npm install --no-save --ignore-scripts ara3d-data@1.4.0 && node popup-models/people.mjs && node popup-models/people-lite.mjs",
+    "textures": "cd popup-models && python3 mktex.py && python3 mktex-interior.py && python3 mktex-community.py && node make-signs.cjs",
+    "scenery": "cd site-dressing && node make-props.mjs && node make-container.mjs && node make-stairs.mjs",
+    "polyhaven": "node site-dressing/polyhaven.mjs"
+  },
+  "dependencies": {
+    "3d-tiles-renderer": "0.5.5",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "pngjs": "7.0.0",
+    "sharp": "0.35.6",
+    "three": "0.187.0",
+    "three-mesh-bvh": "0.10.1"
+  },
+  "peerDependencies": {
+    "playwright": "*"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  }
+}

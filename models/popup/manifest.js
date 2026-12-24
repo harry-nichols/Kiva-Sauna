@@ -207,7 +207,7 @@ export const POPUP_MODELS = [
   "facing": "Lettered face looks +Z. Origin: ground, between the posts.",
   "replaces": "sign",
   "tris": 266,
-  "kb": 51.5
+  "kb": 58.6
  },
  {
   "key": "signpost",
@@ -223,7 +223,7 @@ export const POPUP_MODELS = [
   "facing": "Lettered face looks +Z. Origin: ground, at the post.",
   "replaces": null,
   "tris": 74,
-  "kb": 21.7
+  "kb": 19.3
  },
  {
   "key": "infoboard",
@@ -239,7 +239,7 @@ export const POPUP_MODELS = [
   "facing": "Panel faces +Z, tilted back. Origin: ground, between the posts.",
   "replaces": null,
   "tris": 134,
-  "kb": 31.9
+  "kb": 31.4
  },
  {
   "key": "changing",
@@ -591,7 +591,7 @@ export const POPUP_MODELS = [
   "facing": "Guests stand at +Z, the host behind at -Z. Origin: ground, centre.",
   "replaces": null,
   "tris": 4120,
-  "kb": 107.5
+  "kb": 112.1
  },
  {
   "key": "basic_desk",
@@ -615,15 +615,15 @@ export const POPUP_MODELS = [
   "n": "Barrel sauna (10)",
   "s": "5.0 × 2.4 m",
   "size": [
-   5.57,
+   5,
    3.65,
    2.45
   ],
   "spec": "Typical 5 m barrel sauna in untreated larch or thermowood, 2.4 m across, 2.6 m to the top: a 4.2 m hot room with two benches for 10, a wood stove, a half-moon window and a small porch. Stands level on timber cradles, with posts and steps down to the ground where it slopes, no concrete.",
   "facing": "Long side along X. Door and porch at -X (the site adds the steps); half-moon window at +X. Origin: ground, centre of the barrel.",
   "replaces": null,
-  "tris": 8876,
-  "kb": 165
+  "tris": 8512,
+  "kb": 158.1
  },
  {
   "key": "hottub_wood",
@@ -899,7 +899,7 @@ export const POPUP_MODELS = [
   "facing": "Lettered on both faces, +Z and -Z. Origin: floor, centre.",
   "replaces": null,
   "tris": 348,
-  "kb": 40.3
+  "kb": 59.1
  },
  {
   "key": "rug_kilim",
@@ -1364,13 +1364,13 @@ export const POPUP_MODELS = [
   "size": [
    3.48,
    2.36,
-   0.07
+   0.08
   ],
   "spec": "Plain cotton canvas sheet with eyelets, tied to a batten under the eaves and held down by a second batten. A gap is left at the top and ends, so any bats or birds can still get out. Nothing is fixed to the boards.",
   "facing": "Hangs flat against a wall behind it, at -Z. Origin: ground, at the wall.",
   "replaces": null,
   "tris": 1636,
-  "kb": 26.8
+  "kb": 26.5
  },
  {
   "key": "wall_sign",
@@ -1386,7 +1386,7 @@ export const POPUP_MODELS = [
   "facing": "Lettered face looks +Z, with the wall behind it at -Z. Origin: ground, at the wall.",
   "replaces": null,
   "tris": 278,
-  "kb": 40.1
+  "kb": 40.2
  },
  {
   "key": "bucket_shower",

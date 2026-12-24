@@ -1,15 +1,12 @@
-// Procedural props for the existing site (Portway gate, chain-link fence, floodlight post, bollard, info board, timber pile, mural).
-// Metres, Y up, origin at the base centre on the ground. Usage: node make-props.mjs [name ...]
+// Procedural props for the existing site (Portway gate, chain-link fence, floodlight post, info board, timber pile, mural).
+// Metres, Y up, origin at the base centre on the ground.   npm run scenery   in tools/, or for some: node site-dressing/make-props.mjs [name ...]
 import { Document, NodeIO } from '@gltf-transform/core';
-import { execFileSync } from 'node:child_process';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { dedup, meshopt } from '@gltf-transform/functions';
+import { MeshoptEncoder } from 'meshoptimizer';
 import fs from 'node:fs';
-import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
-const OUT = path.resolve(HERE, "../../models/site");
-const TMP = path.join(HERE, 'tmp');
-fs.mkdirSync(OUT, { recursive: true });
-fs.mkdirSync(TMP, { recursive: true });
+const OUT = new URL('../../models/site/', import.meta.url);
 
 // ---------- utils ----------
 function mulberry32(a) {
@@ -29,15 +26,12 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = (a) => Math.hypot(a[0], a[1], a[2]);
 const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const lerp = (a, b, t) => a + (b - a) * t;
-const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
 // sRGB hex -> linear (glTF vertex colours are linear)
 const s2l = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const lin = (rgb) => rgb.map(s2l);
 const jitter = (c, amt) => { const k = 1 + R(-amt, amt); return c.map((v) => Math.min(1, Math.max(0, v * k))); };
 const perp = (d) => norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
-const rand_unit = () => { const z = R(-1, 1), a = R(0, Math.PI * 2), r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; };
 
 // ---------- mesh builder ----------
 class Mesh {
@@ -48,8 +42,7 @@ class Mesh {
   // pts: centreline; radii per point; cols per point (linear rgb)
   tube(pts, radii, cols, sides) {
     const base = this.vcount;
-    let t0 = norm(sub(pts[1], pts[0]));
-    let nrm = perp(t0);
+    let nrm = perp(norm(sub(pts[1], pts[0])));
     for (let k = 0; k < pts.length; k++) {
       const t = k < pts.length - 1 ? norm(sub(pts[k + 1], pts[k])) : norm(sub(pts[k], pts[k - 1]));
       const tt = k > 0 && k < pts.length - 1 ? norm(add(t, norm(sub(pts[k], pts[k - 1])))) : t;
@@ -74,20 +67,12 @@ class Mesh {
     const i0 = this.v(a, n, col), i1 = this.v(b, n, col), i2 = this.v(c, n, col);
     this.i.push(i0, i1, i2);
   }
-  // diamond / leaf (2 tris): centre, along-axis (leaf length dir), width axis
-  leaf(c, ax, wx, L, W, col, nrm) {
-    const n = nrm || norm(cross(wx, ax));
-    const p0 = add(c, mul(ax, -L * 0.5)), p1 = add(c, mul(wx, W * 0.5)), p2 = add(c, mul(ax, L * 0.5)), p3 = add(c, mul(wx, -W * 0.5));
-    const i0 = this.v(p0, n, col), i1 = this.v(p1, n, col), i2 = this.v(p2, n, col), i3 = this.v(p3, n, col);
-    this.i.push(i0, i1, i2, i0, i2, i3);
-  }
 }
-function writeGLB(file, parts) {
+async function writeGLB(name, parts) {
   const doc = new Document();
   const buffer = doc.createBuffer();
   const scene = doc.createScene('Scene');
-  const mesh = doc.createMesh(path.basename(file).replace(/(\.raw)?\.glb$/, ''));
-  let tris = 0;
+  const mesh = doc.createMesh(name);
   for (const { m, mat } of parts) {
     if (!m.tris) continue;
     const material = doc.createMaterial(mat.name)
@@ -103,10 +88,13 @@ function writeGLB(file, parts) {
       .setIndices(doc.createAccessor().setType('SCALAR').setArray(m.vcount > 65535 ? new Uint32Array(m.i) : new Uint16Array(m.i)).setBuffer(buffer))
       .setMaterial(material);
     mesh.addPrimitive(prim);
-    tris += m.tris;
   }
-  scene.addChild(doc.createNode(path.basename(file).replace(/(\.raw)?\.glb$/, '')).setMesh(mesh));
-  return new NodeIO().write(file, doc).then(() => tris);
+  scene.addChild(doc.createNode(name).setMesh(mesh));
+  await MeshoptEncoder.ready;
+  await doc.transform(dedup(), meshopt({ encoder: MeshoptEncoder }));
+  const glb = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).writeBinary(doc);
+  fs.writeFileSync(new URL(name + '.glb', OUT), glb);
+  console.log(`${name}.glb ${(glb.length / 1024).toFixed(1)} KB`, parts.reduce((t, { m }) => t + m.tris, 0), 'triangles');
 }
 
 // ---------- simple solids (vertex colours, linear rgb) ----------
@@ -143,14 +131,6 @@ function cyl(m, [x, z], y0, y1, r0, r1, col, sides = 8) {
 // ---------- props ----------
 const GREEN = C('#2c5236'), GALV = C('#9aa1a3'), DARKGALV = C('#6f7679');
 
-// Weldmesh panel between x0..x1, posts at ends optional
-function meshPanel(m, x0, x1, H, col, { gap = 0.05, wire = 0.2 } = {}) {
-  const w = x1 - x0;
-  for (const y of [gap + 0.02, H * 0.5, H - 0.03]) box(m, [x0 + w / 2, y, 0], [w, 0.04, 0.03], col);
-  const n = Math.round(w / wire);
-  for (let k = 0; k <= n; k++) box(m, [x0 + (k / n) * w, gap + (H - gap) / 2, 0], [0.012, H - gap, 0.012], col);
-  for (let y = gap + 0.25; y < H - 0.1; y += 0.25) box(m, [x0 + w / 2, y, 0.008], [w, 0.01, 0.01], col);
-}
 // ---------- Portway gate (from Harry's photos, December 2026) ----------
 // Local frame: x along the fence line (+x is on your right as you look out through the gate from the site),
 // z = 0 on the gate line, +z into the site. Origin at the middle of the gateway on the ground.
@@ -301,14 +281,6 @@ const jobs = [
   ['timber_pile', [{ m: timberPile(7), mat: mat('weathered_timber', { roughness: 0.95 }) }]],
   ['mural_wall', [{ m: muralWall(9), mat: mat('painted_ply', { roughness: 0.8 }) }]],
 ];
-const bin = path.join(HERE, 'node_modules/.bin/gltf-transform');
-const report = [];
-for (const [name, parts] of jobs) {
-  if (process.argv.length > 2 && !process.argv.includes(name)) continue;
-  const raw = path.join(TMP, name + '.raw.glb'), out = path.join(OUT, name + '.glb');
-  const tris = await writeGLB(raw, parts);
-  execFileSync(bin, ['dedup', raw, raw], { stdio: 'ignore' });
-  execFileSync(bin, ['meshopt', raw, out], { stdio: 'ignore' });
-  report.push({ name, tris, KB: (fs.statSync(out).size / 1024).toFixed(1) });
-}
-console.table(report);
+const wanted = process.argv.slice(2), unknown = wanted.filter(n => !jobs.some(([name]) => name === n));
+if (unknown.length) { console.error('Not a prop:', unknown.join(', ')); process.exit(1); }
+for (const [name, parts] of jobs) if (!wanted.length || wanted.includes(name)) await writeGLB(name, parts);

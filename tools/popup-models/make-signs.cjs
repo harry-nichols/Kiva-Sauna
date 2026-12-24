@@ -1,12 +1,12 @@
 // Draws every sign that carries the SAMA name or look, from the site's own logo.svg, colours and fonts, into tex/.
-// Usage: npm install && node make-signs.cjs   (needs Playwright), then rebuild the models that use them:
-// node models.mjs ../../models/popup sign,wall_sign,signpost,checkin_desk,welcome_board
+// Needs Playwright. npm run textures runs it with the other pictures; then rebuild the models that use them:
+//   npm run models -- sign,wall_sign,signpost,checkin_desk,welcome_board
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
 const svg = fs.readFileSync(path.join(__dirname, '../../logo.svg'), 'utf8');
 const leaf = svg.match(/ d="([^"]+)"/)[1], dot = svg.match(/<circle cx="([\d.]+)" cy="([\d.]+)"/);
 const GREEN = '#4a5134', AMBER = '#a7743a', CREAM = '#e7e5da', DEEP = '#343a26', GOLD = '#d9a763';
-const font = (name, pack, file, w) => `@font-face{font-family:'${name}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, 'node_modules/@fontsource', pack, 'files', file)).toString('base64')})}`;
-const fonts = font('Instrument Serif', 'instrument-serif', 'instrument-serif-latin-400-normal.woff2', 400) + font('Inter', 'inter', 'inter-latin-500-normal.woff2', 500);
+const font = (name, file, w) => `@font-face{font-family:'${name}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname, '../../fonts', file)).toString('base64')})}`;
+const fonts = font('Instrument Serif', 'instrument-serif-latin.woff2', 400) + font('Inter', 'inter-latin.woff2', 500);
 // The logo h pixels high with its top left at x, y. Its lines are a little heavier than on screen, so they read from a distance
 const logo = (x, y, h, ink = GREEN, spot = AMBER) => `<g transform="translate(${x} ${y}) scale(${h / 552}) translate(-20 -24)"><path d="${leaf}" fill="${ink}" stroke="${ink}" stroke-width="9" stroke-linejoin="round"/><circle cx="${dot[1]}" cy="${dot[2]}" r="25" fill="${spot}"/></g>`;
 const serif = (x, y, size, t, ink = GREEN, at = 'middle') => `<text x="${x}" y="${y}" font-family="Instrument Serif" font-size="${size}" fill="${ink}" text-anchor="${at}">${t}</text>`;

@@ -1,0 +1,11 @@
+# The Python packages of the scripts in this folder:  pip install -r tools/requirements.txt
+# The render helper has its own list in render/. The sound loops also need ffmpeg.
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+opencv-python-headless==5.1.0.95
+shapely==2.2.0
+pyproj==3.8.0
+rasterio==1.5.2
+laspy==2.7.0
+lazrs==0.8.2

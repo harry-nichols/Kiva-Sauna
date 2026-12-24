@@ -264,8 +264,8 @@
  "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js":"sha384-bJqloEhIHdrx23IaJGxKfpNfnyNCD3rVVoknu//x4yktkvTIiIJwjm6mRCTU5rNj",
  "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-lite.js":"sha384-nc8BN5hY6lhg2k8N1lcOmLAbe6tYGZR8bUkg7GmHD0BLE2h9f0ft4k+/WQapSnhz"
 }}</script>
-<script type="module">import('./plan/plan.js?v=25').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=61').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./plan/plan.js?v=26').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=62').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <script type="module">import('./features/panel.js?v=28').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="module">
@@ -281,15 +281,15 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=58';
+import {registerPopupModels} from './models/popup/library.js?v=59';
 import {fitSupports,dropSupports} from './models/popup/supports.js?v=3';
-import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=39';
+import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=40';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=28';
 import {createDrawer,createPacer,shouldDraw,wake,onDetail,detail,drawn,joinParts,WEAK,LIGHT} from './models/realism/detail.js?v=2';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {openShed} from './models/site/shed-inside.js?v=11';
 import {solarRoof} from './models/site/solar.js?v=1';
-import {registerScreens} from './noise/screens.js?v=31';
+import {registerScreens} from './noise/screens.js?v=32';
 import * as features from './features/features.js?v=26';
 import {createStick} from './stick/stick.js?v=2';
 {
@@ -344,14 +344,14 @@ getJson('terrain.json').then(t=>{
  // Site sound: what you would hear from where the camera is (sound/)
  import('./sound/sound.js?v=4').then(m=>m.initSound({camera,objects,day,heightAt,shed:SHED,shedAngle:site.rotation.y,noise:()=>noise,roofOn:()=>!$('inside').classList.contains('on')})).catch(e=>console.warn('Sound did not load',e));
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=17').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,remove:discard,settle,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=18').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,remove:discard,settle,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
  // Wildlife heatmap, stop lines, key areas and panel
  import('./claim/claim.js?v=3').then(m=>m.initClaim({scene,objects,terrain:t,heightAt,inside:insideSite,wake})).then(c=>{claim=c;window.kivaClaim=c;info();$('growbtn').disabled=false;$('growbtn').onclick=()=>{c.show(!c.on);$('growbtn').classList.toggle('on',c.on);$('growbtn').setAttribute('aria-pressed',c.on)}}).catch(e=>console.warn('The map of existing trees did not load',e));
  import('./wildlife/wildlife.js?v=8').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking,near})).catch(e=>console.warn('Wildlife layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,terrain:t,heightAt,boundary:BOUNDARY,shed:SHED,parts:lidarParts}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=26').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=27').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(e=>console.warn('The ground did not load',e));
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -1003,7 +1003,7 @@ import('./photo/photo.js?v=23').then(m=>m.initPhoto({getLayout:()=>objects.filte
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
-import('./tour/tour.js?v=30').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),
+import('./tour/tour.js?v=31').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- 360° photo spots (spots/): a ring on the ground that opens a realistic picture from there, one for each phase ---- */

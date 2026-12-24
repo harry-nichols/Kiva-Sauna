@@ -1,17 +1,17 @@
 // Pop-up element models (GLB, meshopt-compressed) for the Add library.
-// The models are built from real-world dimensions by tools/popup-models (npm run build there).
+// The models are built from real-world dimensions by tools/popup-models (npm run models in tools/).
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 import {again, getTexture} from '../../load.js?v=2';
 import {WEAK} from '../realism/detail.js?v=2';
-import {weather, standingPlant} from '../realism/realism.js?v=39';
+import {weather, standingPlant} from '../realism/realism.js?v=40';
 import {lamp} from '../realism/daylight.js?v=28';
-import {POPUP_MODELS as KIT} from './manifest.js?v=48';
+import {POPUP_MODELS as KIT} from './manifest.js?v=49';
 import {PEOPLE} from './people.js?v=34';
 export const POPUP_MODELS = [...KIT, ...PEOPLE];
 
-const BASE = new URL('./', import.meta.url), V = '?v=42'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=43'; // raise with the ?v= on this file in index.html
 
 // Photoreal models (tools/popup-models/real.mjs) name their materials skin_*. Each skin is a small scanned texture
 // (models/popup/tex, CC0) shared by every model that uses it, so it downloads once. UVs in the GLBs are metres / UV_SPAN.

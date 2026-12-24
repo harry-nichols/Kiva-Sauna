@@ -1,1 +1,6 @@
+node_modules/
 __pycache__/
+.DS_Store
+# downloads and drafts of the tools
+tools/site-dressing/dl/
+tools/layout/*.txt

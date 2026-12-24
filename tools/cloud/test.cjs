@@ -1,10 +1,9 @@
 // Tests saving with Firebase's own emulator and the real rules. Nothing here touches the live project.
-// Needs Java, playwright, and firebase-tools (14 for Java 21; newer ones need Java 25), firebase@13.5.1, three@0.187.0 and 3d-tiles-renderer@0.5.5 installed in one folder:
-//   NM=/tmp/kiva-test/node_modules node tools/cloud/test.cjs [folder for screenshots]
+//   npm run test-saving      in tools/, after npm ci. Needs Java and Playwright, and fetches Firebase. NM=<node_modules> takes everything from another folder
 // It has three parts, about a minute each: PART=1 is signing in and sharing, PART=2 is changes surviving a reload, PART=3 is two tabs, keeping up with
 // Harry's version and lost connections. Run them at once to save time.
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path'), {serve, stayHome} = require('../serve.cjs'), {emulator, google, wait, OWNER} = require('./emulator.cjs');
-const NM = path.resolve(process.env.NM), repo = path.join(__dirname, '../..'), shots = process.argv[2], PART = +process.env.PART || 0;
+const NM = path.resolve(process.env.NM || path.join(__dirname, '../node_modules')), repo = path.join(__dirname, '../..'), shots = process.argv[2], PART = +process.env.PART || 0;
 let redesign = null; // stands in for an update to the site that changes the layouts
 let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : (JSON.stringify(got) || '').slice(0, 300)); if (!ok) bad++; };
 (async () => {
@@ -207,7 +206,7 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
 
     const set = (v, slider, value, item) => v.pg.evaluate(([k, value, item]) => { const e = document.getElementById('fin-' + k); e.value = value; e.dispatchEvent(new Event('input', {bubbles: true})); kivaFeatures.set('phase1', item, false); }, [slider, value, item]);
     await guest.open(); await set(guest, 'fill', 75, 'bughotel'); await guest.pg.evaluate(() => { kivaDebug.select(kivaDebug.objects.filter(o => o.userData.kind === 'bench').pop()); document.getElementById('del').click(); });
-    await set(mac, 'cost', 12.5, 'canvas'); await wait(2200); await guest.open(); let m = await guest.pg.evaluate(() => kivaFinance.get());
+    await set(mac, 'cost', 12.5, 'canvas'); await wait(2200); await guest.open(); const m = await guest.pg.evaluate(() => kivaFinance.get());
     check('visitor: own slider and switch stay, and Harry’s later ones arrive', m.fill === 75 && m.cost === 12.5 && m.features.phase1.bughotel === false && m.features.phase1.canvas === false, m);
     check('visitor: something Harry added stays deleted, with nothing to ask', await guest.at('log_stack') === '-4,8.5' && !(await guest.at('bench')).includes('0,5') && await quiet(guest), await guest.at('bench'));
 

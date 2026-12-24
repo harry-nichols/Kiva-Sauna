@@ -1,8 +1,10 @@
 // Source of the Pop-up (phase1), Growth (growth) and Vision (phase2) default layouts and woodchip outlines in index.html, with a clash check.
 // Positions are written in shed-local metres (x along the shed toward its east end, z out from the shed centre toward the canopy)
-// and turned by the shed's angle (SHED in index.html) into site metres. Run: node tools/layout/make-layout.cjs  (npm i pngjs first to also check cars are on hard standing).
-// It prints any clash (objects overlapping each other, the shed, canopy posts, doors, trees, props, or lying outside the boundary)
-// and writes defaults.txt, extras.txt and chip.txt beside this file, to paste into DEFAULTS, EXTRAS and CHIP in index.html.
+// and turned by the shed's angle (SHED in index.html) into site metres. Run: node tools/layout/make-layout.cjs  (npm ci in tools/ first to also check cars are on hard standing).
+// What differs from index.html it writes beside this file as defaults.txt, extras.txt, chip.txt and logs.txt, to paste into DEFAULTS, EXTRAS, CHIP and LOGS there.
+// It prints any clash (objects overlapping each other, the shed, canopy posts, doors, trees, props, or lying outside the boundary or on ground that matters to
+// wildlife) that isn't in accepted.json, the list of those that have been looked at. --accept writes that list again.
+// tools/check/run.mjs runs it with --check: a new clash, or a difference from index.html, is then an error.
 const fs=require('fs'),path=require('path');const PI=Math.PI,H=PI/2;
 const R=path.join(__dirname,'..','..')+path.sep;
 // the shed's place, turn and size, the veranda and its posts, all from index.html
@@ -49,8 +51,7 @@ const interior2=[...arrive,
  W('lockers',J(1.05),S(.34),PI),W('hanging_plant',J(1.05),S(.36)),
  W('tea_bar',Ea(2.15),S(1.15),-H),...[.5,1.8].map(d=>W('stool',Ea(2.85),S(d))),W('pendant_lamp',Ea(2.15),S(.7)),W('pendant_lamp',Ea(2.15),S(1.6)),
  W('pendant_lamp',-2.6,N(1.45)),W('pendant_lamp',-3.6,.9),W('pendant_lamp',-1.2,.9)];
-// The canopy floor is bare concrete today (Harry, 21 Dec 2026) and stays that way in the pop-up; only the Vision lays decking over it.
-const canopyDeck=[-7.7,-4.7,-1.7,1.3,4.3].map(x=>W('deck',x,4.4));
+// The canopy floor is bare concrete today (Harry, 21 Dec 2026) and stays that way in the pop-up.
 const canopyLights=[-7.54,-4.32,-1.1,2.12,5.34].flatMap(x=>[W('festoon_bay',x,3.4),W('festoon_bay',x,5.3)]);
 // Pop-up and Growth: one string of small warm bulbs wound round the veranda's six posts and front rail, instead of lamps (Harry, 22 Dec 2026: "like christmas lights")
 // Pop-up: plain canvas over the graffiti, four sheets along the north wall (Harry, 22 Dec 2026: "cover it with some canvas or something")
@@ -75,13 +76,8 @@ const showers2=[W('shower_hot',-3.3,12.7),W('bucket_shower',-3.3,14.5,H),W('show
 const [,bucket,cold]=showers2;
 // Vision only: in the pop-up the toilet end is woodchip
 const toiletWalk=[W('boardwalk',7.05,3.6),W('boardwalk',8.0,1.75,H)];
-// cycle parking on the yard slab by the west gable (Phase 1), or inside the yard wall (Phase 2)
+// cycle parking on the yard slab by the west gable
 const bikes=[W('bikerack',-9.4,-2.4),W('bike',-9.4,-2.9),W('bike',-9.4,-1.9,PI)];
-const bikesYard=[W('bikerack',-14.9,-8.6),W('bike',-14.9,-9.1),W('bike',-14.9,-8.1,PI)];
-// Phase 2: food and coffee on the level yard behind the shed (the graffiti side). Hatches face the shed, with 2.5 m kept clear for queues, then a row of tables.
-// The yard has no made-up vehicle way in yet: see the note in the pull request.
-const food=[W('coffee_truck',-10.6,-10.4),W('taco_trailer',-4.9,-10.6),W('menu_board',-7.6,-9.3),W('bin',-1.9,-9.4),
- ...[-13.2,-10.1,-7,-3.9,-0.8].flatMap((x,i)=>[W('table',x,-5.5),...(i%2?[]:[W('parasol',x,-5.5)])]),W('festoon',-8.5,-7.0),W('planter',-15.0,-5.5,H),W('planter',1.2,-5.8,H)];
 // Double willow wall packed with soil, against the Portway noise: flowing curves with two covered ways in, from the Portway gate and from the meadow. The line is in willow-wall.cjs
 const WILLOW=require('./willow-wall.cjs'),wall=WILLOW.pieces();
 const signA=['sign',-22.5,-13.5,-2.36];
@@ -208,8 +204,6 @@ const peopleG=[W('person_host',-2.6,-2.25),Q(1.6,7.3,H),Q(1.2,10.9,H),Q(3.6,3.6)
 const pG=[...wound,...sofa,tubs[0],tubs[1],...saunasG,cold,bucket,...fireG,...yardG,...hubG,...lampsG,...wallG,signA,...bikes,
  ...bays([-45.5,-42.7,-39.9,-37.1],-33.0,H),...bays([-45.8,-43.2,-40.6,-38],-22.7,-H),...peopleG,...interiorG];
 // Woodchip areas, shed-local: one outline per phase, or a list of outlines that join where they overlap.
-// Vision: kept close, the strip between canopy and saunas and the fire circle.
-const front=[[-4.6,5.8],[-4.5,8.2],[-4,11.4],[-2.6,12],[-1.6,10.6],[0.4,10.4],[1.6,9.4],[2,7.7],[8.7,7.4],[8.6,6.2],[7.7,6.3],[7.6,4.3],[6.7,4.3],[6.6,5.8]];
 // Pop-up: everywhere guests walk or sit outdoors (Harry, 21 Dec 2026), but not on the concrete under the canopy, in the trees or in the bramble.
 // All the open ground in front of the canopy, round the saunas and fire, and up past the showers to the toilet door
 const wide=[[-8.4,6.45],[7.4,6.45],[7.4,.7],[8.5,.7],[8.5,6.4],[8.65,9],[9,14.4],[4,14.7],[0,13.6],[-2.6,12.8],[-4.2,11.4],[-5.1,9.2],[-6.9,7.3]];
@@ -288,8 +282,7 @@ const sat=(P,Q)=>{for(const poly of[P,Q])for(let i=0;i<poly.length;i++){const a=
  const L=Math.hypot(nx,nz);if(p1-q0<.03*L||q1-p0<.03*L)return false}return true};
 const inPoly=(p,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const pl=JSON.parse(fs.readFileSync(R+'models/realism/planting.json'));
-const PLANT=new Set(['birch_a','birch_b','birch_c','scrub_a','scrub_b','bramble_a','bramble_b','shrub_02','ivy_trunk','fence_mesh','ring_marking']);
-const props=JSON.parse(fs.readFileSync(R+'models/site/layout.json')).items.filter(i=>!PLANT.has(i[0]));
+const props=JSON.parse(fs.readFileSync(R+'models/site/layout.json')).items;
 const E=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const TOILET=\{depth:([\d.]+)/);return HL-m[1]-.1})();// face of the toilet's inner wall
 const shed=boxL(-HL,-2.75,HL,2.75),inner=boxL(.1-HL,-2.65,E,2.65),x0=-HL-VW+.15,posts=[[x0,2.87],...Array.from({length:NP},(_,i)=>[x0+i*(HL+.1-.15-x0)/(NP-1),2.6+VD])].map(([x,z])=>{const p=W('',x,z);return sq(p[1],p[2],.13,A)});
 // the open doorway (DOORWAY in index.html): keep its whole width clear outside, and the leaves folded back:
@@ -300,10 +293,11 @@ const keepClear={'the way in':[[Math.max(L,-3.5),-0.5,Rt,2.65]],'the check-in sp
 const hard=(()=>{const {PNG}=(()=>{try{return require('pngjs')}catch(e){return {}}})();if(!PNG)return null;const im=PNG.sync.read(fs.readFileSync(R+'models/realism/ground-a.png'));const t=JSON.parse(fs.readFileSync(R+'terrain.json'));const x0=t.ox-t.w/2,z0=t.oz-t.d/2;
  return(x,z)=>{const i=Math.floor((x-x0)*2),j=Math.floor((z-z0)*2);return i<0||j<0||i>=im.width||j>=im.height?0:im.data[(j*im.width+i)*4]/255}})();
 const BOUND=(()=>{const m=fs.readFileSync(R+'index.html','utf8').match(/const BOUNDARY=(\[\[.*?\]\]);/);return m?JSON.parse(m[1]):null})();
-// Where building should stop for wildlife (wildlife/map.json): reported, not counted as a clash
+// Where building should stop for wildlife (wildlife/map.json)
 const STOP=(()=>{const f=process.env.WILDMAP||R+'wildlife/map.json';if(!fs.existsSync(f))return null;const m=JSON.parse(fs.readFileSync(f,'utf8'));return(x,z)=>(m.zones[Math.round((z-m.z0)/m.step)]||'')[Math.round((x-m.x0)/m.step)]==='s'})();
 const PPL=new Set(['person','person_seated','person_lite','person_seated_lite','person_host','checkin_desk','basic_desk']);// meant to be in the check-in spot and doorways
 // the Vision's visitors walk round the end of the willow wall instead of straight along the mapped path
+const clashes=new Set();
 function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN).reverse(),...GATE.slice(GATE.findIndex(p=>p[0]===-20.5))]:GATE;const out=[];const PLAT=new Set(['deck','boardwalk']),FLAT=new Set(['rug','festoon_bay','festoon_post','festoon_rail','wall_canvas','wall_sign','rug_kilim','rug_berber','bunting','pendant_lamp','hanging_plant','wall_art']);
  const items=L.map((o,i)=>({o,i,k:o[0],P:o[0]==='festoon'?null:rect(o)}));
  const solids=[];items.forEach(it=>{if(it.k==='festoon'){[-5,5].forEach(d=>{const cr=Math.cos(it.o[3]),sr=Math.sin(it.o[3]);solids.push({...it,k:'festoon post',P:sq(it.o[1]+d*cr,it.o[2]-d*sr,.1)})})}else if(!FLAT.has(it.k))solids.push(it)});
@@ -328,8 +322,8 @@ function check(name,L){const way=name==='phase2'?[...WILLOW.curve(WILLOW.WAY_IN)
   for(const [m,x,z,r] of props){if(m!=='stairs'&&sat(s2.P,m==='container'?rect([m,x,z,r]):sq(x,z,m==='mural_wall'?3.7:m==='info_board'?.6:.8)))out.push(`hits ${m}: ${tag(s2)}`)}
   if(BOUND&&!s2.P.every(p=>inPoly(p,BOUND)))out.push(`outside the boundary: ${tag(s2)}`);
   if(hard&&['car','van'].includes(s2.k)&&!s2.P.every(p=>hard(p[0],p[1])>.62))out.push(`not fully on hard standing: ${tag(s2)}`)}
- if(STOP)for(const s2 of solids)if(!/^person|^car$/.test(s2.k)&&[...s2.P,s2.o.slice(1,3)].some(p=>STOP(...p)))console.log('  on wildlife stop ground:',name,tag(s2));
- console.log(name,L.length,'objects;',out.length?out.join('\n  '):'no clashes');return out.length}
+ if(STOP)for(const s2 of solids)if(!/^person|^car$/.test(s2.k)&&[...s2.P,s2.o.slice(1,3)].some(p=>STOP(...p)))out.push(`on wildlife stop ground: ${tag(s2)}`);
+ console.log(name,L.length,'objects');for(const m of out)clashes.add(`${name}: ${m}`)}
 // ---------- Vision planting: wild clumps round the foot of the willow wall, the saunas, the cabins and the paths, and loose in the open grass ----------
 // Native and suited to a Bristol reserve on made ground: meadow tussocks left standing, sedge and fern, leafy bushes, dogwood, and hazel on the outside of the wall.
 // Nothing is planted on woodchip, across the sauna doors, on the ways in, on the yard where people queue and sit, within reach of a door, or in the bramble.
@@ -380,7 +374,7 @@ const wildG=wild(pGwas,chipG,[],(tryAt,rnd,pick,chips)=>{const low=['wild_meadow
  for(let i=0;i<34;i++){const p=W('',-6+rnd()*15,12+rnd()*4);if(p[2]<13.5)tryAt(pick([...low,'wild_bush']),p[1],p[2])}});
 console.log('phase2 planting:',wild2.length,'clumps; growth',wildG.length);
 for(const [k,p] of Object.entries(chip))if(rings(p).flat().some(([x,z])=>x>LIMIT(x,z)))console.log(k,'woodchip past the eastern limit');
-const bad=check('phase1',p1)+check('phase1',[...p1,...Object.values(EXTRAS).flat()])+check('growth',pG)+check('phase2',p2);
+check('phase1',p1);check('phase1',[...p1,...Object.values(EXTRAS).flat()]);check('growth',pG);check('phase2',p2);if(!hard)console.log('pngjs is missing, so nothing checked that the cars are on hard standing');
 const cw=p=>typeof p[0][0]==='number'?p.map(([x,z])=>W('',x,z).slice(1,3)):p.map(cw);
 const offChip=(l,polys)=>{const ps=polys.map(p=>p.map(([x,z])=>W('',x,z).slice(1,3)));return l.filter(([,x,z])=>!ps.some(p=>inPoly([x,z],p)||p.some(v=>Math.hypot(v[0]-x,v[1]-z)<.45)))};
 // room round what moved, and clear ground in front of the showers and the third sauna's door
@@ -403,9 +397,13 @@ p2.push(...set2,...again,...skirts);pG.push(...setG,...againG);
 // Square metres of woodchip a phase, not counting overlaps or the veranda's concrete, for finance/items.js; and metres of logs
 for(const k in chip){const ps=cw(chip[k]),slab=boxL(-HL-VW-.6,HW-.6,HL+.4,HW+VD+.45);let n=0,stop=0,wood=0;for(let x=-60;x<20;x+=.2)for(let z=-30;z<25;z+=.2)if(!inPoly([x,z],slab)&&ps.some(p=>inPoly([x,z],p))){n++;if(STOP&&STOP(x,z))stop++;if(BOUND&&!inPoly([x,z],BOUND))wood++}
  console.log(k,'woodchip',Math.round(n*.04),'m²,',Math.round(stop*.04),'m² on wildlife stop ground,',wood,'cells outside the boundary; logs',Math.round((LOGS[k]||[]).reduce((t,l)=>t+l.slice(1).reduce((u,p,i)=>u+Math.hypot(p[0]-l[i][0],p[1]-l[i][1]),0),0)),'m')}
-fs.writeFileSync(path.join(__dirname,'defaults.txt'),' phase1:'+JSON.stringify(p1)+',\n growth:'+JSON.stringify(pG)+',\n phase2:'+JSON.stringify(p2));
-fs.writeFileSync(path.join(__dirname,'extras.txt'),JSON.stringify(EXTRAS));
-fs.writeFileSync(path.join(__dirname,'chip.txt'),JSON.stringify({phase1:cw(chip.phase1),growth:cw(chip.growth),phase2:cw(chip.phase2)}));
-fs.writeFileSync(path.join(__dirname,'logs.txt'),JSON.stringify(LOGS));
+let wrong=false;
+for(const [name,text] of [['defaults',' phase1:'+JSON.stringify(p1)+',\n growth:'+JSON.stringify(pG)+',\n phase2:'+JSON.stringify(p2)],['extras',JSON.stringify(EXTRAS)],
+ ['chip',JSON.stringify({phase1:cw(chip.phase1),growth:cw(chip.growth),phase2:cw(chip.phase2)})],['logs',JSON.stringify(LOGS)]])if(!HTML.includes(text)){
+ fs.writeFileSync(path.join(__dirname,name+'.txt'),text);console.log(`${name}.txt differs from ${name.toUpperCase()} in index.html`);wrong=true}
+const LIST=path.join(__dirname,'accepted.json');if(process.argv.includes('--accept'))fs.writeFileSync(LIST,JSON.stringify([...clashes],null,1)+'\n');
+const accepted=JSON.parse(fs.readFileSync(LIST,'utf8'));for(const m of clashes)if(!accepted.includes(m)){console.log('new clash in',m);wrong=true}
+for(const m of accepted)if(!clashes.has(m))console.log('no longer there, so take it out of accepted.json:',m);
+console.log(clashes.size,'clashes');
 if(process.env.DUMP)fs.writeFileSync(process.env.DUMP,JSON.stringify(p2.filter(o=>SZ[o[0]]).map(o=>({k:o[0],p:rect(o).map(p=>toLocal(...p))}))));
-process.exitCode=bad?1:0;
+if(wrong&&process.argv.includes('--check'))process.exitCode=1;
