@@ -1,10 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The one person who may change the site everyone sees. The real address goes in the Firebase console, not in this public file.
+    // The one person who may change the site everyone sees, by the user ID that Firebase gave that login
     function isHarry() {
-      return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email in ['HARRY-EMAIL-HERE'];
+      return request.auth != null && request.auth.uid == 'HARRY-USER-ID-HERE';
     }
     // The saved version of the site: anyone can see it, only Harry can change it, and nobody can delete it.
     match /site/live {
@@ -21,9 +20,9 @@ service cloud.firestore {
     // Only Harry can ask for a picture. Harry's own choice, 22 Dec 2026.
     function me() { return request.auth.uid; }
     function today() { return int(math.floor(request.time.toMillis() / 86400000.0)); }
-    // When the helper last looked for work, so the gallery can say whether it is on
+    // When the helper last looked for work, so that Harry's gallery can say whether it is on
     match /site/helper {
-      allow get: if true;
+      allow get: if isHarry();
     }
     // How many pictures someone has asked for today. It changes only together with a new request, and names it.
     match /people/{uid} {
@@ -45,7 +44,7 @@ service cloud.firestore {
         && (!exists(/databases/$(database)/documents/people/$(me())) || get(/databases/$(database)/documents/people/$(me())).data.render != id)
         && request.resource.data.keys().hasOnly(['uid', 'status', 'made', 'phase', 'hours', 'ask', 'before'])
         && request.resource.data.status == 'waiting' && request.resource.data.made == request.time
-        && request.resource.data.phase in ['current', 'phase1', 'phase2'] && request.resource.data.hours is number
+        && request.resource.data.phase in ['current', 'phase1', 'growth', 'phase2'] && request.resource.data.hours is number
         && request.resource.data.ask is string && request.resource.data.ask.size() < 150000
         && request.resource.data.before is bytes && request.resource.data.before.size() < 80000;
       match /parts/{n} {

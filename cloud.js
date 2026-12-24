@@ -9,7 +9,7 @@
 import {login} from './login.js';
 import {read, write, onOtherTab} from './store.js?v=1';
 const LAST = 'sauna-site-cloud-v1';
-const WAIT = 1200, RETRY = 20000, RECHECK = 15000;
+const WAIT = 1200, RETRY = 20e3, RECHECK = {owner: 15e3, visitor: 3e5};   // how soon a change is saved, a failure is tried again, and the saved version is read again on coming back
 const $ = id => document.getElementById(id), text = v => JSON.stringify(v);
 
 // A visitor's numbers, switches and labels follow the saved version one by one: what they changed since they last saw it (`was`) stays as they have it
@@ -108,7 +108,7 @@ export async function initCloud() {
   addEventListener('kiva-change', later);
   addEventListener('online', () => { if (looked) push(); else look(); });
   // Leaving the page saves at once; coming back looks for changes made on another device
-  document.addEventListener('visibilitychange', () => { if (document.hidden) alone(() => saving(true)); else if (!looked || Date.now() - checked > RECHECK) look(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) alone(() => saving(true)); else if (!looked || Date.now() - checked > RECHECK[login.owner ? 'owner' : 'visitor']) look(); });
   // Another tab of the site has saved, or settled which version to keep. Its layout, labels and numbers have come over as well by now
   onOtherTab(LAST, d => { last = d || {}; if (clash) settle(); if (joined() && bundle() === last.all) saved(); });
 

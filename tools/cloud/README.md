@@ -11,7 +11,7 @@ At https://console.firebase.google.com:
 1. **Create a project**. Google Analytics isn't needed.
 2. **Authentication > Get started > Google > Enable**, pick a support email, **Save**. Then in its **Settings > Authorised domains**, add `harry-nichols.github.io`.
 3. **Firestore Database > Create database**: Standard edition, the `(default)` ID, location `europe-west2 (London)`, production mode.
-4. Its **Rules** tab: paste `firestore.rules` with Harry's email in place of `HARRY-EMAIL-HERE`, then **Publish**. Keep the address out of this repo.
+4. Its **Rules** tab: paste `firestore.rules` with Harry's user ID in place of `HARRY-USER-ID-HERE`, then **Publish**. The ID is the **User UID** in **Authentication > Users**, where Harry is listed after signing in to the site once.
 5. **Project settings > Your apps > Web (`</>`)**: register an app without Hosting. Put its `projectId` and `apiKey` in `config.js` and raise its `?v=` in `index.html`.
 
 When `firestore.rules` changes, step 4 has to be done again by hand.

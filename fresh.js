@@ -10,8 +10,9 @@
     try {
       const r = await fetch(location.pathname, {cache: 'no-cache'}), at = r.headers.get('last-modified'), then = Date.parse(at);
       if (!r.ok || !(then > mine + 1000) || (first ? used || performance.now() - opened > 15e3 : false) || busy()) return;
-      if (sessionStorage.getItem(KEY) === at) return;   // already tried this one: never go round in circles
-      sessionStorage.setItem(KEY, at); location.reload();
+      const [was, time] = (sessionStorage.getItem(KEY) || '').split('|');
+      if (was === at || Date.now() - time < 60e3) return;   // already tried this one, or only just reloaded: never go round in circles
+      sessionStorage.setItem(KEY, `${at}|${Date.now()}`); location.reload();
     } catch (e) {}   // no connection: carry on with what is here
   }
   check(true);

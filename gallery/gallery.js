@@ -39,8 +39,9 @@ export function initGallery() {
     if (document.hidden) return wait();
     try {
       const {db, fs} = await login.db(), open = list.filter(r => OPEN.includes(r.status));
-      const now = await Promise.all([fs.getDoc(fs.doc(db, 'site/helper')), ...open.map(r => fs.getDoc(fs.doc(db, 'renders', r.id)))]); helper = now[0].data()?.seen?.toMillis() || 0;
-      open.forEach((r, i) => { const d = now[i + 1]; if (d.exists()) Object.assign(r, d.data()); else list = list.filter(x => x !== r); }); draw();
+      // The rules refuse one that has been deleted on another device
+      const [beat, ...now] = await Promise.all([fs.getDoc(fs.doc(db, 'site/helper')), ...open.map(r => fs.getDoc(fs.doc(db, 'renders', r.id)).catch(e => { if (e.code !== 'permission-denied') throw e; }))]);
+      helper = beat.data()?.seen?.toMillis() || 0; open.forEach((r, i) => { if (now[i]?.exists()) Object.assign(r, now[i].data()); else list = list.filter(x => x !== r); }); draw();
     } catch (e) { console.info('Could not check the gallery', e); }
     wait();
   }
@@ -81,7 +82,11 @@ export function initGallery() {
   $('gallerydelete').onclick = async e => {
     const b = e.currentTarget; if (Date.now() - sure > 4000) { sure = Date.now(); b.textContent = 'Press again to delete'; setTimeout(() => { b.textContent = 'Delete'; }, 4000); return; }
     sure = 0; b.textContent = 'Delete'; const r = one;
-    try { const {db, fs} = await login.db(), batch = fs.writeBatch(db); for (let i = 0; i < (r.parts || 0); i++) batch.delete(fs.doc(db, 'renders', r.id, 'parts', String(i))); batch.delete(fs.doc(db, 'renders', r.id)); await batch.commit(); list = list.filter(x => x !== r); show(false); draw(); }
+    try {
+      const {db, fs} = await login.db(), batch = fs.writeBatch(db), ref = fs.doc(db, 'renders', r.id);
+      for (let i = 0; i < 10; i++) batch.delete(fs.doc(ref, 'parts', String(i)));   // as many as a picture can have: it may have been finished since this page looked
+      batch.delete(ref); await batch.commit(); list = list.filter(x => x !== r); show(false); draw();
+    }
     catch (err) { console.warn(err); $('galleryabout').textContent = 'It could not be deleted. Try again shortly.'; }
   };
   $('galleryback').onclick = () => { show(false); draw(); };
@@ -99,7 +104,7 @@ export function initGallery() {
   go.onclick = async () => {
     go.disabled = true; go.textContent = 'Sending…';
     try { await send(shot); note.textContent = 'Sent. It will appear in your gallery when it is ready.'; go.textContent = 'Sent'; refresh().catch(() => {}); }
-    catch (e) { console.warn(e); note.textContent = e.plain || (/permission/.test(e.code) ? `You have used today’s pictures: the limit is ${PER_DAY} a day.` : 'It could not be sent. Check your connection and try again.'); idle(); }
+    catch (e) { console.warn(e); note.textContent = e.plain || `It could not be sent. Check your connection${/permission/.test(e.code) ? ' and this device’s date and time' : ''}, then try again.`; idle(); }
   };
   async function small(blob) {   // a little copy of the view, shown while the picture is being made
     const i = await createImageBitmap(blob), k = 400 / Math.max(i.width, i.height), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
@@ -110,8 +115,9 @@ export function initGallery() {
     if (list.length >= KEEP) throw Object.assign(new Error('full'), {plain: `Your gallery is full (${KEEP} pictures). Delete one to make room.`});
     const {db, fs} = await login.db(), uid = login.user.uid, person = fs.doc(db, 'people', uid), ref = fs.doc(fs.collection(db, 'renders')), before = fs.Bytes.fromUint8Array(await small(jpg));
     // The person's count goes up in the same step as the request goes in: the rules refuse one without the other
-    const had = (await fs.getDoc(person)).data(), today = day(Date.now()), batch = fs.writeBatch(db);
-    batch.set(person, {day: today, count: had?.day === today ? had.count + 1 : 1, render: ref.id});
+    const had = (await fs.getDoc(person)).data(), today = day(Date.now()), count = had?.day === today ? had.count + 1 : 1, batch = fs.writeBatch(db);
+    if (count > PER_DAY) throw Object.assign(new Error('limit'), {plain: `You have used today’s pictures: the limit is ${PER_DAY} a day.`});
+    batch.set(person, {day: today, count, render: ref.id});
     batch.set(ref, {uid, status: 'waiting', made: fs.serverTimestamp(), phase: ask.phase, hours: ask.hours, ask: JSON.stringify(ask), before});
     await batch.commit();
   }

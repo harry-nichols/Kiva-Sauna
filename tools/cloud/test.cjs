@@ -3,52 +3,32 @@
 //   NM=/tmp/kiva-test/node_modules node tools/cloud/test.cjs [folder for screenshots]
 // It has three parts, about a minute each: PART=1 is signing in and sharing, PART=2 is changes surviving a reload, PART=3 is two tabs, keeping up with
 // Harry's version and lost connections. Run them at once to save time.
-const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), {spawn} = require('child_process');
-const NM = process.env.NM, repo = path.join(__dirname, '../..'), shots = process.argv[2];
-const PART = +process.env.PART || 0, port = n => n + PART * 20; // so that the parts can run at the same time
-const P = 'demo-kiva', AUTH = `http://127.0.0.1:${port(9099)}`, DATA = `http://127.0.0.1:${port(8085)}`, MAIL = 'owner@example.com';
-const mime = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'};
+const {chromium} = require('playwright'), fs = require('fs'), path = require('path'), {serve, stayHome} = require('../serve.cjs'), {emulator, google, wait, OWNER} = require('./emulator.cjs');
+const NM = path.resolve(process.env.NM), repo = path.join(__dirname, '../..'), shots = process.argv[2], PART = +process.env.PART || 0;
 let redesign = null; // stands in for an update to the site that changes the layouts
 let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : (JSON.stringify(got) || '').slice(0, 300)); if (!ok) bad++; };
-const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kiva-cloud-'));
-  fs.copyFileSync(path.join(__dirname, 'firestore.rules'), path.join(dir, 'firestore.rules'));
-  fs.writeFileSync(path.join(dir, 'firebase.json'), JSON.stringify({firestore: {rules: 'firestore.rules'}, emulators: {auth: {port: port(9099)}, firestore: {port: port(8085), websocketPort: port(9150)}, ui: {enabled: false}, hub: {port: port(4411)}, logging: {port: port(4511)}}}));
-  const emu = spawn(path.join(NM, '.bin/firebase'), ['emulators:start', '--project', P], {cwd: dir, detached: true}); let log = '';
-  emu.stdout.on('data', d => log += d); emu.stderr.on('data', d => log += d);
-  let browser, srv;
+  let browser, srv, emu;
   try {
-    for (let i = 0; !/All emulators ready/.test(log); i++) { if (i > 90 || emu.exitCode !== null) throw new Error('emulator did not start\n' + log); await wait(1000); }
-    const google = mail => JSON.stringify({sub: mail, email: mail, email_verified: true, name: mail.split('@')[0]}); // what the emulator takes for a Google account
-    const signUp = mail => fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=x`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({postBody: 'providerId=google.com&id_token=' + encodeURIComponent(google(mail)), requestUri: 'http://localhost', returnSecureToken: true})}).then(r => r.json());
-    const owner = await signUp(MAIL), other = await signUp('other@example.com');
-    const rules = fs.readFileSync(path.join(__dirname, 'firestore.rules'), 'utf8').replace('HARRY-EMAIL-HERE', MAIL);
-    await fetch(`${DATA}/emulator/v1/projects/${P}:securityRules`, {method: 'PUT', body: JSON.stringify({rules: {files: [{content: rules}]}})});
-    const base = `${DATA}/v1/projects/${P}/databases/(default)/documents/`;
+    emu = await emulator(NM, PART * 20);   // each part has its own, so that they can run at the same time
+    const {base, owner} = emu, other = await emu.signUp('other@example.com');
     const put = (doc, tok, fields = {data: {stringValue: '{}'}}) => fetch(base + doc, {method: 'PATCH', headers: tok ? {authorization: 'Bearer ' + tok} : {}, body: JSON.stringify({fields})}).then(r => r.status);
     check('rules: no login cannot save', await put('site/live') === 403);
     check('rules: another login cannot save', await put('site/live', other.idToken) === 403);
     check('rules: owner cannot write elsewhere', await put('other/x', owner.idToken) === 403);
     check('rules: only the data field', await put('site/live', owner.idToken, {junk: {stringValue: 'x'}}) === 403);
+    const ask = (doc, tok) => fetch(base + doc, {headers: tok ? {authorization: 'Bearer ' + tok} : {}}).then(r => r.status);
+    check('rules: only Harry can see when the helper was last on', await ask('site/helper') === 403 && await ask('site/helper', other.idToken) === 403 && await ask('site/helper', owner.idToken) === 404);
     const savedDoc = () => fetch(base + 'site/live').then(r => r.json()).then(d => d.fields && JSON.parse(d.fields.data.stringValue));
 
-    srv = http.createServer((q, r) => {
-      let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-      if (p === '/blank') return r.end('x');
-      if (p === '/config.js') return r.end(`window.KIVA_CLOUD=${JSON.stringify({projectId: P, apiKey: 'x', emulator: {auth: AUTH, data: DATA}})}`);
-      fs.readFile(path.join(repo, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); }
-        if (p === '/index.html' && redesign) d = redesign(d.toString()); r.writeHead(200, {'content-type': mime[path.extname(p)] || 'application/octet-stream'}); r.end(d); });
-    });
-    await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/`;
+    srv = await serve(repo, place => place === '/blank.html' ? 'x' : place === '/index.html' && redesign ? redesign(emu.answer(place)) : emu.answer(place)); const {url} = srv;
     browser = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']});
     async function device(viewport, seed, c) { // c: another tab in that browser
       c ||= await browser.newContext({viewport}); const pg = await c.newPage();
       pg.on('pageerror', e => check('no page error', false, e.message));
       await pg.addInitScript(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 1500); }); // the picture isn't what is being tested
-      await pg.route(/gstatic\.com\/firebasejs/, rt => rt.fulfill({path: path.join(NM, 'firebase', rt.request().url().split('/').pop()), contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}}));
-      await pg.route(/jsdelivr|googleapis\.com\/css|ion\.cesium/, rt => { const m = rt.request().url().match(/npm\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.*)$/), f = m && path.join(NM, m[1], m[2]); return f && fs.existsSync(f) ? rt.fulfill({path: f, contentType: 'text/javascript'}) : rt.abort(); });
-      if (seed) { await pg.goto(url + 'blank'); await pg.evaluate(s => { for (const k in s) localStorage.setItem(k, s[k]); }, seed); }
+      await stayHome(pg, NM, url, emu.auth, emu.data);
+      if (seed) { await pg.goto(url + 'blank.html'); await pg.evaluate(s => { for (const k in s) localStorage.setItem(k, s[k]); }, seed); }
       const open = async () => { await pg.goto(url); await pg.waitForFunction(() => window.kivaCloud && window.kivaDebug, null, {timeout: 40000}); await pg.evaluate(() => kivaDebug.renderer.setAnimationLoop(null)); await wait(1200); };
       await open();
       return {pg, open, c,
@@ -57,7 +37,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         phase: p => pg.evaluate(p => document.querySelector(`#phases [data-p=${p}]`).click(), p),
         at: kind => pg.evaluate(k => kivaDebug.objects.filter(o => o.userData.kind === k).map(o => [o.position.x, o.position.z]).join(' '), kind),
         move: (kind, x, z) => pg.evaluate(([kind, x, z]) => { const o = kivaDebug.objects.find(o => o.userData.kind === kind); o.position.x = x; o.position.z = z; kivaDebug.persist(); }, [kind, x, z]),
-        signIn: async (mail = MAIL) => { // the same account Google's own window would hand back; the window itself can't be tested here
+        signIn: async (mail = OWNER) => { // the same account Google's own window would hand back; the window itself can't be tested here
           await pg.evaluate(() => document.getElementById('cloudin').click()); await pg.waitForSelector('#signingo:enabled');
           if (shots) await pg.screenshot({path: path.join(shots, `sign-in-${viewport.width}.png`)});
           await pg.evaluate(async g => { const {auth, m} = await kivaCloud.login.load(); await m.signInWithCredential(auth, m.GoogleAuthProvider.credential(g)); }, google(mail)); await wait(1500); },
@@ -132,7 +112,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check('old edits join the saved version', d.layouts.phase2?.length === 10 && d.layouts.phase1.length === start + 5, Object.keys(d.layouts));
 
     // The owner's browser holds a layout that can no longer be read: what is left of it must not replace the saved version
-    const torn = await device(DESK), text = JSON.stringify(d); await torn.signIn(); await torn.pg.goto(url + 'blank');
+    const torn = await device(DESK), text = JSON.stringify(d); await torn.signIn(); await torn.pg.goto(url + 'blank.html');
     await torn.pg.evaluate(() => { const k = 'sauna-site-layout-v5'; localStorage.setItem(k, localStorage.getItem(k).slice(0, 40)); });
     await torn.open(); await wait(1500);
     check('unreadable layout: the saved version brings it back', await torn.n() === start + 5 && !await torn.shown('cloudbar') && await torn.shown('earlier'), await torn.n());
@@ -243,6 +223,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await late.open(); check('rows that are no things are left out', await late.n() === shown && await late.at('firepit') === '-5,12', await late.n());
     }
   } catch (e) { console.error(e); bad++; }
-  finally { await browser?.close(); srv?.close(); try { process.kill(-emu.pid, 'SIGINT'); } catch (e) {} }
+  finally { await browser?.close(); srv?.close(); emu?.stop(); }
   console.log(bad ? bad + ' failed' : 'all passed'); setTimeout(() => process.exit(bad ? 1 : 0), 3000);
 })();

@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The only addresses this page may use: the libraries (jsDelivr), signing in and saving (Google), the 3D map (Cesium, Google) and the map of Bristol (OpenFreeMap). The browser blocks anything that isn't here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';
+ script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; worker-src 'self' blob:;
+ style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org; frame-src https://kiva-sauna.firebaseapp.com;
+ connect-src 'self' data: blob: https://cdn.jsdelivr.net https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com
+  https://api.cesium.com https://assets.ion.cesium.com https://tile.googleapis.com https://tiles.openfreemap.org">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
@@ -10,10 +16,9 @@
 <link rel="icon" href="icon-180.png" sizes="180x180" type="image/png">
 <link rel="icon" href="favicon.svg" sizes="any" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=33">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui.css?v=34">
 <link rel="stylesheet" href="noise/noise.css?v=8">
 <link rel="stylesheet" href="finance/finance.css?v=21">
 <link rel="stylesheet" href="plan/plan.css?v=5">
@@ -224,7 +229,7 @@
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="fresh.js?v=2"></script>
+<script src="fresh.js?v=3"></script>
 <script src="ui.js?v=41"></script>
 <!-- Before the scene, so that a first visit opens on the authors page, then the guide, and not on the map: keep this order -->
 <script src="authors/authors.js?v=7"></script>
@@ -232,8 +237,39 @@
 <script src="guide/guide.js?v=14"></script>
 <script src="where/where.js?v=5"></script>
 <script src="config.js?v=4"></script>
-<!-- Before the first module: browsers from before 2025 ignore an import map that comes later, and the scene never starts -->
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
+<!-- Every module that comes from another address, and a hash for each of its files: browsers refuse one that was changed. tools/check/outside.mjs checks this list, and prints a new one after a change of version.
+     It stands before the first module: browsers from before 2025 ignore an import map that comes later, and the scene never starts -->
+<script type="importmap">{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+ "3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js",
+ "3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js",
+ "firebase/app":"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js",
+ "firebase/auth":"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js",
+ "firebase/firestore/lite":"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-lite.js"
+},"integrity":{
+ "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js":"sha384-eD3QRVwEKci4ckq9h3A/JP9fVr7DeFfRfajbJSn7Ke5WNmh9qRU2B/ZUegi1SHc4",
+ "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js":"sha384-e++Y63SOrXZfnkgIF5EHkW/BzIBMrSVtRB/Uafjl60VKBcODc1D2ExlEqGmlleNH",
+ "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/plugins-Ch6kIg5v.js":"sha384-didIlBmUsUO25Sx4mc+jF7/EYsYBJbpj1fVsui0iXvWpPpK1tE9WAzx4c/r9LeWx",
+ "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/plugins-DA5b54_J.js":"sha384-rh6FoQXQDnC8j8nEz3keU81CQBo2Mt8kl+Hi7YJjiLVqe/zPhCMDsTb4Jf1WQ7Dv",
+ "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/renderer-DeFihliu.js":"sha384-Zp8uoEXNe8/Z0FlzNGTdgw+9mYvTid4DxrWJEQYErlhleaySndi04HydmNIsCeo+",
+ "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/renderer-DoMgZse-.js":"sha384-QssGGX3v5N9sxtiyPMNsQWAsqadndllJXEHJ7Iv4kSQTpOjOc1Pxg09SdlNFk39b",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js":"sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js":"sha384-ZVBN/wmVxgX0mUGjFJXakzzdZrAF4g4aHfKyusbjoF0WsVXSoGpeM/qRaVnXtaFo",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/TransformControls.js":"sha384-nE/FAE3LlUQE+bbzaYB1I2Bpspdmj0gZfh9DHy2xZX+ee4RCQT9xgKGA+kiGxp7f",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/draco_decoder.wasm":"sha384-gJ9GFHPLIX0iGgdYbwba9tNN3lQhBPDtvr64s9owC5NUXLC9oXiSxHT3JqpqgqEY",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js":"sha384-mpx8Y6zmHZEVxr3r2cZhLFOKjJscyKOeHFqkK/LrOh8wC3HGDgGcy6fB37yQntEz",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/meshopt_decoder.module.js":"sha384-YKlVxw0Ht6uxCaezkIewhHjoClZrdlnGlSNqpPmMueyfs69BYllzxpCFMLSR7ox8",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/DRACOLoader.js":"sha384-rMVUbDhEOY2i9foX65atKWD5OIehKvA2OOuoyfBgkkGkH/O6Y1iN1k5tc0PWtZty",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js":"sha384-WH6tljjFikpYMGa2JMqlbJlM1lEMkd/Y6Sqnuog1rX87eShphltUQI5NKByEo4CP",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/Pass.js":"sha384-927X5fcqlqKPsXZV1w3tv5BZx797OXX3D/TDJk0FHwJd12z58B5aqS77g5LZoprI",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-NArny884Zj3HwjLRjeY1kbfLZnAHIElzho3N71FW0eMGxxBT+QuLEiSnSgpSaBXh",
+ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/SkeletonUtils.js":"sha384-Pozn8j5+YFr3ak8Pm90ayqDrGYn/DV7vVs/YIIqzJhzeJT0LQksoS1fZQ5lfsYlw",
+ "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js":"sha384-MfjlSCRB5DyFkO5wROQ+8uZeqep+JTPVb5hYKXHxzkdia7TJzfPCdV9sxoTY6TFP",
+ "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js":"sha384-bJqloEhIHdrx23IaJGxKfpNfnyNCD3rVVoknu//x4yktkvTIiIJwjm6mRCTU5rNj",
+ "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-lite.js":"sha384-nc8BN5hY6lhg2k8N1lcOmLAbe6tYGZR8bUkg7GmHD0BLE2h9f0ft4k+/WQapSnhz"
+}}</script>
 <script type="module">import('./plan/plan.js?v=25').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
 <script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=61').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
 <script type="module">import('./features/panel.js?v=28').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
@@ -328,7 +364,7 @@ getJson('terrain.json').then(t=>{
 const M=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y+h/2,z);b.castShadow=b.receiveShadow=true;return b};
 const cyl=(r,h,m,x=0,y=0,z=0,seg=24)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);c.position.set(x,y+h/2,z);c.castShadow=c.receiveShadow=true;return c};
-const site=new THREE.Group();scene.add(site);
+const site=new THREE.Group();site.name='Shed';scene.add(site);
 const post=M(0x6b4f35),tarmac=M(0x4b4f52,1);
 // Fitted to the Environment Agency LiDAR points of 2021 and 2024, which sit about 0.7 m apart, so this is the middle of the two (tools/realism/fit-shed.py):
 // x, z = the shed's middle in site metres, turn = degrees anticlockwise from east-west, eave and rise = height of the walls and of the ridge above them.
@@ -392,7 +428,7 @@ const yard=new THREE.Mesh(new THREE.PlaneGeometry(26,20),tarmac);yard.rotation.x
 // (centre line traced from the 2021 and 2024 LiDAR intensity)
 const PORTWAY=[[-91.5,-150],[-89.6,-125],[-86.6,-65],[-81.6,-20],[-73.4,27],[-62.4,64.6],[-47.4,104.6],[-38,126]];
 const ROAD={median:1.8,bus:3.2,lane:3.5,kerb:.25};
-const surfaceGroup=new THREE.Group();scene.add(surfaceGroup);
+const surfaceGroup=new THREE.Group();surfaceGroup.name='Portway';scene.add(surfaceGroup);
 // A band along a centre line, from offset a to b metres (positive = east side of the line as you walk north to south)
 function band(curve,a,b,yOff,{from=0,to=1,step=1.5}={}){const L=curve.getLength(),n=Math.max(2,Math.ceil(L*(to-from)/step)),across=Math.max(1,Math.ceil(Math.abs(b-a)/1.2));
  const pos=[],idx=[],P=new THREE.Vector3(),T=new THREE.Vector3();
@@ -747,8 +783,8 @@ try{plans.open(mine?JSON.parse(mine):oldest?{layouts:{phase1:JSON.parse(oldest).
 catch(e){console.warn('The saved layout could not be read. It is kept as the earlier layout',e);if(mine){unread=true;keepBackup(mine)}plans.open()}
 onOtherTab(KEY,d=>{if(d)plans.other(d)});
 
-// What cloud.js needs to save layouts and bring them back
-window.kivaLayout={...plans,dump,backup:keepBackup,unread};
+// What cloud.js needs to save layouts and bring them back, and what the picture scripts (tools/render) need to know about the place. Their copy on Harry's Mac can be older than this page, so keep these names
+window.kivaLayout={...plans,dump,backup:keepBackup,unread,ground:p=>({shed:SHED,veranda:VERANDA,road:PORTWAY,chip:outlines(CHIP[p]),thin:p==='phase2'?RESERVE_VIEW:[]})};
 
 /* ---- Photoreal 3D map: Google Photorealistic 3D Tiles via Cesium ion (same set-up as the NextMove app) ---- */
 const SITE_LL={lat:51.4751686,lon:-2.6475136,h:62};// shed centre; height is ellipsoidal and is corrected on load
@@ -831,13 +867,16 @@ function setPhotoreal(on){wake(300);photoreal=on;clipOurs(true);mapRoot.visible=
 // Our model only ever shows inside the boundary. With the 3D map off, hazy winter woodland (not survey data) fills the outside: see surroundings() below.
 const plainOutside=new THREE.Group();plainOutside.visible=!photoreal;scene.add(plainOutside);
 let tokenRetry=false;
+// The map's decoder isn't a module, so its two files are held against their hashes in the import map here
+async function decoder(name){const {imports,integrity}=JSON.parse(document.querySelector('script[type=importmap]').textContent),url=imports['three/addons/']+'libs/draco/gltf/'+name;
+ return URL.createObjectURL(await (await fetch(url,{integrity:integrity[url]})).blob())}
 async function startTiles(token){
  if(tiles){tiles.dispose();mapRoot.remove(tiles.group);tiles=null}mapRoot.position.y=0;
  try{
-  const [{TilesRenderer},P,{DRACOLoader}]=await Promise.all([import('3d-tiles-renderer/three'),import('3d-tiles-renderer/three/plugins'),import('three/addons/loaders/DRACOLoader.js')]);
+  const [{TilesRenderer},P,{DRACOLoader},js,wasm]=await Promise.all([import('3d-tiles-renderer/three'),import('3d-tiles-renderer/three/plugins'),import('three/addons/loaders/DRACOLoader.js'),decoder('draco_wasm_wrapper.js'),decoder('draco_decoder.wasm')]);
   const t=new TilesRenderer();
   t.registerPlugin(new P.CesiumIonAuthPlugin({apiToken:token,assetId:'2275207',autoRefreshToken:true}));
-  t.registerPlugin(new P.GLTFExtensionsPlugin({dracoLoader:new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/')}));
+  t.registerPlugin(new P.GLTFExtensionsPlugin({dracoLoader:new DRACOLoader().setDecoderPath({js,wasm})}));
   t.registerPlugin(new P.TileCompressionPlugin());t.registerPlugin(new P.UnloadTilesPlugin());t.registerPlugin(new P.TilesFadePlugin());
   placeMap(t);t.addEventListener('load-root-tileset',()=>placeMap(t));
   t.setCamera(camera);t.setResolutionFromRenderer(camera,renderer);
@@ -862,11 +901,9 @@ setInterval(()=>{clipOurs(true);if(!tiles||!photoreal)return;credit();tuneMap();
  if(offs.length>=8){offs.sort((a,b)=>a-b);const off=offs[offs.length>>1];
   // Until the detailed tiles arrive the rays can hit a coarse globe tile kilometres out; correcting to that would throw the map out of sight
   if(Math.abs(off)<80){mapRoot.position.y-=off;fixes++;wake()}}},1500);
-// The site opens on our own model. The 3D map is a reference view only, started from its button.
-// Always the site's own token (config.js); any token an older version saved in this browser is cleared
+// The 3D map shows round our own model from the start, when the site has a token (config.js). One that an older version saved in this browser is cleared
 try{localStorage.removeItem(TOKEN)}catch(e){}
 const savedToken=()=>String(window.KIVA_ION_TOKEN||'');
-// Show the surrounding 3D map as context from the start when the site has a token
 if(savedToken())startTiles(savedToken());
 
 /* ---- Toilet door and floating labels (labels.js) ---- */
@@ -945,7 +982,7 @@ cutaway.push(...joinParts(site,cutaway,[plinth,southWall,floorMeshes()].flat(),m
   {key:'railway',text:'Railway',x:28,z:-10,up:.2,h:3}
  ]})}
 
-import('./cloud.js?v=5').then(m=>m.initCloud()).catch(e=>console.warn('Saving to the site did not load',e));
+import('./cloud.js?v=6').then(m=>m.initCloud()).catch(e=>console.warn('Saving to the site did not load',e));
 
 // For checking the scene from the browser console
 window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get tiles(){return tiles},heightAt:(x,z)=>heightAt(x,z),get mapRoot(){return mapRoot}};
@@ -968,7 +1005,7 @@ window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get til
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
 import('./photo/photo.js?v=23').then(m=>m.initPhoto({getLayout:()=>objects.filter(o=>LIB[o.userData.kind]).map(row),THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
  isCutaway:()=>!roofG.visible,insideShed:()=>roofG.visible&&inRoom(camera.position),
- hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife'),scene.getObjectByName('Existing growth'),scene.getObjectByName('360° spots'),noise?.trying],show:()=>[plainOutside,...(noise?.aside??[])]})).then(()=>import('./gallery/gallery.js?v=7')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
+ hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife'),scene.getObjectByName('Existing growth'),scene.getObjectByName('360° spots'),noise?.trying],show:()=>[plainOutside,...(noise?.aside??[])]})).then(()=>import('./gallery/gallery.js?v=8')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
