@@ -28,7 +28,7 @@ const stamp = l => { let h = 0; for (const c of JSON.stringify(l)) h = (h * 31 +
 // The site's layout as it is now with the viewer's own changes on top: what they moved, turned or resized stays where they put it, what they deleted
 // stays deleted and what they added stays. Everything they left alone follows the site. Their changes are the difference from `start`, the layout they
 // began with. newer(kind) says what the site has since swapped a kind for (the Pop-up's check-in desk for the basic one): it is still the same thing.
-export function around(list, start, now, newer = kind => kind) {
+export function around(mine, start, now, newer = kind => kind) {
   // Which thing in one list is which in the other: first those that haven't moved, then the nearest of the same kind
   const pair = (a, b) => {
     const found = new Map(), used = new Set(), put = (o, q) => { if (!found.has(o) && !used.has(q)) { found.set(o, q); used.add(q); } };
@@ -36,7 +36,7 @@ export function around(list, start, now, newer = kind => kind) {
     a.filter(o => !found.has(o)).flatMap(o => b.filter(q => !used.has(q) && q.kind === o.kind).map(q => [Math.hypot(o.x - q.x, o.z - q.z), o, q])).sort((x, y) => x[0] - y[0]).forEach(([, o, q]) => put(o, q));
     return found;
   };
-  const mine = redone(list, start), own = pair(start, mine), next = pair(start, now);
+  const own = pair(start, mine), next = pair(start, now);
   for (const w of start) if (!next.has(w) && newer(w.kind) !== w.kind) { const n = now.find(n => n.kind === newer(w.kind) && ![...next.values()].includes(n)); if (n) next.set(w, n); }
   const was = new Map([...next].map(([w, n]) => [n, w])), ofSite = new Set(own.values());
   // Something new on the site that it has only one of, when they already have one of their own: theirs is the one that stays
@@ -50,11 +50,11 @@ export function around(list, start, now, newer = kind => kind) {
 
 // design: the site's rows for each phase. known(kind): can this page draw it? newer(phase, kind): what the site has since swapped it for
 // screen: {phase(), list(), show(phase, list)}. save(text) keeps it in this browser. offer(update) shows the bar about a newer layout, or hides it
-// history(): the layouts the site has had, for old saves. wait: Harry's saved version is still to come, and until it has, nothing is judged against the site
-export function initLayouts({design: rows, known, newer, screen, save, offer, history, wait}) {
+// wait: Harry's saved version is still to come, and until it has, nothing is judged against the site
+export function initLayouts({design: rows, known, newer, screen, save, offer, wait}) {
   const drawn = l => l.filter(o => known(o.kind));   // what the page has no model for can't be shown, so that it is missing isn't a change
   const design = Object.fromEntries(Object.entries(rows).map(([k, l]) => [k, {list: drawn(list(l)), stamp: stamp(l)}]));
-  let saved = {}, mine = {}, waiting = wait, visiting = false, checked = true;
+  let saved = {}, mine = {}, waiting = wait, visiting = false;
   // The site's layout is the design, unless Harry saved another one: then everyone else sees that
   const site = k => saved[k] || design[k], now = k => mine[k]?.list || site(k).list;
   const updated = (k, {list: l, from}, to) => around(l, from, to, kind => newer(k, kind));
@@ -66,7 +66,7 @@ export function initLayouts({design: rows, known, newer, screen, save, offer, hi
     const out = {}; for (const k in design) { const l = list(d.layouts[k]); if (l) out[k] = {list: l, base: d.base?.[k] ?? 0, from: list(d.from?.[k])}; }
     return out;
   }
-  const store = () => save(JSON.stringify({v: 2, ...(checked && {checked: 1}), ...put(mine)}));
+  const store = () => save(JSON.stringify({v: 2, ...put(mine)}));
 
   // What is on screen now. A phase that is as the site has it isn't theirs, or isn't any longer
   function note() {
@@ -82,7 +82,6 @@ export function initLayouts({design: rows, known, newer, screen, save, offer, hi
   function update() {
     if (waiting) return;
     for (const k in mine) if (!mine[k].from && mine[k].base === site(k).stamp) mine[k].from = site(k).list;
-    if (!mend()) return offer(null);
     const behind = Object.keys(mine).filter(k => {
       const m = mine[k], at = site(k); if (m.base === at.stamp) return false; if (!m.from) return true;
       const next = updated(k, m, at.list);
@@ -92,7 +91,7 @@ export function initLayouts({design: rows, known, newer, screen, save, offer, hi
       return true;
     });
     offer(behind.length ? {
-      keeps: behind.every(k => mine[k].from),   // otherwise their version can only be swapped for the site's
+      keeps: behind.every(k => mine[k].from),   // some saves of 21 and 22 Dec 2026 don't say which layout they started from, so theirs can only stay as it is or be swapped for the site's
       go() {
         note(); for (const k of behind) if (mine[k]?.from) mine[k] = {list: updated(k, mine[k], site(k).list), base: site(k).stamp, from: site(k).list}; else delete mine[k];
         drop(); redraw(); store(); offer(null);
@@ -102,61 +101,29 @@ export function initLayouts({design: rows, known, newer, screen, save, offer, hi
   }
   const settle = () => { drop(); redraw(); update(); store(); };
 
-  // ---- Saves from before 22 Dec 2026, 14:00. Some don't say which layout they started from, and some say the wrong one ----
-  // tools/layout/history.json has every layout the site had till then: {phase: [{stamp, rows, late}]}, `late` being the kinds it had no model for yet
-  let past = null, asked = null;
-  function mend() {   // false while that file is on its way
-    const far = ({list: l, from}) => l.length - shared(l, from) > 12, odd = Object.keys(mine).filter(k => mine[k].from ? !checked && far(mine[k]) : true);
-    if (odd.length && !past) { asked ||= history().catch(() => ({})).then(h => { past = h || {}; settle(); }); return false; }
-    for (const k of odd) {
-      const m = mine[k], all = (past[k] || []).map(v => ({...v, list: list(v.rows)}));
-      if (m.from) {   // far from the layout it says it started from, and far nearer to an earlier one: that is where it started
-        let best = shared(m.list, m.from) + 10; for (const v of all) { const n = shared(m.list, v.list); if (n > best) { best = n; m.from = v.list; m.base = 0; } }
-      } else {        // the layout with that stamp, or else the one most like it, if at least half of it is the same
-        let v = all.find(v => v.stamp === m.base), best = .5;
-        if (!v) for (const c of all) { const like = 2 * shared(m.list, c.list) / (c.list.length + m.list.length); if (like > best) { best = like; v = c; } }
-        if (v) m.from = v.list.filter(o => !v.late.includes(o.kind) || m.list.some(p => p.kind === o.kind));   // what was never on screen wasn't deleted
-      }
-    }
-    if (!odd.length || Object.keys(past).length) checked = true;
-    return true;
-  }
-  // The hired saunas were plain trailers at first: the first two are the Blue and the Black Sauna
-  const named = l => { const two = l.some(o => /^sauna_/.test(o.kind)) ? [] : l.filter(o => o.kind === 'trailer').slice(0, 2); return l.map(o => two.includes(o) ? {...o, kind: ['sauna_blue', 'sauna_black'][two.indexOf(o)]} : o); };
-
-  // An update before 22 Dec 2026, 20:40 could leave the site's new check-in desk beside the old one they had moved. Theirs is the one that stays
-  function oneDesk(l) {
-    const desks = l.filter(o => /^(basic|checkin)_desk$/.test(o.kind)), at = design.phase1.list.find(o => o.kind === 'basic_desk'); if (desks.length < 2 || !at) return l;
-    const theirs = desks.findLast(o => !same({...at, kind: o.kind}, o)) || desks[0]; return l.flatMap(o => o === theirs ? {...o, kind: at.kind} : desks.includes(o) ? [] : o);
-  }
-
   // To keep or share: every phase that isn't as designed
   function copy() {
     note(); const all = {};
     for (const k in design) if (saved[k]) all[k] = {list: now(k), base: design[k].stamp, from: design[k].list}; else if (mine[k]) all[k] = mine[k];
-    return {v: 2, phase: screen.phase(), ...(checked && {checked: 1}), ...put(all)};
+    return {v: 2, phase: screen.phase(), ...put(all)};
   }
 
   return {
     copy, list: now, site: k => site(k).list, design: k => design[k].list, isMine: k => !!mine[k],
-    // The start of a visit: what this browser kept, or nothing. Throws, with nothing changed, when that isn't a layout. desks: see oneDesk
-    open(d, desks) {
-      const got = d ? read(d) : {}; if (d && !d.base) for (const k in got) got[k].list = named(got[k].list);
-      if (desks && got.phase1) got.phase1.list = oneDesk(got.phase1.list);
-      mine = got; checked = !d || !!d.checked; const k = screen.phase(); screen.show(k, now(k)); settle();
-    },
+    // The start of a visit: what this browser kept, or nothing. Throws, with nothing changed, when that isn't a layout
+    open(d) { mine = d ? read(d) : {}; const k = screen.phase(); screen.show(k, now(k)); settle(); },
     // After every change on screen
     changed() { note(); store(); },
     go(k) { if (!Object.hasOwn(design, k)) return; note(); screen.show(k, now(k)); store(); },
     // Another tab of the site has changed it: show the same here. Only the tab that was used saves, or two tabs could go on answering each other
-    other(d) { try { mine = read(d); } catch (e) { return; } checked = !!d.checked; redraw(); update(); },
+    other(d) { try { mine = read(d); } catch (e) { return; } redraw(); update(); },
 
     // Bring back a copy. Throws, with nothing changed, when it isn't a layout. all: the phases that aren't in it follow the site again.
     // Copies made before 24 Dec 2026 (they have no `base`) don't say so, and only change the phases they hold
     load(d, all = !!d?.base) {
       const k = Object.hasOwn(design, d?.phase) ? d.phase : screen.phase(), got = Array.isArray(d?.objects) ? read({layouts: {[k]: d.objects}, from: {[k]: site(k).list}}) : read(d);
       note(); for (const p in got) got[p].base = got[p].from && alike(got[p].from, site(p).list) ? site(p).stamp : 0;
-      mine = all ? got : {...mine, ...got}; checked &&= !!d.checked; drop(); screen.show(k, now(k)); update(); store();
+      mine = all ? got : {...mine, ...got}; drop(); screen.show(k, now(k)); update(); store();
     },
 
     // ---- For cloud.js ----
@@ -173,17 +140,9 @@ export function initLayouts({design: rows, known, newer, screen, save, offer, hi
     // over: he has just signed in, so what was changed here goes on top. Those phases started where the saved ones did, or his earlier changes to them
     // would no longer count as his. Nothing is judged yet, because he may still choose the saved version
     take(d, over) {
-      const all = copy(), here = mine; saved = {}; mine = read(d || all); if (d) checked = true;
+      const all = copy(), here = mine; saved = {}; mine = read(d || all);
       if (over) for (const k in here) mine[k] = {...(mine[k] || here[k]), list: here[k].list};
       visiting = false; waiting = !!over; settle();
     }
   };
 }
-
-// Moves Harry then asked us to work out afresh: 22 Dec 2026, 15:44, the taco stall, dragged just before "this is all looking a bit cramped too", and 16:08,
-// the log store and a bush, moved in the older layout to where the third sauna now stands. They count as not moved
-const REDONE = [['eco_stall_taco', -.35, -8.22], ['woodstore', 9.77, 13.55], ['wild_bush', 10.10, 14.63]];
-const redone = (l, start) => l.map(o => {
-  if (!REDONE.some(([kind, x, z]) => o.kind === kind && Math.abs(o.x - x) < .02 && Math.abs(o.z - z) < .02)) return o;
-  const [w = o] = start.filter(w => w.kind === o.kind).sort((p, q) => Math.hypot(p.x - o.x, p.z - o.z) - Math.hypot(q.x - o.x, q.z - o.z)); return {...o, x: w.x, z: w.z, r: w.r};
-});

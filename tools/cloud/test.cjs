@@ -106,7 +106,7 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
     const list = (await savedDoc()).layouts.phase1.slice(0, 10), stampless = JSON.stringify({v: 2, phase: 'phase2', layouts: {phase2: list}, base: {phase2: 5}});
     const old = await device(DESK, {'sauna-site-layout-v5': stampless});
     const vision = () => old.pg.evaluate(() => kivaLayout.get().layouts.phase2?.length);
-    check('old edits still show', await vision() === 10, await vision());
+    check('old edits still show, and can be kept or swapped', await vision() === 10 && await old.shown('newer') && /Keep mine/.test(await old.text('newerNo')), [await vision(), await old.text('newerNo')]);
     await old.signIn(); check('old edits: asks before anything is replaced', await old.shown('cloudbar') && await vision() === 10);
     await old.click('cloudkeep'); await wait(1500); d = await savedDoc();
     check('old edits join the saved version', d.layouts.phase2?.length === 10 && d.layouts.phase1.length === start + 5, Object.keys(d.layouts));
@@ -177,24 +177,6 @@ let bad = 0; const check = (name, ok, got) => { console.log(ok ? 'ok  ' : 'FAIL'
     await forget();
     const [out, inn] = await Promise.all([device(DESK), device(PHONE)]); await inn.signIn();
     await stays('signed out', out); await stays('signed in', inn, true);
-
-    // ---- Changes saved before 22 Dec 2026, which don't say what layout they were made from ----
-    await forget();
-    const past = JSON.parse(fs.readFileSync(path.join(repo, 'tools/layout/history.json'))), objs = rows => rows.map(([kind, x, z, r], i) => ({id: i + 1, kind, x, z, r, s: [1, 1, 1]}));
-    const was = (p, stamp) => { const v = past[p].find(v => v.stamp === stamp); return objs(v.rows.filter(r => !v.late.includes(r[0]))); };
-    const shift = (l, kind, x, z) => { Object.assign(l.find(o => o.kind === kind), {x, z}); return l; }, keep = (layouts, stamps) => ({'sauna-site-layout-v5': JSON.stringify({v: 2, phase: 'phase2', layouts, base: stamps})});
-    const V = -1159790602, G = 96828736, POP = 886629276; // Vision on 21 Dec, when five kinds had no model yet; Growth and Pop-up on 22 Dec
-    const [plain, real] = await Promise.all([
-      device(DESK, keep({phase1: shift(was('phase1', POP), 'log_stack', 8.75, 7.39).map(o => o.kind === 'log_stack' ? {...o, r: .248} : o), phase2: was('phase2', V)}, {phase1: 1383630117, phase2: V})),
-      device(PHONE, keep({phase1: shift(was('phase1', POP), 'firepit', -5, 12), growth: shift(was('growth', G), 'barrel_sauna', 12, 9), phase2: shift(was('phase2', V), 'firepit', -6, 14).filter(o => o.kind !== 'hottub')}, {phase1: 1, growth: G, phase2: V}))]);
-    const own = dev => dev.pg.evaluate(() => { const {layouts: l} = kivaLayout.get(), at = (p, k) => (l[p] || []).filter(o => o.kind === k).map(o => [o.x, o.z]); return {edited: Object.keys(l), n: Object.values(l).map(l => l.length), fires: [at('phase1', 'firepit'), at('phase2', 'firepit')], barrel: at('growth', 'barrel_sauna'), menus: at('phase2', 'menu_board').length, decks: at('phase2', 'deck').length, walls: at('phase2', 'earthwall').length}; });
-    await wait(1500); let o = await own(plain);
-    check('old save with nothing of its own left follows the site', !o.edited.length && !await plain.shown('newer'), o);
-    o = await own(real); check('old save with changes is left as it is', o.edited.length === 3 && o.fires[1][0]?.[0] === -6 && o.decks > 0 && await real.shown('newer') && /Add the updates/.test(await real.text('newerGo')), [o, await real.text('newerGo')]);
-    await real.click('newerGo'); await wait(300);
-    const right = o => o.edited.length === 3 && String(o.fires) === '-5,12,-6,14' && String(o.barrel[0]) === '12,9' && o.menus === 1 && o.decks === 0 && o.walls === 0;
-    o = await own(real); check('and its changes stay when the updates are added', right(o), o);
-    await real.open(); o = await own(real); check('and after a reload', right(o) && !await real.shown('newer'), o);
     }
     if (!PART || PART === 3) {
     // ---- Two tabs of one browser, a visitor who keeps up with Harry, signing out and in again, and a connection that comes and goes ----

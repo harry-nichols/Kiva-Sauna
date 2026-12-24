@@ -5,7 +5,7 @@ import {isTap,shows,watchPresses} from './tap.js?v=2';
 import {calm,forPicture,onEscape} from './panels.js?v=3';
 import {initAdd} from './add.js?v=4';
 import {onOtherTab} from './store.js?v=1';
-import {initLayouts,thing} from './layouts.js?v=3';
+import {initLayouts,thing} from './layouts.js?v=4';
 import {DEFAULTS,EXTRAS,CHIP,LOGS} from './design.js?v=1';
 import {SHED,VERANDA,DOORWAY,TOILET,TOILET_DOOR,PORTWAY,ROAD,SITE_LL,BOUNDARY} from './place.js?v=1';
 import {initLabels} from './labels.js?v=27';
@@ -279,7 +279,7 @@ function show(k,list){phase=k;document.querySelectorAll('#phases button').forEac
  for(const o of own){scene.add(o);objects.push(o)}
  features.recount();sortOut();settleAll();dressPhase()}
 const KEY='sauna-site-layout-v5',plans=initLayouts({design:DEFAULTS,known:kind=>!!LIB[kind],newer:features.asNow,screen:{phase:()=>phase,list:snap,show},offer,
- save(text){try{localStorage.setItem(KEY,text)}catch(e){}dispatchEvent(new Event('kiva-change'))},history:()=>getJson('./tools/layout/history.json?v=3'),wait:!!window.KIVA_CLOUD?.projectId});
+ save(text){try{localStorage.setItem(KEY,text)}catch(e){}dispatchEvent(new Event('kiva-change'))},wait:!!window.KIVA_CLOUD?.projectId});
 const setPhase=plans.go;
 function persist(){mind();clearPlants();features.recount();plans.changed()}// after every change on screen
 function dressPhase(){buildChip();clearPlants();showMural(!!features.DRAWN[phase]?.includes('mural')&&features.isOn(phase,'mural'));inShed.setPhase(phase,!!features.DRAWN[phase]?.includes('floor')&&features.isOn(phase,'floor'));solar.show(features.DRAWN[phase]?.includes('solar')&&features.isOn(phase,'solar'));liftRoofs()}
@@ -405,10 +405,8 @@ function offer(update){const bar=$('newer');bar.hidden=!update;if(!update)return
 
 // Start where the viewer left off. Every visit opens on the Pop-up, whichever phase was showing last time
 const mine=kept(KEY);let unread=false;// true when it could not be read: cloud.js then brings the saved version in instead of saving over it
-// The names layouts were kept under on the first two days (21 Dec 2026): the first was one list for the Pop-up, the others are offered as the earlier layout
-const oldest=mine?null:kept('sauna-site-layout-v1'),older=mine||kept(BACKUP)?null:['v4','v3','v2'].map(v=>kept('sauna-site-layout-'+v)).find(Boolean);
-if(older)keepBackup(older);if(kept(BACKUP))$('earlier').style.display='';
-try{plans.open(mine?JSON.parse(mine):oldest?{layouts:{phase1:JSON.parse(oldest).objects}}:null,!kept('sauna-site-one-desk'))}// browsers that were here since 22 Dec 2026, 20:40 have that mark
+if(kept(BACKUP))$('earlier').style.display='';
+try{plans.open(mine&&JSON.parse(mine))}
 catch(e){console.warn('The saved layout could not be read. It is kept as the earlier layout',e);if(mine){unread=true;keepBackup(mine)}plans.open()}
 onOtherTab(KEY,d=>{if(d)plans.other(d)});
 
