@@ -41,12 +41,12 @@ export function createStick() {
     for (const a of ['x', 'y']) { stick[a] += (want[a] - stick[a]) * k; if (!want[a] && Math.abs(stick[a]) < .004) stick[a] = 0; }
   }
 
-  // It stands above whatever is along the bottom edge under it: the bar, or the panel of a selected object. It holds still while in use
-  const under = ['dock', 'sel', 'labedit', 'labhint', 'newer', 'cloudbar'].map(id => document.getElementById(id));
+  // It stands above whatever is along the bottom edge under it: the dock, or a bar such as the one of a selected object. It holds still while in use
+  const bars = document.getElementById('bars'), under = [document.getElementById('dock'), ...bars.children];
   function place() {
     if (finger !== null || !touch.matches) return;
     const right = el.offsetLeft + el.offsetWidth; let top = innerHeight;
-    for (const n of under) { const r = n.getBoundingClientRect(); if (r.width && r.left < right) top = Math.min(top, n.offsetTop); }   // offsetTop: panels are still growing into place
+    for (const n of under) { const r = n.getBoundingClientRect(); if (r.width && r.left < right) top = Math.min(top, n.offsetTop + (n.parentNode === bars ? bars.offsetTop : 0)); }   // offsetTop: bars are still growing into place
     el.style.bottom = top < innerHeight ? innerHeight - top + MARGIN + 'px' : '';
   }
   const sizes = new ResizeObserver(place); under.forEach(n => sizes.observe(n));

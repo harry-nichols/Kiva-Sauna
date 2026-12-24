@@ -40,6 +40,12 @@ function skin(m, THREE) {
 export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const ghost = new THREE.MeshStandardMaterial({color: 0xb58a5c, transparent: true, opacity: .35});
+  // Each file is loaded and kept once: on slower phones the full and the lighter people are the same files
+  const models = {}, model = file => models[file] ??= again(() => loader.loadAsync(new URL(file + V, BASE).href)).then(({scene}) => {
+    scene.traverse(o => { if (!o.isMesh) return; const m = o.material; o.castShadow = o.receiveShadow = true; skin(m, THREE);
+      if (!m.name.startsWith('glow')) weather(m); else if (!m.userData.lamp) lamp(m, m.name.startsWith('glow_in') ? .45 : .06); });   // glow_in... are lamps indoors, half lit by day
+    return scene;
+  }).catch(err => { delete models[file]; throw err; });
   for (const m of POPUP_MODELS) {
     // Some items (people, cars) have several models: each new copy takes the next one
     const old = LIB[m.key], files = m.files ?? [m.file], tmpl = files.map(() => null), waiting = files.map(() => []);
@@ -69,9 +75,8 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     }};
     // Each file is fetched the first time a copy of it is placed, so a phase only downloads what stands in it. After a failure the next copy placed asks again
     const asked = files.map(() => false);
-    const load = f => { if (asked[f]) return; asked[f] = true; const file = WEAK && /^person_(sit_)?[a-h]\.glb$/.test(files[f]) ? files[f].replace('.glb', '_lite.glb') : files[f]; again(() => loader.loadAsync(new URL(file + V, BASE).href)).then(gltf => {
-      const t = tmpl[f] = gltf.scene;   // materials named glow_in... are lamps indoors, half lit by day
-      t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; skin(o.material, THREE); if (o.material.name.startsWith('glow')) { if (!o.material.userData.lamp) lamp(o.material, o.material.name.startsWith('glow_in') ? .45 : .06); } else weather(o.material); } });
+    const load = f => { if (asked[f]) return; asked[f] = true; const file = WEAK && /^person_(sit_)?[a-h]\.glb$/.test(files[f]) ? files[f].replace('.glb', '_lite.glb') : files[f]; model(file).then(t => {
+      tmpl[f] = t;
       if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; t.add(p); }
       for (const g of waiting[f].splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(t.clone(true))); }
       onLoaded(m.key);

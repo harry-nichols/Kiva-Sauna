@@ -19,3 +19,6 @@ export function watchPresses(view, handle) {
   for (const type of ['pointerup', 'pointercancel']) { on(type, e => fingers.delete(e.pointerId), true); on(type, () => { down = null; }); }
   on('pointercancel', letGo);
 }
+
+// Is this part of the model showing, and everything it belongs to? A ray through the picture finds hidden parts too, such as the lifted roof
+export const shows = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };

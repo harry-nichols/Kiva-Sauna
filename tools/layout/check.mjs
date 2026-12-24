@@ -9,12 +9,12 @@ const SITE = {phase1: [['sauna', 0, 0, 0], ['bench', 2, 0, 0], ['bench', 4, 0, 1
 const NEWER = {phase1: [['sauna', 0, 1, 0], ['bench', 2, 0, 0], ['bench', 4, 0, 1.571], ['new_desk', 6, 0, 0], ['bin', 8, 0, 0]], phase2: SITE.phase2};   // the sauna moved, the desk was swapped, a bin came
 
 // Just enough of a page: what is on screen, what the browser keeps, and the bar that offers a newer layout
-function visit({design = SITE, kept = null, wait = false, history = {}, known = () => true} = {}) {
+function visit({design = SITE, kept = null, wait = false, history = {}, known = () => true, desks = false} = {}) {
   const p = {phase: 'phase1', screen: [], kept, bar: null, asked: 0};
   const plans = initLayouts({design: clone(design), known, newer: (phase, kind) => kind === 'old_desk' ? 'new_desk' : kind, wait,
     screen: {phase: () => p.phase, list: () => clone(p.screen), show(k, list) { p.phase = k; p.screen = clone(list.filter(o => known(o.kind))); }},
     save(text) { p.kept = text; }, offer(update) { p.bar = update; }, history: async () => { p.asked++; return clone(history); }});
-  plans.open(kept && JSON.parse(kept));
+  plans.open(kept && JSON.parse(kept), desks);
   const find = (kind, n = 0) => p.screen.filter(o => o.kind === kind)[n], change = fn => { fn(); plans.changed(); };
   return Object.assign(p, {plans, find, move: (kind, x, z, n) => change(() => Object.assign(find(kind, n), {x, z})), drop: (kind, n) => change(() => p.screen.splice(p.screen.indexOf(find(kind, n)), 1)),
     put: (kind, x, z) => change(() => p.screen.push({kind, x, z, r: 0})), turn: (kind, r) => change(() => { p.screen = p.screen.map(o => o.kind === kind ? thing({...o, r}) : o); }),
@@ -78,6 +78,13 @@ for (const base of [past.stamp, 5]) {   // the stamp of a layout the site had, a
   p = await open({layouts: {phase2: list.map((o, i) => i === fire ? {...o, x: -6, z: 14} : o)}, base: {phase2: base}}); assert.ok(p.bar?.keeps); p.bar.go(); p.plans.go('phase2');
   assert.equal(p.at('firepit'), '-6,14'); assert.equal(p.screen.length, design.phase2.length); assert.equal(p.asked, 1);
 }
+
+// ---- A second check-in desk, left by an update on 22 Dec 2026: one stays, where they put it ----
+const DESK = {...SITE, phase1: [['sauna', 0, 0, 0], ['basic_desk', 6, 0, 0]]}, pair = (...at) => JSON.stringify({v: 2, layouts: {phase1: [['sauna', 0, 0, 0], ...at]}, base: {phase1: 5}, from: {phase1: DESK.phase1}});
+for (const [was, now] of [[[['checkin_desk', 9, 9, 0], ['basic_desk', 6, 0, 0]], '9,9'], [[['basic_desk', 6, 0, 0], ['basic_desk', 7, 7, 1]], '7,7'], [[['basic_desk', 6, 0, 0], ['basic_desk', 6, 0, 0]], '6,0'], [[['checkin_desk', 9, 9, 0]], '9,9']]) {
+  p = visit({design: DESK, kept: pair(...was), desks: true}); assert.deepEqual([p.at('basic_desk') || p.at('checkin_desk'), p.screen.length, p.bar], [now, 2, null]);
+}
+p = visit({design: DESK, kept: pair(['basic_desk', 6, 0, 0], ['basic_desk', 7, 7, 1])}); assert.equal(p.at('basic_desk'), '6,0 7,7', 'a second one that someone wants stays');
 
 // ---- Whatever two sides change at random: what someone changed stays, everything else follows the site ----
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, spot = () => +(rnd() * 40 - 20).toFixed(1);

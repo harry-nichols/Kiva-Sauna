@@ -86,7 +86,7 @@ A ring painted on the ground (`spots/`) opens a realistic 360° picture from tha
 
 Where touch is the main way of pointing (phones and tablets), a joystick at the bottom left moves the view over the site, or walks in Walk view. A small push is slow, a full push is fast. Fingers on the picture then only turn (one finger) and zoom (two). Computers keep the mouse and keys and show no joystick.
 
-`stick/stick.js` reads the thumb and stands the joystick clear of whatever is along the bottom edge (add new bottom panels to its `under` list). `keyMove` in `index.html` moves the camera with it, the same way as the arrow keys. It must stay outside `#view`: it keeps its own touches to itself, or the camera would take that finger for one on the picture.
+`stick/stick.js` reads the thumb and stands the joystick clear of the dock and whatever is in `#bars`. `keyMove` in `index.html` moves the camera with it, the same way as the arrow keys. It must stay outside `#view`: it keeps its own touches to itself, or the camera would take that finger for one on the picture.
 
 ## Time of day
 
@@ -180,7 +180,8 @@ Sources and how things were placed are in `models/CREDITS.md`. To move things, e
 
 ## Interface
 
-The interface lives in `ui.css` (styles) and `ui.js` (library panel, search, menu). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.
+The interface lives in `ui.css` (styles), `ui.js` (menus, and what moves on phones), `panels.js` (the panels beside the map) and `add.js` (the Add list). The 3D scene script in `index.html` finds its buttons by id, so keep the ids when changing the markup.
+A button whose script loads later starts out `disabled` and is switched on by that script.
 
 Buttons are grouped by what they are for, and a new one goes in the group it belongs to (each needs only an icon and a `span`, no position of its own):
 
@@ -190,7 +191,14 @@ Buttons are grouped by what they are for, and a new one goes in the group it bel
 - `#build`, the left column: changing the layout (Add). On phones it stacks up from the bottom right corner. Its panels start at `--buildtop`.
 - `#dock`, the bar at the bottom: moving about, Layers, time, sound, Reset. Anything drawn over the site is a switch in `#layers`.
 
-Panels on the right leave `--foot` free at the bottom so they never cover the dock.
+Panels are made by `sidePanel()` in `panels.js`: Road noise, Wildlife, Finances and the plan on the right, Add and Features on the left. It opens one at a time on
+each side, moves the focus in and out, and sets the class `<id>-open`, from which `ui.css` keeps everything else clear. A panel's own sheet only holds what is inside it.
+
+Questions, and the bar of a selected object or label, go in `#bars`, above the dock, where they stack. What Escape closes is said with `onEscape()`, and which keys
+move the camera with `forPicture()`, both in `panels.js`.
+
+A phone is a screen up to 720 px wide, or up to 500 px high when it is on its side. Upright, the panels are sheets along the bottom. A panel and the bar of a selected
+object share one place there, so opening one puts the other away. The same words are in `panels.js`, `ui.js` and the style sheets: change them together.
 
 ## The authors
 

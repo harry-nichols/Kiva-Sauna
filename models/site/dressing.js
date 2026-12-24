@@ -81,17 +81,5 @@ export async function dressSite({scene, THREE, heightAt, lidarParts}) {
     });
   }).catch(err => console.warn('Could not load scenery model', name, err))));
 
-  // The real trees replace the LiDAR blob trees (green spheres on sticks)
-  const dropBlobs = () => {
-    for (let i = lidarParts.length - 1; i >= 0; i--) {
-      const o = lidarParts[i];
-      if (o.isInstancedMesh && o !== group && !group.children.includes(o) &&
-          (o.geometry.type === 'IcosahedronGeometry' || o.geometry.type === 'CylinderGeometry')) {
-        o.removeFromParent(); lidarParts.splice(i, 1);
-      }
-    }
-  };
-  dropBlobs(); setTimeout(dropBlobs, 1500); setTimeout(dropBlobs, 5000);
-
   return group;
 }

@@ -7,7 +7,8 @@
 // middle of every picture, and all the pictures of one spot are taken from exactly the same place. Nothing is downloaded until a ring is pressed.
 //
 // index.html asks `open` before drawing the model, which rests while a picture covers it, and sends phase changes through phase().
-import {isTap} from '../tap.js?v=1';
+import {isTap} from '../tap.js?v=2';
+import {forPicture, onEscape} from '../panels.js?v=1';
 
 const PICS = 1;   // raise when a picture changes
 const SPOTS = [
@@ -89,7 +90,7 @@ export function initSpots({THREE, camera, scene, heightAt, getPhase, isEdited, s
   }
   addEventListener('pointermove', e => { if (!spot && e.pointerType !== 'touch') point(!e.buttons && e.target instanceof Element && e.target.closest('#view') && !body.classList.contains('lab-placing') ? at(e.clientX, e.clientY, 12) : null); });
   $('view').addEventListener('pointerup', e => {
-    if (spot || !isTap(e) || body.classList.contains('lab-placing')) return;
+    if (spot || !isTap(e) || e.onLabel || body.classList.contains('lab-placing')) return;
     const r = at(e.clientX, e.clientY, e.pointerType === 'touch' ? 24 : 12); if (!r || (e.labelTap && !at(e.clientX, e.clientY, 0))) return;
     e.labelTap = true; point(null); enter(r.s, r.b);   // labelTap: the scene leaves this tap alone (see labels.js)
   }, true);
@@ -175,7 +176,7 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
   // ---- in and out ----
   function enter(s, b) {
     if (spot || !s.phases.includes(getPhase()) || (!gl && !start())) return;
-    for (const [open, id] of [['feat-open', 'featbtn'], ['lib-open', 'libtoggle']]) if (body.classList.contains(open)) $(id).click();   // these change the model
+    for (const [open, id] of [['features-open', 'featbtn'], ['lib-open', 'libtoggle']]) if (body.classList.contains(open)) $(id).click();   // these change the model
     spot = s; opener = b; select(null); body.classList.add('pano-open'); pano.hidden = bar.hidden = false;
     const x = s.to[0] - s.eye[0], y = s.to[1] - s.eye[1], z = s.to[2] - s.eye[2], tall = innerWidth / innerHeight;
     look.yaw = Math.atan2(x, -z); look.pitch = Math.atan2(y, Math.hypot(x, z)); look.fov = tall < .8 ? 88 : tall > 1.9 ? 62 : 72; look.vy = look.vp = 0;
@@ -227,10 +228,11 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { held.delete(e.pointerId); pinch = 0; if (!held.size) canvas.classList.remove('held'); if (e.timeStamp - moved > 90) look.vy = look.vp = 0; });
   canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -60, 60) * .0022)); }, {passive: false});
   addEventListener('keydown', e => {
-    if (!spot || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open], :popover-open') || e.target.closest?.('input, textarea, select')) return;
+    if (!spot || !forPicture(e)) return;
     if (e.key.startsWith('Arrow')) { keys.add(e.key); e.preventDefault(); }
-    else if (e.key === '+' || e.key === '=') zoom(.9); else if (e.key === '-') zoom(1.1); else if (e.key === 'Escape') leave();
+    else if (e.key === '+' || e.key === '=') zoom(.9); else if (e.key === '-') zoom(1.1);
   });
+  onEscape(() => spot && (leave(), true));
   addEventListener('keyup', e => keys.delete(e.key)); addEventListener('blur', () => keys.clear()); addEventListener('resize', () => { dirty = true; });
 
   requestAnimationFrame(place);

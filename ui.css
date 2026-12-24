@@ -1,5 +1,14 @@
 /* Interface styles for the site model. The 3D scene itself is drawn by the script in index.html. */
 :root{
+ --acc:#c4532d;
+ --shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.05),0 12px 36px -8px rgba(0,0,0,.24);
+ --gap:14px;--bar:48px;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+ --serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+ /* The light colours, for browsers from before 2024, which don't know light-dark() */
+ --ink:#16181a;--mute:rgba(22,24,26,.6);--glass:rgba(250,249,246,.94);--solid:#faf9f6;--line:rgba(22,24,26,.08);--fill:rgba(22,24,26,.055);--fill2:rgba(22,24,26,.1);--on:var(--ink);--on-ink:#fff;--danger:#b3361f;--pill:rgba(255,255,255,.92);
+}
+@supports (color:light-dark(#000,#fff)){:root{
  color-scheme:light dark;
  --ink:light-dark(#16181a,#f3f1ed);
  --mute:light-dark(rgba(22,24,26,.6),rgba(243,241,237,.62));
@@ -8,16 +17,15 @@
  --line:light-dark(rgba(22,24,26,.08),rgba(255,255,255,.1));
  --fill:light-dark(rgba(22,24,26,.055),rgba(255,255,255,.08));
  --fill2:light-dark(rgba(22,24,26,.1),rgba(255,255,255,.14));
- --on:light-dark(#16181a,#f3f1ed);
  --on-ink:light-dark(#fff,#16181a);
- --acc:#c4532d;
  --danger:light-dark(#b3361f,#ff8f76);
- --shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.05),0 12px 36px -8px rgba(0,0,0,.24);
- --gap:14px;--bar:48px;
- --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
- --serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+ --pill:light-dark(rgba(255,255,255,.92),rgba(30,32,34,.9));
+}}
+/* Those browsers can't open the menus either: keep them shut, and say why at the top */
+@supports not selector(:popover-open){
+ :root{--st:34px}[popover]{display:none}
+ body::before{content:'Please update this browser. It can’t open the menus.';position:fixed;z-index:9;inset:0 0 auto;padding:9px;background:#b94a26;color:#fff;font-size:12.5px;line-height:16px;text-align:center}
 }
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}   /* whatever a rule for buttons or panels says, on every sheet */
 html,body{height:100%}
@@ -32,7 +40,8 @@ h1,h2,p{margin:0}
 button{appearance:none;border:0;background:none;color:inherit;font:500 13px/1 var(--sans);height:40px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none;transition:background .16s,color .16s,transform .12s,opacity .16s}
 button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,#lib>label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;pointer-events:none}   /* a button whose script is still loading, too */
+button:focus-visible,input:focus-visible,textarea:focus-visible,#own:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 @media(hover:hover){button:hover{background:var(--fill)}button.on:hover{background:var(--on);opacity:.88}}
 button.on{background:var(--on);color:var(--on-ink)}
 button.icon{width:40px;padding:0}
@@ -67,14 +76,13 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 /* Build: Add, and anything else that changes the layout, in a column. ui.js measures it into --buildtop, where the panels it opens start */
 #build{position:fixed;z-index:5;left:calc(var(--sl) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 10px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 #build>.glass{height:44px;padding:0 18px 0 15px}
-.add{height:var(--bar);padding:0 22px 0 16px;background:var(--acc);color:#fff;font:600 14px/1 var(--sans);box-shadow:0 1px 2px rgba(0,0,0,.1),0 10px 28px -8px rgba(196,83,45,.6)}
-@media(hover:hover){.add:hover{background:var(--acc);filter:brightness(1.07)}}
+.add,.add.on{height:var(--bar);padding:0 22px 0 16px;background:var(--acc);color:#fff;font:600 14px/1 var(--sans);box-shadow:0 1px 2px rgba(0,0,0,.1),0 10px 28px -8px rgba(196,83,45,.6)}
+@media(hover:hover){.add:hover,.add.on:hover{background:var(--acc);filter:brightness(1.07);opacity:1}}
 .add svg{width:20px;height:20px;stroke-width:2;transition:transform .22s cubic-bezier(.3,.7,.2,1)}
 .lib-open .add svg{transform:rotate(45deg)}
 
 /* Dock: moving about and what is drawn. The same bar at the bottom on every screen */
 #dock{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap));height:var(--bar);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px}
-#resetview:disabled{opacity:.35;pointer-events:none}
 #layersbtn{position:relative}
 /* A dot while a layer that isn't normally there is showing */
 #layersbtn.busy::after{content:'';position:absolute;top:7px;left:26px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--solid)}
@@ -93,7 +101,7 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 /* Menu */
 #menu{position:fixed;inset:auto;margin:0;top:calc(var(--st) + var(--gap) + var(--bar) + 8px);left:calc(var(--sl) + var(--gap));border:0;padding:6px;border-radius:18px;color:var(--ink);min-width:240px;max-height:calc(100dvh - 90px);overflow:auto;flex-direction:column}
 #menu:popover-open{display:flex}
-#menu button{justify-content:flex-start;border-radius:12px;height:42px;font-size:14px;gap:11px}
+#menu button{flex:none;justify-content:flex-start;border-radius:12px;height:42px;font-size:14px;gap:11px}
 #menu button svg{opacity:.7}
 #menu :is(#wherebtn,#authorsbtn,#everybtn){height:auto;min-height:52px;text-align:left;line-height:1.25}:is(#wherebtn,#authorsbtn,#everybtn) small{display:block;margin-top:2px;font:400 12px/1.3 var(--sans);color:var(--mute)}
 #cloudstate{margin:0;padding:10px 14px 6px;font-size:13px;color:var(--mute);max-width:240px}
@@ -101,6 +109,8 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 #morebtn{position:relative}
 #morebtn.unsaved::after{content:'';position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 #menu hr{border:0;border-top:1px solid var(--line);margin:5px 8px}
+@media(min-width:721px) and (min-height:501px){#quickrule{display:none}}   /* the group above it is only here on phones */
+#menu .credit{max-width:270px;padding:4px 14px 8px;font-size:12px;color:var(--mute)}#menu .credit a{color:inherit;text-underline-offset:3px}
 
 /* Time of day */
 #timelabel{font-variant-numeric:tabular-nums;min-width:35px;text-align:left}
@@ -120,57 +130,97 @@ h1{display:flex;align-items:baseline;gap:12px;font:inherit;max-width:100%}
 #timepicks{background:var(--fill);border-radius:999px;padding:3px}
 #timepicks button{flex:1 1 auto;height:34px;padding:0 8px;font-size:12.5px}
 
-/* Object library */
-#lib{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap));top:var(--buildtop,130px);width:328px;max-height:calc(100dvh - var(--buildtop,130px) - var(--sb) - var(--gap) - var(--foot));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--solid);border-radius:22px;padding:0 12px 12px;display:grid;grid-template-columns:1fr;gap:1px;align-content:start;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.985);transform-origin:top left;transition:opacity .18s,transform .22s cubic-bezier(.3,.7,.2,1),visibility 0s .22s}
-.lib-open #lib{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.libhead{grid-column:1/-1;position:sticky;top:0;z-index:1;background:var(--solid);padding:14px 2px 8px;display:grid;gap:10px}
-.libtitle{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
-#lib h2,dialog h2{font:400 24px/1.1 var(--serif);letter-spacing:.005em}
-.grab{display:none}
-.search{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:13px;background:var(--fill);color:var(--mute)}
+/* Side panels (panels.js): a column on the right or, with class left, beneath Add. --aside and --left are the room an open one takes, so that whatever
+   stands between them keeps clear. Below 1500px a column would run into the dock, so it stops above it: --foot is the room it leaves */
+:root{--under:calc(var(--st) + var(--gap) + var(--bar) + 10px);--foot:0px}
+@media(max-width:1499px){:root{--foot:calc(var(--bar) + 10px)}}
+body{--left:0px;--aside:0px}
+.lib-open,.features-open{--left:338px}
+.noise-open{--aside:min(322px,50vw)}.wild-open{--aside:min(342px,50vw)}.finance-open{--aside:min(390px,50vw)}.plan-open{--aside:min(410px,50vw)}
+.side{--from:var(--under);--pad:16px;position:fixed;z-index:3;top:var(--from);right:calc(var(--sr) + var(--gap));width:calc(var(--aside) - 10px);max-height:calc(100dvh - var(--from) - var(--sb) - var(--gap) - var(--foot));padding:0 var(--pad) 14px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:0;border-radius:24px;background:var(--solid);box-shadow:var(--shadow)}
+.side.left{--from:var(--buildtop,190px);--pad:12px;z-index:4;right:auto;left:calc(var(--sl) + var(--gap));width:328px}
+.side>header{position:sticky;top:0;z-index:1;flex:none;margin:0 calc(-1*var(--pad));padding:12px 8px 8px;background:inherit}
+.side>header>div:first-child{display:flex;align-items:center;gap:8px;padding-left:10px}
+.side.left>header{padding:14px 14px 8px}.side.left>header>div:first-child{padding-left:6px}
+.side h2,dialog h2{font:400 24px/1.1 var(--serif);letter-spacing:.005em}
+.side>header h2{flex:1}
+
+/* A list in sections that fold: Add and Features */
+.cat{border-radius:14px}
+.cat+.cat{margin-top:2px}
+.cat summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px 0 14px;border-radius:12px;cursor:pointer;font:600 14px/1.2 var(--sans);letter-spacing:-.005em;user-select:none;-webkit-user-select:none;transition:background .16s}
+.cat summary::-webkit-details-marker{display:none}
+.cat summary span{flex:1}
+.cat summary i{font:500 11.5px/1 var(--sans);color:var(--mute);background:var(--fill);border-radius:999px;padding:5px 8px;font-variant-numeric:tabular-nums}
+.cat summary::after{content:"";width:7px;height:7px;margin:0 4px 3px 2px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+.cat[open]{background:var(--fill);padding-bottom:4px;margin-bottom:4px}
+.cat[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.cat summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media(hover:hover){.cat summary:hover{background:var(--fill)}}
+
+/* The Add list (add.js) */
+#lib{transform-origin:top left;transition:opacity .18s,transform .22s cubic-bezier(.3,.7,.2,1),display .22s;transition-behavior:allow-discrete}
+#lib[hidden]{opacity:0;transform:var(--away);pointer-events:none}
+@starting-style{#lib{opacity:0;transform:var(--away)}}
+#lib{--away:translateY(-8px) scale(.985)}
+.search{display:flex;align-items:center;gap:8px;height:42px;margin-top:8px;padding:0 14px;border-radius:13px;background:var(--fill);color:var(--mute)}
 .search svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .search input{flex:1;border:0;background:none;outline:0;color:var(--ink);font:400 15px var(--sans);height:100%;appearance:none}
 .search input::-webkit-search-cancel-button{display:none}
 .search:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
-#libnone{color:var(--mute);font-size:13px;padding:10px 6px}
-#lib button[data-k]{height:auto;min-height:46px;border-radius:12px;padding:8px 12px;justify-content:space-between;gap:14px;text-align:left;white-space:normal;font:500 14px/1.25 var(--sans)}
+#libnone{color:var(--mute);font-size:13px;padding:10px 10px 0}
+#lib button[data-k]{width:calc(100% - 8px);height:auto;min-height:46px;margin:0 4px;border-radius:12px;padding:8px 12px 8px 14px;justify-content:space-between;gap:14px;text-align:left;white-space:normal;font:450 14px/1.25 var(--sans)}
 #lib button[data-k] span{flex:none;font:400 12px/1 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(hover:hover){#lib button[data-k]:hover{background:var(--fill)}}
 #lib button[data-k]:active{background:var(--fill2)}
-#lib .cat{border-radius:14px}
-#lib .cat+.cat{margin-top:2px}
-#lib summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px 0 14px;border-radius:12px;cursor:pointer;font:600 14px/1.2 var(--sans);letter-spacing:-.005em;user-select:none;-webkit-user-select:none;transition:background .16s}
-#lib summary::-webkit-details-marker{display:none}
-#lib summary span{flex:1}
-#lib summary i{font:500 11.5px/1 var(--sans);font-style:normal;color:var(--mute);background:var(--fill);border-radius:999px;padding:5px 8px;font-variant-numeric:tabular-nums}
-#lib summary::after{content:"";width:7px;height:7px;margin:0 4px 3px 2px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
-#lib .cat[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
-@media(hover:hover){#lib summary:hover{background:var(--fill)}}
-#lib summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-#lib .cat[open]{background:var(--fill);padding-bottom:4px;margin-bottom:4px}
-#lib .cat button[data-k]{width:calc(100% - 8px);margin:0 4px;padding-left:14px;font-weight:450}
-#lib>label{grid-column:1/-1;margin-top:8px!important;position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border:1px dashed var(--fill2);border-radius:15px;color:var(--mute);font:500 13px var(--sans)!important;cursor:pointer;transition:background .16s}
-#lib>label:hover{background:var(--fill)}
-#lib>label input{position:absolute;inset:0;opacity:0;width:100%!important;cursor:pointer}
+#own{position:relative;display:grid;place-items:center;align-content:center;gap:4px;min-height:60px;margin-top:8px;padding:8px 14px;border:1px dashed var(--fill2);border-radius:15px;color:var(--mute);font:500 13px/1.3 var(--sans);text-align:center;cursor:pointer;transition:background .16s}
+#own small{font:400 12px/1.35 var(--sans)}#own small.bad{color:var(--danger)}
+#own:hover{background:var(--fill)}
+#own input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 #scrim{display:none}
 
-/* Selected object */
-#sel{display:none;position:fixed;z-index:3;left:50%;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);translate:-50% 0;width:max-content;max-width:calc(100vw - var(--gap)*2);border-radius:24px;padding:16px 14px 12px;transition:opacity .2s,transform .24s cubic-bezier(.3,.7,.2,1)}
+/* The bars: questions about saved versions, the label being placed or edited, and the selected object. They stand in one column above the dock and between
+   the side panels, so none covers another. Where one doesn't fit in a row it takes the whole width, with its buttons beneath */
+#bars{position:fixed;z-index:4;left:calc(var(--sl) + var(--gap) + var(--left));right:calc(var(--sr) + var(--gap) + var(--aside));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;container:bars/inline-size}
+#bars>*{max-width:100%;border-radius:24px;pointer-events:auto}
+:is(#cloudbar,#newer){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;font-size:14px}
+:is(#cloudbar,#newer) .go{background:var(--acc);color:#fff}
+#cloudbar:not([hidden])~#newer{display:none}   /* one question at a time */
+#labhint,#labedit{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;font-size:13.5px;font-weight:500}
+#labedit{gap:8px;padding:10px}
+#labtext{flex:1 1 180px;height:40px;min-width:120px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:500 15px var(--sans);padding:0 16px}
+#sel{padding:16px 14px 12px;transition:opacity .2s,transform .24s cubic-bezier(.3,.7,.2,1)}
 @starting-style{#sel{opacity:0;transform:translateY(10px)}}
 .selhead{padding:0 6px 12px}
 #selname{font:600 15px/1.2 var(--sans);letter-spacing:-.01em}
 #info{font-size:12.5px;line-height:1.4;color:var(--mute);margin-top:3px;max-width:52ch;font-variant-numeric:tabular-nums}
+#onplants{font-size:12.5px;line-height:1.4;font-weight:600;margin-top:4px;color:#b3370f;color:light-dark(#b3370f,#ffa27a)}
 .selrow{display:flex;gap:8px;align-items:center}
-#onplants{font-size:12.5px;line-height:1.4;font-weight:600;margin-top:4px;color:light-dark(#b3370f,#ffa27a)}
 #sel .seg{background:var(--fill);border-radius:999px;padding:3px}
 #sel .seg button{height:36px}
 #sel .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.acts{display:flex;gap:2px;margin-left:auto}
+.acts{display:flex;align-items:center;gap:2px;margin-left:auto}
+@container bars (max-width:920px){:is(#cloudbar,#newer) span{flex-basis:100%;text-align:center}}
+@container bars (max-width:580px){
+ #bars>*{width:100%}
+ #sel{padding:14px 10px 10px}
+ .selhead{padding-bottom:10px}
+ #info{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .selrow{flex-direction:column;align-items:stretch;gap:6px}
+ .selrow .acts{margin:0}.selrow button,#sel .seg button{flex:1 1 0;height:42px;padding:0 6px}
+ #labedit{flex-direction:column;align-items:stretch}
+ #labtext{flex:none;height:46px;font-size:16px}
+ #labedit .acts{gap:4px;margin:0}#labedit .acts button{height:42px;padding:0 12px}#labedit .acts .icon{width:42px;padding:0}#labdel span{display:none}
+ #labhint{justify-content:space-between}#labdone{margin-left:auto}
+}
 
-/* Small notes */
-#attr{display:none;position:fixed;z-index:2;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap));max-width:40vw;font-size:11px;line-height:1.3;color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:10px;padding:4px 9px}
-#note{position:fixed;z-index:2;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:min(540px,calc(100vw - var(--gap)*2));text-align:center;font-size:12.5px;line-height:1.4;color:var(--mute);border-radius:16px;padding:10px 14px;transition:opacity .5s,transform .5s,visibility 0s .5s}
+/* The map's credit has to stay in view: above the dock, beside it where there is room, and out of the way of the bars and of a panel on the right */
+#attr{position:fixed;z-index:2;right:calc(var(--sr) + var(--gap) + var(--aside));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:26vw;font-size:11px;line-height:1.3;color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:10px;padding:4px 9px}
+@media(min-width:1600px){body:not(.noise-open,.wild-open,.finance-open,.plan-open) #attr{bottom:calc(var(--sb) + var(--gap));max-width:calc(50vw - 380px)}}
+body:has(#bars>:not([hidden])) #attr{bottom:auto;top:var(--under)}
+/* The hint at the start, while nothing else is open */
+#note{position:fixed;z-index:2;left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:fit-content;max-width:540px;margin:0 auto;text-align:center;font-size:12.5px;line-height:1.4;color:var(--mute);border-radius:16px;padding:10px 14px;transition:opacity .5s,transform .5s,visibility 0s .5s}
 #note.gone{opacity:0;transform:translateY(6px);visibility:hidden;pointer-events:none}
+body:has(.side:not([hidden]),#bars>:not([hidden])) #note{display:none}
 
 /* Dialogs */
 dialog{border:0;border-radius:26px;padding:26px;background:var(--solid);color:var(--ink);width:min(480px,calc(100vw - 28px));box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
@@ -189,18 +239,15 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 #file{flex:1 1 160px;font:13px var(--sans);color:var(--mute)}
 #file::file-selector-button{font:500 13px var(--sans);height:36px;padding:0 14px;margin-right:10px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);cursor:pointer}
 
-/* Below 1400px a panel at the side would run into the dock, so panels stop above it: --foot is the room they leave */
-:root{--foot:0px}
-@media(max-width:1399px){:root{--foot:calc(var(--bar) + 10px)}}
 @media(max-width:1180px){#phases button{padding:0 14px}}
 @media(max-width:900px){#phases button i{display:none}}
 /* No room beneath the phases once a panel is open on the right: the plans sit beside Add instead */
-@media(min-width:721px) and (max-width:1180px){.mid{position:static}#plans{position:fixed;translate:none;left:calc(var(--sl) + var(--gap) + 124px);top:calc(var(--st) + var(--gap) + var(--bar) + 14px)}}
-@media(min-width:721px) and (max-width:860px){#plans{flex-direction:column;align-items:flex-start}#plans>button{padding:0 14px}#plans>button svg{display:none}}
-@media(min-width:721px) and (max-width:900px){#quick>button{width:40px;padding:0}#quick>button span{display:none}}
+@media(min-width:721px) and (max-width:1180px) and (min-height:501px){.mid{position:static}#plans{position:fixed;translate:none;left:calc(var(--sl) + var(--gap) + 124px);top:calc(var(--st) + var(--gap) + var(--bar) + 14px)}}
+@media(min-width:721px) and (max-width:860px) and (min-height:501px){#plans{flex-direction:column;align-items:flex-start}#plans>button{padding:0 14px}#plans>button svg{display:none}}
+@media(min-width:721px) and (max-width:900px) and (min-height:501px){#quick>button{width:40px;padding:0}#quick>button span{display:none}}
 
-/* Phones */
-@media(max-width:720px){
+/* Phones: a narrow screen, or a low one, which is a phone on its side. The scripts have the same words in panels.js and ui.js */
+@media(max-width:720px),(max-height:500px){
  :root{--gap:10px;--bar:54px}
  .chrome,.mid{display:contents}
  .brand{position:fixed;z-index:5;top:calc(var(--st) + var(--gap));left:calc(var(--sl) + var(--gap));width:var(--bar);padding:0;justify-content:center;gap:0}
@@ -219,48 +266,51 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
  #dock button svg{width:20px;height:20px}
  #timelabel{min-width:0;text-align:center}
  #layersbtn.busy::after{top:3px;left:calc(50% + 7px)}
- #layers,#time{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));width:auto}
  #layers button{min-height:56px;font-size:15px}
  #timepicks button{height:42px;font-size:13px}
- /* Add in the corner by the thumb; others stack above it, and step aside for a panel or a selected object */
+ /* Add in the corner by the thumb. What stands above it steps aside for a panel or a bar */
  #build{top:auto;left:auto;right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap));flex-direction:column-reverse;align-items:center}
  #build>button{width:var(--bar);padding:0}#build>button span{display:none}
  #build>.glass{width:46px;height:46px;padding:0}
- body:is(.noise-open,.finance-open,.wild-open,.plan-open,.feat-open) #build>.glass,body:has(#sel[style*="block"],#labedit:not([hidden]),#labhint:not([hidden])) #build>.glass{display:none}
+ body:has(.side:not([hidden]),#bars>:not([hidden])) #build>.glass{display:none}
+ /* Tour, Photo view and the rest of that group are in the menu, and a new picture in the gallery puts its dot on the menu's button */
  #menu{min-width:264px}
  #menu button{height:48px;font-size:15px}
  #menu #quick{display:contents}
-
- #scrim{display:block;position:fixed;inset:0;z-index:6;background:rgba(12,13,14,.32);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
- .lib-open #scrim{opacity:1;visibility:visible;transition-delay:0s}
- #lib{z-index:7;left:0;right:0;top:auto;bottom:0;width:auto;max-height:none;height:min(68dvh,600px);border-radius:26px 26px 0 0;padding:0 14px calc(var(--sb) + 16px);transform:translateY(105%);opacity:1;transition:transform .32s cubic-bezier(.3,.75,.2,1),visibility 0s .32s;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
- .libhead{padding-top:8px;touch-action:none}
- .grab{display:block;width:38px;height:4px;border-radius:4px;background:var(--fill2);margin:0 auto 4px}
+ #menu #gallerynew{position:static;margin-left:auto}
+ body:has(#gallerynew:not([hidden])) #morebtn::after{content:'';position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+ .side:not(.left)>header{padding:6px 4px}.side:not(.left) h2{font-size:21px}.side .shut{width:44px;height:44px}
+ .side.left>header{padding:10px 16px 8px}
  .search{height:46px}.search input{font-size:16px}
+ .cat summary{min-height:54px;font-size:15.5px}
  #lib button[data-k]{min-height:50px;font-size:15px}
- #lib summary{min-height:54px;font-size:15.5px}
-
- #sel{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);translate:none;width:auto;max-width:none;padding:14px 10px 10px}
- .selhead{padding-bottom:10px}
- #info{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- .selrow{flex-direction:column;align-items:stretch;gap:6px}
- #sel .seg button{flex:1 1 0;height:42px;padding:0 6px}
- .acts{margin:0}.acts button{flex:1 1 0;height:42px;padding:0 6px}
-
- #attr{bottom:auto;top:calc(var(--st) + var(--gap) + var(--bar) + 60px);max-width:72vw;font-size:10px}
- #note{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:none;text-align:center}
+ #attr,body:has(#bars>:not([hidden])) #attr{bottom:auto;top:calc(var(--under) + 50px);max-width:72vw;font-size:10px}
+ /* The bar of an object or a label takes the place of an open panel until it is closed, and a question about saved versions waits for the panel */
+ body:has(#sel:not([hidden]),#labedit:not([hidden]),#labhint:not([hidden])){--left:0px;--aside:0px}
+ body:has(#sel:not([hidden]),#labedit:not([hidden]),#labhint:not([hidden])) .side,body:has(.side:not([hidden])) :is(#cloudbar,#newer){display:none}
  #note .keys{display:none}
  dialog{padding:22px 18px 18px;border-radius:24px}
+}
+/* Upright: the panels are sheets, those on the right above the dock and the left-hand ones over it */
+@media(max-width:720px) and (min-height:501px),(max-width:559px){
+ body[class]{--left:0px;--aside:0px}
+ .side{top:auto;left:calc(var(--sl) + var(--gap));bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);width:auto;max-height:var(--tall)}
+ .side.left{z-index:7;left:0;right:0;bottom:0;width:auto;height:var(--tall);padding-bottom:calc(var(--sb) + 16px);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
+ #lib{--tall:clamp(min(100dvh - 12px,300px),68dvh,600px);--away:translateY(105%);transition:transform .32s cubic-bezier(.3,.75,.2,1),display .32s}
+ #lib>header{touch-action:none}#lib>header::before{content:'';display:block;width:38px;height:4px;margin:2px auto 4px;border-radius:4px;background:var(--fill2)}   /* pull it down to close */
+ #scrim{display:block;position:fixed;inset:0;z-index:6;background:rgba(12,13,14,.32);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+ .lib-open #scrim{opacity:1;visibility:visible;transition-delay:0s}
+ #layers,#time{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));width:auto}
+}
+/* On its side: the panels stand beside the picture and over the dock, and leave out what there is no height for */
+@media(max-height:500px) and (min-width:560px){.side{z-index:7;--foot:0px}.side.left{--from:var(--under)}}
+@media(max-height:500px){
+ #info{display:none}.finance-open{--aside:min(390px,62vw)}
+ @container bars (max-width:580px){.selrow{flex-direction:row}.selrow .seg{flex:1}.selrow .acts button{flex:none;width:42px;padding:0}.selrow .acts span{display:none}}
 }
 @media(max-width:400px){#phases{gap:0;padding:4px 3px}#phases button{font-size:12.5px;padding:0}#phases button small{font-size:8.5px;letter-spacing:.05em}}
 @media(max-width:350px){#phases button{font-size:11.5px}#dock button{font-size:9.5px}#plans>button{padding:0 12px}#plans>button:not(#resetview) svg{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}}
-/* Keep the selected-object bar clear of the open library on narrower desktops */
-@media(min-width:721px) and (max-width:1400px){
- .lib-open #sel{left:calc(50% + 171px);max-width:calc(100vw - 342px - var(--gap)*3)}
-}
-@media(min-width:721px) and (max-width:900px){.lib-open .acts span{display:none}.lib-open .acts button{width:40px;padding:0}.lib-open #sel .seg button{padding:0 11px}}
-.lib-open #note{opacity:0;visibility:hidden}
 
 /* Floating labels (labels.js) */
 #labels{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -269,45 +319,17 @@ textarea{height:200px;padding:12px 14px;font:12px/1.5 ui-monospace,SFMono-Regula
 #labels line{stroke:#fff;stroke-width:1.2;opacity:0;transition:opacity .18s;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
 #labels circle{fill:#fff;stroke:rgba(22,24,26,.55);stroke-width:1.2;opacity:calc(.55*var(--near,1));transition:opacity .18s}
 #labels line.lit{opacity:.9}#labels circle.lit{opacity:1}
-.lab{position:absolute;left:0;top:0;height:26px;padding:0 11px;border-radius:999px;background:light-dark(rgba(255,255,255,.9),rgba(30,32,34,.86));color:var(--ink);font:600 12px/1 var(--sans);letter-spacing:.005em;box-shadow:0 0 0 1px var(--line),0 4px 14px -4px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;will-change:transform;opacity:0;transition:opacity .18s}
-.lab.lit{opacity:1;pointer-events:auto}
-@media(hover:hover){.lab:hover{background:light-dark(#fff,rgba(44,46,48,.95))}}
+.lab{position:absolute;left:0;top:0;height:26px;padding:0 11px;border-radius:999px;background:var(--pill);color:var(--ink);font:600 12px/1 var(--sans);letter-spacing:.005em;box-shadow:0 0 0 1px var(--line),0 4px 14px -4px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;will-change:transform;opacity:0;transition:opacity .18s}
+.lab.lit{opacity:1}
+/* The picture has the pointer even over a label, so that a wheel or a drag there works as anywhere: labels.js finds out which label it is on */
+.lab.over{background:var(--solid)}.lab-over #view{cursor:pointer}
 .lab small{font:500 11.5px/1 var(--sans);color:var(--mute);margin-left:-2px}
 .lab.sel{box-shadow:0 0 0 2px var(--acc),0 4px 14px -4px rgba(0,0,0,.35)}
-.lab-placing #view{cursor:crosshair}.lab-placing .lab.lit{pointer-events:none;opacity:.6}
-#labedit,#labhint{position:fixed;z-index:4;left:50%;translate:-50% 0;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);border-radius:24px;padding:10px;display:flex;align-items:center;gap:8px;max-width:calc(100vw - var(--gap)*2)}
-#labtext{flex:1 1 180px;height:40px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:500 15px var(--sans);padding:0 16px;min-width:120px}
-#labedit .acts{margin:0;align-items:center}
-#labedit button.on{padding:0 16px}
-#labhint{padding:8px 8px 8px 18px;font-size:13.5px;font-weight:500;gap:12px;white-space:nowrap}
-@media(max-width:720px){
- #labedit,#labhint{left:calc(var(--sl) + var(--gap));right:calc(var(--sr) + var(--gap));translate:none;bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px)}
- #labedit{flex-direction:column;align-items:stretch;padding:10px}
- #labtext{flex:none;height:46px;font-size:16px}
- #labedit .acts{gap:4px}#labedit .acts button{height:42px;flex:0 0 auto;padding:0 12px}#labedit .acts button.icon{flex:0 0 42px;padding:0}#labdel span{display:none}#labdone{margin-left:auto}
- #labhint{justify-content:space-between;white-space:normal}
-}
-@media(max-width:720px){.lab{height:24px;padding:0 9px;font-size:11.5px}.lab.site small{display:none}}
-
-/* --aside is the room a panel open on the right takes on wide screens. The map's credit has to stay in view: beside the dock, or above it when there is no room */
-body{--aside:0px}.noise-open{--aside:322px}.finance-open{--aside:390px}.plan-open{--aside:410px}.wild-open{--aside:342px}
-@media(min-width:721px){#attr{right:calc(var(--sr) + var(--gap) + var(--aside));max-width:min(40vw,calc(50vw - 380px))}:is(.noise-open,.finance-open,.wild-open,.plan-open) #attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:26vw}}
-@media(min-width:721px) and (max-width:1599px){#attr{bottom:calc(var(--sb) + var(--gap) + var(--bar) + 8px);max-width:30vw}}
-@media(min-width:721px){#quickrule{display:none}}
+.lab-placing #view{cursor:crosshair}.lab-placing .lab.lit{opacity:.6}
+@media(max-width:720px),(max-height:500px){.lab{height:24px;padding:0 9px;font-size:11.5px}.lab.site small{display:none}}
 @media(hover:none){#labels circle{opacity:calc(.8*var(--near,1))}}
-
-/* offer of the site's newer layout, shown over a viewer's own saved one */
-#newer,#cloudbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + var(--gap) + var(--bar) + 10px);width:max-content;max-width:calc(100vw - var(--gap)*2);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 10px 18px;border-radius:24px;font-size:14px}
-#cloudbar:not([hidden])~#newer{display:none}
-#newer:not([hidden])~#note,#cloudbar:not([hidden])~#note{display:none}   /* one message at a time in this spot */
-#newer .go,#cloudbar .go{background:var(--acc);color:#fff}
-
-/* A new picture in the gallery: on phones its number is inside the menu, so the menu button carries the dot */
-@media(max-width:720px){#menu #gallerynew{position:static;margin-left:auto}body:has(#gallerynew:not([hidden])) #morebtn::after{content:'';position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--acc)}}
-
-#menu .credit{max-width:270px;padding:4px 14px 8px;font-size:12px;color:var(--mute)}#menu .credit a{color:inherit;text-underline-offset:3px}
 
 /* Slower devices (models/realism/detail.js): blurring what is behind the panels costs a lot on every redraw, so they are solid instead */
 .lite .glass,.lite .lab,.lite dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
-.lite .glass:not(.on){background:light-dark(#faf9f6,#1c1e20)}
+.lite .glass:not(.on){background:var(--solid)}
 .lite #quick>button.glass{background:none}

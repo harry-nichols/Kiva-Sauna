@@ -37,7 +37,6 @@
   $('authorsx').onclick = $('authorsgo').onclick = () => dlg.close();
   dlg.addEventListener('close', () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} });
   dlg.addEventListener('click', e => { if (e.target === dlg && !dlg.classList.contains('first')) dlg.close(); });   // the dimmed area around it
-  dlg.addEventListener('keydown', e => e.stopPropagation());   // keys here must not walk the camera about
 
   // Not for scripts that test the site or take its pictures, or when the address asks for the guide
   if (!seen(KEY) && !navigator.webdriver && !new URLSearchParams(location.search).has('guide')) {

@@ -4,6 +4,7 @@ import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} 
 import {GRANTS} from '../plan/permissions.js?v=6';
 import * as features from '../features/features.js?v=25';
 import {read as stored, write as store, onOtherTab} from '../store.js?v=1';
+import {sidePanel} from '../panels.js?v=1';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision
@@ -69,8 +70,6 @@ const YEARS = {growth: growth, phase2: vision};
 const yearIn = (p, change) => YEARS[p](change, id => features.share(p, id), mineYear(p));
 
 export function initFinance() {
-  const btn = $('financebtn'), panel = document.createElement('section');
-  panel.id = 'finance'; panel.className = 'glass'; panel.hidden = true; panel.setAttribute('aria-label', 'Finances');
   const run = {...START};
   let phase = 'phase1';
   const year = change => yearIn(phase, change);
@@ -92,17 +91,19 @@ export function initFinance() {
   const save = () => { const now = JSON.stringify(get()); if (now === held) return; held = now; store(KEY, get()); dispatchEvent(new Event('kiva-change')); };
   set(stored(KEY)); held = JSON.stringify(get());
 
-  panel.innerHTML = `<div class="fin-head"><h2>Finances</h2>
-     <div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="growth">Growth</button><button data-fp="phase2">Vision</button></div>
-     <button class="ghost icon" id="finx" aria-label="Close finances"><svg><use href="#i-x"/></svg></button></div>
+  const {el: panel} = sidePanel({
+    id: 'finance', title: 'Finances', btn: $('financebtn'), shift: true,
+    change: on => { if (on) { const p = mapPhase(); phase = p in YEARS ? p : 'phase1'; draw(); } },
+    beside: '<div class="seg" role="group" aria-label="Phase"><button data-fp="phase1">Pop-up</button><button data-fp="growth">Growth</button><button data-fp="phase2">Vision</button></div>',
+    html: `
     <div class="fin-raised" aria-live="polite"><div class="lead"><span>Contribution margin</span><strong id="finmargin"></strong><p id="finmarginnote"></p></div>
      <div class="each"><div><span>Operating margin</span><b id="finop"></b></div><div><span>After charities</span><b id="finafter"></b></div><div><span>Breaks even at</span><b id="fineven"></b></div></div>
      <div class="trust"><span id="fintrustname"></span><b id="fintrust"></b></div><div><span>For Old Sneed Park</span><b id="finfriends"></b></div><div><span id="finleftname"></span><b id="finleft"></b></div></div>
     <div class="fin-body">
      <p class="fin-warn">Estimate only. Nothing is agreed with either charity or with a sauna supplier.</p>
      ${PARTS.map(([id, title, open, body]) => `<details id="fin-${id}"${open ? ' open' : ''}><summary><span>${title}</span><output></output></summary>${body || '<div class="fin-in-part"></div>'}</details>`).join('')}
-    </div>`;
-  document.body.append(panel);
+    </div>`
+  });
   const q = s => panel.querySelector(s);
   const table = rows => `<table><tbody>${rows.map(([n, v, c]) => `<tr${c ? ` class="${c}"` : ''}><th scope="row">${n}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;
 
@@ -366,36 +367,18 @@ export function initFinance() {
   }
 
   const mapPhase = () => document.querySelector('#phases button.on')?.dataset.p;
-  function toggle(on) {
-    if (on && $('noise') && !$('noise').hidden) $('noisebtn').click();   // they share the same corner
-    if (on) { const p = mapPhase(); phase = p in YEARS ? p : 'phase1'; draw(); }
-    panel.hidden = !on; document.body.classList.toggle('finance-open', on);
-    btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); centre();
-  }
-  // Centre the map in the space the panel leaves free: beside it on wide screens, above it on phones
-  function centre() {
-    const c = window.kivaDebug?.camera; if (!c) return;
-    if (panel.hidden) { if (c.view?.enabled) c.clearViewOffset(); return; }
-    const w = innerWidth, h = innerHeight, r = panel.getBoundingClientRect(); if (!r.width) return;
-    if (r.width > w * .8) c.setViewOffset(w, h, 0, Math.round((h - r.top) / 2 - 50), w, h); else c.setViewOffset(w, h, Math.round((w - r.left) / 2), 0, w, h);
-  }
-  addEventListener('resize', centre);
-  btn.addEventListener('click', () => toggle(panel.hidden));
-  $('noisebtn').addEventListener('click', () => { if (!panel.hidden) toggle(false); }, true);
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.unit) { unit = b.dataset.unit; draw(); q(`[data-unit=${unit}]`).focus(); }
     if (b.dataset.wy) showYear(+b.dataset.wy);
     if (b.dataset.step) showStep(+b.dataset.step);
-    if (b.id === 'finx') { toggle(false); btn.focus(); }
     // The map follows the panel, so the figures and the layout always match
-    if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); q('.fin-body').scrollTop = 0; }
+    if (b.dataset.fp) { phase = b.dataset.fp; draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`).click(); panel.scrollTop = q('.fin-body').scrollTop = 0; }
   });
   panel.addEventListener('input', e => {
     const k = e.target.dataset.k; if (k) { run[k] = +e.target.value; draw(); save(); }
   });
   for (const on of ['pointerover', 'focusin']) panel.addEventListener(on, e => { const b = e.target.closest('[data-wy]'); if (b && +b.dataset.wy !== wearAt) showYear(+b.dataset.wy); const c = e.target.closest('[data-step]'); if (c && +c.dataset.step !== stepAt[phase]) showStep(+c.dataset.step); });
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
   $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && (p === 'phase1' || p in YEARS) && p !== phase) { phase = p; draw(); } });
   // Switched in the Features list, or something was added or deleted on the map
   addEventListener('kiva-features', () => { if (!panel.hidden) draw(); save(); });

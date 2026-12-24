@@ -5,8 +5,10 @@
 
 .everyhead{flex:none;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 26px;border-bottom:1px solid var(--line)}
 .everyhead h2{flex:none}
-.everyhead nav{flex:1;display:flex;justify-content:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.everyhead nav{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .everyhead nav::-webkit-scrollbar{display:none}
+/* In the middle, or from the first one where there isn't room for them all */
+.everyhead nav>:first-child{margin-left:auto}.everyhead nav>:last-child{margin-right:auto}
 .everyhead nav button{flex:none;height:36px;padding:0 14px;font-size:13px;background:none}
 .everyhead nav button.on{background:var(--on);color:var(--on-ink)}
 #everyx{flex:none;width:40px;height:40px;padding:0}
@@ -30,7 +32,7 @@
  #every{width:100vw;height:100dvh;margin:0;border-radius:0;padding:var(--st) 0 0}
  .everyhead{flex-wrap:wrap;gap:4px 8px;padding:8px 8px 8px 18px}
  .everyhead h2{flex:1}
- .everyhead nav{order:1;flex:1 0 100%;justify-content:flex-start;margin-left:-10px}
+ .everyhead nav{order:1;flex:1 0 100%;margin-left:-10px}.everyhead nav>:first-child{margin-left:0}
  .everyhead nav button{height:40px;font-size:14px}
  #everyx{width:44px;height:44px}
  #everybody section{padding:26px 18px 0}

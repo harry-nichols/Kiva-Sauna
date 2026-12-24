@@ -13,21 +13,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ui.css?v=31">
-<link rel="stylesheet" href="noise/noise.css?v=7">
-<link rel="stylesheet" href="finance/finance.css?v=19">
-<link rel="stylesheet" href="plan/plan.css?v=4">
-<link rel="stylesheet" href="features/features.css?v=3">
+<link rel="stylesheet" href="ui.css?v=32">
+<link rel="stylesheet" href="noise/noise.css?v=8">
+<link rel="stylesheet" href="finance/finance.css?v=20">
+<link rel="stylesheet" href="plan/plan.css?v=5">
+<link rel="stylesheet" href="features/features.css?v=4">
 <link rel="stylesheet" href="photo/photo.css?v=5">
-<link rel="stylesheet" href="tour/tour.css?v=3">
-<link rel="stylesheet" href="spots/spots.css?v=3">
-<link rel="stylesheet" href="wildlife/wildlife.css?v=3">
-<link rel="stylesheet" href="guide/guide.css?v=3">
-<link rel="stylesheet" href="guide/everything.css?v=1">
+<link rel="stylesheet" href="tour/tour.css?v=4">
+<link rel="stylesheet" href="spots/spots.css?v=4">
+<link rel="stylesheet" href="wildlife/wildlife.css?v=4">
+<link rel="stylesheet" href="guide/guide.css?v=4">
+<link rel="stylesheet" href="guide/everything.css?v=2">
 <link rel="stylesheet" href="where/where.css?v=2">
 <link rel="stylesheet" href="authors/authors.css?v=3">
 <link rel="stylesheet" href="gallery/gallery.css?v=4">
-<link rel="stylesheet" href="stick/stick.css?v=1">
+<link rel="stylesheet" href="stick/stick.css?v=2">
 </head>
 <body>
 <!-- Interface only. Styles are in ui.css and interface behaviour in ui.js; the 3D scene script below relies on the ids here. -->
@@ -81,7 +81,7 @@
 
 <div id="view"></div>
 
-<!-- Where each button goes: opening or saving things, the menu (#menu). Money and plans for the phase shown, under the phases (#plans). Showing the site off, top right
+<!-- A button that is greyed out here waits for its script. Where each one goes: opening or saving things, the menu (#menu). Money and plans for the phase shown, under the phases (#plans). Showing the site off, top right
      (#quick; ui.js moves it into the menu on phones). Changing the layout, the left column (#build). Moving about and what is drawn, the bar at the bottom (#dock) -->
 <header class="chrome">
  <div class="brand glass">
@@ -97,8 +97,8 @@
    <button data-p="phase2"><small>Phase 3</small>Vision</button>
   </div>
   <div id="plans">
-   <button id="planbtn" class="glass" aria-pressed="false" title="How the site is transformed, step by step: projects, volunteer hours, materials, costs and dates"><svg><use href="#i-plan"/></svg><span>Transformation plan</span></button>
-   <button id="financebtn" class="glass" aria-pressed="false" title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
+   <button id="planbtn" class="glass" disabled title="How the site is transformed, step by step: projects, volunteer hours, materials, costs and dates"><svg><use href="#i-plan"/></svg><span>Transformation plan</span></button>
+   <button id="financebtn" class="glass" disabled title="What each phase could make for Avon Wildlife Trust"><svg><use href="#i-money"/></svg><span>Finances</span></button>
   </div>
  </div>
  <div id="quick" class="glass">
@@ -107,8 +107,8 @@
   <button id="guidebtn" aria-haspopup="dialog" title="User guide: what this site is for, in three short pages"><svg><use href="#i-guide"/></svg><span>User guide</span></button>
  </div>
  <div id="build">
-  <button id="libtoggle" class="add" aria-label="Add an object" aria-expanded="false" aria-controls="lib"><svg><use href="#i-plus"/></svg><span>Add</span></button>
-  <button id="featbtn" class="glass" aria-label="Features" aria-expanded="false" aria-controls="features" title="Everything added to the site, to switch on and off"><svg><use href="#i-list"/></svg><span>Features</span></button>
+  <button id="libtoggle" class="add" aria-label="Add an object" disabled><svg><use href="#i-plus"/></svg><span>Add</span></button>
+  <button id="featbtn" class="glass" aria-label="Features" disabled title="Everything added to the site, to switch on and off"><svg><use href="#i-list"/></svg><span>Features</span></button>
  </div>
 </header>
 
@@ -128,11 +128,11 @@
 <div id="layers" class="glass" popover aria-label="Layers">
  <h2>Layers</h2>
  <button id="inside" title="Lift the roofs of the shed and the Snug, and the shed's front wall, to look inside"><svg><use href="#i-inside"/></svg><span>Look inside<small>Lifts the roofs and front wall</small></span></button>
- <button id="noisebtn" aria-pressed="false" title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise<small>How loud the Portway is</small></span></button>
- <button id="wildbtn" aria-pressed="false" title="Show where wildlife matters most, and where building should stop"><svg><use href="#i-leaf"/></svg><span>Wildlife<small>Where building should stop</small></span></button>
- <button id="growbtn" aria-pressed="false" title="Colour the ground where trees and shrubs already grow"><svg><use href="#i-leaf"/></svg><span>Existing trees and shrubs<small>Ground that is already taken</small></span></button>
+ <button id="noisebtn" disabled title="Show the road noise heatmap on the ground"><svg><use href="#i-noise"/></svg><span>Road noise<small>How loud the Portway is</small></span></button>
+ <button id="wildbtn" disabled title="Show where wildlife matters most, and where building should stop"><svg><use href="#i-leaf"/></svg><span>Wildlife<small>Where building should stop</small></span></button>
+ <button id="growbtn" disabled title="Colour the ground where trees and shrubs already grow"><svg><use href="#i-leaf"/></svg><span>Existing trees and shrubs<small>Ground that is already taken</small></span></button>
  <button id="mapbtn" style="display:none" title="Photoreal 3D map on or off"><svg><use href="#i-map"/></svg><span>3D map</span></button>
- <button id="motionbtn" title="Smoke from the flues, steam, flames and rippling water"><svg><use href="#i-smoke"/></svg><span>Moving smoke and water<small>Less of it on slower devices</small></span></button>
+ <button id="motionbtn" disabled title="Smoke from the flues, steam, flames and rippling water"><svg><use href="#i-smoke"/></svg><span>Moving smoke and water<small>Less of it on slower devices</small></span></button>
  <button id="labtoggle" class="on"><svg><use href="#i-tag"/></svg><span>Labels<small>White dots with names, close up</small></span></button>
  <button id="laball"><svg><use href="#i-eye"/></svg><span>Every label at once<small>For presenting</small></span></button>
 </div>
@@ -173,16 +173,21 @@
 </div>
 
 <div id="scrim"></div>
-<nav id="lib" class="glass" aria-label="Object library">
- <div class="libhead">
-  <i class="grab"></i>
-  <div class="libtitle"><h2>Add an object</h2><button id="libclose" class="ghost icon" aria-label="Close library"><svg><use href="#i-x"/></svg></button></div>
-  <label class="search"><svg><use href="#i-search"/></svg><input id="libq" type="search" placeholder="Search" autocomplete="off" aria-label="Search objects"></label>
-  <p id="libnone" hidden>Nothing matches that.</p>
+<div id="bars">
+<div id="cloudbar" class="glass" role="status" hidden><span>This device and your saved version are different.</span><button id="cloudtake" class="go">Use the saved version</button><button id="cloudkeep">Keep this device's</button></div>
+<div id="newer" class="glass" role="status" hidden><span></span><button id="newerGo" class="go"></button><button id="newerNo"></button></div>
+<div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
+<section id="labedit" class="glass" hidden>
+ <input id="labtext" type="text" maxlength="60" placeholder="Label" aria-label="Label text" autocomplete="off">
+ <div class="acts">
+  <button id="labup" class="ghost icon" title="Raise the label"><svg><use href="#i-up"/></svg></button>
+  <button id="labdown" class="ghost icon" title="Lower the label"><svg><use href="#i-down"/></svg></button>
+  <button id="labmove" class="ghost" title="Tap a new spot for the dot"><svg><use href="#i-move"/></svg><span>Move</span></button>
+  <button id="labdel" class="ghost danger" title="Delete this label"><svg><use href="#i-bin"/></svg><span>Delete</span></button>
+  <button id="labdone" class="on">Done</button>
  </div>
-</nav>
-
-<section id="sel" class="glass" aria-live="polite">
+</section>
+<section id="sel" class="glass" aria-live="polite" hidden>
  <div class="selhead"><h2 id="selname">Selected</h2><div id="info"></div><div id="onplants" hidden></div></div>
  <div class="selrow">
   <div class="seg" role="group" aria-label="Transform">
@@ -197,21 +202,9 @@
   </div>
  </div>
 </section>
+</div>
 
-<section id="labedit" class="glass" hidden>
- <input id="labtext" type="text" maxlength="60" placeholder="Label" aria-label="Label text" autocomplete="off">
- <div class="acts">
-  <button id="labup" class="ghost icon" title="Raise the label"><svg><use href="#i-up"/></svg></button>
-  <button id="labdown" class="ghost icon" title="Lower the label"><svg><use href="#i-down"/></svg></button>
-  <button id="labmove" class="ghost" title="Tap a new spot for the dot"><svg><use href="#i-move"/></svg><span>Move</span></button>
-  <button id="labdel" class="ghost danger" title="Delete this label"><svg><use href="#i-bin"/></svg><span>Delete</span></button>
-  <button id="labdone" class="on">Done</button>
- </div>
-</section>
-<div id="labhint" class="glass" hidden>Tap the spot the label should point to<button id="labcancel" class="ghost">Cancel</button></div>
-<div id="attr"></div>
-<div id="cloudbar" class="glass" role="status" hidden><span>This device and your saved version are different.</span><button id="cloudtake" class="go">Use the saved version</button><button id="cloudkeep">Keep this device's</button></div>
-<div id="newer" class="glass" role="status" hidden><span></span><button id="newerGo" class="go"></button><button id="newerNo"></button></div>
+<div id="attr" hidden></div>
 <div id="note" class="glass"><span class="mouse">Tap an object to select it and drag the arrows to move it. <span class="keys">Move with W A S D or the arrow keys, turn with Q and E, and right-drag to pan. </span>In Walk, double-tap the ground to walk there. Zoom in to see white dots: they are labels, so point at one, or tap it on a phone.</span><span class="touch">Slide the joystick to move. Drag with one finger to turn, pinch to zoom.</span></div>
 
 <dialog id="signin" aria-labelledby="signinT">
@@ -221,41 +214,43 @@
  <div class="dlgrow"><button id="signinx" class="ghost">Cancel</button><button id="signingo" class="on" disabled>Continue with Google</button></div>
 </dialog>
 
-<dialog id="dlg">
+<dialog id="dlg" aria-labelledby="dlgT">
  <h2 id="dlgT">Layout</h2>
  <p id="dlgP"></p>
- <textarea id="dlgTxt" spellcheck="false"></textarea>
+ <textarea id="dlgTxt" spellcheck="false" aria-label="The layout as text"></textarea>
  <div class="dlgrow">
-  <input type="file" id="file" accept=".json,application/json">
+  <input type="file" id="file" accept=".json,application/json" aria-label="A saved layout file">
   <button id="dlgX" class="ghost">Close</button><button id="dlgGo" class="on">Load</button>
  </div>
 </dialog>
-<script src="fresh.js?v=1"></script>
-<script src="ui.js?v=40"></script>
+<script src="fresh.js?v=2"></script>
+<script src="ui.js?v=41"></script>
 <!-- Before the scene, so that a first visit opens on the authors page, then the guide, and not on the map: keep this order -->
-<script src="authors/authors.js?v=6"></script>
-<script src="guide/everything.js?v=2"></script>
-<script src="guide/guide.js?v=13"></script>
-<script src="where/where.js?v=3"></script>
+<script src="authors/authors.js?v=7"></script>
+<script src="guide/everything.js?v=3"></script>
+<script src="guide/guide.js?v=14"></script>
+<script src="where/where.js?v=4"></script>
 <script src="config.js?v=4"></script>
 <!-- Before the first module: browsers from before 2025 ignore an import map that comes later, and the scene never starts -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","3d-tiles-renderer/three":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three.js","3d-tiles-renderer/three/plugins":"https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.three-plugins.js"}}</script>
-<script type="module">import('./plan/plan.js?v=22').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
-<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=58').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
-<script type="module">import('./features/panel.js?v=25').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
+<script type="module">import('./plan/plan.js?v=23').then(m=>m.initPlan()).catch(e=>console.warn('The transformation plan did not load',e));</script>
+<script type="module">window.kivaFinanceReady=import('./finance/finance.js?v=59').then(m=>m.initFinance()).catch(e=>console.warn('Finances did not load',e));</script>
+<script type="module">import('./features/panel.js?v=26').then(m=>m.initFeatures()).catch(e=>console.warn('Features did not load',e));</script>
 <!-- Browsers keep these files for 10 minutes: raise ?v= here and wherever another file imports it (grep for ?v=) when a module changes, or old and new files mix -->
 <script type="module">
 import * as THREE from 'three';
 import {getJson} from './load.js?v=1';
-import {isTap,watchPresses} from './tap.js?v=1';
+import {isTap,shows,watchPresses} from './tap.js?v=2';
+import {forPicture,onEscape} from './panels.js?v=1';
+import {initAdd} from './add.js?v=1';
 import {onOtherTab} from './store.js?v=1';
-import {initLayouts,thing} from './layouts.js?v=1';
-import {initLabels} from './labels.js?v=22';
+import {initLayouts,thing} from './layouts.js?v=2';
+import {initLabels} from './labels.js?v=23';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {registerPopupModels} from './models/popup/library.js?v=56';
+import {registerPopupModels} from './models/popup/library.js?v=57';
 import {fitSupports} from './models/popup/supports.js?v=2';
 import {setupLook,groundMaterial,dressShed,showMural,roadMaterial,plantSite,surroundings,weather,standingPlant,wildClump} from './models/realism/realism.js?v=38';
 import {createDaylight,unlit,lamp} from './models/realism/daylight.js?v=27';
@@ -265,7 +260,7 @@ import {openShed} from './models/site/shed-inside.js?v=10';
 import {solarRoof} from './models/site/solar.js?v=1';
 import {registerScreens} from './noise/screens.js?v=30';
 import * as features from './features/features.js?v=25';
-import {createStick} from './stick/stick.js?v=1';
+import {createStick} from './stick/stick.js?v=2';
 {
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -319,14 +314,14 @@ getJson('terrain.json').then(t=>{
  let noise=null;
  import('./sound/sound.js?v=2').then(m=>m.initSound({camera,objects,day,heightAt,shed:SHED,shedAngle:site.rotation.y,noise:()=>noise,roofOn:()=>!$('inside').classList.contains('on')})).catch(e=>console.warn('Sound did not load',e));
  // Road noise heatmap and before/after panel
- import('./noise/noise.js?v=14').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
+ import('./noise/noise.js?v=15').then(m=>m.initNoise({THREE,scene,LIB,objects,heightAt,shed:SHED,shedAngle:site.rotation.y,lidarParts,add,select,persist})).then(n=>{noise=n}).catch(e=>console.warn('Noise layer did not load',e));
  // Wildlife heatmap, stop lines, key areas and panel
- import('./claim/claim.js?v=2').then(m=>m.initClaim({THREE,scene,objects,heightAt,inside:insideSite,wake})).then(c=>{claim=c;window.kivaClaim=c;info();$('growbtn').onclick=()=>{c.show(!c.on);$('growbtn').classList.toggle('on',c.on);$('growbtn').setAttribute('aria-pressed',c.on)}}).catch(e=>console.warn('The map of existing trees did not load',e));
- import('./wildlife/wildlife.js?v=5').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
+ import('./claim/claim.js?v=2').then(m=>m.initClaim({THREE,scene,objects,heightAt,inside:insideSite,wake})).then(c=>{claim=c;window.kivaClaim=c;info();$('growbtn').disabled=false;$('growbtn').onclick=()=>{c.show(!c.on);$('growbtn').classList.toggle('on',c.on);$('growbtn').setAttribute('aria-pressed',c.on)}}).catch(e=>console.warn('The map of existing trees did not load',e));
+ import('./wildlife/wildlife.js?v=6').then(m=>m.initWildlife({THREE,scene,camera,orbit,LIB,objects,heightAt,boundary:BOUNDARY,getTiles:()=>tiles&&photoreal?tiles.group:null,isWalking:()=>walking})).catch(e=>console.warn('Wildlife layer did not load',e));
  // Winter trees, scrub and grass at their surveyed positions (models/realism), then site props as they are today (models/site)
  surroundings({group:plainOutside,heightAt,boundary:BOUNDARY,planes:outsidePlanes}).catch(e=>console.warn('Surroundings did not load',e));
  plantSite({scene,heightAt,boundary:BOUNDARY,parts:lidarParts,visible:()=>true}).then(g=>{plantGroup=g;clearPlants()}).catch(e=>console.warn('Vegetation did not load',e));
- import('./models/site/dressing.js?v=24').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
+ import('./models/site/dressing.js?v=25').then(m=>m.dressSite({scene,THREE,heightAt,lidarParts})).then(g=>day.streetLamps(g.userData.lamps.filter(([x,z])=>insideSite(x,z)))).catch(e=>console.warn('Scenery did not load',e));
 }).catch(e=>console.warn('The ground did not load',e));
 
 /* ---- Fixed site features (estimated from photos until the LiDAR is in) ---- */
@@ -385,6 +380,7 @@ const cutaway=[roofG,...gables,southWall,...doors];// hidden by the Look inside 
 // Real wall photos, corrugated roof and timber canopy over the plain shapes above
 cutaway.push(...dressShed({SHED,VERANDA,shed,southWall,walls,gables,doors,roofG,plinth}));
 // Doors folded back and the inside, from the interior photos
+const inRoom=spot=>{const v=shed.worldToLocal(spot.clone());return Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave};// is this spot inside the shed?
 const inShed=openShed({SHED,DOORWAY,TOILET,P,shed,southWall,doors,roofG,rise});cutaway.push(...inShed.cutaway);
 // The Vision's solar panels, on the slope that faces the sun
 const solar=solarRoof({SHED,roofG});
@@ -424,16 +420,7 @@ function buildSurfaces(){surfaceGroup.clear();
  const P=new THREE.Vector3(),postG=new THREE.BoxGeometry(.1,.7,.1);for(let u=0;u<=1;u+=2/curve.getLength()*1){curve.getPointAt(u,P);const post=new THREE.Mesh(postG,kerbM);post.position.set(P.x,heightAt(P.x,P.z)+Y+.5,P.z);surfaceGroup.add(post)}}
 buildSurfaces();
 const floorMeshes=()=>inShed.floor;
-const siteMeshes=[];site.traverse(o=>o.isMesh&&siteMeshes.push(o));
 const lidarParts=[ground,grid,site,surfaceGroup];let photoreal=false;
-// Trees and scrub from the LiDAR surface model (height above ground)
-fetch('trees.json').then(r=>r.ok?r.json():[]).then(list=>{
- const crown=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),M(0x3d5a2e),list.length),trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.18,1,6),M(0x5a4632),list.length);
- const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3();
- list.forEach(([x,z,h,y],i)=>{const r=Math.min(4,Math.max(1.2,h*.3));
-  m.compose(v.set(x,y+h-r,z),q,sc.set(r,r*.9,r));crown.setMatrixAt(i,m);
-  m.compose(v.set(x,y+(h-r)/2,z),q,sc.set(1,Math.max(.5,h-r),1));trunk.setMatrixAt(i,m)});
- crown.castShadow=trunk.castShadow=true;crown.receiveShadow=true;scene.add(crown,trunk);lidarParts.push(crown,trunk);crown.visible=trunk.visible=!photoreal}).catch(()=>{});
 
 /* ---- Object library (real-world sizes in metres) ---- */
 const wood=M(0xb58a5c),dark=M(0x2c2a28),steel=M(0xb9c0c6,.4),water=new THREE.MeshStandardMaterial({color:0x4a8fb0,roughness:.1,metalness:.1}),white=M(0xf2f2ee),red=M(0xb23a2a,.5),warm=new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffb347,emissiveIntensity:1.5});lamp(warm);
@@ -469,8 +456,6 @@ registerPopupModels(LIB,THREE,()=>{settleAll();liftRoofs();if(sel)info()});
 // Fences, banks and other noise screens (noise/)
 const {closeWalls}=registerScreens(LIB,THREE);
 Object.setPrototypeOf(LIB,null);// a layout can name anything: only what is on this list counts
-$('lib').insertAdjacentHTML('beforeend',Object.entries(LIB).map(([k,v])=>`<button data-k="${k}">${v.n}<span>${v.s}</span></button>`).join('')+
- '<label style="font-size:13px;margin-top:6px">Your own model (.glb)<input type="file" id="glb" accept=".glb,.gltf" style="font-size:13px;width:100%"></label>');
 
 const objects=[];
 // Things switched off in the Features list wait here, out of the scene but still part of the layout. `seq` keeps everything in the order it was added.
@@ -484,9 +469,9 @@ function groundY(o){const x=o.position.x,z=o.position.z,g=heightAt(x,z)+(slabGro
 const fit=o=>fitSupports(o,heightAt);// posts or blocks, and steps, down to the ground
 const settle=o=>{o.position.y=groundY(o);fit(o)};
 function settleAll(){objects.filter(o=>PLATFORMS.has(o.userData.kind)).forEach(settle);objects.filter(o=>!PLATFORMS.has(o.userData.kind)).forEach(settle)}
-function add(kind,o={}){
- const def=LIB[kind];if(!def)return;
- const g=def.make();g.userData={kind,seq:seq++};
+const add=(kind,o)=>LIB[kind]&&stand(kind,LIB[kind].make(),o);
+function stand(kind,g,o={}){
+ g.userData={kind,seq:seq++};
  g.position.set(o.x??0,0,o.z??14);g.position.y=heightAt(g.position.x,g.position.z);
  // Only the turn about the upright axis is saved. In three.js's usual order that reads back mirrored past a quarter turn; with Y first it is right all the way round
  g.rotation.reorder('YXZ');g.rotation.y=o.r??0;if(o.s)g.scale.set(...o.s);
@@ -503,9 +488,10 @@ const tc=new TransformControls(camera,renderer.domElement);
 tc.setSpace('local');tc.showY=false;tc.setTranslationSnap(.1);tc.setRotationSnap(THREE.MathUtils.degToRad(5));
 scene.add(tc.getHelper());watchPresses(view,tc);
 tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;claim?.drag(e.value&&tc.mode!=='rotate');if(!e.value)persist()});
-tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='translate')settle(o);else fit(o);info()});
+tc.addEventListener('objectChange',()=>{const o=tc.object;if(!o)return;if(tc.mode==='scale')o.scale.clampScalar(...(LIB[o.userData.kind]?[.2,5]:[.001,1000]));if(tc.mode==='translate')settle(o);else fit(o);info()});// your own model may be in other units
 let sel=null,claim=null;
-function select(o){sel=o;if(o){tc.attach(o);$('sel').style.display='block';$('selname').textContent=LIB[o.userData.kind]?.n||'Your own model';info()}else{tc.detach();$('sel').style.display='none'}}
+function select(o){sel=o;$('sel').hidden=!o;if(!o)return tc.detach();window.kivaLabels?.close();tc.attach(o);$('selname').textContent=LIB[o.userData.kind]?.n||'Your own model';info()}
+onEscape(()=>sel&&(select(null),true),true);
 function info(){if(!sel)return;const grow=claim?.note(sel)||'';$('onplants').textContent=grow;$('onplants').hidden=!grow;const p=sel.position,b=new THREE.Box3().setFromObject(sel),s=b.getSize(new THREE.Vector3());
  $('info').textContent=`${s.x.toFixed(1)} × ${s.z.toFixed(1)} m, ${s.y.toFixed(1)} m high. ${Math.abs(p.x).toFixed(1)} m ${p.x<0?'west':'east'}, ${Math.abs(p.z).toFixed(1)} m ${p.z<0?'north':'south'} of the shed centre. Facing ${(Math.round(THREE.MathUtils.radToDeg(sel.rotation.y))%360+360)%360}°.`}
 const mode=m=>{tc.setMode(m);tc.showY=m!=='translate';if(m==='rotate'){tc.showX=false;tc.showZ=false;tc.showY=true}else{tc.showX=true;tc.showZ=true}
@@ -516,24 +502,26 @@ $('del').onclick=()=>{if(!sel)return;
  // With the last piece of an optional extra its switch goes off too, or it would come straight back
  const all=placed(),ids=features.owners(phase,all.map(o=>o.userData.kind)),of=o=>o.userData.extra||ids[all.indexOf(o)],id=of(sel),last=id in(extrasIn[phase]||{})&&all.filter(o=>of(o)===id).length===1;
  scene.remove(sel);objects.splice(objects.indexOf(sel),1);select(null);if(last)features.reset(phase,[id]);persist()};
-$('dup').onclick=()=>{if(!sel||!LIB[sel.userData.kind])return;const n=add(sel.userData.kind,{x:sel.position.x+1.5,z:sel.position.z+1.5,r:sel.rotation.y,s:sel.scale.toArray()});select(n);persist()};
-$('lib').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
- const t=orbit.target;const o=add(b.dataset.k,{x:+t.x.toFixed(1),z:+t.z.toFixed(1)});select(o);mode('translate');persist();$('lib').classList.remove('open')});
-$('libtoggle').onclick=()=>$('lib').classList.toggle('open');
+$('dup').onclick=async()=>{if(!sel)return;const o=sel,at={x:o.position.x+1.5,z:o.position.z+1.5,r:o.rotation.y,s:o.scale.toArray()};
+ select(add(o.userData.kind,at)||stand('custom',(await import('three/addons/utils/SkeletonUtils.js')).clone(o),at));persist()};
+// What is added goes to the middle of the view and, in Walk, 4 m ahead. Under the shed's roof it would be out of sight, so then it goes to the yard
+function inView(){const t=orbit.target.clone();if(walking)t.sub(camera.position).setY(0).setLength(4).add(camera.position);else if(roofG.visible&&inRoom(t))return;return{x:+t.x.toFixed(1),z:+t.z.toFixed(1)}}
+const added=o=>{select(o);mode('translate');persist()};
+initAdd({LIB,add:kind=>added(add(kind,inView())),
+ // Your own model stays until the page closes, in every phase, and isn't part of the layout
+ async own(file){const g=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await file.arrayBuffer(),'')).scene;
+  g.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});added(stand('custom',g,inView()))}});
 
 // tap to select, double tap ground to walk
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let lastTap=0;
 renderer.domElement.addEventListener('pointerup',e=>{
  if(e.labelTap||!isTap(e))return;
  const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
- ray.setFromCamera(ptr,camera);
- const hit=ray.intersectObjects(objects,true)[0];
- if(hit){let o=hit.object;while(o.parent&&!objects.includes(o))o=o.parent;select(o);return}
- const now=performance.now();
- if(walking&&now-lastTap<350){const g=ray.intersectObjects([ground,...siteMeshes,...footing()],true)[0];if(g)walkTo(g.point.x,g.point.z)}
- else if(!walking)select(null);
- lastTap=now;
-});
+ ray.setFromCamera(ptr,camera);const first=list=>ray.intersectObjects(list,true).find(h=>shows(h.object));
+ let o=first([...objects,site])?.object;while(o&&!objects.includes(o))o=o.parent;// the shed in front of an object hides it from a tap too
+ if(o)return select(o);
+ const now=performance.now(),g=walking&&now-lastTap<350&&first([ground,site,...footing()]);lastTap=now;
+ if(g)walkTo(g.point.x,g.point.z);else select(null)});
 
 /* ---- Views ---- */
 let walking=false;const EYE=1.65,FAR_HARD=420;
@@ -543,8 +531,9 @@ function standY(x,z){const g=heightAt(x,z);stepRay.set(new THREE.Vector3(x,g+1.4
  const h=stepRay.intersectObjects(footing(),true)[0];return h?Math.max(g,h.point.y):g}
 function walkTo(x,z){const d=new THREE.Vector3().subVectors(orbit.target,camera.position);d.y=0;d.normalize();
  camera.position.set(x,standY(x,z)+EYE,z);orbit.target.set(x+d.x*.5,camera.position.y,z+d.z*.5)}
+// Walk starts beside the fire pit, looking at the doorway: a spot where nothing stands in any phase
 function setView(v){walking=v==='walk';['orbit','walk','top'].forEach(b=>$(b).classList.toggle('on',b===v));
- if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;const a=site.localToWorld(new THREE.Vector3(DOORWAY.x+DOORWAY.w/4,0,9.5)),b=site.localToWorld(new THREE.Vector3(DOORWAY.x+DOORWAY.w/4,0,0));camera.position.set(a.x,EYE,a.z);orbit.target.set(b.x,EYE,b.z);walkTo(a.x,a.z)}
+ if(v==='walk'){orbit.minDistance=orbit.maxDistance=.5;orbit.enablePan=false;orbit.maxPolarAngle=Math.PI*.85;orbit.rotateSpeed=-.4;const a=site.localToWorld(new THREE.Vector3(-.5,0,10.5)),b=site.localToWorld(new THREE.Vector3(DOORWAY.x+DOORWAY.w/4,0,0));camera.position.set(a.x,EYE,a.z);orbit.target.set(b.x,EYE,b.z);walkTo(a.x,a.z)}
  else{orbit.minDistance=1;orbit.maxDistance=FAR_HARD;orbit.enablePan=true;orbit.maxPolarAngle=Math.PI*.49;orbit.rotateSpeed=1;
   if(v==='top'){camera.position.set(0,140,0.01);orbit.target.set(0,0,0)}else{camera.position.set(-45,40,55);orbit.target.set(0,0,5)}}
  orbit.update()}
@@ -554,7 +543,7 @@ function liftRoofs(){const open=$('inside').classList.contains('on');objects.for
 $('orbit').onclick=()=>setView('orbit');$('walk').onclick=()=>setView('walk');$('top').onclick=()=>setView('top');
 // The joystick moves too. Keyboard: W A S D or the arrow keys move, Q and E turn, R and F go up and down (in Orbit view). Hold Shift to go faster.
 const keys=new Set();
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(!forPicture(e))return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','r','f','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);if(k.startsWith('arrow'))e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 const kv=new THREE.Vector3(),kr=new THREE.Vector3(),kup=new THREE.Vector3(0,1,0);let lastT=performance.now();
@@ -599,8 +588,9 @@ const placed=()=>[...objects,...aside].filter(o=>LIB[o.userData.kind]).sort((a,b
 const row=o=>thing({kind:o.userData.kind,x:o.position.x,z:o.position.z,r:o.rotation.y,s:o.scale.toArray()});
 const snap=()=>placed().filter(o=>!o.userData.extra).map(row);
 function show(k,list){phase=k;document.querySelectorAll('#phases button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
- select(null);[...objects.splice(0),...aside.splice(0)].forEach(o=>scene.remove(o));
+ select(null);const own=objects.filter(o=>!LIB[o.userData.kind]);[...objects.splice(0),...aside.splice(0)].forEach(o=>scene.remove(o));
  for(const o of list)try{add(o.kind,o)}catch(e){console.warn('Could not place',o,e)}
+ for(const o of own){scene.add(o);objects.push(o)}
  features.recount();sortOut();settleAll();dressPhase()}
 const KEY='sauna-site-layout-v5',plans=initLayouts({design:DEFAULTS,known:kind=>!!LIB[kind],newer:features.asNow,screen:{phase:()=>phase,list:snap,show},offer,
  save(text){try{localStorage.setItem(KEY,text)}catch(e){}dispatchEvent(new Event('kiva-change'))},history:()=>getJson('./tools/layout/history.json?v=3'),wait:!!window.KIVA_CLOUD?.projectId});
@@ -729,8 +719,6 @@ $('load').onclick=()=>{$('dlgT').textContent='Load layout';$('dlgP').textContent
 $('dlgX').onclick=()=>dlg.close();
 $('dlgGo').onclick=()=>{try{const now=dump();restore($('dlgTxt').value);keepBackup(now);dlg.close()}catch(e){$('dlgP').textContent='That text is not a layout from this page.'}};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$('dlgTxt').value=t})};
-$('glb').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);
- new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});o.userData={kind:'custom'};o.rotation.reorder('YXZ');o.position.set(orbit.target.x,0,orbit.target.z);scene.add(o);objects.push(o);select(o)})};
 
 $('earlier').onclick=()=>{const says=$('earlier').lastChild;try{const now=dump();restore(kept(BACKUP),true);keepBackup(now);says.textContent='Swap back to the other layout';$('menu').hidePopover?.()}
  catch(e){console.warn('Could not restore the earlier layout',e);says.textContent='The earlier layout can’t be read'}};
@@ -745,7 +733,7 @@ const mine=kept(KEY);let unread=false;// true when it could not be read: cloud.j
 // The names layouts were kept under on the first two days (21 Dec 2026): the first was one list for the Pop-up, the others are offered as the earlier layout
 const oldest=mine?null:kept('sauna-site-layout-v1'),older=mine||kept(BACKUP)?null:['v4','v3','v2'].map(v=>kept('sauna-site-layout-'+v)).find(Boolean);
 if(older)keepBackup(older);if(kept(BACKUP))$('earlier').style.display='';
-try{plans.open(mine?JSON.parse(mine):oldest?{layouts:{phase1:JSON.parse(oldest).objects}}:null)}
+try{plans.open(mine?JSON.parse(mine):oldest?{layouts:{phase1:JSON.parse(oldest).objects}}:null,!kept('sauna-site-one-desk'))}// browsers that were here since 22 Dec 2026, 20:40 have that mark
 catch(e){console.warn('The saved layout could not be read. It is kept as the earlier layout',e);if(mine){unread=true;keepBackup(mine)}plans.open()}
 onOtherTab(KEY,d=>{if(d)plans.other(d)});
 
@@ -829,7 +817,7 @@ function placeMap(t){
 // Slower devices ask Google for a coarser map and keep less of it in memory
 // Asked again every so often, because the map puts its own setting back when it has loaded
 function tuneMap(t=tiles){if(!t)return;if(t.errorTarget!==detail.settings.map){t.errorTarget=detail.settings.map;wake(300)}if(WEAK){t.lruCache.minBytesSize=80e6;t.lruCache.maxBytesSize=120e6}}
-function setPhotoreal(on){wake(300);photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').style.display=on?'block':'none';$('mapbtn').classList.toggle('on',on)}
+function setPhotoreal(on){wake(300);photoreal=on;clipOurs(true);mapRoot.visible=on;plainOutside.visible=!on;$('attr').hidden=!on;$('mapbtn').classList.toggle('on',on)}
 // Our model only ever shows inside the boundary. With the 3D map off, hazy winter woodland (not survey data) fills the outside: see surroundings() below.
 const plainOutside=new THREE.Group();plainOutside.visible=!photoreal;scene.add(plainOutside);
 let tokenRetry=false;
@@ -888,12 +876,11 @@ cutaway.push(...joinParts(site,cutaway,[plinth,southWall,floorMeshes()].flat(),m
  const GATE=[-67.03,7.34];// gate_portway in models/site/layout.json
  const p=toiletDoor.localToWorld(new THREE.Vector3(0,2.1,.05));
  // Standing in the shed, a label shows only if it is in the room or in view through the doorway. With the front lifted off, only the back wall hides things.
- const eye=new THREE.Vector3(),to=new THREE.Vector3(),inRoom=v=>Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave;
- const seen=spot=>{shed.worldToLocal(eye.copy(camera.position));if(!inRoom(eye))return true;shed.worldToLocal(to.copy(spot));if(inRoom(to))return true;
-  to.sub(eye);const side=(d,e,half)=>d?((d>0?half:-half)-e)/d:Infinity,tz=side(to.z,eye.z,SHED.W/2),front=to.z>0&&tz<side(to.x,eye.x,SHED.L/2);
+ const eye=new THREE.Vector3(),to=new THREE.Vector3();
+ const seen=spot=>{if(!inRoom(camera.position)||inRoom(spot))return true;shed.worldToLocal(eye.copy(camera.position));shed.worldToLocal(to.copy(spot)).sub(eye);const side=(d,e,half)=>d?((d>0?half:-half)-e)/d:Infinity,tz=side(to.z,eye.z,SHED.W/2),front=to.z>0&&tz<side(to.x,eye.x,SHED.L/2);
   if(!southWall.visible)return to.z>0||tz>=1;
   return front&&Math.abs(eye.x+to.x*tz-DOORWAY.x)<DOORWAY.w/2&&eye.y+to.y*tz<P+DOORWAY.h+.1};
- window.kivaLabels=initLabels({seen,THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),objects,getPhase:()=>phase,features:[
+ window.kivaLabels=initLabels({seen,deselect:()=>select(null),THREE,scene,camera,canvas:renderer.domElement,heightAt:(x,z)=>heightAt(x,z),objects,getPhase:()=>phase,features:[
   // Built-in labels, most important first: with "Show all labels" on, the ones lower down shrink to a dot where there isn't room.
   // To label something new, add a line. With `kinds` (names from the Add library) the label follows that object and shows
   // only in phases that have one; otherwise give a spot, and `phases` if it shouldn't be in every view. up = dot height in metres.
@@ -970,20 +957,20 @@ window.kivaDebug={day,objects,select,persist,orbit,scene,camera,renderer,get til
 
 /* ---- Photo view: a clean picture and a prompt for an image AI (photo/). Google's map, and the curtain shaped from it, must never be in the picture ---- */
 import('./photo/photo.js?v=21').then(m=>m.initPhoto({getLayout:()=>objects.filter(o=>LIB[o.userData.kind]).map(row),THREE,scene,camera,renderer,objects,LIB,day,shed:site,heightAt:(x,z)=>heightAt(x,z),getPhase:()=>phase,focus:()=>orbit.target,frame:()=>[...objects,inShed.lights],
- isCutaway:()=>!roofG.visible,insideShed:()=>{const v=shed.worldToLocal(camera.position.clone());return roofG.visible&&Math.abs(v.x)<SHED.L/2&&Math.abs(v.z)<SHED.W/2&&v.y<P+SHED.eave},
- hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife'),scene.getObjectByName('Existing growth'),scene.getObjectByName('360° spots')],show:()=>[plainOutside]})).then(()=>import('./gallery/gallery.js?v=6')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
+ isCutaway:()=>!roofG.visible,insideShed:()=>roofG.visible&&inRoom(camera.position),
+ hide:()=>[mapRoot,skirt,outline,grid,tc.getHelper(),scene.getObjectByName('Road noise'),scene.getObjectByName('Wildlife'),scene.getObjectByName('Existing growth'),scene.getObjectByName('360° spots')],show:()=>[plainOutside]})).then(()=>import('./gallery/gallery.js?v=7')).then(m=>m.initGallery()).catch(e=>console.warn('Photo view or the gallery did not load',e));
 
 /* ---- Guided tours of the Pop-up, Growth and the Vision (tour/): the stops and their words are in tour/stops.js ---- */
 let tour=null;
-import('./tour/tour.js?v=27').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
+import('./tour/tour.js?v=28').then(m=>{tour=window.kivaTour=m.initTour({map:{shown:()=>photoreal,show:setPhotoreal},THREE,camera,orbit,objects,select,setView,getPhase:()=>phase,setPhase,heightAt:(x,z)=>heightAt(x,z),isInside:()=>$('inside').classList.contains('on'),
  shedPoint:(x,y,z)=>{shed.updateWorldMatrix(true,false);return shed.localToWorld(new THREE.Vector3(x,P+y,z))}})}).catch(e=>console.warn('Tour did not load',e));
 
 /* ---- 360° photo spots (spots/): a ring on the ground that opens a realistic picture from there, one for each phase ---- */
-import('./spots/spots.js?v=5').then(m=>{spots=window.kivaSpots=m.initSpots({THREE,scene,camera,drawn,wake,light:LIGHT,select,getPhase:()=>phase,heightAt:(x,z)=>heightAt(x,z),isEdited:plans.isMine})}).catch(e=>console.warn('The 360° pictures did not load',e));
+import('./spots/spots.js?v=6').then(m=>{spots=window.kivaSpots=m.initSpots({THREE,scene,camera,drawn,wake,light:LIGHT,select,getPhase:()=>phase,heightAt:(x,z)=>heightAt(x,z),isEdited:plans.isMine})}).catch(e=>console.warn('The 360° pictures did not load',e));
 
 /* ---- Moving smoke, steam, flames and water (effects/). Off to start with for anyone whose device asks for less motion ---- */
 let effects=null;
-import('./effects/effects.js?v=1').then(m=>{effects=window.kivaEffects=m.initEffects({scene,camera,objects});const b=$('motionbtn'),K='kiva.motion';let v=null;try{v=localStorage.getItem(K)}catch(e){}
+import('./effects/effects.js?v=1').then(m=>{effects=window.kivaEffects=m.initEffects({scene,camera,objects});const b=$('motionbtn'),K='kiva.motion';b.disabled=false;let v=null;try{v=localStorage.getItem(K)}catch(e){}
  const set=on=>{effects.set(on);b.classList.toggle('on',on)};set(v?v==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches);
  b.onclick=()=>{set(!effects.on);try{localStorage.setItem(K,effects.on?'1':'0')}catch(e){}}}).catch(e=>console.warn('Smoke and water did not load',e));
 

@@ -8,16 +8,15 @@
  #stick{display:block}
  #note .mouse{display:none}#note .touch{display:inline}
 }
-:is(.lib-open,.feat-open,.pano-open,.touring) #stick{display:none}
-@media(max-width:720px){
- /* The panels are sheets along the bottom here */
- :is(.noise-open,.finance-open,.wild-open,.plan-open) #stick{display:none}
- /* The hint sits beside it */
- @media(hover:none) and (pointer:coarse){#note{left:calc(var(--sl) + var(--gap) + 134px);right:calc(var(--sr) + var(--gap) + var(--bar) + 8px);text-align:left;width:auto;translate:none}}
+:is(.lib-open,.features-open,.pano-open,.touring) #stick{display:none}
+/* The panels on the right are sheets along the bottom on an upright phone */
+@media(max-width:720px) and (min-height:501px),(max-width:559px){:is(.noise-open,.finance-open,.wild-open,.plan-open) #stick{display:none}}
+@media(max-width:720px),(max-height:500px){
+ /* On phones the hint sits beside it */
+ @media(hover:none) and (pointer:coarse){#note{left:calc(var(--sl) + var(--gap) + 134px);right:calc(var(--sr) + var(--gap) + var(--bar) + 8px);margin:0;text-align:left}}
 }
-/* A phone on its side: smaller, with Add and Features side by side above it as icons */
-@media(max-height:480px){#stick{width:98px;height:98px}#stick i{width:44px;height:44px}}
-@media(max-height:480px) and (min-width:721px) and (hover:none) and (pointer:coarse){
- #build{flex-direction:row;align-items:center}
- #build>button{width:46px;height:46px;padding:0}#build>button span{display:none}
+/* A phone on its side: smaller, and the bars stand beside it too */
+@media(max-height:500px){
+ #stick{width:98px;height:98px}#stick i{width:44px;height:44px}
+ @media(hover:none) and (pointer:coarse){#bars{left:calc(var(--sl) + var(--gap) + max(112px,var(--left)))}}
 }

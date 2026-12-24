@@ -1,5 +1,5 @@
 /* Guided tour: its button's chooser, the label, the description and the controls. Uses the colours and glass style from ui.css. */
-#tourpick{position:fixed;inset:auto;margin:0;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 8px);width:min(320px,calc(100vw - var(--gap)*2));border:0;padding:8px;border-radius:22px;color:var(--ink);flex-direction:column;gap:2px}
+#tourpick{position:fixed;inset:auto;margin:0;right:calc(var(--sr) + var(--gap));top:calc(var(--st) + var(--gap) + var(--bar) + 8px);width:min(320px,calc(100vw - var(--gap)*2));border:0;padding:8px;border-radius:22px;color:var(--ink);max-height:calc(100dvh - 90px);overflow:auto;flex-direction:column;gap:2px}
 #tourpick:popover-open{display:flex}
 #tourpick h2{font:400 24px/1.1 var(--serif);padding:8px 10px 8px}
 #tourpick button{height:auto;justify-content:flex-start;text-align:left;white-space:normal;gap:12px;padding:11px 12px;border-radius:14px}
@@ -17,7 +17,7 @@ body.touring>:not(#view):not(#tour):not(#attr) *{visibility:hidden!important}
 #tour>svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
 #tour>svg line{stroke:#fff;stroke-width:1.4;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
 #tour>svg circle{fill:#fff;stroke:rgba(22,24,26,.55);stroke-width:1.2}
-#tourlab{position:absolute;left:0;top:0;height:32px;padding:0 15px;display:flex;align-items:center;white-space:nowrap;border-radius:999px;background:light-dark(rgba(255,255,255,.94),rgba(30,32,34,.9));font:600 14px/1 var(--sans);box-shadow:0 0 0 1px var(--line),0 6px 20px -4px rgba(0,0,0,.4);opacity:0;transition:opacity .5s}
+#tourlab{position:absolute;left:0;top:0;height:32px;padding:0 15px;display:flex;align-items:center;white-space:nowrap;border-radius:999px;background:var(--pill);font:600 14px/1 var(--sans);box-shadow:0 0 0 1px var(--line),0 6px 20px -4px rgba(0,0,0,.4);opacity:0;transition:opacity .5s}
 #tour.at #tourlab,#tour.at>svg{opacity:1}
 #tour.off #tourlab,#tour.off>svg{opacity:0;transition:none}
 
@@ -41,8 +41,8 @@ body.touring>:not(#view):not(#tour):not(#attr) *{visibility:hidden!important}
 #tourdots i::after{content:'';display:block;height:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(var(--f,0))}
 #tourname i{display:none}#tourstop i{font-style:normal}
 @media(max-width:480px){#tourname span,#tourstop i{display:none}#tourname i{display:inline;font-style:normal}#tour.paused #tourname{font-size:0}}
+@media(max-width:720px),(max-height:500px){#tourpick{right:auto;left:calc(var(--sl) + var(--gap))}}
 @media(max-width:720px){
- #tourpick{right:auto;left:calc(var(--sl) + var(--gap))}
  #tourbox{bottom:calc(var(--sb) + 12px)}
  #tourtext{padding:13px 17px 14px}#tourtext h2{font-size:24px}#tourtext p{font-size:14px;line-height:1.42}
  #tourlab{height:30px;padding:0 13px;font-size:13px}
