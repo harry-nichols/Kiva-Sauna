@@ -10,7 +10,7 @@
   // [picture, title, words, where to find it as [icon, name of the button]]. `alt` text is the title, as the words beside each picture describe it
   const LIST = [
     ['start', 'Getting around', [
-      ['look', 'Move around the site', 'Drag to turn, and scroll or pinch to zoom. <b>Walk</b> puts you at eye level: double-tap the ground to go there. <b>Top</b> looks straight down.', ['orbit', 'Orbit, Walk and Top']],
+      ['look', 'Move around the site', 'Drag to turn, and scroll or pinch to zoom. On a phone, slide the joystick to move over the site. <b>Walk</b> puts you at eye level: double-tap the ground to go there. <b>Top</b> looks straight down.', ['orbit', 'Orbit, Walk and Top']],
       ['phases', 'Step through the four phases', 'See the site as it is today, the four-weekend Pop-up, the Growth stage the community builds, and the long-term Vision.', ['layers', 'Phase 0 to Phase 3, at the top']],
       ['tour', 'Take a guided tour', 'Sit back while the camera glides from the car park to the saunas and explains each stop. Tap the picture to pause and look around.', ['tour', 'Tour']],
       ['spot', 'Look round a realistic picture', 'Press the gold ring on the ground by the barrel saunas and drag to look all the way round. The phase buttons then show the same spot today, and in each phase.', ['eye', 'The gold ring on the ground']],
@@ -36,12 +36,12 @@
   ];
   // [picture, title, words, date]
   const NEW = [
+    ['stick', 'A joystick on phones', 'Slide it with your thumb to move over the site, or to walk in Walk view. One finger on the picture turns, and two zoom.', '24 December'],
     ['spot', 'Realistic 360° pictures', 'Stand by the barrel saunas, look all the way round, and compare the site today with each phase.', '23 December'],
     ['plan', 'Transformation plan', 'The work from today to the Vision, as a simple list of projects in order.', '22 December'],
     ['growth', 'Phase 2, Growth', 'A new stage between the Pop-up and the Vision, built over the summer with donated and second-hand things.', '22 December'],
     ['popup', 'A simpler Pop-up', 'Back to basics: a bucket shower with a pull cord, a stack of logs, string lights, and saunas that face the path.', '22 December'],
-    ['features', 'Features list', 'Switch any part of a phase on or off and see what it does to the costs.', '22 December'],
-    ['hub', 'A community hub in the Vision', 'More from Avon Wildlife Trust to see and do, including a wildlife wall, a bug hotel and a nature trail.', '22 December']
+    ['features', 'Features list', 'Switch any part of a phase on or off and see what it does to the costs.', '22 December']
   ];
   const ALSO = 'Also new: guided tours of the Pop-up, Growth and the Vision, existing trees and shrubs shown where they really stand, with a warning if you place something on them (colour the ground from Layers), a page on who is behind this and why (in the menu, top left), a map of Bristol that shows where the site is (also in the menu), the Sound button, the Wildlife map, a simpler Finances panel with a cashflow chart, and tidier buttons on phones and computers.';
 
