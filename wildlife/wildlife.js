@@ -114,7 +114,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
 
   // ---- two sheets: one on our ground inside the boundary, one outside it, which lies on the 3D map when that is showing ----
   const inside = (x, z) => { let c = false; for (let i = 0, j = boundary.length - 1; i < boundary.length; j = i++) { const [a, b] = boundary[i], [d, e] = boundary[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
-  let outer = null, rayed = null;
+  let outer = null;
   function build() {
     const {x0, z0, step, nx, nz} = map, w = nx * step, d = nz * step, cx = x0 + w / 2 - step / 2, cz = z0 + d / 2 - step / 2;
     const c = document.createElement('canvas'); c.width = nx * PX; c.height = nz * PX;
