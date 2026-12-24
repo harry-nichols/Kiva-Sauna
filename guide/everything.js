@@ -5,7 +5,7 @@
 // drop the oldest. Raise the ?v= for this file in index.html, and PICS when pictures change.
 // The realistic pictures (Gallery) are left out on purpose: only Harry's account can ask for them.
 (() => {
-  const $ = id => document.getElementById(id), PICS = 7;
+  const $ = id => document.getElementById(id), PICS = 8;
 
   // [picture, title, words, where to find it as [icon, name of the button]]. `alt` text is the title, as the words beside each picture describe it
   const LIST = [

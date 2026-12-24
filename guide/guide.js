@@ -3,7 +3,7 @@
 // Keep it short: each feature has its place in the full list (everything.js), and the tours take people to every spot.
 // The pictures come from tools/guide/pictures.cjs. Raise PICS when they change, and the ?v= for this file in index.html.
 (() => {
-  const $ = id => document.getElementById(id), KEY = 'sauna-site-guide-v1', PICS = 7;
+  const $ = id => document.getElementById(id), KEY = 'sauna-site-guide-v1', PICS = 8;
 
   // [picture, what it shows, title, paragraphs]
   const PAGES = [

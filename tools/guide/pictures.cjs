@@ -27,7 +27,7 @@ const SHOTS = {
   inside: {phase: 'phase2', cam: [[2, 11, 14], [0, 0, -.5]], hour: 14, go: ['#inside'], clip: [320, 200, 640, 400]},
   noise: {phase: 'phase1', cam: [[-105, 48, 40], [-42, 0, -12]], shift: [40, 60], hour: 14, go: ['#noisebtn'], wait: 12000, clip: RIGHT},
   wildlife: {phase: 'phase1', cam: [[-40, 60, 48], [-4, 0, 0]], shift: [90, 120], hour: 14, go: ['#wildbtn'], clip: RIGHT},
-  add: {phase: 'phase1', cam: [[-1, 6, 17], [5, 0, 5]], shift: [-120, 140], hour: 14, go: ['#libtoggle', '#lib .cat:first-of-type summary'], clip: LEFT},
+  add: {phase: 'phase1', cam: [[3, 6.5, 15.5], [4, 0, 4]], shift: [-150, 80], hour: 14, go: ['#libtoggle', '#lib .cat:first-of-type summary'], clip: LEFT},
   move: {phase: 'phase1', cam: [[4.4, 5, 13.5], [2.4, 0, 6.5]], shift: [0, -120], hour: 14, select: 'firepit', clip: [320, 400, 640, 400]},
   features: {phase: 'growth', cam: [[2.5, 6.5, 15], [4, 0, 3]], shift: [-120, 140], hour: 14, go: ['#featbtn', '#featlist details:nth-of-type(1) summary'], clip: LEFT},
   growth: {phase: 'growth', cam: [[2.5, 6.5, 15], [4, 0, 3]], hour: 16, bare: true, clip: [160, 100, 960, 600]},
@@ -59,9 +59,11 @@ const SHOTS = {
     await press(`#phases [data-p="${s.phase}"]`);
     await pg.evaluate(h => { const t = document.getElementById('timeslider'); t.value = h; t.dispatchEvent(new Event('input')); }, s.hour);
     await settle(2500);   // the models of a phase download when it is first shown
-    const aim = c => pg.evaluate(([p, t]) => { const k = window.kivaDebug; k.camera.position.set(...p); k.orbit.target.set(...t); k.orbit.update(); }, c);
-    await pg.evaluate(d => { const c = window.kivaDebug.camera; if (d) c.setViewOffset(innerWidth, innerHeight, -d[0], d[1], innerWidth, innerHeight); else c.clearViewOffset(); }, s.shift);
-    if (s.cam) await aim(s.cam);
+    const aim = () => pg.evaluate(({cam, shift}) => {
+      const {camera, orbit} = window.kivaDebug; if (cam) { camera.position.set(...cam[0]); orbit.target.set(...cam[1]); orbit.update(); }
+      if (shift) camera.setViewOffset(innerWidth, innerHeight, -shift[0], shift[1], innerWidth, innerHeight);
+    }, s);
+    await aim();
     if (s.tour) {
       await pg.evaluate(p => window.kivaTour.start(p), s.tour[0]); await pg.waitForTimeout(800); await settle();
       const {TOURS} = await import(path.join(ROOT, 'tour/stops.js')).catch(() => import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(ROOT, 'tour/stops.js'), 'utf8'))));
@@ -76,13 +78,8 @@ const SHOTS = {
       await pg.evaluate(a => { window.kivaSpots.look.yaw += a; dispatchEvent(new Event('resize')); }, s.pano[1]); await settle(900);
     }
     for (const b of s.go || []) { await press(b); await settle(s.wait || 500); }
-    if (s.cam) await aim(s.cam);
-    if (s.select) await pg.evaluate(kind => {
-      // Tap the middle of the object, as a person would
-      const k = window.kivaDebug, o = k.objects.find(o => o.userData.kind === kind), v = o.position.clone(); v.y += .3; v.project(k.camera);
-      const at = {clientX: (v.x + 1) / 2 * innerWidth, clientY: (1 - v.y) / 2 * innerHeight, bubbles: true, pointerId: 1, isPrimary: true, button: 0}, c = k.renderer.domElement;
-      c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); c.dispatchEvent(new MouseEvent('click', at));
-    }, s.select);
+    await aim();   // again, because an open panel moves the middle of the view
+    if (s.select) await pg.evaluate(kind => { const {objects, select} = window.kivaDebug; select(objects.find(o => o.userData.kind === kind)); }, s.select);
     if (s.stick) await pg.addStyleTag({content: '#stick{display:block!important}'}).then(h => { s.style = h; });   // this window has a mouse, so it is not shown by itself
     if (s.bare) await pg.addStyleTag({content: 'body>:not(#view,#pano){visibility:hidden!important}body>:not(#view,#pano) *{visibility:hidden!important}'}).then(h => { s.style = h; });
     await settle(900);
@@ -100,9 +97,9 @@ const SHOTS = {
     fs.unlinkSync(png); console.log(name, Math.round(fs.statSync(path.join(OUT, name + '.webp')).size / 1024) + ' KB');
     if (s.pano) { await pg.evaluate(() => window.kivaSpots.leave()); await settle(1200); }
     if (s.tour) await pg.evaluate(() => window.kivaTour.finish());
-    if (s.select) await pg.evaluate(() => { const c = window.kivaDebug.renderer.domElement, at = {clientX: 640, clientY: 5, bubbles: true, isPrimary: true}; c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', at)); });
+    if (s.select) await pg.evaluate(() => window.kivaDebug.select(null));
     for (const b of [...s.go || []].reverse()) if (!/summary|timebtn|photobtn/.test(b)) await press(b);
-    await pg.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); });
+    await pg.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); window.kivaDebug.camera.clearViewOffset(); });
   }
   await browser.close(); server.close();
 })();
