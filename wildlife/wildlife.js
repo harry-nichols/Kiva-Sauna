@@ -1,8 +1,9 @@
 // Wildlife layer: a heatmap of how much each spot matters to wildlife, a map of where building should stop, numbered key areas, and a panel.
 // The map is made by tools/wildlife/make-map.py, which lists what it rests on. This site is public: never add badger setts, bat roosts,
 // nests or the places of rare species here, or in map.json.
-import {getJson} from '../load.js?v=1';
-import {sidePanel, covered} from '../panels.js?v=1';
+import {getJson, once} from '../load.js?v=2';
+import {sidePanel, covered} from '../panels.js?v=2';
+import {foot} from '../claim/claim.js?v=3';
 
 const BASE = new URL('./', import.meta.url);
 // One hue, light (matters less) to dark (matters more). Scores run 0 to 100.
@@ -30,14 +31,15 @@ const HELP = [
   ['Pay for the missing surveys', 'Bats along the tree line, then newts and reptiles round the yard. We found neither published.'],
   ['Keep the edges dark', 'No light on the bramble, the tree line or the pond.']
 ];
-const NAMES = {barrel_sauna: 'Barrel sauna', compost_loo: 'Composting toilets', hottub_wood: 'Hot tub', earthcurve: 'Willow wall', earthwall: 'Willow wall'};
+const NAMES = {sauna_blue: 'Blue sauna', sauna_black: 'Black sauna', barrel_sauna: 'Barrel sauna', compost_loo: 'Composting toilets', hottub_wood: 'Hot tub', earthcurve: 'Willow wall', earthwall: 'Willow wall'};
 const SKIP = /person|people|guest|host|^wild_|habitat|^car|^van|marker|tree|plant/;
 
-export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, heightAt, boundary, getTiles, isWalking}) {
+// near(v): moves v to the nearest spot that the view may stay on
+export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, heightAt, boundary, getTiles, isWalking, near}) {
   const $ = id => document.getElementById(id);
   let map = null, group = null, tex = null, on = false, lit = null, job = 0, view = 'heat';
 
-  const {el: panel} = sidePanel({id: 'wild', title: 'Wildlife', btn: $('wildbtn'), back: $('layersbtn'), change, html: `
+  const {el: panel} = sidePanel({id: 'wild', title: 'Wildlife', btn: $('wildbtn'), back: $('layersbtn'), shift: true, change, html: `
    <p id="wsum" aria-live="polite">Loading the wildlife map…</p>
    <div class="seg" id="wview" role="group" aria-label="Map shows"><button data-v="heat" class="on" aria-pressed="true">Where it matters</button><button data-v="stop" aria-pressed="false">Where to stop</button></div>
    <div id="wheat"><div class="wscale" aria-hidden="true">${STEPS.map(([, c]) => `<i style="background:${c}"></i>`).join('')}</div>
@@ -159,17 +161,18 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
 
   // ---- pins ----
   const v = new THREE.Vector3();
-  const screen = k => { v.copy(spots[k]).project(camera); return {x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, ok: v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1}; };
+  // Where a pin is on the screen, and whether it is in the picture with no button or panel over it
+  function screen(k, now) {
+    v.copy(spots[k]).project(camera); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+    return {x, y, clear: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && Math.abs(v.z) < 1 && !covered(now).some(b => x > b.left - 12 && x < b.right + 12 && y > b.top - 12 && y < b.bottom + 12)};
+  }
   let following = false;
   function follow(now = 0) {
     following = on; if (!on) return;
-    requestAnimationFrame(follow); const boxes = covered(now);
-    for (const {k} of AREAS) {
-      const s = screen(k), under = boxes.some(b => s.x > b.left - 12 && s.x < b.right + 12 && s.y > b.top - 12 && s.y < b.bottom + 12);
-      const e = pinOf[k]; e.style.visibility = s.ok && !under ? '' : 'hidden'; e.style.transform = `translate(${s.x}px,${s.y}px)`;
-    }
+    requestAnimationFrame(follow);
+    for (const k in pinOf) { const s = screen(k, now); pinOf[k].style.visibility = s.clear ? '' : 'hidden'; pinOf[k].style.transform = `translate(${s.x}px,${s.y}px)`; }
   }
-  // Opening an area lights its outline. If its pin is out of sight the view slides over to it at the same angle.
+  // Opening an area lights its outline. If its pin is out of sight the view slides over to it at the same angle, or as far as it may go, and then back until the pin shows
   function open(k, slide = true) {
     lit = lit === k ? null : k;
     panel.querySelectorAll('#wlist button').forEach(b => { const o = b.dataset.a === lit; b.setAttribute('aria-expanded', o); b.parentNode.lastElementChild.hidden = !o; });
@@ -177,22 +180,17 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     draw();
     if (!lit) return;
     panel.querySelector(`[data-a=${k}]`).scrollIntoView({block: 'nearest'});
-    if (slide && !isWalking() && spots[k] && pinOf[k].style.visibility === 'hidden') {
-      const d = v.copy(spots[k]).sub(orbit.target).setY(0); camera.position.add(d); orbit.target.add(d);
-    }
+    const hidden = () => { camera.updateMatrixWorld(); return !screen(k, performance.now()).clear; };
+    if (!slide || isWalking() || !hidden()) return;
+    const d = near(v.copy(spots[k])).sub(orbit.target).setY(0); camera.position.add(d); orbit.target.add(d);
+    while (hidden() && camera.position.distanceTo(orbit.target) < 280) camera.position.lerpVectors(orbit.target, camera.position, 1.15);
   }
 
   // ---- does the layout on screen keep off the stop ground? ----
-  const sizes = {}, at = (x, z) => map.zones[Math.round((z - map.z0) / map.step)]?.[Math.round((x - map.x0) / map.step)];
-  function size(o) {
-    return sizes[o.userData.kind] ||= (() => {
-      const c = LIB[o.userData.kind].make(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.updateMatrixWorld(true);
-      const b = new THREE.Box3().setFromObject(c); return b.isEmpty() ? null : b;
-    })();
-  }
+  const at = (x, z) => map.zones[Math.round((z - map.z0) / map.step)]?.[Math.round((x - map.x0) / map.step)];
   function onStop(o) {
     const k = o.userData.kind; if (SKIP.test(k) || !LIB[k] || !insideKnown(o)) return false;
-    const b = size(o); if (!b || (b.max.x - b.min.x) * (b.max.z - b.min.z) < 1.5) return false;
+    const b = foot(o); if (b.isEmpty() || (b.max.x - b.min.x) * (b.max.z - b.min.z) < 1.5 && !LIB[k].screen) return false;   // a length of wall is small, the wall isn't
     const c = Math.cos(o.rotation.y), s = Math.sin(o.rotation.y); let hits = 0, n = 0;
     for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {
       const u = (b.min.x + (b.max.x - b.min.x) * i / 4) * o.scale.x, w = (b.min.z + (b.max.z - b.min.z) * j / 4) * o.scale.z;
@@ -204,7 +202,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   let last = null; // null, not '', so an empty layout is checked too
   function check() {
     if (!on || !map || view !== 'stop') return;
-    const sig = objects.map(o => [o.userData.kind, o.position.x.toFixed(1), o.position.z.toFixed(1), o.rotation.y.toFixed(2)].join()).join(';'); if (sig === last) return; last = sig;
+    const sig = objects.map(o => [o.children[0]?.id, o.position.x.toFixed(1), o.position.z.toFixed(1), o.rotation.y.toFixed(2)].join()).join(';'); if (sig === last) return; last = sig;   // a model that has just arrived has another id
     const n = {}; for (const o of objects) if (onStop(o)) { const k = NAMES[o.userData.kind] || LIB[o.userData.kind].n || o.userData.kind; n[k] = (n[k] || 0) + 1; }
     const list = Object.entries(n).map(([k, v]) => v > 1 ? `${k} (${v} pieces)` : k);
     $('wcheck').textContent = list.length ? `In this layout, these stand on stop ground: ${list.join(', ')}. Move them, or ask an ecologist first.` : 'Nothing big in this layout stands on stop ground.';
@@ -219,13 +217,12 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
   }
 
   // The map is fetched once, the first time the panel opens
-  let loading = null;
-  const load = () => loading ??= getJson(new URL('map.json?v=1', BASE)).then(m => { map = m; build(); group.visible = on; drawHeat(); drawStops(); show(view); if (on) start(); })
-    .catch(e => { console.warn('The wildlife map did not load', e); loading = null; $('wsum').textContent = 'The wildlife map did not load. Close this and try again.'; });
+  const load = once(() => getJson(new URL('map.json?v=1', BASE)).then(m => { map = m; build(); group.visible = on; drawHeat(); drawStops(); show(view); if (on) start(); }));
   function start() { runs = 1; lastTiles = getTiles(); placePins(); drape(); if (!following) follow(); panel.dataset.ready = '1'; }
   function change(now) {
     on = now; pins.hidden = !on; if (group) group.visible = on;
-    if (!on) job++; else if (map) start(); else load();
+    if (!on) job++; else if (map) start();
+    else load().catch(e => { console.warn('The wildlife map did not load', e); $('wsum').textContent = 'The wildlife map did not load. Close this and try again.'; });
   }
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !map) return;

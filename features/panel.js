@@ -1,7 +1,7 @@
 // The Features button and its panel: everything added since the site as it is today, by category, each with a switch.
 // What is on the list, and which of it is on, comes from features.js. The figures at the top come from the Finances.
 import * as features from './features.js?v=25';
-import {sidePanel} from '../panels.js?v=1';
+import {sidePanel} from '../panels.js?v=2';
 const $ = id => document.getElementById(id);
 const FROM = {buy: 'to buy', make: 'built by us', free: 'free or donated'};
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };

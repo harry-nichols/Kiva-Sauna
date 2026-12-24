@@ -1,7 +1,7 @@
-import {drawn} from './models/realism/detail.js?v=1';
+import {drawn} from './models/realism/detail.js?v=2';
 import {isTap, shows} from './tap.js?v=2';
 import {read as stored, write as store, onOtherTab} from './store.js?v=1';
-import {phone, covered, onEscape} from './panels.js?v=1';
+import {phone, covered, onEscape} from './panels.js?v=2';
 
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
 //
@@ -9,13 +9,13 @@ import {phone, covered, onEscape} from './panels.js?v=1';
 //  - Site labels come from the `features` list passed in by index.html. Each is either fixed to a spot
 //    ({key, text, x, z, y or up}) or tied to a kind of object ({key, text, kinds, up}). A tied label follows its object
 //    when it is moved and only shows in the phases that have one. `phases` limits a fixed label to some phases, `when` to times its test passes.
-//  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too.
+//  - Labels the viewer adds. If the spot tapped is on an object, the label follows that object too, and goes when it is deleted.
 // Each feature shows a faint dot once the camera is near it, so that a view of the whole site is clear of them. Its label fades in when the mouse comes near, or when the dot is tapped on a touch screen;
 // "Show all labels" in the menu keeps them all up, for presenting.
-// `seen(point)` can hide a label, such as one behind a wall. Labels also keep clear of the buttons and panels. `deselect()` lets go of the selected object:
+// `others()` lists what stands in the phases that aren't on screen. `seen(point)` can hide a label, such as one behind a wall. Labels also keep clear of the buttons and panels. `deselect()` lets go of the selected object:
 // it is either an object or a label that is open for changes.
 // Both can be renamed, moved, raised, lowered and deleted. Changes are kept in this browser and travel with Copy layout.
-export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features, seen = () => true, deselect}) {
+export function initLabels({THREE, scene, camera, canvas, heightAt, objects, getPhase, features, others = () => [], seen = () => true, deselect}) {
   const KEY = 'sauna-site-labels-v1';
   const SHOWS = 26, GONE = 40; // metres from the camera: dots are at their clearest within the first and gone by the second
   const NEAR = 1.5; // metres: how close an object must be to where a viewer's label last saw it
@@ -269,6 +269,12 @@ export function initLabels({THREE, scene, camera, canvas, heightAt, objects, get
     get: () => plain(),
     tidy: a => plain(read(a)),   // any saved list, as get() would give it
     set: (a, keep) => { if (!keep) show = true; put(a); save(); },
+    // Call before an object is deleted: the viewer's own labels go with it. Not where another phase has one like it in the same place, which the label is on as well
+    drop(o) {
+      if (others().some(w => w.kind === o.userData.kind && Math.hypot(w.x - o.position.x, w.z - o.position.z) < NEAR)) return;
+      const left = list.filter(l => l.f || !l.kind || target(l) !== o); if (left.length === list.length) return;
+      setPlacing(null); closeEdit(); list = left; build(); save();
+    },
     close: closeEdit
   };
 }

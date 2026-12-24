@@ -3,8 +3,8 @@
 // Each model is loaded once and drawn as one InstancedMesh per part, so a few hundred plants stay light on a phone.
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {again, getJson} from '../../load.js?v=1';
-import {LIGHT} from '../realism/detail.js?v=1';
+import {again, getJson} from '../../load.js?v=2';
+import {LIGHT} from '../realism/detail.js?v=2';
 
 const BASE = new URL('./', import.meta.url);
 

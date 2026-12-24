@@ -111,7 +111,7 @@ export function fitSupports(o, heightAt) {
   for (const m of [dark.mesh('Posts', stain.material, tone(stain).map(v => v * (k.shade ?? 1))), pale.mesh('Steps', furn.material, tone(furn))]) if (m) { m.userData.support = true; g.add(m); }
   o.add(g); fitted.set(o, {key, group: g});
 }
-function dropSupports(o) { const s = fitted.get(o); if (!s) return; s.group.removeFromParent(); s.group.traverse(c => c.geometry?.dispose()); fitted.delete(o); }
+export function dropSupports(o) { const s = fitted.get(o); if (!s) return; s.group.removeFromParent(); s.group.traverse(c => c.geometry?.dispose()); fitted.delete(o); }
 
 // The usual colour of the model's own timber, so new boards match it
 function tone(mesh) {

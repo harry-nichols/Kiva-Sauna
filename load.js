@@ -17,6 +17,8 @@ export const getJson = url => again(async () => {
   const r = await fetch(url); if (!r.ok) throw Object.assign(new Error(`${r.url} answered ${r.status}`), {response: r});
   return r.json();
 });
+// For something that is fetched the first time it is wanted: the same promise from then on, unless it failed, and then it is asked for again
+export const once = ask => { let p = null; return () => p ??= ask().catch(e => { p = null; throw e; }); };
 export const getImage = url => again(() => new THREE.ImageLoader().loadAsync(url));
 // Gives a texture straight away. Its picture follows, and `ready` is then called with the texture
 export function getTexture(url, ready) {

@@ -102,7 +102,7 @@ model lights, add it to `KIND` in that file; a GLB material named `glow` lights 
 `effects/effects.js` draws the smoke from the flues, steam off the hot tub, the fire pit's flames and the ripples on the water. It all moves on the
 graphics card from one clock, in one extra draw call. It fades out beyond 75 m and follows the detail level: half the puffs at 1, only fire and water at
 2, still at 3. While it is in view it asks for up to 24 redraws a second, and stops after two minutes untouched. The switch is in Layers, and it starts
-off for anyone whose device asks for less motion. The flue tops are listed in `FX` at the top of the file; change them if a model's flue moves.
+off for anyone whose device asks for less motion. The saunas' flue tops are in `models/popup/saunas.js` and the rest in `FX` at the top of the file; change them if a model's flue moves.
 
 ## Sound
 
@@ -136,6 +136,9 @@ entrance sign, post sign, interpretation board, changing booths (single and row 
 Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and origin are in
 `models/popup/manifest.js`. To change a model, edit `tools/popup-models/models.mjs`, then run
 `npm install && npm run build` in that folder.
+
+What the layers need to know about a sauna (its door, flue, length when parked, and how much noise it blocks) is one line in `models/popup/saunas.js`, so add one for a new
+sauna model. Every copy of a kind shares its shapes and pictures. `make(n)` gives the nth copy, and a kind that should vary says how many `versions` it has.
 
 The Vision's entrance path (woodchip between logs, from the car park steps round the willow wall) is `ENTRY` in `tools/layout/make-layout.cjs`, which writes
 its outline to `CHIP` and its logs to `LOGS` in `index.html`. The paths and patches added to every phase on 22 Dec 2026 are under "More woodchip across the site"
@@ -194,7 +197,7 @@ Buttons are grouped by what they are for, and a new one goes in the group it bel
 Panels are made by `sidePanel()` in `panels.js`: Road noise, Wildlife, Finances and the plan on the right, Add and Features on the left. It opens one at a time on
 each side, moves the focus in and out, and sets the class `<id>-open`, from which `ui.css` keeps everything else clear. A panel's own sheet only holds what is inside it.
 
-Questions, and the bar of a selected object or label, go in `#bars`, above the dock, where they stack. What Escape closes is said with `onEscape()`, and which keys
+Questions, and the bar of a selected object or label, go in `#bars`, above the dock, where they stack. `tell()` says something there for a few seconds. What Escape closes is said with `onEscape()`, and which keys
 move the camera with `forPicture()`, both in `panels.js`.
 
 A phone is a screen up to 720 px wide, or up to 500 px high when it is on its side. Upright, the panels are sheets along the bottom. A panel and the bar of a selected
@@ -229,17 +232,18 @@ screens in the layout. Everything is in `noise/`:
   `node tools/noise/line.mjs` prints the drops, length and cost of the Vision's wall, or of a line you pass it.
 - The Vision's willow wall is drawn as curves in `tools/layout/willow-wall.cjs`, which `tools/layout/make-layout.cjs` cuts into
   2 m pieces. Run it on its own for the length and the clear width of the way in.
+- `road.js`: fetches the two files above once, for this panel and for the site sound.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
 - `noise.js`, `noise.css`: the heatmap, the panel and its small map of where the road sound comes from. The slider's options are in `STOPS`, in order of what the model says
   they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
   wildlife notes. Everything on the slider is a preview until it is kept. If the layout has its own
-  solid wall, the slider swaps other walls in on the same line and never counts both. Trickling water only covers noise, so it has no
+  solid wall, the one being tried stands in for it, so the two are never both counted. It follows the same line where that is 40 m or longer. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
 
 ## Wildlife
 
-**Wildlife** (beside Finances) shows two maps of the ground: how much each spot matters to wildlife, and where building should stop. It has
-numbered key areas, checks whether the layout on screen stands on stop ground, and lists what the project could do for the reserve.
+**Wildlife** (a switch in Layers) shows two maps of the ground: how much each spot matters to wildlife, and where building should stop. It has
+numbered key areas (the view moves aside until the open one's pin shows), checks whether the layout on screen stands on stop ground, and lists what the project could do for the reserve.
 It rests on published surveys and sightings, but it is not an ecologist's survey. Everything is in `wildlife/`:
 
 - `map.json`: scores and stop zones on a 2 m grid, and the outlines of the key areas, made by `tools/wildlife/make-map.py`. Its header

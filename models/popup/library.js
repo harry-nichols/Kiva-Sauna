@@ -3,10 +3,10 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
-import {again, getTexture} from '../../load.js?v=1';
-import {WEAK} from '../realism/detail.js?v=1';
-import {weather, standingPlant} from '../realism/realism.js?v=38';
-import {lamp} from '../realism/daylight.js?v=27';
+import {again, getTexture} from '../../load.js?v=2';
+import {WEAK} from '../realism/detail.js?v=2';
+import {weather, standingPlant} from '../realism/realism.js?v=39';
+import {lamp} from '../realism/daylight.js?v=28';
 import {POPUP_MODELS as KIT} from './manifest.js?v=48';
 import {PEOPLE} from './people.js?v=34';
 export const POPUP_MODELS = [...KIT, ...PEOPLE];
@@ -26,10 +26,10 @@ function skin(m, THREE) {
   if (m.vertexColors && !m.userData.skinned) { m.userData.skinned = true; m.color.multiplyScalar(1.3); }   // baked shading is stored / 1.3
   const k = SKINS[m.name.split('.')[0]]; if (!k || m.map) return;
   const get = (f, srgb) => maps[f + k.tile] ??= (() => {
-    // One picture in memory for every tile size it is used at
-    const first = sheets[f] ??= getTexture(new URL(`tex/${f}.webp${V}`, BASE).href, p => p.userData.also.forEach(t => { t.needsUpdate = true; }));
+    // One picture in memory for every tile size it is used at. The list of them is kept beside the picture: three.js copies what a texture holds the slow way
+    const {first, sizes} = sheets[f] ??= {sizes: [], first: getTexture(new URL(`tex/${f}.webp${V}`, BASE).href, () => sheets[f].sizes.forEach(t => { t.needsUpdate = true; }))};
     const t = first.clone(); if (!first.image) t.version = 0;   // nothing to send to the graphics card yet
-    (first.userData.also ??= []).push(t);
+    sizes.push(t);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(UV_SPAN / k.tile); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t; })();
   m.map = get(k.tex + '-col', true); m.normalMap = get(k.tex + '-nrm', false); m.normalScale.setScalar(k.bump); m.needsUpdate = true;
@@ -47,30 +47,23 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     return scene;
   }).catch(err => { delete models[file]; throw err; });
   for (const m of POPUP_MODELS) {
-    // Some items (people, cars) have several models: each new copy takes the next one
-    const old = LIB[m.key], files = m.files ?? [m.file], tmpl = files.map(() => null), waiting = files.map(() => []);
-    let nth = 0, nf = 0;
-    // Colour variants (cars, vans): each new copy takes the next paint colour in turn
-    const paints = [];
-    const dress = o => {
+    // Some items (people, cars) have several models or paint colours. make(n) takes them in turn, so a phase looks the same every time it is shown
+    const old = LIB[m.key], files = m.files ?? [m.file], tmpl = files.map(() => null), waiting = files.map(() => []), paints = [];
+    const dress = (o, n) => {
       if (!m.variants) return o;
-      const i = nth++ % m.variants.length;
+      const i = n % m.variants.length;
       o.traverse(c => { if (c.isMesh && c.material.name === 'paint') {
         if (!paints[i]) { paints[i] = c.material.clone(); paints[i].color.set(m.variants[i].color); if (paints[i].vertexColors) paints[i].color.multiplyScalar(1.3); paints[i].userData.weathered = false; weather(paints[i]); }
         c.material = paints[i];
       } });
       return o;
     };
-    LIB[m.key] = {n: m.n, s: m.s, spec: m.spec, glb: true, make() {
-      const g = new THREE.Group(), f = nf++ % files.length;
-      if (tmpl[f]) g.add(dress(tmpl[f].clone(true)));
-      else {
-        load(f);
-        let b;
-        if (old) b = old.make();
-        else { b = new THREE.Mesh(new THREE.BoxGeometry(...m.size), ghost); b.position.y = m.size[1] / 2; }
-        b.userData.placeholder = true; g.add(b); waiting[f].push(g);
-      }
+    let shape = null;   // what stands in for the model until it is here, the same one for every copy
+    const standIn = () => { if (old) return old.make(); const b = new THREE.Mesh(new THREE.BoxGeometry(...m.size), ghost); b.position.y = m.size[1] / 2; return b; };
+    LIB[m.key] = {n: m.n, s: m.s, spec: m.spec, glb: true, make(n = 0) {
+      const g = new THREE.Group(), f = n % files.length;
+      if (tmpl[f]) g.add(dress(tmpl[f].clone(true), n));
+      else { load(f); const b = (shape ??= standIn()).clone(); b.userData.placeholder = true; g.add(b); waiting[f].push([g, n]); }
       return g;
     }};
     // Each file is fetched the first time a copy of it is placed, so a phase only downloads what stands in it. After a failure the next copy placed asks again
@@ -78,7 +71,7 @@ export function registerPopupModels(LIB, THREE, onLoaded = () => {}) {
     const load = f => { if (asked[f]) return; asked[f] = true; const file = WEAK && /^person_(sit_)?[a-h]\.glb$/.test(files[f]) ? files[f].replace('.glb', '_lite.glb') : files[f]; model(file).then(t => {
       tmpl[f] = t;
       if (m.key === 'planter') { const p = standingPlant('shrub', .75, 1.15); p.position.y = .43; t.add(p); }
-      for (const g of waiting[f].splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(t.clone(true))); }
+      for (const [g, n] of waiting[f].splice(0)) { g.children.filter(c => c.userData.placeholder).forEach(c => g.remove(c)); g.add(dress(t.clone(true), n)); }
       onLoaded(m.key);
     }).catch(err => { asked[f] = false; console.warn('Could not load', file, err); }); };
   }

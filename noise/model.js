@@ -1,5 +1,5 @@
 // Road noise estimate for the site: how much a screen takes off the Portway's noise at any spot.
-// No drawing here, so it can run in Node as well (see tools/noise/check.mjs).
+// No drawing here, so it can run in Node as well (tools/noise).
 //
 // Starting level: Defra's 2022 road noise map (defra-laeq16h.json), which already includes the road, the ground and the shed.
 // Change from screens: the whole Portway, from Hotwells to Avonmouth, is split into short lengths (portway.json). Each one is
@@ -90,3 +90,10 @@ export function screenLine({x, z, r = 0, L, h, tl, y = 0}) {
   const c = Math.cos(r) * L / 2, s = Math.sin(r) * L / 2;
   return {x1: x - c, z1: z + s, x2: x + c, z2: z - s, top: y + h, tl};
 }
+
+// The shed as {x, z, L, W} and how far it is turned, in radians. Where the veranda seating is on the site, 3.6 m along and 5.1 m out from the shed's middle
+export const seating = ({x, z}, turn) => { const c = Math.cos(turn), s = Math.sin(turn); return {x: x - 3.6 * c + 5.1 * s, z: z + 3.6 * s + 5.1 * c}; };
+// The shed as a screen: a line down the middle each way
+export const shedWalls = ({x, z, L, W}, turn) => [[turn, L], [turn + Math.PI / 2, W]].map(([r, L]) => screenLine({x, z, r, L, h: 3.3, tl: 22}));
+// Willow hurdles bought for both sides of a wall this many metres long, to the nearest £100: £92.39 for one of 1.8 m
+export const hurdlePrice = metres => Math.round(metres * 2 / 1.8 * 92.39 / 100) * 100;

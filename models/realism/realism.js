@@ -1,9 +1,9 @@
 // Photoreal look for the site: ground built from the LiDAR surveys, the shed's real walls and
 // green vegetation at its surveyed positions. Assets are made by tools/realism (sources in models/CREDITS.md).
 import * as THREE from 'three';
-import {getImage, getJson, getTexture} from '../../load.js?v=1';
-import {DAY, unlit} from './daylight.js?v=27';
-import {LIGHT, WEAK} from './detail.js?v=1';
+import {getImage, getJson, getTexture, once} from '../../load.js?v=2';
+import {DAY, unlit} from './daylight.js?v=28';
+import {LIGHT, WEAK} from './detail.js?v=2';
 
 const url = f => new URL(f + '?v=30', import.meta.url).href;   // raise with the ?v= on this file when an image or JSON here changes
 // Phones and slower computers (LIGHT, in detail.js) get half-size ground textures, fewer texture reads and less undergrowth
@@ -277,7 +277,7 @@ function shadowMaterial(map, cols, rows) {
 }
 
 const within = boundary => (x, z) => { let c = false; for (let i = 0, j = boundary.length - 1; i < boundary.length; j = i++) { const [a, b] = boundary[i], [d, e] = boundary[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
-const json = f => getJson(url(f));
+const json = f => getJson(url(f)), heights = once(() => json('sprites.json'));   // how much of its cell each drawing fills
 // Rows of [x, z, height, sprite, y?, turn?] become instanced sprites, split into tiles so off-screen ones are skipped
 function planter(group, heightAt, TILE = 40) {
   const quad = new THREE.PlaneGeometry(1, 1), M = new THREE.Matrix4(), V = new THREE.Vector3(); quad.translate(0, .5, 0);
@@ -299,9 +299,9 @@ function planter(group, heightAt, TILE = 40) {
   };
 }
 
-export async function plantSite({scene, heightAt, boundary, parts, visible}) {
-  const [plan, tops] = await Promise.all([json('planting.json'), json('sprites.json')]);
-  const group = new THREE.Group(); group.name = 'Vegetation'; group.visible = visible(); scene.add(group); parts.push(group);
+export async function plantSite({scene, terrain, heightAt, boundary, shed, parts}) {
+  const [plan, tops] = await Promise.all([json('planting.json'), heights()]);
+  const group = new THREE.Group(); group.name = 'Vegetation'; scene.add(group); parts.push(group);
   const batch = planter(group, heightAt), inside = within(boundary), rooted = l => l.filter(p => inside(p[0], p[1]));
   const trees = tex('trees.webp'), plants = tex('plants.webp');
   const tm = spriteMaterial(trees, 6, 1, .22), pm = spriteMaterial(plants, 4, 3, .5);
@@ -315,7 +315,7 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
   batch(rooted(plan.youngUnder || []), pm, wide, tops.plants);
   batch(mixed(rooted(plan.bank || [])), pm, wide, tops.plants, LIGHT ? null : shadowMaterial(plants, 4, 3));   // brambles past the toilet door: make-toilet-end.py
   batch(mixed(rooted(plan.bankDeep || [])).filter((_, i) => !LIGHT || i % 2), pm, wide, tops.plants);
-  batch(mixed(rooted(await tufts(heightAt))), pm, wide, tops.plants);
+  batch(mixed(rooted(await tufts(terrain, shed))), pm, wide, tops.plants);
   // The belt just inside the boundary that hides the cut edge of the 3D map: see tools/realism/make-edge-belt.py
   const edge = tex('thicket.webp'), em = spriteMaterial(edge, 3, 1, 0, true); em.userData.woodEdge = true;
   batch(rooted(plan.belt || []), tm, .5, tops.trees, shadowMaterial(trees, 6, 1));
@@ -327,15 +327,15 @@ export async function plantSite({scene, heightAt, boundary, parts, visible}) {
 }
 
 // Grass and small brambles along the edges of the hard surfaces and round the shed, where people walk and look closely
-async function tufts(heightAt) {
+async function tufts(t, shed) {
   const im = await getImage(url('ground-a.png')), c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
-  const t = await getJson(new URL('../../terrain.json', import.meta.url)), x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2;
+  const x0 = t.ox - t.w / 2, z0 = t.oz - t.d / 2, turn = shed.turn * Math.PI / 180, cs = Math.cos(turn), sn = Math.sin(turn);
   const at = (x, z, k) => { const i = Math.floor((x - x0) * 2), j = Math.floor((z - z0) * 2); return i < 0 || j < 0 || i >= c.width || j >= c.height ? 0 : d[(j * c.width + i) * 4 + k] / 255; };
-  const out = [], want = LIGHT ? 4500 : 15000, cs = Math.cos(.2758), sn = Math.sin(.2758);   // the shed's turn and middle, as SHED in index.html
+  const out = [], want = LIGHT ? 4500 : 15000;
   for (let n = 0; n < want * 9 && out.length < want; n++) {
     const near = R() < .7, a = R() * 6.283, r = Math.sqrt(R()) * 36, x = near ? Math.cos(a) * r - 2 : -72 + R() * 62, z = near ? Math.sin(a) * r : -108 + R() * 135;
-    const dx = x - 1.31, dz = z + 1.98, sx = dx * cs - dz * sn, sz = dx * sn + dz * cs; if (sx > -9.6 && sx < 7.4 && sz > -3 && sz < 6.3) continue;
+    const dx = x - shed.x, dz = z - shed.z, sx = dx * cs - dz * sn, sz = dx * sn + dz * cs; if (sx > -9.6 && sx < 7.4 && sz > -3 && sz < 6.3) continue;
     const hard = at(x, z, 0), lit = at(x, z, 1), edge = hard > .12 && hard < .62, trail = hard < .5 && at(x, z, 2) > .18;
     if (hard > .62 || R() > (edge ? 1 : lit > .5 ? .25 : .5)) continue;
     if (trail) { if (at(x, z, 2) < .7) out.push([x, z, .07 + R() * .07, 3]); continue; }   // short grass on the path to the gate, none where it is trodden
@@ -346,7 +346,7 @@ async function tufts(heightAt) {
 
 // Outside the boundary, when the 3D map is off: wooded slopes fading into the haze. Only suggested, not surveyed.
 export async function surroundings({group, heightAt, boundary, planes}) {
-  const tops = await json('sprites.json'), mat = spriteMaterial(tex('trees.webp'), 6, 1, .22);
+  const tops = await heights(), mat = spriteMaterial(tex('trees.webp'), 6, 1, .22);
   const inside = within(boundary);
   const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const H = (x, z) => { const k = smooth(110, 260, Math.hypot(x, z)), hill = x > 0 ? 40 * smooth(110, 480, x) : 38 * smooth(230, 520, -x); return (heightAt(x, z) - .5) * (1 - k) + (hill - 3 + 3 * Math.sin(x * .013) * Math.cos(z * .011)) * k; };
@@ -378,7 +378,7 @@ export function standingPlant(kind, h, w) {
   return g;
 }
 
-// Wild planting for the Vision: a clump of plants from the same sheet as one mesh, so a hundred clumps stay cheap on a phone.
+// Wild planting for the Vision: a clump of plants from the same sheet as one mesh, so a hundred clumps stay cheap on a phone. n picks which clump of the kind
 // Winter drawings, tinted: tussock grass and seed heads, evergreen sedge and fern green, red dogwood stems, hazel coppice.
 const WILD = {
   meadow: {n: 9, spread: 1.1, cells: [2, 3, 4, 11, 11, 4], h: [.35, .85], tint: [[1, 1, 1], [1.05, 1, .85], [.92, .95, .8]]},
@@ -387,10 +387,10 @@ const WILD = {
   bush: {n: 5, spread: .85, cells: [0, 1, 8, 9, 0, 8], h: [1.1, 2.0], tint: [[.62, .95, .5], [.5, .82, .42], [.72, 1, .55], [.56, .88, .5]], under: 2},
   hazel: {n: 3, spread: .6, cells: [5, 6], h: [2.6, 3.8], tint: [[.82, 1, .6], [.9, 1, .66]], under: 4},
 };
-let wildMat, wildN = 0;
-export function wildClump(kind) {
+let wildMat;
+export function wildClump(kind, n) {
   const W = WILD[kind], cols = 4, rows = 3, P = [], U = [], C = [], I = [];
-  let sd = 977 + 131 * wildN++ + kind.length * 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  let sd = 977 + 131 * n + kind.length * 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const plant = (x, z, h, w, cell, t) => {
     const turn = rnd() * 3.14, cu = cell % cols, cv = Math.floor(cell / cols);
     for (let k = 0; k < (LIGHT ? 2 : 3); k++) {

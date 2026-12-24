@@ -4,7 +4,7 @@ import {POPUP_ITEMS, GROUP_NAMES, group, FREE, GROWTH_ITEMS, reused, kept, sum} 
 import {GRANTS} from '../plan/permissions.js?v=6';
 import * as features from '../features/features.js?v=25';
 import {read as stored, write as store, onOtherTab} from '../store.js?v=1';
-import {sidePanel} from '../panels.js?v=1';
+import {sidePanel} from '../panels.js?v=2';
 
 const $ = id => document.getElementById(id);
 const round = n => Math.abs(n) >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;   // estimates, so no false precision

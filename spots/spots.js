@@ -8,7 +8,7 @@
 //
 // index.html asks `open` before drawing the model, which rests while a picture covers it, and sends phase changes through phase().
 import {isTap} from '../tap.js?v=2';
-import {forPicture, onEscape} from '../panels.js?v=1';
+import {calm, forPicture, onEscape, tell} from '../panels.js?v=2';
 
 const PICS = 1;   // raise when a picture changes
 const SPOTS = [
@@ -21,7 +21,6 @@ const PHASES = {current: 'The site today', phase1: 'The Pop-up', growth: 'Growth
 const MODEL = '#orbit, #walk, #top, #layersbtn, #timebtn, #resetview, #libtoggle, #featbtn, #photobtn, #tourpick button, #labadd, #labback, #load, #earlier';
 
 const FADE = .55, RAD = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 export function initSpots({THREE, camera, scene, heightAt, getPhase, isEdited, select, drawn, wake, light}) {
   const $ = id => document.getElementById(id), body = document.body;
@@ -111,11 +110,13 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
     gl.uniform1i(U.now, 0); gl.uniform1i(U.was, 1); biggest = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     return true;
   }
-  canvas.addEventListener('webglcontextlost', () => { textures.clear(); now = was = null; gl = null; leave(); });
+  // A phone short of memory can take the graphics away. preventDefault asks for them back, so that the next press on a ring can start again
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); textures.clear(); now = was = null; gl = null; if (spot) { leave(); tell('The 360° picture closed because this device ran short of memory. Press the ring to open it again.'); } });
   async function texture(blob) {
+    if (!spot) throw new Error('closed');
     let pic = await createImageBitmap(blob);
     if (pic.width > biggest) { pic.close(); pic = await createImageBitmap(blob, {resizeWidth: biggest, resizeHeight: biggest / 2, resizeQuality: 'high'}); }
-    if (!gl) { pic.close(); throw new Error('closed'); }
+    if (!gl || !spot) { pic.close(); throw new Error('closed'); }
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, pic); pic.close(); return t;
@@ -133,14 +134,16 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
     })().catch(e => { files.delete(u); arrived.delete(u); throw e; }));
     return files.get(u);
   }
-  // Pictures already on the graphics chip, so flicking back and forth is instant. A full one takes about 75 MB there, so phones keep two
-  const textures = new Map(), KEEP = light ? 2 : 4;
+  // Pictures already on the graphics chip, so flicking back and forth is instant. A full one takes about 75 MB there, so phones keep two.
+  // One that is asked for again while it is on its way is unpacked once, and one that arrives after the viewer has closed isn't unpacked at all
+  const textures = new Map(), coming = new Map(), KEEP = light ? 2 : 4;
   async function picture(u) {
     if (!textures.has(u)) {
-      const t = await texture(await file(u));
-      if (textures.has(u)) gl.deleteTexture(t); else textures.set(u, t);   // asked for twice
+      if (!coming.has(u)) coming.set(u, file(u).then(texture).then(t => { textures.set(u, t); }).finally(() => coming.delete(u)));
+      await coming.get(u);
     }
-    const t = textures.get(u); textures.delete(u); textures.set(u, t);     // newest last
+    const t = textures.get(u); if (!t) throw new Error('closed');
+    textures.delete(u); textures.set(u, t);     // newest last
     const full = [...textures].filter(([k]) => !k.includes('-small'));
     for (const [k, old] of full.slice(0, Math.max(0, full.length - KEEP))) if (old !== now && old !== was) { gl.deleteTexture(old); textures.delete(k); }
     return t;
@@ -175,7 +178,8 @@ void main(){vec3 d=vec3(p*size,1.);float s=sin(turn.y),k=cos(turn.y);d=vec3(d.x,
 
   // ---- in and out ----
   function enter(s, b) {
-    if (spot || !s.phases.includes(getPhase()) || (!gl && !start())) return;
+    if (spot || !s.phases.includes(getPhase())) return;
+    if (!gl && !start()) return tell('The 360° picture can’t open just now, as this device is short of memory. Wait a moment, then press the ring again.');
     for (const [open, id] of [['features-open', 'featbtn'], ['lib-open', 'libtoggle']]) if (body.classList.contains(open)) $(id).click();   // these change the model
     spot = s; opener = b; select(null); body.classList.add('pano-open'); pano.hidden = bar.hidden = false;
     const x = s.to[0] - s.eye[0], y = s.to[1] - s.eye[1], z = s.to[2] - s.eye[2], tall = innerWidth / innerHeight;

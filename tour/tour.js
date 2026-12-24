@@ -4,7 +4,7 @@
 // index.html calls frame() before drawing. While it returns true the tour owns the camera; when paused it hands the camera back to
 // OrbitControls, so anyone can look around and then carry on from where the tour was.
 import {TOURS} from './stops.js?v=27';
-import {centre} from '../panels.js?v=1';
+import {calm, centre} from '../panels.js?v=2';
 
 const RAMP = 1.6;     // seconds the hover takes to get up to speed, and to settle
 const OVERLAP = 1.3;  // seconds of hover blended into the end of each glide, so the camera never stops dead
@@ -17,9 +17,8 @@ const smooth = t => { t = clamp(t, 0, 1); return t * t * t * (t * (6 * t - 15) +
 const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const near = (a, to) => a + Math.PI * 2 * Math.round((to - a) / (Math.PI * 2)); // the same angle, within half a turn of `to`
 
-export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, getPhase, setPhase, select, setView, isInside, map}) {
+export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, getPhase, setPhase, select, setView, map}) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const portrait = () => innerWidth / innerHeight < .8;
 
   // ---- page parts ----
@@ -135,7 +134,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
   }
 
   // ---- running a tour ----
-  let run = null, last = 0, lock = null, cutTimer = 0, opener = null;
+  let run = null, last = 0, lock = Promise.resolve(), cutTimer = 0;
   const stop = () => run.stops[run.i];
   const show = on => root.classList.toggle('at', on);
   function write() {
@@ -176,10 +175,14 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
   function handOver() {
     const far = clamp(now.far, 1.5, 60); apply({...now, pitch: Math.min(now.pitch, -.035), far}); orbit.enabled = true; orbit.update();
   }
-  async function awake(on) { try { if (on) lock = await navigator.wakeLock?.request('screen'); else { await lock?.release(); lock = null; } } catch (e) {} } // or a phone would dim half way
+  // Keeps the screen on, or a phone would dim half way. Each call lets go of the last lock first, so there is never more than one
+  const awake = on => { lock = lock.then(l => l?.release()).then(() => on ? navigator.wakeLock?.request('screen') : null).catch(() => null); };
   function start(phase) {
     const fresh = !run;
-    if (fresh) { opener = document.activeElement; $('labcancel')?.click(); if (isInside()) $('inside').click(); }
+    if (fresh) {   // the tour shows the site as it is, so what colours the ground or opens up the shed goes off
+      $('labcancel').click();
+      for (const b of ['inside', 'noisebtn', 'wildbtn', 'growbtn'].map($)) if (b.classList.contains('on')) b.click();
+    }
     run = {phase, map: run?.map, other: {phase1: 'growth', growth: 'phase2', phase2: 'phase1'}[phase], stops: [], i: 0, t: 0, hold: true, g: null};
     $('tourpick').hidePopover?.(); document.body.classList.add('touring'); root.hidden = false; root.classList.remove('off'); show(false); orbit.enabled = false;
     fadeEl.classList.add('up'); clearTimeout(cutTimer); awake(true);
@@ -196,7 +199,7 @@ export function initTour({THREE, camera, orbit, objects, heightAt, shedPoint, ge
     if (run.stops.length && !run.paused) handOver();
     if (run.map) map.show(true);
     run = null; orbit.enabled = true; frameUp(0, false); show(false); root.classList.add('off'); root.hidden = true; fadeEl.classList.remove('up'); document.body.classList.remove('touring'); centre();   // a wide panel that was open is back
-    (opener?.isConnected && opener !== document.body ? opener : $('tourbtn')).focus?.({preventScroll: true});
+    ['tourbtn', 'morebtn'].map($).find(b => b.offsetWidth)?.focus({preventScroll: true});   // on a phone the Tour button is in the menu
   }
 
   function label(s) {
