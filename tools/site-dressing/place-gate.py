@@ -48,11 +48,9 @@ def yaw_for(vx, vz):
     return math.atan2(-vz, vx)
 
 
-# Five boulders from before the gate was moved south to z = 9. They stay until Harry has looked at the photos and said whether they are there
-EARLIER = {(-68.04, -4.85), (-68.22, -7.29), (-68.83, -9.35), (-69.02, -11.89), (-69.75, -14.65)}
 d = json.load(open(LAYOUT))
 # its own boulders are the ones stretched upwards, with three scales instead of one
-items = [i for i in d['items'] if i[0] not in ('gate_portway', 'chainlink_fence') and not (i[0] == 'boulder_01' and type(i[4]) is list and (i[1], i[2]) not in EARLIER)]
+items = [i for i in d['items'] if i[0] not in ('gate_portway', 'chainlink_fence') and not (i[0] == 'boulder_01' and type(i[4]) is list)]
 new = []
 
 # the gate: local +x points north along the verge (your right as you look out), local +z into the site

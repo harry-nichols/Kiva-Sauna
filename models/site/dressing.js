@@ -10,7 +10,7 @@ const SINK = new Set(['boulder_01', 'rock_07']);
 const LEVEL = {container: -2.25, stairs: 0};   // the stairs are built at their own heights
 
 export async function dressSite({scene, THREE, heightAt, lidarParts}) {
-  const layout = await getJson(new URL('layout.json?v=15', BASE)), byModel = {};
+  const layout = await getJson(new URL('layout.json?v=16', BASE)), byModel = {};
   for (const [name, x, z, r, s] of layout.items) (byModel[name] ??= []).push({x, z, r, s: Array.isArray(s) ? s : [s, s, s]});
   const group = new THREE.Group();
   group.name = 'Existing site scenery';
