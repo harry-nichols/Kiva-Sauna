@@ -74,7 +74,7 @@ Where things are placed (`models/site/layout.json`, made by `tools/site-dressing
   and the gate is level with the road in the photos, which only fits there. The photo down the old track from the shed
   yard also sees the lorry parked outside the gate.
 - **Other props:** lighting columns on the Portway verge; the painted hoarding along the strip; timber stacks along the
-  shed's north wall; the info board by the canopy. Positions are estimates to within a few metres.
+  shed's north wall; the info board by the veranda. Positions are estimates to within a few metres.
 
 No Google imagery was used for any position.
 

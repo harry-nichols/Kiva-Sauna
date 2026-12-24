@@ -2,7 +2,7 @@
 // The map is made by tools/wildlife/make-map.py, which lists what it rests on. This site is public: never add badger setts, bat roosts,
 // nests or the places of rare species here, or in map.json.
 import {getJson, once} from '../load.js?v=2';
-import {sidePanel, covered} from '../panels.js?v=2';
+import {sidePanel, covered} from '../panels.js?v=3';
 import {foot} from '../claim/claim.js?v=3';
 
 const BASE = new URL('./', import.meta.url);

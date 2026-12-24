@@ -2,11 +2,11 @@
 // The Features panel (panel.js), the 3D scene (index.html), the Finances and the transformation plan all read this one list,
 // so they always agree. Nothing here touches the page, so tools/finance/check.mjs can test it.
 //
-// Ids are the keys in finance/items.js. Things that stand in a layout without a cost of their own have the ids in FREE_STANDING.
+// Ids are the keys in finance/items.js. Things that stand in a layout without a cost of their own have an id in PLACED or LOOSE.
 //   isOn(phase, id)     is it switched on, and does the layout still have any of it?
 //   share(phase, id)    0 when off, 1 as designed, a fraction when some was deleted, more than 1 when more was added
 //   set(phase, id, on)  switch it. 'kiva-features' is sent to the window after every change, also when objects are added or deleted
-import {group, POPUP_ITEMS, GROWTH_ITEMS, GROWTH_SAUNAS, VISION_ITEMS, SAUNAS} from '../finance/items.js?v=33';
+import {ITEMS} from '../finance/items.js?v=34';
 
 // Which objects belong to each item: {id: {kind: how many the design has}}. Where the kinds in one item cost very different
 // amounts it is [how many, pounds each], used only to share the item's cost between them. A kind that belongs to two items goes to
@@ -38,8 +38,8 @@ export const PLACED = {
 };
 // A layout someone saved earlier can hold the kind a thing used to be: it still counts as the same item
 const SAME = {shower: 'bucket_shower', woodstore: 'log_stack', checkin_desk: 'basic_desk'};
-const knows = (phase, kind) => Object.values(PLACED[phase] || {}).some(has => Object.hasOwn(has, kind)), as = (phase, kind) => !knows(phase, kind) && knows(phase, SAME[kind]) ? SAME[kind] : kind;
-export const asNow = as;   // for bringing layout updates into a saved layout
+const knows = (phase, kind) => Object.values(PLACED[phase] || {}).some(has => Object.hasOwn(has, kind));
+export const asNow = (phase, kind) => !knows(phase, kind) && knows(phase, SAME[kind]) ? SAME[kind] : kind;   // also for bringing layout updates into a saved layout
 // People, cars and visitors' bikes, however many there are
 const LOOSE = [['people', /^person/], ['cars', /^(car|van)$/], ['guestbikes', /^bike$/]];
 // Items the scene draws without an object: the woodchip on the ground, the mural, the shed's new floor and the solar panels on its roof
@@ -57,14 +57,9 @@ export const GROUPS = [
 ];
 const NAMES = {phase1: {desk: 'Basic check-in desk', festoon: 'String lights on the veranda', benches: 'Two scrap timber benches', map: 'Reserve map and sightings'}, growth: {saunas: 'Our blue sauna, seats 10', visitors: 'Visiting blue and black saunas', stalls: 'Tea table', festoon: 'String lights on the veranda', benches: 'Two scrap timber benches', softs: 'Sofa, armchairs and rug', lockers: 'Crate shelves', welcome: 'Boot bench and welcome board', planting: 'First wildflowers', advice: 'Newt DNA test', signs: 'Sign, menu board and bin'}, phase2: {benches: 'Long table, benches and tea bar', chairs: 'Fireside chairs and log seats', signs: 'Signs, menu board and bin', woodchip: 'Woodchip paths, log edges'}};
 
-// To add a phase: its costs in COSTS (rows like VISION_ITEMS, saunas included), its objects in PLACED, and DRAWN if it has woodchip, a mural or a new
+// To add a phase: its costs in finance/items.js, its objects in PLACED, and DRAWN if it has woodchip, a mural or a new
 // floor. The rest of this file, the panel and the scene go through whatever phases are here.
-const buys = rows => Object.fromEntries(rows.filter(i => i[5] !== 'contingency').map(i => [i[5], {name: i[0], cost: i[1], from: group(i), extra: false}]));
-const COSTS = {
-  phase1: Object.fromEntries(POPUP_ITEMS.map(i => [i[4], {name: i[0], cost: i[1], from: group(i), extra: !!i[7], must: i[5]}])),
-  growth: buys([...GROWTH_SAUNAS, ...GROWTH_ITEMS]),
-  phase2: buys([...SAUNAS, ...VISION_ITEMS])
-};
+const COSTS = Object.fromEntries(Object.entries(ITEMS).map(([phase, items]) => [phase, Object.fromEntries(items.map(i => [i.key, i]))]));
 const PHASES = Object.keys(PLACED), many = v => Array.isArray(v) ? v[0] : v, worth = v => Array.isArray(v) ? v[1] : 1;
 
 // The switches moved away from where they start, {phase: {id: true or false}}, and what each layout holds, from the scene
@@ -79,7 +74,7 @@ const barrel = id => /^barrel(\d+)$/.exec(id)?.[1] - 1;
 export function owners(phase, kinds) {
   const seen = {};
   return kinds.map(k => {
-    const kind = as(phase, k);
+    const kind = asNow(phase, k);
     const loose = LOOSE.find(l => l[1].test(kind)); if (loose) return loose[0];
     const n = seen[kind] = (seen[kind] || 0) + 1;
     if (kind === 'barrel_sauna' && inBarrels(phase)) return 'barrel' + n;
@@ -90,7 +85,7 @@ export function owners(phase, kinds) {
 }
 function count(phase) {
   if (!layout) return null;
-  if (!counts[phase]) { const kinds = layout(phase).map(k => as(phase, k)), n = counts[phase] = {}; owners(phase, kinds).forEach((id, i) => { (n[id] ||= {})[kinds[i]] = (n[id][kinds[i]] || 0) + 1; }); }
+  if (!counts[phase]) { const kinds = layout(phase).map(k => asNow(phase, k)), n = counts[phase] = {}; owners(phase, kinds).forEach((id, i) => { (n[id] ||= {})[kinds[i]] = (n[id][kinds[i]] || 0) + 1; }); }
   return counts[phase];
 }
 const NEEDS = {snugin: 'snug'};   // no furniture inside a cabin that isn't there
@@ -115,12 +110,13 @@ export function share(phase, id) {
 }
 const barrels = phase => { const n = count(phase); return n ? Object.keys(n).filter(k => barrel(k) >= 0) : Array.from({length: inBarrels(phase)}, (_, i) => 'barrel' + (i + 1)); };
 
-// Objects someone has added that the phase's design doesn't have. The price is what one costs in another phase, or null when nothing has a price for it
+// Objects someone has added that the phase's design doesn't have. The price is what one costs in another phase, or null when nothing has a price for it.
+// The visiting saunas belong to others, so what is paid there is only for their standing
 export function added(phase) {
   const n = count(phase); if (!n) return [];
   return Object.keys(n).filter(id => id.startsWith('add:')).map(id => {
     const kind = id.slice(4); let each = null;
-    for (const there of PHASES) if (each === null) for (const [item, has] of Object.entries(PLACED[there])) if (Object.hasOwn(has, kind) && COSTS[there][item]) { each = COSTS[there][item].cost * worth(has[kind]) / Object.values(has).reduce((t, v) => t + many(v) * worth(v), 0); break; }
+    for (const there of PHASES) if (each === null) for (const [item, has] of Object.entries(PLACED[there])) if (item !== 'visitors' && Object.hasOwn(has, kind) && COSTS[there][item]) { each = COSTS[there][item].cost * worth(has[kind]) / Object.values(has).reduce((t, v) => t + many(v) * worth(v), 0); break; }
     return {id, kind, name: kindName(kind), count: n[id][kind], cost: each === null ? null : Math.round(each * n[id][kind]), on: isOn(phase, id)};
   });
 }
@@ -168,5 +164,4 @@ export function connect(c) { layout = c.layout; kindName = c.name; restore = c.r
 // … and calls this after any change to them
 export function recount() { counts = {}; const now = JSON.stringify(PHASES.map(count)); if (now !== told) { told = now; tell(); } }
 
-export const priced = (phase, id) => COSTS[phase]?.[id];
 if (typeof window !== 'undefined') window.kivaFeatures = {isOn, share, set, list, added, reset, changed, get};

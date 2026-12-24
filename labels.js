@@ -1,7 +1,7 @@
 import {drawn} from './models/realism/detail.js?v=2';
 import {isTap, shows} from './tap.js?v=2';
 import {read as stored, write as store, onOtherTab} from './store.js?v=1';
-import {phone, covered, onEscape} from './panels.js?v=2';
+import {phone, covered, onEscape} from './panels.js?v=3';
 
 // Floating labels: a light pill with a thin line down to a dot on a feature of the site.
 //

@@ -8,7 +8,7 @@
 //
 // index.html asks `open` before drawing the model, which rests while a picture covers it, and sends phase changes through phase().
 import {isTap} from '../tap.js?v=2';
-import {calm, forPicture, onEscape, tell} from '../panels.js?v=2';
+import {calm, forPicture, onEscape, tell} from '../panels.js?v=3';
 
 const PICS = 1;   // raise when a picture changes
 const SPOTS = [

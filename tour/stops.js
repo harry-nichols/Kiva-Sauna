@@ -42,7 +42,7 @@ export const TOURS = {
     {key: 'black', label: 'Black sauna · seats 5', title: 'The small sauna', at: {kinds: ['sauna_black'], up: 2.7}, lookUp: -1.4, cam: {from: S(-.6, 2.3, 7.4), to: S(-1.1, 2.4, 8), fov: 60}, via: [S(3.6, 2.6, 6.6)], gaze: 'target',
       text: 'A hired, wood-fired sauna on wheels, with its door to the paved path and the fire. It seats five, so it suits a group of friends.'},
     {key: 'blue', label: 'Blue sauna · seats 10', title: 'The big sauna', at: {kinds: ['sauna_blue'], up: 2.7}, lookUp: -1.4, cam: {from: S(-1.3, 2.5, 11), to: S(-1.2, 2.5, 12), fov: 60}, gaze: 'target',
-      text: 'Its bigger partner seats ten, and the firewood comes with the hire. Together they hold 15 guests a session.'},
+      text: 'Its bigger partner seats ten. Together they hold 15 guests a session.'},
     {key: 'plunge', label: 'Cold plunge', title: 'Then the cold', at: {kinds: ['plunge', 'plunge_round'], one: true, up: .8}, look: S(3.2, .6, 4.7), cam: {from: S(3.2, 2.1, 6.7), to: S(2.3, 1.9, 6.5), fov: 64}, gaze: 'target',
       text: 'Two metal tubs of cold water under the veranda. Step out of the heat, take a breath, and get in.'},
     {key: 'fire', label: 'Fire pit', title: 'Warm up again', at: {kinds: ['firepit'], up: .5}, cam: {deg: 160, dist: 5.2, up: 2.4, sweep: 50}, gaze: 'target',

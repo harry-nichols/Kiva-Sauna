@@ -36,4 +36,4 @@ for (let x = -95; x <= 40; x += 9) for (let z = -100; z <= 60; z += 10) {
 const mid = [...off].sort((a, b) => a - b)[off.length >> 1], rms = Math.sqrt(off.reduce((a, v) => a + (v - mid) ** 2, 0) / off.length);
 console.log(`Against Defra's map at ${off.length} spots: typically ${rms.toFixed(1)} dB apart`);
 assert(rms < 2.5, 'the route model should agree with Defra');
-console.log('Canopy seating today', levelToday(grid, 0, 5).toFixed(1), 'dB. A 40 m screen 12 m west, at 1, 2 and 3 m high:', d.map(v => v.toFixed(1)).join(', '), 'dB');
+console.log('Veranda seating today', levelToday(grid, 0, 5).toFixed(1), 'dB. A 40 m screen 12 m west, at 1, 2 and 3 m high:', d.map(v => v.toFixed(1)).join(', '), 'dB');

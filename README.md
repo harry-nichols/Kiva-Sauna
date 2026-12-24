@@ -131,7 +131,7 @@ Add `?detail=0` to `?detail=3` to the address to try a level.
 
 The Add library loads real-size GLB models of the pop-up elements from `models/popup/` (about 500 KB in all,
 meshopt-compressed for phones): horsebox sauna trailer, oval and round galvanised plunge tubs with steps, decking,
-boardwalk, bench, Adirondack chair, low table, bean bag, jute rug, festoon lights (10 m run and 3 m canopy bay),
+boardwalk, bench, Adirondack chair, low table, bean bag, jute rug, festoon lights (10 m run and 3 m veranda bay),
 entrance sign, post sign, interpretation board, changing booths (single and row of 3), wood store, car and van.
 Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and origin are in
 `models/popup/manifest.js`. To change a model, edit `tools/popup-models/models.mjs`, then run
@@ -149,9 +149,9 @@ in the same script, which also prints each phase's square metres of woodchip and
 The Transformation plan button (`plan/`) shows how the site gets from today to the Pop-up, to Growth and to the Vision: numbered projects in working order, with hours, materials, cost, who can do them and when.
 
 - `packages.js` holds the projects, steps and key dates. `bar` is the start and end in months from January 2027. A `job` is tied to a row in `finance/items.js` by its key and takes its cost from there; a `task` is work with no cost row. `stage` (first, then, last) and `bar` set the order, and the check fails if a project is out of place. Only work that gets the site ready belongs here, not running it.
-- `sums.js` adds it up and follows the switches in Features. `plan.js` is the panel.
+- `sums.js` adds it up from the same set-up list as Finances, and follows the switches in Features. `plan.js` is the panel.
 - `permissions.js` holds what the law needs, what is only sensible and what can be skipped in each phase, each with its source, and the grants to try for. The plan panel shows the first, and Finances shows the grants. No grant is counted in the sums. Check fees and dates against the linked pages before relying on them.
-- Every set-up row needs exactly one job in each phase that has it. After changing either list, run `node tools/plan/check.mjs`.
+- Every set-up row needs exactly one job in each phase that has it. The volunteers' person-days are written out in `permissions.js`, and the check says when they change. After changing either list, run `node tools/plan/check.mjs`.
 - Hours are hands-on estimates, not quotes. What they were checked against is under “What is assumed” in the panel.
 
 The Pop-up's string lights are wound along the path in `models/popup/string-lights.js`, which both the model and its glow after dark use.
@@ -196,6 +196,7 @@ Buttons are grouped by what they are for, and a new one goes in the group it bel
 
 Panels are made by `sidePanel()` in `panels.js`: Road noise, Wildlife, Finances and the plan on the right, Add and Features on the left. It opens one at a time on
 each side, moves the focus in and out, and sets the class `<id>-open`, from which `ui.css` keeps everything else clear. A panel's own sheet only holds what is inside it.
+A panel about one phase asks `mapPhase()` which one the map shows, and follows it on `kiva-change`, which is sent whenever the phase or a layout changes.
 
 Questions, and the bar of a selected object or label, go in `#bars`, above the dock, where they stack. `tell()` says something there for a few seconds. What Escape closes is said with `onEscape()`, and which keys
 move the camera with `forPicture()`, both in `panels.js`.
@@ -235,7 +236,7 @@ screens in the layout. Everything is in `noise/`:
 - `road.js`: fetches the two files above once, for this panel and for the site sound.
 - `screens.js`: the noise screens in the Add library. Any library item with a `screen` property counts as one.
 - `noise.js`, `noise.css`: the heatmap, the panel and its small map of where the road sound comes from. The slider's options are in `STOPS`, in order of what the model says
-  they take off at the canopy seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
+  they take off at the veranda seating (`#noise` carries the unrounded figure in `data-db`), with rough cost, planning and
   wildlife notes. Everything on the slider is a preview until it is kept. If the layout has its own
   solid wall, the one being tried stands in for it, so the two are never both counted. It follows the same line where that is 40 m or longer. Trickling water only covers noise, so it has no
   `screen` and never changes the figures.
@@ -259,17 +260,18 @@ The site is public. Never add badger setts, bat roosts, nests or the places of r
 
 **Finances** (beneath the phases) opens a panel beside the map with the money raised for Avon Wildlife Trust and the Friends
 of Old Sneed Park Nature Reserve, and whether the rest of the ticket covers the costs. The pop-up is a run of 1 to 6
-weekends with sliders, open Saturday and Sunday with both saunas hired; Growth and the Vision are each a year on fixed assumptions (`GROWTH` and `VISION` in `model.js`, one set of sums).
+weekends with sliders, open Saturday and Sunday with both saunas hired; Growth and the Vision are each a year on fixed assumptions (`GROWTH` and `VISION` in `model.js`, one set of sums in `normalYear()`).
 Every hour of running and organising is paid, on the real Living Wage, in every phase: `staff()` in `model.js` works out the hours from the
-sessions, `crew` and `organising`, and the panel shows them by the hour. Anyone who joins a session unpaid is extra, so it never lowers the cost. Volunteers build and look after the site. Every part of the panel collapses (`PARTS` in `finance.js`). Everything is in `finance/`:
+sessions, `CREW` and `organising`, and the panel shows them by the hour. Anyone who joins a session unpaid is extra, so it never lowers the cost. Volunteers build and look after the site. Every part of the panel collapses (`PARTS` in `finance.js`). Everything is in `finance/`:
 
 - `model.js`: the sums. `START` holds the pop-up's starting sliders and `VISION` the year's assumptions. `RATE` is the real Living Wage, `wage()` adds what an employer pays on top, and `staff()` adds up the hours; update them each April.
-- `popupProfit()` and `yearProfit()` in `model.js` give the same profit and loss for every phase: sales without VAT, direct costs, contribution, overheads, operating profit, the charities’ ticket shares, what is left. Set-up is separate and counts only through its wear. Put a new cost on the same line in every phase; the rule is written above `statement()`. The contribution doesn’t change with the number of weekends.
+- `popupProfit()` and `yearProfit()` in `model.js` give the same profit and loss for every phase: sales without VAT, direct costs, contribution, overheads, operating profit, the charities’ ticket shares, what is left. Set-up is separate and counts only through its wear, except that the Pop-up breaks even once its run has paid for all of it. Put a new cost on the same line in every phase; the rule is written above `statement()`. The contribution doesn’t change with the number of weekends.
 - `popupCash()` and `yearCash()` in `model.js` are the cashflow chart: the Pop-up by week from January 2027, the others by year. When things are paid for is an assumption, written above each one.
-- Set-up costs are in three groups: free or donated, built by us, bought. `group()` in `items.js` reads the group from how each item is come by, its third column. Prices are what we would pay, so for donated things that is only collecting and finishing them. Items are left out with their switch in Features.
-- In the Vision the profit pays back the set-up first, then all goes to the Trust: `payback`, `trustAfter` and `year()` in `vision()`.
-- `items.js`: what each phase costs to set up, item by item, following the layouts. The check fails when a layout changes, so the costs get looked at too.
-- `wear.js`: how long each thing in the Vision lasts and what its repairs cost, which gives the yearly wear and tear and the bill year by year. A new Vision item needs an entry here too.
+- `items.js`: what each phase costs to set up, item by item, following the layouts, and what the phase before has already paid for. The check fails when a layout changes, so the costs get looked at too. `setup()` gives the list with only what is switched on in Features, and a tenth of it all kept back for surprises. Finances, Features and the plan all use it, so they agree.
+- Set-up costs are in three groups: free or donated, built by us, bought. They come from how each item is come by, its third column. Prices are what we would pay, so for donated things that is only collecting and finishing them.
+- In Growth and the Vision the profit pays back the set-up first, then all goes to the Trust: `payback`, `trustAfter` and `year()` in `normalYear()`.
+- `wear.js`: how long each thing in Growth and the Vision lasts and what its repairs cost, which gives the yearly wear and tear and the bill year by year. A new item there needs an entry here too.
+- `words.js`: how every panel writes money: to the nearest £5, and from £1,000 up to the nearest £50. Use its `gbp()` for any price.
 - `finance.js`, `finance.css`: the button and panel, with the sources in "What is assumed".
 
 `node tools/finance/check.mjs` tests the sums and prints the results. The site is public, so don't put private quotes in here.

@@ -46,6 +46,10 @@ export function centre() {
 }
 addEventListener('resize', centre);
 
+// The phase that the map shows, and a way to go to another. Everything that belongs to a phase follows 'kiva-change', which the page sends after each change
+export const mapPhase = () => document.querySelector('#phases button.on')?.dataset.p;
+export const showPhase = phase => { if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`)?.click(); };
+
 const above = 'dialog[open]' + (CSS.supports('selector(:popover-open)') ? ', :popover-open' : '');   // a window or menu, which has the keys to itself
 // Is this key for what is in the picture? Not one typed in a window, a menu or a box, and an arrow key in a panel scrolls it
 export const forPicture = e => !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('dialog[open]') && !e.target.closest?.('[popover], input, textarea, select' + (/^Arrow/.test(e.key) ? ', .side' : ''));

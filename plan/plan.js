@@ -1,13 +1,12 @@
 // The Transformation plan button and its panel beside the map. The projects are in packages.js, the sums in sums.js.
-import {NEEDS, LEVELS} from './permissions.js?v=6';
-import {STEPS, STAGES, WHO, DATES} from './packages.js?v=19';
-import {ORDER, plan, standard} from './sums.js?v=21';
-import {calm, sidePanel} from '../panels.js?v=2';
+import {NEEDS, LEVELS} from './permissions.js?v=7';
+import {STEPS, STAGES, WHO, DATES} from './packages.js?v=20';
+import {plan} from './sums.js?v=22';
+import {gbp, link} from '../finance/words.js?v=1';
+import {share} from '../features/features.js?v=26';
+import {calm, mapPhase, showPhase, sidePanel} from '../panels.js?v=3';
 
 const $ = id => document.getElementById(id);
-const round = n => n >= 1000 ? Math.round(n / 50) * 50 : Math.round(n / 5) * 5;
-const gbp = n => '£' + round(n).toLocaleString('en-GB');
-const link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], YEAR = 2027;
 const month = m => `${MONTHS[Math.floor(m) % 12]}`, dated = m => `${month(m)} ${YEAR + Math.floor(m / 12)}`;
 const span = ([a, b]) => { const from = Math.floor(a), to = Math.ceil(b) - 1; return from === to ? dated(from) : `${Math.floor(from / 12) === Math.floor(to / 12) ? month(from) : dated(from)} to ${dated(to)}`; };
@@ -23,13 +22,12 @@ const ASSUMED = [
 ];
 
 export function initPlan() {
-  let phase = ORDER[0], open = new Set();
-  const share = (p, key) => window.kivaFeatures ? window.kivaFeatures.share(p, key) : +standard(p, key);
+  let phase = 'phase1', open = new Set();
 
   const {el: panel} = sidePanel({
     id: 'plan', title: 'Transformation plan', btn: $('planbtn'), shift: true,
-    change: on => { if (on) { const p = mapPhase(); phase = ORDER.includes(p) ? p : ORDER[0]; draw(); } },
-    under: `<div class="seg plan-steps" role="group" aria-label="Step">${ORDER.map(p => `<button data-step="${p}">To ${STEPS[p].name}</button>`).join('')}</div>`,
+    change: on => { if (on) { const p = mapPhase(); phase = p in STEPS ? p : 'phase1'; draw(); } },
+    under: `<div class="seg plan-steps" role="group" aria-label="Step">${Object.entries(STEPS).map(([p, s]) => `<button data-step="${p}">To ${s.name}</button>`).join('')}</div>`,
     html: `
     <div class="plan-sum" aria-live="polite"><div><b id="plancount"></b><span>projects</span></div><div><b id="planhours"></b><span>volunteer hours</span></div><div><b id="plancost"></b><span>to pay for</span></div></div>
     <div class="plan-body">
@@ -49,7 +47,7 @@ export function initPlan() {
   const card = p => `<details class="plan-card${p.off ? ' off' : ''}" id="plan-${p.id}"${open.has(p.id) ? ' open' : ''}><summary><i>${p.n || ''}</i><span><b>${p.name}</b><small>${p.off ? 'Switched off in Features' : span(p.bar)}</small></span><span class="plan-nums"><b>${p.hours} h</b><small>${p.cost ? gbp(p.cost) : 'no cost'}</small></span></summary>
       <p>${p.goal}</p><dl><dt>Good for</dt><dd>${who(p)}</dd>${p.first ? `<dt>Comes after</dt><dd>${p.first}</dd>` : ''}</dl>
       <ol>${p.list.map(jobRow).join('')}</ol>${p.care ? `<p class="plan-care"><b>Take care</b> ${p.care}</p>` : ''}
-      <div class="plan-acts">${p.see ? `<button data-see="${p.id}">Show on the map</button>` : ''}<button data-copy="${p.id}">Copy for a group</button></div></details>`;
+      <div class="plan-acts">${p.see ? `<button data-see="${p.id}">Show on the map</button>` : ''}${p.off ? '' : `<button data-copy="${p.id}">Copy for a group</button>`}</div></details>`;
 
   // Must do, sensible and can skip, with who can do it free and who has the last word
   const needs = p => `<p class="plan-note">Checked on 22 December 2026. This is research, not legal advice. Only the names after “Confirm with” can say for certain.</p>` + Object.entries(LEVELS).map(([k, [name, text]]) => `<h4>${name}</h4><p class="plan-note">${text}</p><ul class="plan-needs ${k}">${NEEDS[p][k].map(n => `<li><b>${n.what}</b><p>${n.why}</p>${
@@ -87,16 +85,16 @@ export function initPlan() {
   }
   $('view').addEventListener('pointerdown', () => { fly++; });
 
-  const mapPhase = () => document.querySelector('#phases button.on')?.dataset.p;
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     // The map follows the panel, so the projects and the layout always match
-    if (d.step) { phase = d.step; open.clear(); draw(); if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`)?.click(); panel.scrollTop = q('.plan-body').scrollTop = 0; }
-    if (d.see) { if (mapPhase() !== phase) document.querySelector(`#phases [data-p=${phase}]`)?.click(); if (!show(now.projects.find(p => p.id === d.see).see)) b.textContent = 'Not on the map now'; }
+    if (d.step) { phase = d.step; open.clear(); draw(); showPhase(phase); panel.scrollTop = q('.plan-body').scrollTop = 0; }
+    if (d.see) { showPhase(phase); if (!show(now.projects.find(p => p.id === d.see).see)) b.textContent = 'Not on the map now'; }
     if (d.copy) copy(text(now.projects.find(p => p.id === d.copy)) + '\n\n' + END, t => { b.textContent = t; });
     if (b.id === 'plancopy') copy([STEPS[phase].title.toUpperCase(), STEPS[phase].when, `${now.count} projects, ${now.hours} volunteer hours, about ${gbp(now.cost)}.`, ...Object.entries(STAGES).flatMap(([k, name]) => [`\n--- ${name} ---`, ...now.projects.filter(p => !p.off && p.stage === +k).map(p => '\n' + text(p))]), '\n' + END].join('\n'), t => { $('plancopied').textContent = t; });
   });
   panel.addEventListener('toggle', e => { const id = e.target.id?.replace(/^plan-/, ''); if (e.target.classList?.contains('plan-card') && e.target.isConnected) open[e.target.open ? 'add' : 'delete'](id); }, true);
-  $('phases').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!panel.hidden && ORDER.includes(p) && p !== phase) { phase = p; open.clear(); draw(); } });
+  // … and the panel follows the map, also when a tour, Load layout or the saved version takes it to another phase
+  addEventListener('kiva-change', () => { const p = mapPhase(); if (!panel.hidden && p in STEPS && p !== phase) { phase = p; open.clear(); draw(); } });
   addEventListener('kiva-features', () => { if (!panel.hidden) draw(); });
 }
