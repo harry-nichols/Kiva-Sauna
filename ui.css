@@ -1,4 +1,4 @@
-/* Interface styles for the site model. The 3D scene itself is drawn by the script in index.html. */
+/* Interface styles for the site model. The 3D scene itself is drawn by scene.js. */
 /* The two fonts, for basic Latin letters. They are kept here so that Google isn't told of every visit. Licence: fonts/OFL.txt */
 @font-face{font-family:Inter;font-weight:400 600;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2')}
 @font-face{font-family:'Instrument Serif';font-display:swap;src:url(fonts/instrument-serif-latin.woff2) format('woff2')}

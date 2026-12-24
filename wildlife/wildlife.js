@@ -120,7 +120,7 @@ export async function initWildlife({THREE, scene, camera, orbit, LIB, objects, h
     const c = document.createElement('canvas'); c.width = nx * PX; c.height = nz * PX;
     tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     group = new THREE.Group(); group.name = 'Wildlife'; scene.add(group);
-    // The boundary cut is a shader test in index.html. Any clipping plane switches it on: on its own it keeps the inside, with clipIntersection the outside.
+    // The boundary cut is a shader test in scene.js. Any clipping plane switches it on: on its own it keeps the inside, with clipIntersection the outside.
     const sheet = (cell, out) => {
       const g = new THREE.PlaneGeometry(w, d, Math.round(w / cell), Math.round(d / cell)); g.rotateX(-Math.PI / 2); g.translate(cx, 0, cz);
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, toneMapped: false, fog: false,

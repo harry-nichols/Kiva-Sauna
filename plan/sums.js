@@ -1,5 +1,5 @@
 // The sums behind the Transformation plan. Nothing here touches the page, so tools/plan/check.mjs can test it.
-import {GROUP_NAMES, setup, standard, already, wasThere} from '../finance/items.js?v=34';
+import {GROUP_NAMES, setup, standard, already, wasThere} from '../finance/items.js?v=35';
 import {PROJECTS} from './packages.js?v=20';
 
 const total = (list, key) => list.reduce((t, j) => t + (j[key] || 0), 0);

@@ -1,5 +1,5 @@
 // The buttons and menus that are there before the 3D scene: the menu, the hint, Layers and Time, where buttons stand on a phone, and Reset view.
-// The panels are in panels.js. The scene, phases, saving and the map are handled by the script in index.html.
+// The panels are in panels.js. The scene, phases, saving and the map are in scene.js.
 (() => {
   const $ = id => document.getElementById(id);
 

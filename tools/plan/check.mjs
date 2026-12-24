@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {PROJECTS, STEPS, WHO, STAGES, DATES} from '../../plan/packages.js';
 import {NEEDS} from '../../plan/permissions.js';
 import {plan} from '../../plan/sums.js';
-import {ITEMS, setup, standard, carried, sum} from '../../finance/items.js?v=34';
+import {ITEMS, setup, standard, carried, sum} from '../../finance/items.js?v=35';
 
 assert.equal(new Set(PROJECTS.map(p => p.id)).size, PROJECTS.length); assert.deepEqual(Object.keys(STEPS), Object.keys(ITEMS));
 for (const p of PROJECTS) {

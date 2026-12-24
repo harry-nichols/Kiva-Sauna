@@ -10,7 +10,7 @@ import {lamp} from '../realism/daylight.js?v=30';
 import {POPUP_MODELS} from './manifest.js?v=50';
 import {PEOPLE} from './people.js?v=35';
 
-const BASE = new URL('./', import.meta.url), V = '?v=43'; // raise with the ?v= on this file in index.html
+const BASE = new URL('./', import.meta.url), V = '?v=43'; // raise with the ?v= on this file in scene.js
 
 // Photoreal models (tools/popup-models/real.mjs) name their materials skin_*. Each skin is a small scanned texture
 // (models/popup/tex, CC0) shared by every model that uses it, so it downloads once. UVs in the GLBs are metres / UV_SPAN.

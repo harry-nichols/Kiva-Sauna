@@ -1,13 +1,13 @@
-"""The shed, the site's edge and the Portway as index.html has them, for the scripts that make the ground, the plants and the maps.
+"""The shed, the site's edge and the Portway from place.js, for the scripts that make the ground, the plants and the maps.
 Metres east (x) and south (z) of the shed centre in the survey. From a script in a folder beside this file:
   sys.path.append(os.path.join(HERE, '..')); from page import SHED, inside"""
 import json, math, os, re
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 E0, N0 = 355125.4, 175333.1            # where x and z are 0, British National Grid
-_page = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
-_sizes = lambda name: {k: float(v) for k, v in re.findall(r'(\w+):(-?[\d.]+)', re.search(rf'const {name}=\{{(.*?)\}}', _page)[1])}
-_line = lambda name: json.loads(re.search(rf'const {name}=(\[\[.*?\]\]);', _page)[1])
+_place = open(os.path.join(ROOT, 'place.js'), encoding='utf8').read()
+_sizes = lambda name: {k: float(v) for k, v in re.findall(r'(\w+): (-?[\d.]+)', re.search(rf'const {name} = \{{(.*?)\}}', _place)[1])}
+_line = lambda name: json.loads(re.search(rf'const {name} = (\[\[.*?\]\]);', _place, re.S)[1])
 SHED, ROAD, BOUNDARY, PORTWAY = _sizes('SHED'), _sizes('ROAD'), _line('BOUNDARY'), _line('PORTWAY')
 _c, _s = math.cos(math.radians(SHED['turn'])), math.sin(math.radians(SHED['turn']))
 

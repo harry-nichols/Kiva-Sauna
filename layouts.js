@@ -1,5 +1,5 @@
 // Which things stand where in each phase: the site's own layout, the version Harry saved (cloud.js) and what the viewer has changed.
-// index.html draws them and has the buttons. Nothing here touches the page, so tools/layout/check.mjs can test it.
+// scene.js draws them and answers the buttons. Nothing here touches the page, so tools/layout/check.mjs can test it.
 //
 // A thing is {kind, x, z, r, s}: metres east and south, its turn in radians, and its size, left out when it is as made. Every layout that comes in,
 // from wherever, is put in that one form, so the same layout always compares the same and saves as the same text.

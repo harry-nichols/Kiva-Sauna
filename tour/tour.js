@@ -1,7 +1,7 @@
 // The guided tour: glides the camera from stop to stop, hovers at each one with a slow orbit or drift, and fades in a label and a description.
 // What the tours show and say is in stops.js. This file only knows how to fly them.
 //
-// index.html calls frame() before drawing. While it returns true the tour owns the camera; when paused it hands the camera back to
+// scene.js calls frame() before drawing. While it returns true the tour owns the camera; when paused it hands the camera back to
 // OrbitControls, so anyone can look around and then carry on from where the tour was.
 import {TOURS} from './stops.js?v=29';
 import {calm, centre} from '../panels.js?v=3';

@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {around, initLayouts, thing} from '../../layouts.js';
+import {DEFAULTS} from '../../design.js';
 
-const clone = v => JSON.parse(JSON.stringify(v)), read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const clone = v => JSON.parse(JSON.stringify(v));
 const SITE = {phase1: [['sauna', 0, 0, 0], ['bench', 2, 0, 0], ['bench', 4, 0, 1.571], ['old_desk', 6, 0, 0]], phase2: [['tub', 0, 5, 0]]};
 const NEWER = {phase1: [['sauna', 0, 1, 0], ['bench', 2, 0, 0], ['bench', 4, 0, 1.571], ['new_desk', 6, 0, 0], ['bin', 8, 0, 0]], phase2: SITE.phase2};   // the sauna moved, the desk was swapped, a bin came
 
@@ -70,13 +71,13 @@ const [one, two] = [visit(), visit()]; one.move('bench', 9, 9); two.plans.other(
 p = visit(); p.put('robot', 1, 1); again = visit({kept: p.kept, known: kind => kind !== 'robot'}); assert.equal(again.at('robot'), ''); again.move('bench', 9, 9); assert.equal(visit({kept: again.kept}).at('robot'), '1,1');
 
 // ---- Saves from before 22 Dec 2026, 14:00, which don't say what they started from: tools/layout/history.json knows ----
-const page = read('index.html'), design = new Function('return ' + page.match(/const DEFAULTS=(\{[\s\S]*?\n\});/)[1])(), history = JSON.parse(read('tools/layout/history.json')), soon = () => new Promise(ok => setTimeout(ok));
+const history = JSON.parse(fs.readFileSync(new URL('history.json', import.meta.url))), soon = () => new Promise(ok => setTimeout(ok));
 const past = history.phase2.at(-1), rows = past.rows.filter(([kind]) => !past.late.includes(kind)), fire = rows.findIndex(([kind]) => kind === 'firepit');
 for (const base of [past.stamp, 5]) {   // the stamp of a layout the site had, and one nobody knows
-  const list = rows.map(thing), open = async kept => { const v = visit({design, history, kept: JSON.stringify({v: 2, ...kept})}); await soon(); return v; };
+  const list = rows.map(thing), open = async kept => { const v = visit({design: DEFAULTS, history, kept: JSON.stringify({v: 2, ...kept})}); await soon(); return v; };
   p = await open({layouts: {phase2: list}, base: {phase2: base}}); assert.equal(p.own(), '', 'nothing of their own, so it follows the site');
   p = await open({layouts: {phase2: list.map((o, i) => i === fire ? {...o, x: -6, z: 14} : o)}, base: {phase2: base}}); assert.ok(p.bar?.keeps); p.bar.go(); p.plans.go('phase2');
-  assert.equal(p.at('firepit'), '-6,14'); assert.equal(p.screen.length, design.phase2.length); assert.equal(p.asked, 1);
+  assert.equal(p.at('firepit'), '-6,14'); assert.equal(p.screen.length, DEFAULTS.phase2.length); assert.equal(p.asked, 1);
 }
 
 // ---- A second check-in desk, left by an update on 22 Dec 2026: one stays, where they put it ----
