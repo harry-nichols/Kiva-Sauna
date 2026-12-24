@@ -1,5 +1,5 @@
 // Lighter copies of the people for crowded layouts (the Vision shows 50): each figure is cut to about a third of its
-// triangles and keeps its textures. Run after people.mjs:  node people-lite.mjs ../../models/popup
+// triangles and keeps its textures. npm run people runs it after people.mjs, which leaves the lighter copies out of people.js.
 // Writes person_*_lite.glb and adds the keys person_lite and person_seated_lite to people.js.
 import {NodeIO} from '@gltf-transform/core';
 import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
@@ -7,8 +7,9 @@ import {weld, simplify, meshopt, textureCompress} from '@gltf-transform/function
 import {MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier} from 'meshoptimizer';
 import sharp from 'sharp';
 import fs from 'node:fs';
+import {OUT} from './kit.mjs';
 
-const OUT = process.argv[2] || '../../models/popup', RATIO = +(process.argv[3] || .33);
+const RATIO = .33;
 await MeshoptDecoder.ready; await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder});
 const src = fs.readFileSync(`${OUT}/people.js`, 'utf8'), PEOPLE = JSON.parse(src.slice(src.indexOf('['), src.lastIndexOf(']') + 1)).filter(p => !p.key.endsWith('_lite'));

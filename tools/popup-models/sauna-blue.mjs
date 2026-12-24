@@ -47,7 +47,7 @@ export function saunaBlue(P = SIZE) {
   const full = [[hw, y0, 1, 0], [hw, y0 + .6, 1, 0], [hw, yl, 1, 0], [hw, yc, 1, 0], ...arc.slice(1)];
   const hoops = [xr, xr + L * .335, xr + L * .665, xf - .05];
   for (const x of hoops) { const a = x - (x === xr ? .012 : 0), b = x + .055, h = .034; sweep('skin_paint', full, a, b, .1, h, 1.12);
-    for (const [e, nx] of [[a, -1], [b, 1]]) { const q = []; let v = 0; for (let i = 0; i < full.length - 1; i++) for (const s of [1, -1]) { const A = full[i], B = full[i + 1], p = (S, o) => [e, S[1] + o * S[3], s * (S[0] + o * S[2])];
+    for (const [e, nx] of [[a, -1], [b, 1]]) { const q = [], v = 0; for (let i = 0; i < full.length - 1; i++) for (const s of [1, -1]) { const A = full[i], B = full[i + 1], p = (S, o) => [e, S[1] + o * S[3], s * (S[0] + o * S[2])];
       q.push({p: [p(A, -.038), p(A, h), p(B, h), p(B, -.038)], n: Array(4).fill([nx, 0, 0]), uv: [[v, 0], [v, .05], [v + .2, .05], [v + .2, 0]]}); } m.quads('skin_paint', q); } }
   /* Zinc dome bolts down the hoops and along the courses */
   const bolts = []; const bolt = (x, y, z, n) => bolts.push([x, y, z, n]);
@@ -55,7 +55,7 @@ export function saunaBlue(P = SIZE) {
   for (let i = 0; i < 3; i++) for (const s of [1, -1]) { const a = hoops[i] + .2, b = hoops[i + 1] - .1; for (let c = 1; c < courses; c += 2) for (let x = a; x < b; x += .3) bolt(x, y0 + (c + .45) * ch, s * (hw + .011), s); for (let x = a; x < b; x += .3) bolt(x, yl + .22, s * hw, s); }
   for (const [x, y, z, n] of bolts) m.add('zinc', new THREE.ConeGeometry(.0105, .007, 6, 1, true), [x, y, z + n * .0035], [n * 90, 0, 0]);
   /* Closed front wall */
-  const wall = (x, nx, mat, inset = 0) => { const q = [], N = 14; for (let i = 0; i < N; i++) { const a = -hw + inset + (W - 2 * inset) * i / N, b = -hw + inset + (W - 2 * inset) * (i + 1) / N, n = [nx, 0, 0]; let y = y0; for (let j = 0; j < 6; j++) { const ya = y0 + (roofY(a) - inset - y0) * j / 6, yb = y0 + (roofY(b) - inset - y0) * j / 6, yc2 = y0 + (roofY(b) - inset - y0) * (j + 1) / 6, yd = y0 + (roofY(a) - inset - y0) * (j + 1) / 6;
+  const wall = (x, nx, mat, inset = 0) => { const q = [], N = 14; for (let i = 0; i < N; i++) { const a = -hw + inset + (W - 2 * inset) * i / N, b = -hw + inset + (W - 2 * inset) * (i + 1) / N, n = [nx, 0, 0]; for (let j = 0; j < 6; j++) { const ya = y0 + (roofY(a) - inset - y0) * j / 6, yb = y0 + (roofY(b) - inset - y0) * j / 6, yc2 = y0 + (roofY(b) - inset - y0) * (j + 1) / 6, yd = y0 + (roofY(a) - inset - y0) * (j + 1) / 6;
       q.push({p: [[x, ya, a], [x, yb, b], [x, yc2, b], [x, yd, a]], n: Array(4).fill(n), uv: [[a + 1, ya], [b + 1, yb], [b + 1, yc2], [a + 1, yd]]}); } } m.quads(mat, q); };
   wall(xf, 1, 'skin_paint');
 

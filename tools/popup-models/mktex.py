@@ -1,11 +1,6 @@
 from PIL import Image, ImageDraw, ImageFont
 import random
 B='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; R='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-def wood(w,h,base,seed):
-    random.seed(seed);im=Image.new('RGB',(w,h),base);d=ImageDraw.Draw(im)
-    for y in range(0,h,3):
-        c=tuple(max(0,min(255,v+random.randint(-14,10))) for v in base);d.line([(0,y),(w,y+random.randint(-2,2))],fill=c,width=2)
-    return im
 def centred(d,y,t,f,fill,w):
     tw=d.textlength(t,font=f);d.text(((w-tw)/2,y),t,font=f,fill=fill)
 # The signs with the SAMA name (entrance, wall, plunge, check-in, welcome board) are drawn by make-signs.cjs

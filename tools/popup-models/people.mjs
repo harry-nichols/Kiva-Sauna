@@ -2,19 +2,19 @@
 // the CC0 MakeHuman character data (npm package ara3d-data; only its data files are read, no code from it runs).
 // Coats, dry robes, hats, scarves, towels and mugs are generated here to fit each body.
 //
-//   mkdir data && cd data && npm pack ara3d-data@1.4.0 && tar xzf ara3d-data-*.tgz && cd ..
-//   node people.mjs data/package/assets ../../models/popup
+//   npm run people      in tools/: fetches the data (100 MB), runs this script and then people-lite.mjs, which adds the lighter copies
+// By itself, node people.mjs person_a,person_b makes just those people again. DATA=<folder> takes the data from somewhere else.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import {MeshoptSimplifier} from 'meshoptimizer';
-import {THREE} from './kit.mjs';
-import {RealModel, UV_SPAN, lathe, seeded} from './real.mjs';
+import {OUT, THREE} from './kit.mjs';
+import {RealModel, lathe, seeded} from './real.mjs';
 
 const V3 = THREE.Vector3, Q = THREE.Quaternion, S = .1;   // the data is in decimetres
-const [DATA, OUT] = process.argv.slice(2);
+const DATA = process.env.DATA || new URL('../node_modules/ara3d-data/assets', import.meta.url).pathname;
 
 /* ---------- reading the data ---------- */
 const TYPES = {Uint32Array, Float32Array, Uint8Array, Uint16Array};
@@ -26,7 +26,7 @@ function pack(file) {
 const base = pack('base.pack'), T = pack('targets.pack'), NV = base.positions.length / 3;
 const boneAt = Object.fromEntries(base.bones.map((b, i) => [b.name, i]));
 const domBone = Array.from({length: NV}, (_, i) => { let k = -1, w = -1; for (let q = base.wOff[i]; q < base.wOff[i + 1]; q++) if (base.wVal[q] > w) { w = base.wVal[q]; k = base.wBone[q]; } return k < 0 ? '' : base.bones[k].name; });
-const isArm = n => /arm|wrist|finger|metacarpal/.test(n), isHand = n => /wrist|finger|metacarpal/.test(n), isLeg = n => /leg|foot|toe/.test(n), isTorso = n => /^(spine|clavicle|shoulder|root|pelvis|breast)/.test(n), isNeck = n => /^neck/.test(n);
+const isArm = n => /arm|wrist|finger|metacarpal/.test(n), isLeg = n => /leg|foot|toe/.test(n), isTorso = n => /^(spine|clavicle|shoulder|root|pelvis|breast)/.test(n), isNeck = n => /^neck/.test(n);
 const isHead = n => n && !isArm(n) && !isLeg(n) && !isTorso(n) && !isNeck(n);
 const PROXY = {}; const proxy = f => PROXY[f] ??= pack(`proxies/${f}.pack`);
 
@@ -91,7 +91,6 @@ function face(o, q, i, n, keep, map = u => u) {
 function bodyPart(P, keep) { const o = new Part(); for (let i = 0; i < NV; i++) { o.p.push(at(P, i)); o.w.push(weightsOf(i)); } for (let i = 0; i < base.faceVerts.length / 4; i++) face(o, base, i, 4, (t, v) => keep(v)); return o; }
 
 /* ---------- generated clothes: rings round the body ---------- */
-const NEAR = {}; // nearest body points give the cloth its bone weights
 function clothWeights(P, pts, filter) {
   const ids = []; for (let i = 0; i < NV; i++) if (domBone[i] && filter(domBone[i])) ids.push(i);
   return pts.map(p => { const best = []; for (const i of ids) { const d = (P[i * 3] - p.x) ** 2 + (P[i * 3 + 1] - p.y) ** 2 + (P[i * 3 + 2] - p.z) ** 2; if (best.length < 10) { best.push([d, i]); best.sort((a, b) => a[0] - b[0]); } else if (d < best[9][0]) { best[9] = [d, i]; best.sort((a, b) => a[0] - b[0]); } }
@@ -124,7 +123,7 @@ const rgb = h => [h, 1], mul = ([h, s], k) => [h, s * k];
 function coat(P, o, J) {
   const M = 32, out = [], col = rgb(o.color), trim = rgb(o.trim ?? o.color), hipY = J('upperleg01.L____head').y, footY = J('foot.L____head').y, neck = J('neck01____head'), shoulder = J('upperarm01.L____head');
   const yTop = neck.y + .35, yBot = hipY + (footY - hipY) * o.len, n = Math.round((yTop - yBot) / .33), pts = []; for (let i = 0; i < NV; i++) if (domBone[i] && !isArm(domBone[i]) && !isHead(domBone[i])) pts.push(i);
-  let R = [], C = [];
+  let R = []; const C = [];
   for (let j = 0; j <= n; j++) { const y = yBot + (yTop - yBot) * j / n, near = pts.filter(i => Math.abs(P[i * 3 + 1] - y) < (y > shoulder.y - .3 ? .2 : .28) && !(y > shoulder.y + .15 && /shoulder/.test(domBone[i]))).map(i => [P[i * 3], P[i * 3 + 2]]), cz = near.reduce((s, p) => s + p[1], 0) / near.length; C.push(cz); R.push(Array.from(outline(near, [0, cz], M))); }
   for (let j = 1; j < C.length - 1; j++) C[j] = (C[j - 1] + C[j] * 2 + C[j + 1]) / 4;
   // cloth hangs from the widest point above it
@@ -157,7 +156,7 @@ function coat(P, o, J) {
 // a towel or fleece wrapped round the body between two heights (fractions of ankle..chin)
 function wrap(P, o, J) {
   const M = 32, pts = []; for (let i = 0; i < NV; i++) if (domBone[i] && !isArm(domBone[i])) pts.push(i);
-  let R = [], C = [], n = 10; const ys = []; for (let j = 0; j <= n; j++) { const y = o.y0 + (o.y1 - o.y0) * j / n, near = pts.filter(i => Math.abs(P[i * 3 + 1] - y) < .3).map(i => [P[i * 3], P[i * 3 + 2]]); ys.push(y); C.push(near.reduce((s, p) => s + p[1], 0) / near.length); R.push(Array.from(outline(near, [0, C[j]], M))); }
+  let R = []; const C = [], n = 10, ys = []; for (let j = 0; j <= n; j++) { const y = o.y0 + (o.y1 - o.y0) * j / n, near = pts.filter(i => Math.abs(P[i * 3 + 1] - y) < .3).map(i => [P[i * 3], P[i * 3 + 2]]); ys.push(y); C.push(near.reduce((s, p) => s + p[1], 0) / near.length); R.push(Array.from(outline(near, [0, C[j]], M))); }
   for (let j = n - 1; j >= 0; j--) R[j] = R[j].map((v, k) => Math.max(v, R[j + 1][k] * .95)); R = smoothRows(R, 2);
   const rows = R.map((r, j) => r.map((v, k) => { const a = k / M * 2 * Math.PI, d = v + .1 + (1 - j / n) * (.05 + .06 * Math.sin(a * 6 + 1) + .04 * Math.sin(a * 11)) + (k > 6 && k < 14 ? .05 : 0); return new V3(d * Math.cos(a), ys[j] + (j === n ? .05 * Math.sin(a * 2) : 0), C[j] + d * Math.sin(a)); }));
   rows.push(rows.at(-1).map(p => new V3(p.x * .9, p.y - .1, C.at(-1) + (p.z - C.at(-1)) * .9)));
@@ -282,7 +281,7 @@ const GROUPS = [
   {key: 'person_host', n: 'Host', s: '1.7 m', pick: k => k === 'person_host', facing: 'Faces +Z with hands forward, to stand behind the check-in desk. Origin: ground, between the feet.', spec: 'Host for the check-in desk'},
 ];
 if (process.argv[1].endsWith('people.mjs')) {
-  const only = process.argv[4]?.split(','), size = {}, info = {};
+  const only = process.argv[2]?.split(','), size = {}, info = {};
   for (const o of CAST) { if (only && !only.includes(o.key)) continue; const m = await person(o), b = m.bounds().getSize(new V3()); size[o.key] = b.toArray().map(v => +v.toFixed(2)); info[o.key] = {tris: m.stats(), kb: +((await m.write(`${OUT}/${o.key}.glb`)) / 1024).toFixed(1)}; console.log(o.key, size[o.key].join(' x '), info[o.key].tris, 'tris', info[o.key].kb, 'KB'); }
   if (!only) fs.writeFileSync(`${OUT}/people.js`, '// Generated by tools/popup-models/people.mjs. Do not edit by hand.\nexport const PEOPLE = ' + JSON.stringify(GROUPS.map(({pick, ...g}) => { const ks = CAST.map(c => c.key).filter(pick); return {...g, files: ks.map(k => k + '.glb'), size: [0, 1, 2].map(i => Math.max(...ks.map(k => size[k][i]))), replaces: g.key === 'person' ? 'person' : null, tris: Math.max(...ks.map(k => info[k].tris)), kb: +ks.reduce((s, k) => s + info[k].kb, 0).toFixed(1)}; }), null, 1) + ';\n');
 }

@@ -12,11 +12,12 @@ For each source and each point of a 12 m grid over the site it stores two losses
   ground   soft ground between road and ear (ISO 9613-2, equation 10)
   land     hills, banks and cuttings in the way (CRTN barrier curve over the LiDAR ground)
 Ear height is 1.2 m. model.js blends the grid and adds distance, air, the shed and the screens."""
-import glob, json, sys
+import glob, json, os, sys
 import numpy as np, rasterio
 from pyproj import Transformer
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from page import E0, N0
 
-E0, N0 = 355125.4, 175333.1            # shed centre, British National Grid
 BASE, EAR, SOURCE = 12.33, 1.2, .5     # BASE: datum of terrain.json
 GX, GZ = -104 + 12 * np.arange(14), -108 + 12 * np.arange(16)
 W, S, E, N = 352000, 172500, 357500, 178500

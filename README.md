@@ -5,7 +5,7 @@ A lightweight 3D site planner for the pop-up sauna at the old Avon Wildlife Trus
 - Open `index.html` (served by GitHub Pages) on a phone or laptop.
 - **Phase 0 Current state / Phase 1 Pop-up / Phase 2 Growth / Phase 3 Vision** switch between four layouts. Every visit opens on the Pop-up. Growth is low investment on purpose: one horse box sauna that volunteers convert, two more that visit at weekends, and things that are given, lent or built by volunteers. In the code they are `current`, `phase1`, `growth` and `phase2`: the Vision keeps its older key because saved layouts use it.
 - **Add** places objects; tap one to move, rotate or scale it. Layouts save in the browser, or for everyone when Harry is signed in (`tools/cloud/README.md`); **Copy layout** exports all phases as text, with their labels and Features switches. `layouts.js` keeps what people changed apart from the site's own design, so a new design never undoes it.
-- **3D map** shows Google Photorealistic 3D Tiles (via Cesium ion asset 2275207), cut to the site boundary. Paste your own Cesium ion token; it is kept only in your browser. The tiles are shown live and are never stored in this repo.
+- Round the site stand Google's Photorealistic 3D Tiles (Cesium ion asset 2275207, with the token in `config.js`), cut away inside the boundary, where everything is our own model. They are shown live and never stored in this repo, and their credit must stay in view.
 
 Data: terrain and trees from Environment Agency LiDAR Composite DTM/DSM 1 m (Open Government Licence). The shed shell is sized from the LiDAR.
 
@@ -18,10 +18,11 @@ tarmac, slab, grass and leaf litter much as a near-infrared photo would. There i
 material (tarmac, slab, moss, grass, leaf litter, puddles) from the LiDAR masks; puts Harry's flattened photos of the
 real walls on the shed; and plants trees and scrub in full green leaf at their surveyed positions and heights. Phones (coarse pointers) get
 half-size ground textures, cheaper shading and half the undergrowth, and any device that runs slowly drops its render
-resolution a step. About 3.3 MB in all. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
-in this order: `read-lidar.py`, `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`,
-`make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `../site-dressing/make-gate-path.py`, `make-edge-belt.py`, `make-young-trees.py`, `make-small.py`. `make-edge-belt.py` plants
-the belt of trees and scrub that hides the cut edge of the 3D map; run it again when the boundary or the layouts change.
+resolution a step. About 3.8 MB in all, 2.4 MB on phones. To rebuild the assets, see the note at the top of each script in `tools/realism/`,
+in this order: `make-ground-masks.py`, `make-ground-textures.py`, `make-shed-walls.py`,
+`make-plants.py`, `make-thicket.py`, `make-planting.py`, `../site-dressing/place-gate.py`, `make-toilet-end.py`, `../site-dressing/make-gate-path.py`, `make-edge-belt.py`, `make-young-trees.py`, `make-small.py`.
+What the laser survey says about the ground is kept in `survey.png` beside them, so the point clouds (`read-lidar.py`) are only needed for a new survey and for `make-young-trees.py`.
+`make-edge-belt.py` plants the belt of trees and scrub that hides the cut edge of the 3D map; run it again when the boundary changes.
 
 ### Existing trees and shrubs
 
@@ -64,7 +65,7 @@ The pictures for both are taken from the site by `tools/guide/pictures.cjs`; run
 
 ## Guided tours
 
-**Tour** plays a guided tour of the Pop-up (about 4 minutes), Growth or the Vision (about 5), from the car park in. The camera glides to each stop and
+**Tour** plays a guided tour of the Pop-up (about 4 minutes), Growth (6) or the Vision (7), from the car park in. The camera glides to each stop and
 hovers while a label and a description fade in. Touching the picture pauses it to look around; the bar has back, pause, next and end, and so do the
 arrow keys, Space and Escape. With reduced motion switched on it fades between still views instead.
 
@@ -93,7 +94,7 @@ Where touch is the main way of pointing (phones and tablets), a joystick at the 
 The clock button in the bottom bar opens a slider from 05:00 to 22:00, with a play button that runs through the day. The
 chosen time is kept in the browser. `models/realism/daylight.js` works out the sun's real position over the site for the
 spring equinox (sunrise about 06:15, sunset about 18:20), and draws the sky, clouds, stars and haze to match. Around
-sunset the festoon bulbs, sauna windows, fire pit and lighting columns come on. Bulbs close together share one real
+sunset the festoon bulbs, sauna windows, fire pit and the car park's lamp come on. Bulbs close together share one real
 light, and only the nearest 8 (4 on phones) light their surroundings, so night costs little more than day. To give a new
 model lights, add it to `KIND` in that file; a GLB material named `glow` lights up by itself.
 
@@ -134,13 +135,11 @@ Add `?detail=0` to `?detail=3` to the address to try a level.
 
 ## Pop-up models
 
-The Add library loads real-size GLB models of the pop-up elements from `models/popup/` (about 500 KB in all,
-meshopt-compressed for phones): horsebox sauna trailer, oval and round galvanised plunge tubs with steps, decking,
-boardwalk, bench, Adirondack chair, low table, bean bag, jute rug, festoon lights (10 m run and 3 m veranda bay),
-entrance sign, post sign, interpretation board, changing booths (single and row of 3), wood store, car and van.
+The Add library loads real-size GLB models from `models/popup/`: about 100 of them and 12 MB in all, meshopt-compressed for phones. Each is
+fetched the first time one is placed, so a phase downloads only what stands in it.
 Sizes and sources are in `models/CREDITS.md`; each model's footprint, facing and origin are in
-`models/popup/manifest.js`. To change a model, edit `tools/popup-models/models.mjs`, then run
-`npm install && npm run build` in that folder.
+`models/popup/manifest.js`. To change a model, edit its script in `tools/popup-models/` (`models.mjs` starts them all), then run
+`npm run models` in `tools/`, or `npm run models -- barrel,sign` for some of them. `npm run people` makes the people and `npm run textures` the signs and prints.
 
 What the layers need to know about a sauna (its door, flue, length when parked, and how much noise it blocks) is one line in `models/popup/saunas.js`, so add one for a new
 sauna model. Every copy of a kind shares its shapes and pictures. `make(n)` gives the nth copy, and a kind that should vary says how many `versions` it has.
@@ -176,15 +175,13 @@ In the Vision the Snug cabin is furnished too: its doors stand open, its windows
 In the shed every flame is an LED candle or a lamp: nothing there burns. Positions are in `tools/layout/make-layout.cjs`, measured in from the walls
 (`N`, `S`, `Wd`, `Ea`, `J`), so after the shed is measured, change `SHED`, `DOORWAY` and `TOILET` in `index.html` and rerun the script.
 Lamps named `glow_in` stay half lit by day; their real light at night comes from `KIND` in `models/realism/daylight.js`.
-Models now download the first time one is placed, so each phase fetches only what stands in it.
 
 ## Existing site scenery
 
-Every phase shows the site as it is today. Trees and undergrowth now come from `models/realism/` (above); this folder adds the boulders, the Portway fence, gate and lighting columns, the painted hoarding, timber stacks and the info board
-(`models/site/`, about 930 KB). They are drawn as instanced meshes in 40 m tiles, and phones draw half of the infill.
-Sources and how things were placed are in `models/CREDITS.md`. To move things, edit
-`tools/site-dressing/make-layout.py` and run `python3 make-layout.py` there; to rebuild the models, run
-`npm install`, then `node make-trees.mjs`, `node make-props.mjs`, `node make-container.mjs` (the green shipping container), `node make-stairs.mjs` (the steps to the car park) and `bash polyhaven.sh`.
+Every phase shows the site as it is today. Trees and undergrowth come from `models/realism/` (above); `models/site/` (about 400 KB) adds the boulders, the Portway gate and its fence, the
+car park's lamp post, the painted hoarding, timber stacks, the info board, the green shipping container and the steps to the car park.
+Where they stand is in `layout.json` there. Move things by editing it, apart from the gate, its fence and the boulders beside it, which `tools/site-dressing/place-gate.py` places.
+Sources are in `models/CREDITS.md`. `npm run scenery` in `tools/` rebuilds the models, and `npm run polyhaven` the boulders.
 
 ## Interface
 
@@ -235,7 +232,7 @@ screens in the layout. Everything is in `noise/`:
   (© OpenStreetMap contributors, ODbL) and Environment Agency LiDAR (Open Government Licence v3.0).
 - `model.js`: the reduction from screens, using the barrier curve from Calculation of Road Traffic Noise (1988), summed
   along the whole road. Treat it as good to about 3 dB. `node tools/noise/check.mjs` tests it, including against Defra's map.
-  `node tools/noise/line.mjs` prints the drops, length and cost of the Vision's wall, or of a line you pass it.
+  `node tools/noise/line.mjs` prints the drops and length of the Vision's wall, or of another phase's (`growth`) or a line you pass it.
 - The Vision's willow wall is drawn as curves in `tools/layout/willow-wall.cjs`, which `tools/layout/make-layout.cjs` cuts into
   2 m pieces. Run it on its own for the length and the clear width of the way in.
 - `road.js`: fetches the two files above once, for this panel and for the site sound.
@@ -283,7 +280,7 @@ sessions, `CREW` and `organising`, and the panel shows them by the hour. Anyone 
 
 ## Photo view
 
-**Photo view** (at the top right, beside Reset view) takes a clean 2048-pixel picture of the current view and writes a prompt that asks Google's Gemini app to
+**Photo view** (at the top right, beside Tour) takes a clean 2048-pixel picture of the current view and writes a prompt that asks Google's Gemini app to
 turn it into a realistic photo. On a computer both go on the clipboard for one paste; on a phone both go to the share sheet, with the prompt
 copied as well. Where neither works, the picture is downloaded. A website can't fill in Gemini's box itself, and this needs no key, server or cost.
 Everything is in `photo/`:
@@ -294,7 +291,7 @@ Everything is in `photo/`:
 
 Google's terms do not allow its 3D map to be stored or read by a machine, so the map must never be in the picture. The `hide` list in the
 `initPhoto` call in `index.html` takes out the map, the curtain shaped from it, and the overlays. Add any new overlay, or anything made from the map, to it.
-`node tools/photo/check.cjs <folder with node_modules/three> <output folder> [desk|phone]` tests this with a pink stand-in for the map.
+`node tools/photo/check.cjs <output folder> [desk|phone]` tests this with a pink stand-in for the map.
 AI results are artist's impressions and should be labelled as such.
 
 ## Render gallery
@@ -310,8 +307,19 @@ In the Photo view box, **Make a realistic picture** sends the camera, layout and
 
 ## Labels
 
-Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Each shows as a faint dot whose label fades in when the mouse is near, or when it is tapped on a phone. "Show all labels" in the "…" menu keeps them all up for presenting. Inside the shed, only labels in the room or in view through the doorway show, and labels keep clear of the buttons. With all labels up, labels without room stay as dots.
+Floating labels (`labels.js`) point at features of the site with a thin line and a dot. The built-in ones are the `features` list in `index.html`: a label with `kinds` follows that kind of object and shows only in phases that have one, the rest are fixed to a spot. Add a line there to label something new. Each shows as a faint dot whose label fades in when the mouse is near, or when it is tapped on a phone. **Every label at once** in Layers keeps them all up for presenting. Inside the shed, only labels in the room or in view through the doorway show, and labels keep clear of the buttons. With all labels up, labels without room stay as dots.
 
 The **Features** list (`features/`) shows everything added in a phase, by category, with switches. It is built from the layouts and `finance/items.js`; `PLACED` and `GROUPS` in `features/features.js` say which objects belong to which item. Things switched off leave the map and the Finances, but stay in the saved layout. `node tools/finance/check.mjs` fails when the list and the layouts disagree.
 
-Visitors can add their own from the "…" menu, and tap any label to rename, move, raise, lower or delete it. Their changes are kept in the browser and included in Copy layout. The toilet door on the shed's east gable is set by `TOILET_DOOR` in `index.html`.
+Visitors can add their own with **Add a label** in the menu, and tap any label to rename, move, raise, lower or delete it. Their changes are kept in the browser and included in Copy layout. The toilet door on the shed's east gable is set by `TOILET_DOOR` in `index.html`.
+
+## Tools and checks
+
+`tools/` holds the scripts that make the models, pictures, sounds and layouts, and the tests. The site itself needs none of them. Each says at the top what it does and how to run it.
+They take their packages from `tools/`: `npm ci` there for the Node scripts, `pip install -r tools/requirements.txt` for the Python ones. The versions are fixed, so a rebuild gives the same files.
+The scripts that open the site in a browser need [Playwright](https://playwright.dev) and its Chromium as well.
+The Python scripts read the shed, the boundary and the road from `index.html` through `tools/page.py`.
+
+- `node tools/check/run.mjs` runs the quick checks in a few seconds: the sums in Finances and the plan, the noise model, what is kept of saved layouts, clashes in the design, the `?v=` numbers, the hashes of outside files, and lint. GitHub runs it on every pull request.
+- `node tools/layout/make-layout.cjs` makes the layouts of the Pop-up, Growth and the Vision from the design in it, and lists what clashes. Clashes that somebody has looked at and accepted are in `accepted.json`; add new ones with `--accept`.
+- `npm run test-saving` in `tools/` tests signing in and saving on Firebase's own emulator, never on the live project.

@@ -1,12 +1,12 @@
 // Presses Photo view in a real browser and checks the saved picture and the prompt.
-// node tools/photo/check.cjs <folder with node_modules/three> <output folder> [desk|phone] [how many views]
+//   node tools/photo/check.cjs <output folder> [desk|phone] [how many views]     after npm ci in tools/; needs Playwright
 // A bright pink stand-in takes the place of Google's 3D map, which must never reach the picture.
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path'), {serve, stayHome} = require('../serve.cjs');
-const ROOT = path.join(__dirname, '../..'), NM = path.join(process.argv[2], 'node_modules'), OUT = process.argv[3], phone = process.argv[4] === 'phone';
+const ROOT = path.join(__dirname, '../..'), NM = process.env.MODULES || path.join(ROOT, 'tools/node_modules'), [, , OUT, size, views] = process.argv, phone = size === 'phone';
 // name, phase, hour, camera, target; heights are above the ground
 const SHOTS = phone ? [['walk', 'phase1', 14, [-9, 1.7, 14], [2, 1, 4]], ['above', 'phase2', 18, [-30, 26, 32], [0, 0, 2]]]
-  : [['yard', 'phase1', 14, [-8, 1.7, 15], [3, 1.2, 5]], ['above', 'phase1', 10, [-34, 28, 36], [0, 0, 2]], ['vision', 'phase2', 18, [-20, 7, 22], [2, 0, 3]], ['today', 'current', 14, [-18, 6, 20], [0, 1, 0]], ['north', 'phase2', 14, [-12, 1.7, -14], [0, 1.3, 0]], ['night', 'phase1', 21, [-8, 1.7, 15], [3, 1.2, 5]], ['plan', 'phase1', 13, [0, 60, .01], [0, 0, 0]]];
-if (process.argv[5]) SHOTS.splice(+process.argv[5]);   // fourth argument: only the first few views
+  : [['yard', 'phase1', 14, [-8, 1.7, 15], [3, 1.2, 5]], ['above', 'phase1', 10, [-34, 28, 36], [0, 0, 2]], ['vision', 'phase2', 18, [-20, 7, 22], [2, 0, 3]], ['growth', 'growth', 15, [-18, 6, 20], [2, 1, 2]], ['today', 'current', 14, [-18, 6, 20], [0, 1, 0]], ['north', 'phase2', 14, [-12, 1.7, -14], [0, 1.3, 0]], ['night', 'phase1', 21, [-8, 1.7, 15], [3, 1.2, 5]], ['plan', 'phase1', 13, [0, 60, .01], [0, 0, 0]]];
+if (views) SHOTS.splice(+views);
 let bad = 0; const check = (ok, what) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', what); };
 (async () => {
   const srv = await serve(ROOT);

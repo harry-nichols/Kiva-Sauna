@@ -16,7 +16,6 @@ def grain(im, seed, k=9):
     return im
 def mid(d, x, y, t, f, fill): d.text((x - d.textlength(t, font=f) / 2, y), t, font=f, fill=fill)
 def tree(d, x, y, r, c=GREEN): d.rectangle([x - 2, y, x + 2, y + r * 1.4], fill=(96, 72, 50)); d.ellipse([x - r, y - r, x + r, y + r], fill=c)
-def leaf(d, x, y, s, c): d.ellipse([x - s, y - s * .45, x + s, y + s * .45], fill=c); d.line([(x - s, y), (x + s, y)], fill=CREAM, width=max(1, int(s * .08)))
 def bat(d, x, y, s, c): d.polygon([(x - s, y - s * .25), (x - s * .55, y + s * .22), (x - s * .3, y + s * .05), (x, y + s * .4), (x + s * .3, y + s * .05), (x + s * .55, y + s * .22), (x + s, y - s * .25), (x + s * .3, y - s * .22), (x + s * .12, y - s * .42), (x, y - s * .28), (x - s * .12, y - s * .42), (x - s * .3, y - s * .22)], fill=c)
 def bee(d, x, y, s, c=OCHRE):
     d.ellipse([x - s * .2, y - s * .75, x + s * .45, y - s * .1], fill=(226, 230, 226)); d.ellipse([x - s, y - s * .5, x + s * .8, y + s * .5], fill=c)

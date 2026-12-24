@@ -45,7 +45,7 @@ function greenRoof(m, {w, d, yf, yb, z0 = 0}) {
 }
 // Four walls of upright reclaimed boards with openings cut out. openings: {side:'f'|'b'|'l'|'r', a, b, y0, y1} (a..b along the wall)
 function walls(m, {w, d, yf, yb, base = .2, openings = [], lining = true}) {
-  const top = z => yb + (yf - yb) * (z + d / 2) / d, bw = .145;
+  const top = z => yb + (yf - yb) * (z + d / 2) / d;
   // Reclaimed, waney-edged boards: every width, length and lean a little different, nothing ruled
   const run = (side, len, place, hAt) => {
     let u = -len / 2;
@@ -157,7 +157,7 @@ export async function ecoModels(real, save, stepBox, kit = {}) {
     // taco end: a hot plate, two pans, a hood above it
     m.board('iron', [.8, .1, .4], [1.25, 1.08, -d / 2 + .32], [0, 0, 0], {ch: .015}); for (const x of [1.05, 1.42]) m.cyl('zinc', .13, .11, .1, [x, 1.18, -d / 2 + .32], undefined, 14);
     m.box('zinc', [1.0, .22, .5], [1.25, 1.95, -d / 2 + .34]); for (const [x, hh] of [[.5, .2], [.72, .26], [1.9, .22]]) m.cyl('cream', .08, .08, hh, [x, 1.02 + hh / 2, -d / 2 + .28], undefined, 10);
-    const at = greenRoof(m, {w: w + .9, d: d + 1.5, yf: yf + .23, yb: yb - .1, z0: .35});   // no solar panel here: the shed's roof carries them (models/site/solar.js)
+    greenRoof(m, {w: w + .9, d: d + 1.5, yf: yf + .23, yb: yb - .1, z0: .35});   // no solar panel here: the shed's roof carries them (models/site/solar.js)
     // a hatch each: lit inside, counter of scaffold boards, shutter propped open as an awning
     for (const c of hatches) {
       m.add('glow', new THREE.BoxGeometry(1.2, .04, .1), [c, 2.05, d / 2 - .4]);

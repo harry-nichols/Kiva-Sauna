@@ -1,3 +1,0 @@
-{"name":"site-dressing-tools","private":true,"type":"module",
- "scripts":{"trees":"node make-trees.mjs","props":"node make-props.mjs","polyhaven":"bash polyhaven.sh","layout":"python3 make-layout.py"},
- "dependencies":{"@gltf-transform/cli":"^4","@gltf-transform/core":"^4","@gltf-transform/extensions":"^4","@gltf-transform/functions":"^4","meshoptimizer":"^1.0"}}

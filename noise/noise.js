@@ -13,7 +13,7 @@ const AREA = {x0: -104, x1: 44, z0: -108, z1: 64, step: 2};
 // The slider's options, quietest result last (order checked with the model). Each line is [x, z] points on plan; the overlapped gap
 // on the west side is the way in from the track. cost(m) is for a wall m metres long, the length drawn: rough, with sources in the options write-up.
 const WRAP = [[[-9, -3], [-12.5, 11]], [[-10.4, 9], [-8.5, 21], [12, 24.5]]];
-const BANK = [[[-17, -15], [-20.5, 8]], [[-15, 17], [-13, 30], [14, 34]]];
+const BANK = [[[-17.5, -10], [-20.5, 8]], [[-22, 20], [-12, 23], [13, 22]]];   // its foot reaches 4 m further on every side, and stays inside the site
 const WHOLE = 40;   // metres: a wall in the layout that is at least this long is the line the others are tried on. WRAP is 47 m, and Growth's own wall only 12
 const LOW = 'Usually not needed, but check reserve rules', fill = m => `${Math.round(m * .8)} m³`;
 const STOPS = [
@@ -22,7 +22,7 @@ const STOPS = [
   {k: 'hedgerow', n: 'Native hedge', run: WRAP, cost: m => `About ${gbp(23 * m)}`, plan: 'Not needed', wild: 'The best for wildlife. Takes years to fill out.'},
   {k: 'shield', n: 'Saunas parked as a shield', cost: () => 'Free, if the saunas are coming anyway', plan: 'Nothing extra for moving them', wild: 'No digging. Board the gap underneath, or sound leaks through.'},
   {k: 'willowchip', n: 'Double willow wall, packed with woodchip', run: WRAP, cost: m => `About ${gbp(hurdlePrice(m))} in hurdles, plus posts and ${fill(m)} of chip`, plan: LOW, wild: 'Good for insects. Chip lets sound through and rots down, so it needs topping up.'},
-  {k: 'bund', n: 'Planted earth bank', run: BANK, cost: m => `Get a quote: about ${Math.round(m * .9) * 10} m³ of soil`, plan: 'Normally needs permission', wild: 'Very good once grown. Needs an ecologist first, as badgers and slow worms live here.'},
+  {k: 'bund', n: 'Planted earth bank', run: BANK, cost: m => `Get a quote: about ${Math.round(m * .9 + 7.5) * 10} m³ of soil`, plan: 'Normally needs permission', wild: 'Very good once grown. Needs an ecologist first, as badgers and slow worms live here.'},
   {k: 'logwall', n: 'Stacked log wall', run: WRAP, cost: m => `About ${gbp(63 * m)} of logs, less from tree surgeons`, plan: LOW, wild: 'Very good for insects. Keep it well away from stoves.'},
   {k: 'reclaimed', n: 'Reclaimed scaffold boards', run: WRAP, cost: m => `About ${gbp(95 * m)} in boards, plus posts`, plan: LOW, wild: 'Good with climbers. Leave small hedgehog gaps.'},
   {k: 'gabion', n: 'Rubble gabions', run: WRAP, cost: m => `About ${gbp(78 * m)} of cages, plus free rubble`, plan: LOW, wild: 'Very good for slow worms and insects. Needs a firm base.'},

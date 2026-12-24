@@ -122,7 +122,7 @@ export function initFinance() {
   }
 
   // Money in above the line, money out below it, and the balance running through them. Pointing at, tapping or tabbing to a column says what is in it
-  let steps = [], stepAt = {};
+  const stepAt = {}; let steps = [];
   const whole = n => `${n < 0 ? '−' : ''}£${Math.abs(n) >= 1000 ? Math.abs(n) / 1000 + 'k' : Math.abs(n)}`;
   function drawCash(rows, note, label) {
     steps = rows; const W = 344, H = 190, L = 42, B = 18, top = Math.max(...rows.map(s => Math.max(s.in, s.left)), 1), low = Math.min(...rows.map(s => Math.min(-s.out, s.left)), 0);

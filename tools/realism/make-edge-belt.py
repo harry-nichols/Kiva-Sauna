@@ -1,27 +1,23 @@
 """Plants a belt of trees and scrub just inside the site boundary, wherever there is woodland right behind it,
 so the cut edge of the 3D map is screened at walking height. The woodland comes from the EA LiDAR canopy, not from the map.
-  python3 make-edge-belt.py     (after make-planting.py and place-gate.py; needs /tmp/ground-debug.npz)
-Run it again whenever BOUNDARY or the layouts in index.html change. It only replaces these lists in planting.json:
+  python3 make-edge-belt.py     (after make-planting.py and place-gate.py)
+Run it again when BOUNDARY in index.html changes. The page itself clears plants from under whatever a layout puts there.
+It only replaces these lists in planting.json:
 belt [x, z, height, sprite], beltUnder [x, z, height, sprite], thicket [x, z, height, cell, turn]."""
-import importlib.util, json, os, re
+import importlib, json
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
-sp = importlib.util.spec_from_file_location('m', HERE + '/make-ground-masks.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-rng = np.random.default_rng(8)
-D = np.load('/tmp/ground-debug.npz'); chm = D['chm']
 from PIL import Image
+m = importlib.import_module('make-ground-masks')
+from page import BOUNDARY, ROOT, inside
+rng = np.random.default_rng(8)
+chm = m.surveyed()[1]
 hard = np.asarray(Image.open(m.OUT + '/ground-a.png'))[..., 0] / 255.      # includes the gate apron
-page = open(ROOT + '/index.html', encoding='utf8').read()
-B = [np.array(p, float) for p in json.loads(re.search(r'const BOUNDARY=(\[\[.*?\]\]);', page)[1])]
+B = [np.array(p, float) for p in BOUNDARY]
 sign = 1 if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(B, B[1:] + B[:1])) > 0 else -1
 
-# everything placed in the layouts, as turned rectangles [x, z, turn, half length, half width, offset]
-size = {k: (float(w), float(d)) for k, w, d in re.findall(r'"key":\s*"(\w+)".*?"size":\s*\[\s*([\d.]+),\s*[\d.]+,\s*([\d.]+)', open(ROOT + '/models/popup/manifest.js').read(), re.S)}
-size.update(sauna_blue=(6.4, 2.1), sauna_black=(5.6, 1.9), trailer=(5.7, 2.3))
-layouts = re.search(r'const DEFAULTS=\{(.*?)\n?\};', page, re.S)[1]
-things = [(k, float(x), float(z), float(r or 0)) for k, x, z, r in re.findall(r'[\["\']{2}(\w+)["\'],(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?', layouts)]
+# what stands on the site today: [x, z, turn, half length]
 props = [(i[1], i[2], i[3], 3.7 if i[0] == 'mural_wall' else .5) for i in json.load(open(ROOT + '/models/site/layout.json'))['items']
-         if i[0] in ('mural_wall', 'gate_mesh', 'info_board', 'floodlight_post', 'timber_pile', 'boulder_01', 'rock_07')]
+         if i[0] in ('mural_wall', 'info_board', 'floodlight_post', 'timber_pile', 'boulder_01', 'rock_07')]
 old = json.load(open(m.OUT + '/planting.json'))
 
 
@@ -30,30 +26,20 @@ def cell(g, x, z):
     return float(g[i, j]) if 0 <= i < g.shape[0] and 0 <= j < g.shape[1] else 0.
 
 
-def off(x, z, cx, cz, r, hl, hw):
+def off(x, z, cx, cz, r, hl):
     dx, dz = x - cx, z - cz; a, b = dx * np.cos(r) - dz * np.sin(r), dx * np.sin(r) + dz * np.cos(r)
-    return np.hypot(max(0, abs(a) - hl), max(0, abs(b) - hw))
+    return np.hypot(max(0, abs(a) - hl), max(0, abs(b) - .15))
 
 
 def free(x, z, gap):
-    if not inside(x, z) or cell(hard, x, z) > .4 or before_hoarding(x, z): return False
+    if not inside(BOUNDARY, x, z) or cell(hard, x, z) > .4 or before_hoarding(x, z): return False
     if m.off_line(m.TRACK, x, z) < 2.4 + gap or m.off_line(m.PATH, x, z) < 1.2 + gap: return False     # the ways through to the field stay open
-    for k, cx, cz, r in things:
-        w, d = size.get(k, (2., 2.))
-        if off(x, z, cx, cz, r, w / 2 + (.7 if 'sauna' in k else 0), d / 2) < gap: return False
-    return all(off(x, z, cx, cz, r, hl, .15) > min(gap, .3) for cx, cz, r, hl in props)
+    return all(off(x, z, *p) > min(gap, .3) for p in props)
 
 
 def before_hoarding(x, z):
     """On the strip's side of the painted panels, where nothing should hide them."""
     return any(abs(z - c[1]) < 5 and x < c[0] + .15 and x > c[0] - 6 for c in props if c[3] == 3.7)
-
-
-def inside(x, z):
-    c = False
-    for a, b in zip(B, B[-1:] + B[:-1]):
-        if (a[1] > z) != (b[1] > z) and x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]: c = not c
-    return c
 
 
 belt, under, thicket = [], [], []
@@ -87,4 +73,4 @@ for a, b in zip(B, B[1:] + B[:1]):
         if wood(s) and free(*p, .4): under.append(r2(*p, rng.uniform(.7, 2.1)) + [int(rng.choice([0, 1, 5, 6, 7], p=[.22, .26, .22, .2, .1]))])
 old.update(belt=belt, beltUnder=under, thicket=thicket)
 json.dump(old, open(m.OUT + '/planting.json', 'w'), separators=(',', ':'))
-print(len(things), 'layout objects;', len(belt), 'trees', len(under), 'undergrowth', len(thicket), 'thicket cards')
+print(len(belt), 'trees', len(under), 'undergrowth', len(thicket), 'thicket cards')

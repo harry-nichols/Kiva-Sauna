@@ -3,10 +3,11 @@ Download and unzip, for example:
   https://environment.data.gov.uk/tiles/collections/survey/lidar_point_cloud/2024/NaN/ST5575   (and .../2021/NaN/ST5575)
 then: python3 read-lidar.py <folder of .laz> <out.npy>
 Columns: x east, z south (metres from the shed centre), height AOD, intensity, class, return number, number of returns."""
-import glob, sys
+import glob, os, sys
 import laspy
 import numpy as np
-E0, N0 = 355125.4, 175333.1
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from page import E0, N0
 parts = []
 for f in glob.glob(sys.argv[1] + '/*.laz'):
     with laspy.open(f) as r:

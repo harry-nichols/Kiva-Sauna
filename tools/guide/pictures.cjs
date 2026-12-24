@@ -1,12 +1,11 @@
 // Takes the pictures for the user guide and the list of everything you can do (guide/pics/*.webp) from the site as it is now. Run it again whenever a feature in the guide looks different:
-//   mkdir /tmp/ui && cd /tmp/ui && npm i three@0.187.0 3d-tiles-renderer@0.5.5
-//   NM=/tmp/ui/node_modules node tools/guide/pictures.cjs [names]      (needs Playwright, and Python with Pillow for the WebP files)
+//   node tools/guide/pictures.cjs [names]      after npm ci in tools/; needs Playwright, and Python with Pillow for the WebP files
 // Then raise PICS in guide/guide.js and guide/everything.js, so browsers fetch the new ones.
 //
 // serve.cjs leaves the site's settings empty. So there is no Cesium token, and Google's 3D map can never be in a picture (its terms don't allow it to be
 // stored), and no sign-in, so nobody's account can be either.
 const {chromium} = require('playwright'), {execFileSync} = require('child_process'), fs = require('fs'), path = require('path'), {serve, stayHome} = require('../serve.cjs');
-const ROOT = path.join(__dirname, '../..'), OUT = path.join(ROOT, 'guide/pics'), NM = process.env.NM || '/tmp/ui/node_modules', only = process.argv.slice(2);
+const ROOT = path.join(__dirname, '../..'), OUT = path.join(ROOT, 'guide/pics'), NM = process.env.NM || path.join(ROOT, 'tools/node_modules'), only = process.argv.slice(2);
 const RIGHT = [640, 62, 640, 400], LEFT = [0, 62, 640, 400];   // the parts of a 1280 x 800 window that are kept: left, top, width, height
 
 // Young trees stand west of the yard (x below 1, z from 13): a camera there sees only leaves.

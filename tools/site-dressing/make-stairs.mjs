@@ -1,4 +1,4 @@
-// The steps from the yard down to the car park, with their green side walls and handrail. Usage: npm install && node make-stairs.mjs
+// The steps from the yard down to the car park, with their green side walls and handrail.   npm run scenery   in tools/
 // Built in site metres (x east, z south, y above the model's zero at 12.33 m above sea level) about ORIGIN, so layout.json places it unturned.
 // Worked out from Harry's photos ee027199 and 127730a1 and the 2021 and 2024 LiDAR: paving slabs from the yard, a flight going west beside a low
 // green wall, a landing in a dip in the bank, then a few steps north to the tarmac. Good to about half a metre. The number of steps, the lower

@@ -1,6 +1,6 @@
 """Place the Portway gate, its chain-link fence and the boulders beside it in models/site/layout.json.
 
-Edits layout.json in place (other items, which later work has moved by hand, are kept). Run after make-layout.py.
+Only replaces what it placed before: everything else in that file is put there by hand. Running it twice changes nothing.
 
 Where the gate is, and why (local metres, x east, z south, origin at the shed centre):
 - The parking strip and the north part of the pad sit about 3 m below the Portway behind a bank (EA LiDAR DTM
@@ -12,17 +12,17 @@ Where the gate is, and why (local metres, x east, z south, origin at the shed ce
 
 Usage: python3 place-gate.py
 """
-import json, math, os
+import json, math, os, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-LAYOUT = os.path.normpath(os.path.join(HERE, '..', '..', 'models', 'site', 'layout.json'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from page import BOUNDARY, PORTWAY, ROAD, ROOT, inside
 
-# Portway centre line (index.html PORTWAY) and the distance from it to the back of the east verge:
-# median 1.8 / 2 + bus lane 3.2 + traffic lane 3.5 + kerb 0.25 + verge 1.5, plus 0.3 to the fence line
-PORTWAY = [[-91.5, -150], [-89.6, -125], [-86.6, -65], [-81.6, -20], [-73.4, 27], [-62.4, 64.6], [-47.4, 104.6], [-38, 126]]
-FENCE_OFFSET = 0.9 + 3.2 + 3.5 + 0.25 + 1.5 + 0.3
+LAYOUT = os.path.join(ROOT, 'models', 'site', 'layout.json')
+
+# from the middle of the Portway over half its median, the bus lane, the traffic lane, the kerb and 1.5 m of verge, plus 0.3 to the fence line
+FENCE_OFFSET = ROAD['median'] / 2 + ROAD['bus'] + ROAD['lane'] + ROAD['kerb'] + 1.5 + 0.3
 GATE_Z = 9.0
-NORTH_END, SOUTH_END = -108.0, 33.0   # the site boundary's north and south ends along the Portway
+NORTH_END, SOUTH_END = -108.0, 33.0   # as far as the fence goes along the Portway
 
 
 def centre_at(z):
@@ -48,11 +48,11 @@ def yaw_for(vx, vz):
     return math.atan2(-vz, vx)
 
 
+# Five boulders from before the gate was moved south to z = 9. They stay until Harry has looked at the photos and said whether they are there
+EARLIER = {(-68.04, -4.85), (-68.22, -7.29), (-68.83, -9.35), (-69.02, -11.89), (-69.75, -14.65)}
 d = json.load(open(LAYOUT))
-OLD = {'gate_mesh', 'gate_portway', 'bollard', 'ring_marking', 'fence_mesh', 'chainlink_fence'}
-items = [i for i in d['items'] if i[0] not in OLD
-         # boulders that stood in the new gateway or along its fence line move to the row beside the gate
-         and not (i[0] in ('boulder_01', 'rock_07') and i[2] > -4 and i[1] < -55)]
+# its own boulders are the ones stretched upwards, with three scales instead of one
+items = [i for i in d['items'] if i[0] not in ('gate_portway', 'chainlink_fence') and not (i[0] == 'boulder_01' and type(i[4]) is list and (i[1], i[2]) not in EARLIER)]
 new = []
 
 # the gate: local +x points north along the verge (your right as you look out), local +z into the site
@@ -61,14 +61,14 @@ gate_yaw = yaw_for(*north)
 new.append(['gate_portway', round(gx, 2), round(gz, 2), round(gate_yaw % (2 * math.pi), 3), 1.0])
 # the gate model runs from 2.64 m south of its centre (left post) to 6.9 m north (side gate post)
 def along(z0, z1):
-    """Chain-link bays on the fence line between two z values."""
+    """Chain-link bays on the fence line between two z values, where the page shows them: it draws nothing past the boundary."""
     n = max(1, round(abs(z1 - z0) / 2.5))
     for k in range(n):
         z = z0 + (z1 - z0) * (k + .5) / n
         (x, zz), nv = verge(z)
         (xa, za), _ = verge(z0 + (z1 - z0) * k / n); (xb, zb), _ = verge(z0 + (z1 - z0) * (k + 1) / n)
         L = math.hypot(xb - xa, zb - za)
-        new.append(['chainlink_fence', round(x, 2), round(zz, 2), round(yaw_for(*nv) % (2 * math.pi), 3), [round(L / 2.5, 3), 1, 1]])
+        if any(inside(BOUNDARY, *p) for p in ((xa, za), (x, zz), (xb, zb))): new.append(['chainlink_fence', round(x, 2), round(zz, 2), round(yaw_for(*nv) % (2 * math.pi), 3), [round(L / 2.5, 3), 1, 1]])
 
 gate_south = GATE_Z + 2.64 * abs(north[1])
 gate_north = GATE_Z - 6.9 * abs(north[1])
@@ -85,7 +85,7 @@ with open(LAYOUT, 'w') as f:
     f.write('{"about":' + json.dumps(d['about']) + ',\n"items":[\n' + ',\n'.join(json.dumps(i, separators=(',', ':')) for i in d['items']) + '\n]}\n')
 # keep the gateway and the boulders clear: drop undergrowth from models/realism/planting.json on the tarmac apron
 # inside the gate and right round each boulder
-PLANTING = os.path.normpath(os.path.join(HERE, '..', '..', 'models', 'realism', 'planting.json'))
+PLANTING = os.path.join(ROOT, 'models', 'realism', 'planting.json')
 pl = json.load(open(PLANTING)); c, s = math.cos(gate_yaw), math.sin(gate_yaw); dropped = 0
 for key in pl:
     keep = []

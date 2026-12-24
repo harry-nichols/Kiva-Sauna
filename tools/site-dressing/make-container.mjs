@@ -1,4 +1,4 @@
-// The green 20 ft shipping container beside the stairs to the car park. Usage: npm install && node make-container.mjs
+// The green 20 ft shipping container beside the stairs to the car park.   npm run scenery   in tools/
 // Metres, Y up, origin on the ground at the middle. Long side along X. The painted end is +X and the painted long side is +Z; the doors are
 // at -X, which no photo shows yet, so they are the standard pattern. The two paintings in container/ are Harry's photo of 22 Dec 2026, straightened,
 // with plain paint where brambles hid the steel. Outside size: ISO 20 ft, 6.06 x 2.44 x 2.59 m, which also fits the 2021 LiDAR roof.

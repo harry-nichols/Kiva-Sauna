@@ -131,7 +131,7 @@ export function dressShed({SHED, VERANDA, shed, southWall, walls, gables, doors,
   const boards = (len, mirror) => { const t = north.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set((mirror ? -1 : 1) * .15, 1); t.offset.set(mirror ? .505 : .355, 0); return std({map: t}); };
   const strip = (len, h, mat, n) => { // several short panels, alternately mirrored, so the boards run on without a seam
     const g = new THREE.PlaneGeometry(len, h, n, 1).toNonIndexed(), uv = g.attributes.uv;
-    for (let q = 0; q < n; q++) for (let k = 0; k < 6; k++) { const i = q * 6 + k; let u = uv.getX(i) * n - q; uv.setX(i, q % 2 ? 1 - u : u); }
+    for (let q = 0; q < n; q++) for (let k = 0; k < 6; k++) { const i = q * 6 + k, u = uv.getX(i) * n - q; uv.setX(i, q % 2 ? 1 - u : u); }
     return new THREE.Mesh(g, mat);
   };
   const put = (m, x, y, z, r) => { m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; shed.add(m); return m; };

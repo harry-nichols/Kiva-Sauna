@@ -1,9 +1,9 @@
-// Noise drops, length and cost of a wall line, without opening the site.
-//   node tools/noise/line.mjs                      the walls in Phase 2 of index.html (or: phase1)
+// Noise drops and length of a wall line, without opening the site.
+//   node tools/noise/line.mjs                      the walls in the Vision (or: phase1, growth)
 //   node tools/noise/line.mjs '[[[-7,2.6],[-7,6.6]],[[-3.4,8.4],[-3.4,16.4]]]'     runs of [x, z] corners, shed-local metres
-// Runs are tried with the Phase 2 saunas and tubs. Figures are for a solid 2 m wall, good to about 3 dB. The panel on the site has the final say.
+// Runs are tried with the Vision's saunas and tubs. Figures are for a solid 2 m wall, good to about 3 dB. The panel on the site has the final say.
 import fs from 'node:fs';
-import {EAR, roadSources, change, levelToday, screenLine, seating, shedWalls, hurdlePrice} from '../../noise/model.js';
+import {EAR, roadSources, change, levelToday, screenLine, seating, shedWalls} from '../../noise/model.js';
 import {SAUNAS, isSauna} from '../../models/popup/saunas.js';
 
 const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
@@ -16,7 +16,8 @@ const sources = roadSources(JSON.parse(read('noise/portway.json')));
 const num = (o, k) => +html.match(new RegExp('const ' + o + '=\\{[^}]*\\b' + k + ':(-?[\\d.]+)'))[1];
 const SHED = Object.fromEntries(['x', 'z', 'L', 'W'].map(k => [k, num('SHED', k)])), A = num('SHED', 'turn') * Math.PI / 180, c = Math.cos(A), s = Math.sin(A);
 const world = ([x, z]) => [SHED.x + x * c + z * s, SHED.z - x * s + z * c], local = (x, z) => [(x - SHED.x) * c - (z - SHED.z) * s, (x - SHED.x) * s + (z - SHED.z) * c];
-const arg = process.argv[2], phase = arg === 'phase1' ? 'phase1' : 'phase2';
+const arg = process.argv[2], phase = !arg || arg.startsWith('[') ? 'phase2' : arg;
+if (!['phase1', 'growth', 'phase2'].includes(phase)) throw new Error(`Not a phase: ${phase}. Try phase1, growth or phase2`);
 const items = JSON.parse(html.match(new RegExp(` ${phase}:(\\[\\[.*?\\]\\])`))[1]);
 const wall = (x, z, r, L) => ({L, line: screenLine({x, z, r, L, h: 2, tl: 30, y: heightAt(x, z)})});
 
@@ -38,4 +39,4 @@ for (const [name, list] of Object.entries(spots)) {
   console.log(name.padEnd(18), `${before.toFixed(0)} dB, ${d.toFixed(1)}`);
 }
 const len = walls.reduce((a, w) => a + w.L, 0);
-console.log(`${len.toFixed(1)} m of wall in ${walls.length} pieces: about £${hurdlePrice(len).toLocaleString('en-GB')} in hurdles, plus posts and ${Math.round(len * .8)} m³ of soil`);
+console.log(`${len.toFixed(1)} m of wall in ${walls.length} pieces, with ${Math.round(len * .8)} m³ of soil`);
